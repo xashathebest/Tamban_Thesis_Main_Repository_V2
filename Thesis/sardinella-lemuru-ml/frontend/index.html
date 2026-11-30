@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#FFFFFF">
     <title>Tamban Quality Inspection System | Live Inspection</title>
     <link rel="stylesheet" href="/assets/styles.css?v=surface-features-20261123">
-    <link rel="stylesheet" href="/assets/annotation-review.css?v=verified-learning-1">
+    <link rel="stylesheet" href="/assets/annotation-review.css?v=verified-export-2">
   </head>
   <body>
     <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -716,6 +716,9 @@
               </div>
               <p class="annotation-learning-status" id="annotation-learning-status" role="status">Loading verified learning status…</p>
               <p class="annotation-review-message" id="annotation-message" role="status" aria-live="polite">Open the review queue to load the next image.</p>
+              <div class="annotation-export-controls"><button class="button quiet" id="annotation-export-verified" type="button">Export all verified (JSON)</button><label><input id="annotation-export-package" type="checkbox"> Include images (.zip)</label></div>
+              <p class="muted">Verified annotations are saved on this computer and remain available after reopening. Export all verified includes every approved image and original verified manual label across saved datasets. Choose Include images to download the matching training images with the COCO JSON labels.</p>
+              <p class="annotation-review-message" id="annotation-export-message" role="status" aria-live="polite"></p>
               <div class="annotation-review-empty" id="annotation-empty">No annotation images are pending. Add local images to start a review.</div>
               <div class="hidden" id="annotation-current">
                 <div class="annotation-image-heading"><strong id="annotation-filename"></strong><span class="muted" id="annotation-next"></span></div>
@@ -1197,6 +1200,7 @@
       </div>
     </section>
     <script src="/assets/app.js?v=feature-contributions-20261123" defer></script>
-    <script src="/assets/annotation-review.js?v=verified-learning-1" defer></script>
+    <script src="/assets/verified-annotations.js?v=1" defer></script>
+    <script src="/assets/annotation-review.js?v=verified-export-2" defer></script>
   </body>
 </html>

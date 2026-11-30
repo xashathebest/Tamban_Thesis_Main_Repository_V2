@@ -9,6 +9,7 @@ import json
 import logging
 import math
 import os
+import sqlite3
 from pathlib import Path
 from threading import Event, RLock, Thread
 from urllib.parse import unquote
@@ -337,14 +338,28 @@ def create_review_router(store=None, learning=None, automation=None):
     def review(image_id: str, payload: dict):
         try:
             saved = verify_review(workspace(), image_id, payload)
-            try:
-                learner().maybe_schedule()
-            except Exception:
-                LOGGER.exception("Verified review was saved; learning scheduling failed.")
-            pending_images = _pending(workspace())
-            return {"item": review_item(workspace(), saved), "next_image_id": pending_images[0]["image_id"] if pending_images else None}
         except AnnotationError as error:
             translate(error)
+        except (OSError, sqlite3.Error) as error:
+            raise HTTPException(503, "The review could not be saved. Your previous saved revision is preserved; retry after checking local storage.") from error
+        # The commit above is authoritative. Optional learning and response
+        # enrichment must never turn a durable decision into a failed-save UI.
+        result = {"saved": True, "image_id": saved["id"], "revision": saved["revision"], "status": saved["status"],
+                  "item": {"image_id": saved["id"], "revision": saved["revision"], "status": saved["status"]},
+                  "next_image_id": None, "warnings": []}
+        try:
+            result["item"] = review_item(workspace(), saved, include_learning=False)
+            pending_images = _pending(workspace())
+            result["next_image_id"] = pending_images[0]["image_id"] if pending_images else None
+        except Exception:
+            LOGGER.exception("Review saved; refreshing review details failed.")
+            result["warnings"].append("Your decision is saved. Refresh to load the next image.")
+        try:
+            learner().maybe_schedule()
+        except Exception:
+            LOGGER.exception("Verified review was saved; learning scheduling failed.")
+            result["warnings"].append("Your decision is saved. Background learning will retry later.")
+        return result
     return router
 
 

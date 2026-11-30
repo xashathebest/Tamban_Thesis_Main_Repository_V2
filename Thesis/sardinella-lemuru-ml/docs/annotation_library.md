@@ -7,6 +7,47 @@ retain their existing behavior.
 
 ## Working with annotations
 
+For a dedicated annotation session, run `./run_annotations.ps1` from the project
+directory and open `http://127.0.0.1:8001/annotations`. This starts the annotation
+workspace without loading the live camera service. Use `-Port 8002` to choose
+another port. It shares the same persistent annotation store.
+
+Choose **Auto-annotate remaining images** to prepare saved, unannotated uploads.
+For a local collection, expand **Add an image folder or manage the job**, enter its directory,
+and start the batch. Select that folder's dataset, then **Start / Resume review**.
+The batch continues in the background and saves each result. Pause and resume
+do not discard finished annotations or overwrite approvals.
+
+Inspect the displayed image and masks, then press **Enter** or **Approve & Next**.
+This verifies and saves the current annotations in one transaction, then opens
+the next ready image. **S** or **Next / Skip** leaves an uncertain image unapproved;
+**Start / Resume review** returns to skipped work. Expand **Correct this image**
+for corrections. The queue refreshes as the running batch produces more results.
+Approval waits until the image pixels have loaded, blocks repeated clicks while
+saving, and retains the saved approval if loading the next image fails. Retry
+Next without approving the same image again. No separate Mark reviewed step is
+required. An empty prediction requires correction or skipping, not approval.
+
+Use Export's **All verified images, every dataset (COCO JSON)** option to download
+verified annotations. Select the image package option when training needs the
+corresponding image files as well.
+
+Auto-annotation saves foreground masks for the trained anatomical part labels
+and retains uncovered fish regions for correction. The detector locates candidate
+fish and the segmentation backend proposes foreground masks; filled rectangles
+and missing masks are not saved as fish silhouettes.
+The viewer displays masks by default, with boxes available as an optional aid.
+Predicted pixels are saved and exported as exact COCO RLE, including holes and
+disconnected regions. COCO `bbox` remains derived metadata alongside
+`segmentation`; it is not used as a substitute for a mask.
+
+**Auto-annotate remaining images** also queues untouched predictions from the
+older pipeline for fish-mask regeneration. These remain in version history while
+the updated masks are prepared. Start / Resume review skips those pending
+upgrades. Approved, manually edited, rejected, and imported reference annotations
+are protected from this refresh. Missing fish or inaccurate boundaries still
+require human correction; generated masks are never automatically verified.
+
 The workspace has Dashboard, Annotate, Completed Annotations, Dataset, and Export
 views. The dataset selector defaults to the designated primary dataset. Choose
 another dataset or All saved datasets to reopen secondary collections. The
@@ -54,6 +95,26 @@ private browsing or clearing browser storage can remove them. Changes that never
 reach the browser's change handlers cannot be recovered.
 
 ## JSON contract
+
+The default **All verified images, every dataset (COCO JSON)** scope downloads
+standard top-level `info`, `images`, `annotations`, and `categories` arrays/objects.
+It includes every saved image whose canonical state is `approved` or
+`manual_verified`, regardless of the selected learning baseline, with only its
+verified, non-rejected objects. Edited images must be approved again. Export
+validation checks masks, classes, dimensions, and ownership before creating a file.
+The request is `POST /api/annotations/verified/export` with `{"package": false}`
+for JSON or `{"package": true}` for JSON plus images in a ZIP. No client-side
+annotation values are used. Exporting does not change saved reviews.
+
+COCO category IDs map to stable registry IDs using each category's `source_id`.
+Image and annotation `workspace_id` fields retain the original identifiers.
+Image records include the saved revision, review state, original filename,
+source split, timestamps, and review metadata. Exact RLE masks preserve holes
+and disconnected pieces. `file_name` points to the canonical PNG in the ZIP's
+`images/` directory, avoiding filename collisions and image orientation changes.
+These exports retain source split information without creating a new split;
+use the existing training-export controls for a dataset with train/valid/test
+directories. Downloaded labels require the corresponding images for training.
 
 Library JSON exports contain a `dataset` descriptor and an `images` array. Each
 image includes its stable ID, original filename, pixel dimensions, status,

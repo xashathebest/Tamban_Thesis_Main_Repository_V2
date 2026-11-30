@@ -167,6 +167,10 @@ def normalize_document(document: dict, classes: list[dict], *, summary: bool = F
     result.update(annotation_count=len(mapped), fish_count=len({ann["fish_id"] for ann in mapped if ann["fish_id"] is not None}),
                   part_count=sum(class_map[ann["class_id"]].get("kind") in {"part", "anatomy"} or ann["class_name"].lower().rsplit("_", 1)[-1] in {"head", "body", "tail"} for ann in mapped),
                   has_masks=any(ann["segmentation"] is not None for ann in mapped))
+    result['review_quality'] = (document.get('automation') or {}).get('review_quality')
+    from src.annotation.engine import needs_fish_mask_refresh
+    result['mask_refresh_pending'] = needs_fish_mask_refresh(document)
+    result['whole_fish_masks'] = (document.get('automation') or {}).get('whole_fish_masks')
     if not summary:
         metadata["workspace_fields"] = {key: deepcopy(value) for key, value in document.items()
                                         if key not in {"id", "filename", "file_name", "width", "height", "annotations", "metadata"}}
@@ -334,15 +338,22 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
 
     @router.get("/images")
     @_guard
-    def images(page: int = 1, page_size: int = 24, search: str = "", status: str = "", sort: str = "date_desc", completed: bool = False, dataset_id: str | None = None):
+    def images(page: int = 1, page_size: int = 24, search: str = "", status: str = "", sort: str = "date_desc", completed: bool = False, dataset_id: str | None = None, confidence: str = ''):
         if page < 1 or not 1 <= page_size <= 100:
             raise AnnotationError("Page must be positive and page_size must be between 1 and 100.")
         if status and status not in LIBRARY_STATUSES | {"saved", "needs_correction"}:
             raise AnnotationError("Unknown annotation status filter.")
         rows = store.list()["images"]
+        from src.annotation.review_policy import policy, triage
+        review_policy = policy(store)
+        if confidence not in {'', 'high', 'medium', 'low'}:
+            raise AnnotationError('Choose high, medium, or low confidence.')
         selected_dataset = _dataset_filter(dataset_id, _dataset_catalog(store, rows))
         selected = []
         for row in rows:
+            row['review_quality'] = triage(row, review_policy)
+            if confidence and row['review_quality']['level'] != confidence:
+                continue
             if selected_dataset is not None and _dataset_identity(row) != selected_dataset:
                 continue
             row_status, review_status = _listing_status(row)
@@ -356,6 +367,8 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
             key, reverse = lambda row: (row.get("updated_at", row.get("created_at", "")), row["id"]), sort != "date_asc"
         elif sort in {"filename", "filename_desc"}:
             key, reverse = lambda row: (row["filename"].casefold(), row["id"]), sort == "filename_desc"
+        elif sort in {'confidence_asc', 'confidence_desc'}:
+            key, reverse = lambda row: (row['review_quality']['score'], row['id']), sort == 'confidence_desc'
         elif sort == "status":
             key, reverse = lambda row: (_listing_status(row)[0], row["filename"].casefold(), row["id"]), False
         else:
@@ -366,6 +379,8 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         # Only this page's annotations are read for object/part counts. Neither
         # full-resolution image bytes nor masks are sent in gallery responses.
         items = [normalize_document(store.get(row["id"]), categories, summary=True) for row in visible]
+        for item, row in zip(items, visible):
+            item['review_quality'] = row['review_quality']
         return JSONResponse({"images": items, "total": len(selected), "page": page, "page_size": page_size,
                              "pages": math.ceil(len(selected) / page_size), "dataset_id": selected_dataset}, headers=no_store)
 
@@ -373,6 +388,36 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
     @_guard
     def detail(image_id: str, version: int | None = None):
         return JSONResponse(normalize_document(_read_document(store, image_id, version), classes()), headers=no_store)
+
+    @router.get("/review-queue")
+    @_guard
+    def review_queue(dataset_id: str | None = None, queue: str = 'all'):
+        from src.annotation.engine import needs_fish_mask_refresh
+        rows = store.list()["images"]
+        selected = _dataset_filter(dataset_id, _dataset_catalog(store, rows))
+        rows = [row for row in rows if (selected is None or _dataset_identity(row) == selected) and row["status"] != "rejected"]
+        if queue not in {'all', 'ready', 'difficult'}:
+            raise AnnotationError('Choose ready, difficult, or all review queues.')
+        def difficult(row):
+            return bool((row.get('automation') or {}).get('difficult') or row.get('metadata', {}).get('library_review_status') == 'needs_correction')
+        if queue == 'ready':
+            rows = [r for r in rows if r['annotation_count'] and not difficult(r)]
+        elif queue == 'difficult':
+            rows = [r for r in rows if difficult(r)]
+        # Filenames/IDs do not move when a review updates its timestamp.
+        rows.sort(key=lambda row: (row["filename"].casefold(), row["id"]))
+        items = [{"image_id": row["id"], "file_name": row["filename"], "version": row["revision"],
+                  "review_status": _listing_status(row)[1], "annotation_count": row["annotation_count"],
+                  "mask_refresh_pending": needs_fish_mask_refresh(row), 'difficult': difficult(row)} for row in rows]
+        pending = [row for row in items if row["review_status"] != "approved"]
+        return JSONResponse({"items": items, "pending": len(pending), "ready": sum(bool(row["annotation_count"]) and not row["mask_refresh_pending"] for row in pending)}, headers=no_store)
+
+    @router.post("/images/{image_id}/verify")
+    @_guard
+    def verify_image(image_id: str, payload: dict):
+        from src.api.annotation_review import verify_review
+        saved = verify_review(store, image_id, {"action": "approve", "revision": payload.get("base_version"), 'review_time_ms': payload.get('review_time_ms')})
+        return JSONResponse(normalize_document(saved, classes()), headers=no_store)
 
     @router.put("/images/{image_id}")
     @_guard

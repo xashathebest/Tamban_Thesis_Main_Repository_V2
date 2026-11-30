@@ -133,7 +133,8 @@ class AnnotationStore:
                 # the original source-fingerprint/idempotence checks.
                 if primary_id == "v2-coco-v7" and explicit is None:
                     return None
-                return dict(selected, dataset_id=primary_id, secondary_dataset_ids=[d.get("id", d.get("dataset_id")) for d in registry["datasets"] if d.get("id", d.get("dataset_id")) != primary_id])
+                return dict(selected, dataset_id=primary_id, secondary_dataset_ids=[d.get("id", d.get("dataset_id")) for d in registry["datasets"]
+                    if d.get("id", d.get("dataset_id")) != primary_id and d.get('source_type') != 'image_folder'])
         return explicit
 
     def _pixels(self, document):

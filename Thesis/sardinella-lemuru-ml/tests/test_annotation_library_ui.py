@@ -19,13 +19,13 @@ class Element {
   querySelectorAll(){return [];}
   replaceChildren(...children){this.children=children;}
   append(...children){this.children.push(...children);}
-  scrollIntoView(){} focus(){} setPointerCapture(){}
+  scrollIntoView(){} focus(){this.focused=true;} setPointerCapture(){}
   getScreenCTM(){return {inverse:()=>({})};}
 }
 const nodes=new Map(), drafts=new Map();
-const doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},createElementNS:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}};
-const context={document:doc,window:{confirm:()=>true,addEventListener(){}},Headers,Blob,URL,crypto:require("crypto").webcrypto,console,setTimeout:()=>1,clearTimeout(){},localStorage:{getItem:key=>drafts.get(key)||null,setItem:(key,value)=>drafts.set(key,value),removeItem:key=>drafts.delete(key)},DOMPoint:class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}},fetch:async()=>{throw Error("Unexpected request");}};
-const source=fs.readFileSync("frontend/annotations.js","utf8").replace("void initialize();","globalThis.editor={state,save,showHistory,finishDrawing,bindEvents,renderAnnotations,categories,editAnnotation,restoreEdit,resetEditHistory,reviewObject};");
+const doc={getElementById:id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);},createElement:()=>new Element(),createElementNS:()=>new Element(),querySelectorAll:()=>[],addEventListener(){}};
+const context={document:doc,window:{confirm:()=>true,addEventListener(){}},Headers,Blob,URL,URLSearchParams,crypto:require("crypto").webcrypto,console,setTimeout:()=>1,clearTimeout(){},localStorage:{getItem:key=>drafts.get(key)||null,setItem:(key,value)=>drafts.set(key,value),removeItem:key=>drafts.delete(key)},DOMPoint:class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}},fetch:async()=>{throw Error("Unexpected request");}};
+const source=fs.readFileSync("frontend/annotations.js","utf8").replace("void initialize();","globalThis.editor={state,save,showHistory,finishDrawing,bindEvents,renderAnnotations,renderViewer,categories,editAnnotation,restoreEdit,resetEditHistory,reviewObject,approveAndMove,moveImage,openImage,runAI,startReview};");
 vm.runInNewContext(source,context);const editor=context.editor,state=editor.state;
 function image(version=2){return {image_id:"image-1",file_name:"fish.png",version,width:10,height:10,saved:true,status:"needs_review",review_status:"needs_review",categories:[{id:1,name:"Whole fish",kind:"whole_fish",active:true},{id:2,name:"Head",kind:"anatomy",active:true},{id:3,name:"Body",kind:"anatomy",active:true}],annotations:[{annotation_id:"fish-1",class_id:1,class_name:"Whole fish",fish_id:"fish-1",bbox:[0,0,10,10],segmentation:[[0,0,10,0,0,10]],status:"needs_review",source:"ai_generated"},{annotation_id:"head-1",class_id:2,class_name:"Head",fish_id:"fish-1",bbox:[0,0,4,4],segmentation:[[0,0,4,0,0,4]],status:"needs_review",source:"ai_generated"}]};}
 state.image=image();state.liveImage=image();state.selectedAnnotation="head-1";
@@ -40,6 +40,97 @@ def run_node(script):
     result = subprocess.run([executable, "-e", HARNESS + "\n" + script], cwd=ROOT,
                             input="", capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(result.stdout)
+
+
+def test_approve_next_is_one_commit_and_skips_approved_images_beyond_gallery_page():
+    result = run_node(r'''
+let calls=[];state.rows=[{image_id:"image-1"}];state.pixelsReady=true;
+context.fetch=async(url,options)=>{calls.push({url,method:options.method||"GET"});let data={};
+ if(url.endsWith("/verify"))data={...image(3),status:"approved",review_status:"approved"};
+ else if(url.endsWith("/review-queue"))data={items:[{image_id:"image-1",review_status:"approved"},{image_id:"image-2",review_status:"approved"},{image_id:"image-3",review_status:"needs_review"}]};
+ else if(url.endsWith("/images/image-3"))data={...image(),image_id:"image-3",file_name:"next.png"};
+ return {ok:true,json:async()=>data};};
+(async()=>{const result=await editor.approveAndMove();console.log(JSON.stringify({result,calls,id:state.image.image_id,dirty:state.dirty,locked:state.reviewAction,pixelsReady:state.pixelsReady,keyboardReady:nodes.get("annotation-svg").focused}));})();
+''')
+    assert result["result"] and result["id"] == "image-3"
+    assert not result["dirty"] and not result["locked"] and not result["pixelsReady"]
+    assert result["keyboardReady"]
+    assert [c["method"] for c in result["calls"] if c["method"] != "GET"] == ["POST"]
+    assert result["calls"][0]["url"].endswith("/images/image-1/verify")
+
+
+def test_next_failure_preserves_successful_approval_and_retry_does_not_resave():
+    result = run_node(r'''
+let commits=0,failNext=true;state.pixelsReady=true;
+state.reviewQueue=[{image_id:"image-1",review_status:"needs_review"},{image_id:"image-2",review_status:"needs_review"}];
+context.fetch=async(url,options)=>{let data={};
+ if(url.endsWith("/verify")){commits++;data={...image(3),status:"approved",review_status:"approved"};}
+ else if(url.endsWith("/images/image-2")){if(failNext)throw Error("Connection lost");data={...image(),image_id:"image-2"};}
+ return {ok:true,json:async()=>data};};
+(async()=>{await editor.approveAndMove();const retained={id:state.image.image_id,status:state.image.review_status,message:nodes.get("notice").textContent};failNext=false;await editor.approveAndMove();console.log(JSON.stringify({commits,retained,id:state.image.image_id}));})();
+''')
+    assert result["commits"] == 1
+    assert result["retained"]["id"] == "image-1" and result["retained"]["status"] == "approved"
+    assert "Connection lost" in result["retained"]["message"]
+    assert result["id"] == "image-2"
+
+
+def test_double_approve_and_next_are_ignored_until_receipt_and_missing_image_blocks_approval():
+    result = run_node(r'''
+let release,commits=0;state.pixelsReady=true;
+context.fetch=async(url,options)=>{if(url.endsWith("/verify")){commits++;await new Promise(r=>release=r);return {ok:true,json:async()=>({...image(3),status:"approved",review_status:"approved"})};}return {ok:true,json:async()=>({})};};
+(async()=>{const first=editor.approveAndMove(false);await editor.approveAndMove(false);await editor.moveImage(1);await new Promise(r=>setImmediate(r));release();await first;state.pixelsReady=false;await editor.approveAndMove(false);console.log(JSON.stringify({commits,status:state.image.review_status,locked:state.reviewAction}));})();
+''')
+    assert result == {"commits": 1, "status": "approved", "locked": False}
+
+
+def test_auto_annotation_saves_and_reloads_without_manual_review_step():
+    result = run_node(r'''
+state.image.annotations=[];state.liveImage=JSON.parse(JSON.stringify(state.image));let calls=[];
+context.fetch=async(url,options)=>{calls.push(url);return {ok:true,json:async()=>url.endsWith("/images/image-1")?image(3):{}};};
+(async()=>{await editor.runAI();console.log(JSON.stringify({calls,version:state.image.version,count:state.image.annotations.length,message:nodes.get("notice").textContent,busy:state.busy}));})();
+''')
+    assert result["calls"][0] == "/api/annotations/images/image-1/auto"
+    assert result["version"] == 3 and result["count"] == 2 and not result["busy"]
+    assert "press Enter" in result["message"]
+
+
+def test_approval_locks_corrections_and_dataset_navigation_until_saved():
+    result = run_node(r'''
+editor.bindEvents();let release;state.datasetId="dataset-1";state.pixelsReady=true;
+context.fetch=async(url)=>{if(url.endsWith("/verify")){await new Promise(r=>release=r);return {ok:true,json:async()=>({...image(3),status:"approved",review_status:"approved"})};}return {ok:true,json:async()=>({})};};
+(async()=>{const saving=editor.approveAndMove(false);await new Promise(r=>setImmediate(r));const locked=nodes.get("class-editor").disabled;editor.editAnnotation(state.image.annotations[1],{class_name:"Changed during approval"});const name=state.image.annotations[1].class_name;nodes.get("dataset-select").value="dataset-2";await nodes.get("dataset-select").events.change();const dataset=state.datasetId;release();await saving;console.log(JSON.stringify({locked,name,dataset,unlocked:!nodes.get("class-editor").disabled,status:state.image.review_status}));})();
+''')
+    assert result == {"locked": True, "name": "Head", "dataset": "dataset-1",
+                      "unlocked": True, "status": "approved"}
+
+
+def test_next_refreshes_growing_batch_and_skips_predictions_not_yet_ready():
+    result = run_node(r'''
+state.reviewQueue=[{image_id:"image-1",review_status:"approved",annotation_count:2},{image_id:"still-predicting",review_status:"needs_review",annotation_count:0}];
+context.fetch=async(url)=>{let data={};if(url.endsWith("/review-queue"))data={items:[{image_id:"new-ready",review_status:"needs_review",annotation_count:2},...state.reviewQueue||[{image_id:"image-1",review_status:"approved",annotation_count:2},{image_id:"still-predicting",review_status:"needs_review",annotation_count:0}]]};else if(url.endsWith("/images/new-ready"))data={...image(),image_id:"new-ready"};return {ok:true,json:async()=>data};};
+(async()=>{const moved=await editor.moveImage(1);console.log(JSON.stringify({moved,id:state.image.image_id}));})();
+''')
+    assert result == {"moved": True, "id": "new-ready"}
+
+
+def test_review_uses_refreshed_fish_masks_and_blocks_stale_prediction_approval():
+    result = run_node(r'''
+state.image.mask_refresh_pending=true;let commits=0;
+context.fetch=async(url,options)=>{if(options.method==="POST")commits++;let data={};if(url.endsWith("/review-queue"))data={items:[{image_id:"old-masks",review_status:"needs_review",annotation_count:2,mask_refresh_pending:true},{image_id:"fish-masks-ready",review_status:"needs_review",annotation_count:3,mask_refresh_pending:false}]};else if(url.endsWith("/images/fish-masks-ready"))data={...image(),image_id:"fish-masks-ready"};return {ok:true,json:async()=>data};};
+(async()=>{await editor.approveAndMove();await editor.startReview();console.log(JSON.stringify({commits,id:state.image.image_id}));})();
+''')
+    assert result == {"commits": 0, "id": "fish-masks-ready"}
+
+
+def test_mask_view_draws_exact_rle_pixels_and_no_boxes_by_default():
+    result = run_node(r'''
+let rendered;doc.createElement=()=>({getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:p=>rendered=p.data}),toDataURL:()=>"data:image/png;base64,fixture"});
+doc.createElementNS=(ns,name)=>{const element=new Element();element.tagName=name;return element;};
+state.image.width=state.image.height=3;state.image.annotations=[{...state.image.annotations[0],bbox:[0,0,3,3],segmentation:{size:[3,3],counts:[0,4,1,4]}}];
+editor.renderViewer();const all=element=>[element,...element.children.flatMap(all)],nodesSeen=all(nodes.get("annotation-svg"));console.log(JSON.stringify({boxes:nodesSeen.filter(n=>n.tagName==="rect").length,images:nodesSeen.filter(n=>n.tagName==="image").length,foreground:rendered[3],hole:rendered[4*4+3]}));
+''')
+    assert result == {"boxes": 0, "images": 2, "foreground": 255, "hole": 0}
 
 
 def test_redrawing_updates_captured_annotation_even_after_sidebar_selection_changes():

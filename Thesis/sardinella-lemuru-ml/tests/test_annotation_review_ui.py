@@ -25,7 +25,8 @@ r.classes=[[1,"Whole fish"],[2,"Head"],[3,"Body"]];r.classKinds={1:"whole_fish",
 r.item={image_id:"image-1",filename:"original.png",width:100,height:100,revision:4,annotations:[]};
 const part={id:"head-1",class_id:2,class_name:"Head",kind:"part",fish_id:null,bbox:[10,10,40,40],mask:[[10,10],[40,10],[40,40],[10,40]],mask_complete:true,segmentation:{format:"rle",size:[100,100],counts:[1,5,9994]}};
 r.annotations=[JSON.parse(JSON.stringify(part))];r.item.annotations=JSON.parse(JSON.stringify(r.annotations));r.selected=part.id;r.ready=true;r.startedAt=performance.now()-1250;
-let calls=[],loadedNext=null;global.fetch=async(url,options)=>{calls.push({url,options,body:options?.body?JSON.parse(options.body):null});return {ok:true,json:async()=>({next_image_id:"image-2"})};};
+const acknowledgment = action => ({saved:true,image_id:"image-1",revision:5,status:action === "decline" ? "rejected" : "approved",next_image_id:"image-2"});
+let calls=[],loadedNext=null;global.fetch=async(url,options)=>{calls.push({url,options,body:options?.body?JSON.parse(options.body):null});return {ok:true,json:async()=>acknowledgment(JSON.parse(options.body).action)};};
 r.loadQueue=async id=>{loadedNext=id;};
 '''
 
@@ -41,7 +42,7 @@ def node(code):
 
 def test_approval_is_one_request_for_whole_set_and_advances_after_save():
     result = node(r'''
-let release;global.fetch=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});await new Promise(resolve=>release=resolve);return {ok:true,json:async()=>({next_image_id:"image-2"})};};
+let release;global.fetch=async(url,options)=>{calls.push({url,body:JSON.parse(options.body)});await new Promise(resolve=>release=resolve);return {ok:true,json:async()=>acknowledgment("approve")};};
 (async()=>{const saving=r.review("approve");await r.review("approve");const busy=r.busy;release();await saving;console.log(JSON.stringify({calls,busy,loadedNext,ready:r.ready}));})();
 ''')
     assert len(result["calls"]) == 1
@@ -167,3 +168,54 @@ def test_existing_grade_review_is_preserved_with_isolated_asset_hooks():
     assert '/assets/annotation-review.js' in html and '/assets/annotation-review.css' in html
     for action in ("approve", "edit", "decline"):
         assert f'id="annotation-{action}"' in html
+
+
+def test_missing_save_receipt_retains_edits_and_never_advances():
+    result = node(r'''
+global.fetch=async()=>({ok:true,json:async()=>({next_image_id:"image-2"})});r.editing=true;
+(async()=>{await r.review("edit");console.log(JSON.stringify({editing:r.editing,image:r.item.image_id,loadedNext,message:r.el.message.textContent}));})();
+''')
+    assert result["editing"] and result["image"] == "image-1" and result["loadedNext"] is None
+    assert "did not confirm" in result["message"]
+
+
+def test_saved_confirmation_remains_visible_after_loading_next_image():
+    result = node(r'''
+r.loadQueue=async()=>{r.message("Inspect next.png");r.item={filename:"next.png"};};
+(async()=>{await r.review("approve");console.log(JSON.stringify({message:r.el.message.textContent}));})();
+''')
+    assert "original.png (version 5)" in result["message"] and "Next: next.png" in result["message"]
+
+
+def test_export_all_verified_works_after_queue_is_empty_and_blocks_while_editing():
+    result = node(r'''
+let exports=[];global.VerifiedAnnotations={download:async packageImages=>{exports.push(packageImages);return {imageCount:7,annotationCount:21};}};
+(async()=>{r.editing=true;await r.exportVerified();r.editing=false;r.item=null;r.ready=false;await r.exportVerified();console.log(JSON.stringify({exports,message:r.el["export-message"].textContent,busy:r.busy}));})();
+''')
+    assert len(result["exports"]) == 1
+    assert "7 verified images and 21 annotations" in result["message"] and not result["busy"]
+
+
+def test_export_failure_is_visible_and_keeps_current_review():
+    result = node(r'''
+global.VerifiedAnnotations={download:async()=>{throw new Error("No verified images");}};
+(async()=>{await r.exportVerified();console.log(JSON.stringify({image:r.item.image_id,message:r.el["export-message"].textContent,error:r.el["export-message"].dataset.error,busy:r.busy}));})();
+''')
+    assert result["image"] == "image-1" and "No verified images" in result["message"]
+    assert result["error"] == "true" and not result["busy"]
+
+
+def test_verified_json_download_uses_one_saved_export_request_and_validates_labels():
+    result = node(r'''
+const downloader=require("./frontend/verified-annotations.js");let downloaded=[],exportCalls=[],blobs=[];
+global.document={body:{append(){}},createElement:()=>({click(){downloaded.push(this.download);},remove(){}})};
+global.URL={createObjectURL:blob=>{blobs.push(blob);return "blob:saved";},revokeObjectURL(){}};global.setTimeout=callback=>callback();
+const coco={info:{verified_only:true},images:[{id:1,review_status:"approved"}],annotations:[{id:1,review_status:"approved"}],categories:[{id:0,name:"Head"}]};
+const fetchExport=async(path,options)=>{exportCalls.push({path,payload:JSON.parse(options.body)});return {ok:true,headers:{get:()=> 'attachment; filename="verified.coco.json"'},json:async()=>coco};};
+(async()=>{const result=await downloader.download(false,fetchExport);coco.annotations[0].review_status="unreviewed";let error;try{await downloader.download(false,fetchExport);}catch(e){error=e.message;}console.log(JSON.stringify({result,downloaded,exportCalls,saved:JSON.parse(await blobs[0].text()),error}));})();
+''')
+    assert result["downloaded"] == ["verified.coco.json"]
+    assert result["result"]["imageCount"] == result["result"]["annotationCount"] == 1
+    assert result["exportCalls"][0] == {"path": "/api/annotations/verified/export", "payload": {"package": False}}
+    assert result["saved"]["annotations"][0]["review_status"] == "approved"
+    assert "No file was downloaded" in result["error"]

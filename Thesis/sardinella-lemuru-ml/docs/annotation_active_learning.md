@@ -18,6 +18,21 @@ feedback metadata, model/run records, and immutable training artifacts beside
 that database. Existing camera grading and inspection history remain separate
 from annotation-model selection.
 
+**Export all verified (JSON)** in the Review Queue downloads a COCO JSON file
+from the latest saved revisions across all datasets. It includes approved images
+and the original verified manual annotations; pending, edited-but-not-approved,
+and declined images and rejected objects are excluded. The button remains
+available when the pending queue is empty. Select **Include images (.zip)** to
+download `_annotations.coco.json` together with its matching `images/` files.
+The same export is the default scope on the Annotation Library's Export page.
+JSON downloads contain labels; training also requires the matching image files.
+
+Approval and **Save verified edits** return a saved revision receipt only after
+the SQLite transaction commits. The screen retains edits until that receipt is
+confirmed. Learning or next-image loading failures cannot turn a committed
+review into a failed-save response. Previously saved reviews require no migration
+or re-verification to appear in the export.
+
 ## What is implemented
 
 1. **Immediate verified feedback.** Original automated predictions, subsequent

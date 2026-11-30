@@ -135,7 +135,7 @@ def _bbox(mask, fallback):
 
 
 def generate_annotations(document, frame, classes, *, detector, quality_model, sam_service=None,
-                         reference_root=None):
+                         reference_root=None, preserve_part_boundaries=False):
     """One detector pass each and one SAM embedding for all fish and parts."""
     started = perf_counter()
     if getattr(detector, "model", None) is None:
@@ -226,7 +226,7 @@ def generate_annotations(document, frame, classes, *, detector, quality_model, s
             parent_mask = whole_masks[parent_id]
             outside = int(np.count_nonzero(mask & ~parent_mask))
             if outside:
-                if uses_native:
+                if uses_native or preserve_part_boundaries:
                     flags.append("native_part_mask_outside_candidate_parent_requires_review")
                 else:
                     flags.append("part_mask_clipped_to_candidate_parent_requires_review")

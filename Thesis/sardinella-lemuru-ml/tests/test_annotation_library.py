@@ -24,6 +24,36 @@ API = "/api/annotation-library"
 WIDTH, HEIGHT = 64, 48
 
 
+def test_one_click_verify_saves_complete_set_without_mark_reviewed(library):
+    store, client, _, _ = library
+    document = automated(store, holes=True)
+    response = client.post(f"{API}/images/{document['id']}/verify", json={"base_version": document["revision"]})
+    assert response.status_code == 200, response.text
+    saved = response.json()
+    assert saved["saved"] is True and saved["review_status"] == "approved"
+    assert saved["version"] == document["revision"] + 1
+    reopened = AnnotationStore(store.root, store.manual_source)
+    assert reopened.get(document["id"])["metadata"]["human_review"]["entire_annotation_set"]
+    assert reopened.get(document["id"])["annotations"][1]["segmentation"] == document["annotations"][1]["segmentation"]
+    stale = client.post(f"{API}/images/{document['id']}/verify", json={"base_version": document["revision"]})
+    assert stale.status_code == 409
+    assert reopened.get(document["id"])["revision"] == saved["version"]
+
+
+def test_review_queue_order_stays_stable_after_approval_and_rejects_empty_verification(library):
+    store, client, _, _ = library
+    first, second = automated(store, "001.png", 80), automated(store, "002.png", 81)
+    empty = store.upload(png(82), "003.png")
+    before = client.get(f"{API}/review-queue").json()
+    assert client.post(f"{API}/images/{first['id']}/verify", json={"base_version": first["revision"]}).status_code == 200
+    after = client.get(f"{API}/review-queue").json()
+    assert [r["image_id"] for r in before["items"]] == [r["image_id"] for r in after["items"]]
+    assert after["pending"] == before["pending"] - 1
+    assert next(r for r in after["items"] if r["image_id"] == first["id"])["review_status"] == "approved"
+    assert client.post(f"{API}/images/{empty['id']}/verify", json={"base_version": empty["revision"]}).status_code == 422
+    assert store.get(empty["id"])["status"] == "unreviewed"
+
+
 def png(value=40):
     success, data = cv2.imencode(".png", np.full((HEIGHT, WIDTH, 3), value, np.uint8))
     assert success

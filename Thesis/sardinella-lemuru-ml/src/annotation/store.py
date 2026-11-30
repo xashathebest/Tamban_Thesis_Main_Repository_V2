@@ -6,7 +6,7 @@ SQLite is the authoritative revision index; JSON files are recovery artifacts.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
@@ -519,12 +519,30 @@ class AnnotationStore:
             current["revision"] += 1
             return self._persist(db, current)
 
+    def regenerate(self, image_id, expected_revision, callback):
+        document = self.get(image_id)
+        self._check_revision(document, expected_revision)
+        if document.get('baseline') or document['status'] in {'approved', 'manual_verified'} or any(
+                a['status'] in {'approved', 'manual_verified', 'corrected'} or a.get('source') == 'user' for a in document['annotations']):
+            raise RevisionConflict('Regeneration protects approved and manually corrected annotations.')
+        output = callback(deepcopy(document), self.frame(image_id), self.classes()['classes'])
+        with self._db(True) as db:
+            current = self._get(db, image_id)
+            self._check_revision(current, expected_revision)
+            current['annotations'] = self._normal_annotations(output['annotations'], current, trusted_source='automated')
+            current['automation'] = deepcopy(output.get('automation', {}))
+            current['status'] = 'unreviewed'
+            current['revision'] += 1
+            return self._persist(db, current)
+
     def approve(self, image_id, expected_revision):
         with self._db(True) as db:
             document = self._get(db, image_id)
             self._check_revision(document, expected_revision)
             if document["status"] == "rejected":
                 raise AnnotationError("Restore or edit a rejected image before approval.")
+            if not document['annotations']:
+                raise AnnotationError('No segmentation annotations to approve. Add missing regions or flag this image.')
             if document["annotations"] and all(a["status"] == "rejected" for a in document["annotations"]):
                 raise AnnotationError("Every annotation is rejected. Restore or add a valid annotation before approval.")
             report = self._validate_document(document)
@@ -671,6 +689,8 @@ class AnnotationStore:
                 continue
             if a.get("confidence") is not None and a["confidence"] < 0.5:
                 issue(warnings, "Low-confidence prediction requires visual review.", a["id"])
+            if a.get('metadata', {}).get('requires_anatomy_assignment') and classes[cid]['kind'] != 'anatomy':
+                issue(errors, 'Recovered foreground region needs Head, Body or Tail assignment, splitting, or deletion before approval.', a['id'])
             try:
                 mask = segmentation_to_mask(a.get("segmentation"), document["height"], document["width"])
                 expected_bbox = _pixel_bbox(mask)
@@ -769,14 +789,25 @@ class AnnotationStore:
                 "approved_image_count": sum(d["status"] in {"approved", "manual_verified"} for d in documents),
                 "errors": errors, "warnings": warnings}
 
-    def export(self, format="coco", image_ids=None, split=False):
+    def export(self, format="coco", image_ids=None, split=False, *, verified_only=False, package=True):
         if not isinstance(format, str) or format not in {"coco", "yolo_detection", "yolo_segmentation"}:
             raise AnnotationError("Export format must be coco, yolo_detection, or yolo_segmentation.")
         if not isinstance(split, bool):
             raise AnnotationError("split must be true or false.")
-        documents = self._selected(image_ids, approved_only=True)
+        if not isinstance(package, bool) or not isinstance(verified_only, bool):
+            raise AnnotationError("package and verified_only must be true or false.")
+        if not package and (format != "coco" or split):
+            raise AnnotationError("A standalone JSON export requires COCO format without splitting.")
+        if verified_only:
+            # Explicitly collect reviewed images from every saved dataset. The
+            # active learning baseline must not hide a user's verified work.
+            documents = [d for d in self._selected(image_ids) if d["status"] in {"approved", "manual_verified"}
+                         and any(a["status"] != "rejected" for a in d["annotations"])]
+        else:
+            documents = self._selected(image_ids, approved_only=True)
         if not documents:
-            raise AnnotationError("No approved images are available for export.")
+            raise AnnotationError("No verified images are available for export. Approve an image or save verified edits first." if verified_only
+                                  else "No approved images are available for export.")
         errors, warnings = [], []
         for d in documents:
             report = self._validate_document(d)
@@ -823,6 +854,7 @@ class AnnotationStore:
                     "source_root": str(self.root), "class_mapping": [{"export_id": mapping[c["id"]], "source_id": c["id"], **{k: v for k, v in c.items() if k != "id"}} for c in classes],
                     "images": [], "validation": {"valid": True, "errors": [], "warnings": warnings}}
         manifest["split_requested"] = split
+        manifest["verified_only"] = verified_only
         manifest["available_splits"] = sorted(set(assignments.values()))
         manifest["validation"]["training_ready"] = split and "train" in manifest["available_splits"] and "valid" in manifest["available_splits"]
         if not manifest["validation"]["training_ready"]:
@@ -830,20 +862,25 @@ class AnnotationStore:
         collections = {}
         staging = self.root / "exports" / f".export-{uuid.uuid4().hex}.tmp"
         try:
-            with zipfile.ZipFile(staging, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            with zipfile.ZipFile(staging, "w", compression=zipfile.ZIP_DEFLATED) if package else nullcontext() as archive:
                 for number, document in enumerate(documents, 1):
                     subset = assignments[document["id"]]
                     prefix = subset + "/" if split else ""
                     stem = document["id"]
                     image_path = f"{prefix}images/{stem}.png"
-                    archive.write(self.root / document["pixels_path"], image_path)
                     original_path = f"originals/{stem}{Path(document['original_path']).suffix}"
-                    archive.write(self.root / document["original_path"], original_path)
+                    if archive is not None:
+                        archive.write(self.root / document["pixels_path"], image_path)
+                        archive.write(self.root / document["original_path"], original_path)
                     item = {"id": document["id"], "filename": document["filename"], "width": document["width"], "height": document["height"],
                             "path": image_path, "original_path": original_path, "revision": document["revision"], "status": document["status"],
                             "image_sha256": document["image_sha256"], "split": subset, "baseline": document.get("baseline"), "annotations": []}
                     collection = collections.setdefault(subset, {"images": [], "annotations": [], "categories": [{"id": mapping[c["id"]], "name": c["name"], "source_id": c["id"], "kind": c["kind"]} for c in classes]})
-                    collection["images"].append({"id": number, "file_name": f"images/{stem}.png", "width": document["width"], "height": document["height"], "workspace_id": document["id"], "revision": document["revision"]})
+                    collection["images"].append({"id": number, "file_name": f"images/{stem}.png", "width": document["width"], "height": document["height"],
+                        "workspace_id": document["id"], "revision": document["revision"], "original_file_name": document["filename"],
+                        "review_status": document["status"], "source_split": document.get("split"),
+                        "dataset_id": document.get("dataset_id") or (document.get("metadata") or {}).get("dataset_id") or (document.get("baseline") or {}).get("dataset_id"),
+                        "updated_at": document.get("updated_at"), "metadata": deepcopy(document.get("metadata") or {})})
                     lines = []
                     for index, annotation in enumerate(document["annotations"]):
                         if annotation["status"] == "rejected":
@@ -852,7 +889,8 @@ class AnnotationStore:
                         segmentation = mask_to_rle(mask)
                         bbox = _pixel_bbox(mask)
                         mask_path = f"{prefix}masks/{stem}/{index}.png"
-                        archive.write(self.root / annotation["mask_path"], mask_path)
+                        if archive is not None:
+                            archive.write(self.root / annotation["mask_path"], mask_path)
                         category = classes[mapping[annotation["class_id"]]]
                         metadata = {**deepcopy(annotation), "class_name": category["name"], "region": category.get("region"),
                                     "quality_grade": category.get("quality_grade"), "mask_path": mask_path, "export_class_id": mapping[annotation["class_id"]]}
@@ -877,10 +915,21 @@ class AnnotationStore:
                     if format != "coco":
                         archive.writestr(f"{prefix}labels/{stem}.txt", "\n".join(lines) + ("\n" if lines else ""))
                     manifest["images"].append(item)
-                    archive.writestr(f"reviewed_documents/{stem}.json", _json(document))
+                    if archive is not None:
+                        archive.writestr(f"reviewed_documents/{stem}.json", _json(document))
                 if format == "coco":
                     for subset, collection in collections.items():
-                        archive.writestr(f"{subset + '/' if split else ''}_annotations.coco.json", _json(collection))
+                        collection["info"] = {"description": "Verified fish annotations" if verified_only else "Reviewed fish annotations",
+                            "date_created": manifest["created_at"], "verified_only": verified_only,
+                            "image_count": len(collection["images"]), "annotation_count": len(collection["annotations"]),
+                            "coordinate_system": "original_image_pixels", "bbox_format": "xywh", "split_requested": split}
+                        if archive is not None:
+                            archive.writestr(f"{subset + '/' if split else ''}_annotations.coco.json", _json(collection))
+                        else:
+                            with staging.open("w", encoding="utf-8") as handle:
+                                handle.write(_json(collection))
+                                handle.flush()
+                                os.fsync(handle.fileno())
                 else:
                     dataset = {"path": ".", "train": "train/images" if split and "train" in collections else None if split else "images",
                                "val": "valid/images" if split and "valid" in collections else None,
@@ -888,10 +937,15 @@ class AnnotationStore:
                                "nc": len(classes), "names": {mapping[c["id"]]: c["name"] for c in classes}}
                     # JSON syntax is valid YAML and avoids adding a serialization dependency.
                     archive.writestr("data.yaml", json.dumps(dataset, indent=2))
-                archive.writestr("classes.json", _json(manifest["class_mapping"]))
-                archive.writestr("manifest.json", _json(manifest))
-                archive.writestr("validation_report.json", _json(manifest["validation"]))
-            destination = self.root / "exports" / f"annotations-{format}-{uuid.uuid4().hex[:12]}.zip"
+                if archive is not None:
+                    archive.writestr("classes.json", _json(manifest["class_mapping"]))
+                    archive.writestr("manifest.json", _json(manifest))
+                    archive.writestr("validation_report.json", _json(manifest["validation"]))
+                    if verified_only:
+                        archive.writestr("README.txt", "All saved, fully verified images, including original verified manual labels. _annotations.coco.json contains COCO labels with exact RLE masks; images/ contains the matching pixels. Reviewed object IDs, source class IDs, revisions and original split metadata are retained. Unreviewed and declined images and rejected objects are excluded. Keep source validation/test images separate when preparing training splits.\n")
+            prefix = "verified-annotations" if verified_only else "annotations"
+            extension = "zip" if package else "json"
+            destination = self.root / "exports" / f"{prefix}-{format}-{uuid.uuid4().hex[:12]}.{extension}"
             os.replace(staging, destination)
             return destination
         except ValueError as error:

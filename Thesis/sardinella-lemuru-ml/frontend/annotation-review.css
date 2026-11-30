@@ -9,6 +9,8 @@
 .annotation-learning-status { border-radius: 7px; padding: 9px 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; }
 .annotation-review-message { min-height: 20px; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
 .annotation-review-message[data-error="true"] { color: var(--danger); }
+.annotation-export-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.annotation-export-controls label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .annotation-review-empty { padding: 36px 20px; text-align: center; color: var(--text-muted); background: var(--surface-muted); border-radius: 8px; }
 .annotation-image-heading { margin: 0 0 10px; }
 .annotation-image-heading strong { overflow-wrap: anywhere; }

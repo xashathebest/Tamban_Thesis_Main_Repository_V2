@@ -64,6 +64,7 @@
       this.el = {};
       for (const id of ["review", "upload", "refresh", "learning-status", "message", "empty", "current", "filename", "next", "layout", "canvas", "editor", "object", "fish", "class", "redraw", "add", "remove", "remove-point", "drawing-actions", "finish", "cancel-drawing", "cancel-edit", "labels", "warnings", "approve", "edit", "decline", "reason", "reference-details", "references", "progress-values"]) this.el[id] = document.getElementById(`annotation-${id}`);
       this.item = null; this.annotations = []; this.classes = []; this.classKinds = {}; this.pending = []; this.total = 0;
+      for (const id of ["export-verified", "export-package", "export-message"]) this.el[id] = document.getElementById(`annotation-${id}`);
       this.selected = null; this.vertex = null; this.drag = null; this.drawing = null;
       this.editing = false; this.busy = false; this.ready = false; this.startedAt = 0; this.initialized = false;
       this.bind();
@@ -82,6 +83,8 @@
       this.el.decline.disabled = this.busy || !active;
       this.el.refresh.disabled = this.busy || this.editing;
       this.el.upload.disabled = this.busy || this.editing;
+      this.el["export-verified"].disabled = this.busy || this.editing;
+      this.el["export-package"].disabled = this.busy || this.editing;
       for (const key of ["redraw", "remove"]) this.el[key].disabled = this.busy || !selected || Boolean(this.drawing);
       this.el.object.disabled = this.busy || Boolean(this.drawing);
       this.el.fish.disabled = this.busy || !this.drawing && selected?.kind === "whole_fish";
@@ -94,6 +97,7 @@
     }
     bind() {
       this.el.refresh.addEventListener("click", () => this.refresh());
+      this.el["export-verified"].addEventListener("click", () => this.exportVerified());
       this.el.upload.addEventListener("change", () => this.upload());
       this.el.approve.addEventListener("click", () => this.review("approve"));
       this.el.edit.addEventListener("click", () => this.editing ? this.review("edit") : this.beginEdit());
@@ -188,11 +192,25 @@
       this.setBusy(true); this.message(action === "decline" ? "Saving decline…" : "Saving verified annotations…");
       try {
         const result = await request(`/api/annotations/${encodeURIComponent(item.image_id)}/review`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+        if (result.saved !== true || result.image_id !== item.image_id || !Number.isInteger(result.revision) || result.revision <= item.revision || result.status !== (action === "decline" ? "rejected" : "approved")) {
+          throw new Error("The server did not confirm the saved review revision");
+        }
         this.editing = false; this.ready = false; this.item = null; this.el.current.classList.add("hidden");
-        this.message(action === "decline" ? "Declined. Source image preserved." : "Verified annotations saved.");
-        try { await this.loadQueue(result.next_image_id); }
+        const confirmation = action === "decline" ? `Decline saved for ${item.filename}. Source image preserved.` : `Verified annotations saved for ${item.filename} (version ${result.revision}). Available in Export all verified.`;
+        try { await this.loadQueue(result.next_image_id); this.message(`${confirmation}${this.item ? ` Next: ${this.item.filename}.` : ""}${result.warnings?.length ? ` ${result.warnings.join(" ")}` : ""}`); }
         catch (error) { this.message(`Decision saved. Next image could not load: ${error.message}. Use Refresh to continue.`, true); }
-      } catch (error) { this.message(`Decision was not saved: ${error.message}. Your edits are still open.`, true); }
+      } catch (error) { this.message(`Save could not be confirmed: ${error.message}. Your edits are still open.`, true); }
+      finally { this.setBusy(false); }
+    }
+    async exportVerified() {
+      if (this.busy || this.editing) return;
+      this.setBusy(true);
+      const output = this.el["export-message"], packageImages = this.el["export-package"].checked;
+      output.dataset.error = "false"; output.textContent = "Preparing all saved verified annotations...";
+      try {
+        const result = await root.VerifiedAnnotations.download(packageImages);
+        output.textContent = packageImages ? "Downloaded all verified annotations as COCO JSON with matching images." : `Downloaded ${result.imageCount} verified images and ${result.annotationCount} annotations as COCO JSON.`;
+      } catch (error) { output.textContent = `Export failed: ${error.message}`; output.dataset.error = "true"; }
       finally { this.setBusy(false); }
     }
     beginEdit() {

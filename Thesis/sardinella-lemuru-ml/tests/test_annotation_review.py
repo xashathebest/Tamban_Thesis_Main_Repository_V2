@@ -1,8 +1,10 @@
 """Acceptance tests against the real canonical store, HTTP routes and learning views."""
 from copy import deepcopy
 import json
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import Mock
+import zipfile
 
 import cv2
 from fastapi import FastAPI
@@ -15,6 +17,7 @@ from src.annotation.store import AnnotationStore as CanonicalStore
 from src.annotation_learning import LearningService
 from src.api.annotation_review import apply_learning_context, bootstrap_manual_baseline, create_review_router, review_item, verify_review
 from src.api.annotation_store import AnnotationStore
+from src.api.annotation_workspace import create_annotation_router
 from src.preprocessing.audit_v7_exports import SOURCE_CLASSES
 
 
@@ -464,3 +467,110 @@ def test_maintenance_retries_initialization_after_competing_writer(monkeypatch):
     assert getter.call_count == 2
     service.prepare_references.assert_called_once()
     service.maybe_schedule.assert_called_once()
+
+
+def test_committed_review_acknowledged_when_learning_and_response_enrichment_fail(system, monkeypatch):
+    from src.api import annotation_review
+    store, _, learning, client = system
+    document = predicted(store)
+    learning.maybe_schedule = Mock(side_effect=RuntimeError("learning offline"))
+    monkeypatch.setattr(annotation_review, "review_item", Mock(side_effect=RuntimeError("preview offline")))
+    response = client.post(f"/api/annotations/{document['id']}/review", json={"action": "approve", "revision": document["revision"]})
+    assert response.status_code == 200, response.text
+    receipt = response.json()
+    assert receipt["saved"] is True and receipt["image_id"] == document["id"]
+    assert receipt["revision"] == document["revision"] + 1 and receipt["status"] == "approved"
+    assert len(receipt["warnings"]) == 2
+    reopened = CanonicalStore(store.root, store.manual_source)
+    exported = json.loads(reopened.export(verified_only=True, package=False).read_bytes())
+    assert exported["images"][0]["revision"] == receipt["revision"]
+
+
+def test_failed_commit_returns_retryable_error_without_approval(system):
+    store, _, _, client = system
+    document = predicted(store)
+    with store.connection(True) as db:
+        db.execute("CREATE TRIGGER fail_verified_commit BEFORE INSERT ON annotation_feedback_metadata BEGIN SELECT RAISE(ABORT, 'disk write failed'); END")
+    response = client.post(f"/api/annotations/{document['id']}/review", json={"action": "approve", "revision": document["revision"]})
+    assert response.status_code == 503
+    assert "could not be saved" in response.json()["detail"]
+    assert store.get(document["id"]) == document
+
+
+def test_all_verified_coco_json_survives_restart_and_excludes_unverified_labels(system):
+    store, _, _, client = system
+    manual = store.import_manual(["train"])["image_ids"][0]
+    good = label(complex_mask=True)
+    rejected = dict(label("wrong-object"), status="rejected")
+    document = predicted(store, labels=[good, rejected])
+    reviewed_labels = deepcopy(document["annotations"])
+    reviewed_labels[1]["status"] = "rejected"
+    document = store.save(document["id"], document["revision"], reviewed_labels)
+    saved = verify_review(store, document["id"], {"action": "approve", "revision": document["revision"]})
+    expected_mask = segmentation_to_mask(saved["annotations"][0]["segmentation"], 48, 64)
+    draft = predicted(store, 100)
+    declined = predicted(store, 110)
+    verify_review(store, declined["id"], {"action": "decline", "revision": declined["revision"]})
+    edited = predicted(store, 120)
+    shown = client.get(f"/api/annotations/{edited['id']}").json()["annotations"]
+    shown[0]["class_id"] = 5
+    corrected = verify_review(store, edited["id"], {"action": "edit", "revision": edited["revision"], "annotations": shown})
+    changed = predicted(store, 130)
+    changed = verify_review(store, changed["id"], {"action": "approve", "revision": changed["revision"]})
+    changed_labels = deepcopy(changed["annotations"])
+    changed_labels[0]["class_id"] = 5
+    store.save(changed["id"], changed["revision"], changed_labels)
+    # A selected learning dataset must not hide verified images elsewhere.
+    with store.connection(True) as db:
+        db.execute("INSERT INTO meta VALUES ('primary_learning_dataset', ?)", (json.dumps({"dataset_id": "another-dataset", "status": "ready"}),))
+    restarted = CanonicalStore(store.root, store.manual_source)
+    before = {row["id"]: restarted.get(row["id"]) for row in restarted.list()["images"]}
+    app = FastAPI()
+    app.include_router(create_annotation_router(restarted))
+    restarted_client = TestClient(app)
+    response = restarted_client.post("/api/annotations/verified/export", json={})
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("application/json")
+    assert '.json"' in response.headers["content-disposition"]
+    coco = response.json()
+    assert coco["info"]["verified_only"] is True
+    assert coco["info"]["image_count"] == 3 and coco["info"]["annotation_count"] == 3
+    images = {image["workspace_id"]: image for image in coco["images"]}
+    assert set(images) == {manual, saved["id"], corrected["id"]}
+    assert draft["id"] not in images and declined["id"] not in images and changed["id"] not in images
+    exported_label = next(a for a in coco["annotations"] if a["image_id"] == images[saved["id"]]["id"])
+    assert np.array_equal(segmentation_to_mask(exported_label["segmentation"], 48, 64), expected_mask)
+    assert exported_label["area"] == int(np.count_nonzero(expected_mask))
+    assert exported_label["bbox"] == saved["annotations"][0]["bbox"]
+    assert images[saved["id"]]["revision"] == saved["revision"]
+    assert images[saved["id"]]["metadata"]["human_review"] == saved["metadata"]["human_review"]
+    assert images[manual]["source_split"] == "train"
+    classes = {c["id"]: c for c in coco["categories"]}
+    corrected_label = next(a for a in coco["annotations"] if a["image_id"] == images[corrected["id"]]["id"])
+    assert classes[corrected_label["category_id"]]["source_id"] == 5
+    assert classes[corrected_label["category_id"]]["name"] == "Grade_B_Head"
+    assert not list((store.root / "exports").glob("*.zip"))
+    # Package uses precisely the same COCO snapshot geometry and canonical pixels.
+    package = restarted_client.post("/api/annotations/verified/export", json={"package": True})
+    assert package.status_code == 200, package.text
+    with zipfile.ZipFile(BytesIO(package.content)) as archive:
+        packaged = json.loads(archive.read("_annotations.coco.json"))
+        assert packaged["images"] == coco["images"] and packaged["annotations"] == coco["annotations"]
+        for image in packaged["images"]:
+            assert archive.read(image["file_name"]) == restarted.pixels_path(image["workspace_id"]).read_bytes()
+        assert archive.testzip() is None
+    assert {key: restarted.get(key) for key in before} == before
+    assert not list((store.root / "exports").glob("*.tmp"))
+
+
+def test_verified_export_refuses_empty_selection_and_invalid_package(system):
+    store, _, _, _ = system
+    predicted(store)
+    app = FastAPI()
+    app.include_router(create_annotation_router(store))
+    client = TestClient(app)
+    empty = client.post("/api/annotations/verified/export", json={})
+    assert empty.status_code == 422 and "No verified images" in empty.json()["detail"]
+    invalid = client.post("/api/annotations/verified/export", json={"package": "false"})
+    assert invalid.status_code == 422
+    assert not list((store.root / "exports").iterdir())

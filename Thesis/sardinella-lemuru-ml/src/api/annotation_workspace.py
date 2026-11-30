@@ -35,6 +35,121 @@ def create_annotation_router(store: AnnotationStore | None = None, automation=No
     def workspace():
         return store if store is not None else get_annotation_store()
 
+    def annotation_engine():
+        if automation is not None:
+            return automation
+        from src.annotation.engine import get_annotation_engine
+        return get_annotation_engine(workspace())
+
+    @router.get('/confidence-policy')
+    @_guard
+    def confidence_policy():
+        from src.annotation.review_policy import policy
+        return policy(workspace())
+
+    @router.put('/confidence-policy')
+    @_guard
+    def confidence_settings(body: dict):
+        from src.annotation.review_policy import configure
+        return configure(workspace(), body)
+
+    @router.get('/batch')
+    @_guard
+    def batch_status():
+        from src.annotation.batch import BatchQueue
+        return BatchQueue(workspace()).status()
+
+    @router.post('/prepare')
+    @_guard
+    def prepare(body: dict):
+        from src.annotation.batch import BatchQueue
+        queue = BatchQueue(workspace())
+        if 'buffer_size' in body:
+            queue.configure({'buffer_size': body['buffer_size']})
+        queue.register_saved(body.get('dataset_id'))
+        queue.prioritize(body.get('image_id'), body.get('upcoming', []))
+        queue.ensure_running()
+        return queue.status()
+
+    @router.post('/batch')
+    @_guard
+    def batch_start(body: dict):
+        from src.annotation.batch import BatchQueue
+        queue = BatchQueue(workspace())
+        if body.get('directory'):
+            queue.register(body['directory'])
+        else:
+            queue.register_saved(body.get('dataset_id'))
+        if body.get('refresh_fish_masks'):
+            queue.register_mask_refresh(body.get('dataset_id'))
+        queue.configure({'enabled': True})
+        return queue.start(retry=bool(body.get('retry')))
+
+    @router.post('/batch/control')
+    @_guard
+    def batch_control(body: dict):
+        from src.annotation.batch import BatchQueue
+        return BatchQueue(workspace()).control(body.get('action'))
+
+    @router.post('/batch/prioritize')
+    @_guard
+    def batch_priority(body: dict):
+        from src.annotation.batch import BatchQueue
+        BatchQueue(workspace()).prioritize(body.get('image_id'), body.get('upcoming', []))
+        return {'prioritized': body.get('image_id')}
+
+    @router.post('/images/{image_id}/refine')
+    @_guard
+    def refine_mask(image_id: str, body: dict):
+        from src.annotation.engine import refine
+        try:
+            return refine(workspace(), image_id, body)
+        except (RuntimeError, ImportError) as error:
+            raise HTTPException(503, str(error)) from error
+
+    @router.post('/images/{image_id}/brush')
+    @_guard
+    def brush_mask(image_id: str, body: dict):
+        import cv2
+        import math
+        from src.annotation.masks import segmentation_to_mask, mask_to_rle
+        document = workspace().get(image_id)
+        workspace()._check_revision(document, body.get('expected_revision'))
+        points, radius = body.get('points'), body.get('radius', 8)
+        if (not isinstance(points, list) or not 1 <= len(points) <= 2000 or
+            not isinstance(radius, (float, int)) or not math.isfinite(radius) or not 1 <= radius <= 200):
+            raise AnnotationError('Provide a brush stroke and a radius between 1 and 200 pixels.')
+        mask = segmentation_to_mask(body.get('segmentation'), document['height'], document['width'])
+        previous = None
+        for point in points:
+            if (not isinstance(point, list) or len(point) != 2 or
+                any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in point) or
+                not 0 <= point[0] < document['width'] or not 0 <= point[1] < document['height']):
+                raise AnnotationError('Brush points must be inside the image.')
+            center = tuple(int(v) for v in point)
+            value = 0 if body.get('erase') else 1
+            cv2.circle(mask, center, int(radius), value, -1)
+            if previous is not None:
+                cv2.line(mask, previous, center, value, int(radius)*2)
+            previous = center
+        if not mask.any():
+            raise AnnotationError('The stroke removes the entire mask. Use Delete to remove the object.')
+        return {'segmentation': mask_to_rle(mask), 'bbox': list(cv2.boundingRect(mask))}
+
+    @router.post('/images/{image_id}/geometry')
+    @_guard
+    def geometry(image_id: str, body: dict):
+        from src.annotation.editing import geometry_proposal
+        return geometry_proposal(workspace(), image_id, body)
+
+    @router.post('/images/{image_id}/regenerate')
+    @_guard
+    def regenerate(image_id: str, body: dict):
+        try:
+            return workspace().regenerate(image_id, body.get('expected_revision'), annotation_engine())
+        except (RuntimeError, ImportError) as error:
+            raise HTTPException(503, f"Annotation models are unavailable: {error}") from error
+
     @router.get("/datasets")
     @_guard
     def datasets():
@@ -110,7 +225,7 @@ def create_annotation_router(store: AnnotationStore | None = None, automation=No
     @_guard
     def auto(image_id: str, body: dict):
         try:
-            return workspace().auto(image_id, body.get("expected_revision"), automation or _automation)
+            return workspace().auto(image_id, body.get("expected_revision"), annotation_engine())
         except (RuntimeError, ImportError) as error:
             raise HTTPException(503, f"Local automation is unavailable: {error}") from error
 
@@ -139,6 +254,14 @@ def create_annotation_router(store: AnnotationStore | None = None, automation=No
     def export(body: dict):
         path = workspace().export(body.get("format", "coco"), body.get("image_ids"), body.get("split", False))
         return FileResponse(path, media_type="application/zip", filename=path.name)
+
+    @router.post("/verified/export")
+    @_guard
+    def export_verified(body: dict | None = None):
+        package = (body or {}).get("package", False)
+        path = workspace().export("coco", verified_only=True, package=package)
+        return FileResponse(path, media_type="application/zip" if package else "application/json",
+                            filename=path.name, headers={"Cache-Control": "no-store"})
 
     return router
 

@@ -94,7 +94,12 @@
     }
     return data;
   }
-  if (typeof module !== "undefined" && module.exports) module.exports = {polygons, polygonBox, decodeRLE, maskContains, fishAssociation, drawingTarget, validateExport, escapeHTML, classColor};
+  function anatomicalLabel(category, region, grade, definitions) {
+    const anatomy = region || category?.region || category?.name?.split("_").at(-1)?.toLowerCase();
+    const quality = grade || category?.quality_grade || "Grade_A";
+    return definitions.find(c => c.active !== false && c.kind === "anatomy" && c.region === anatomy && c.quality_grade === quality);
+  }
+  if (typeof module !== "undefined" && module.exports) module.exports = {polygons, polygonBox, decodeRLE, maskContains, fishAssociation, drawingTarget, validateExport, escapeHTML, classColor, anatomicalLabel};
   if (typeof document === "undefined") return;
 
   const $ = id => document.getElementById(id), API = "/api/annotation-library", NS = "http://www.w3.org/2000/svg";
@@ -130,7 +135,8 @@
     try { data = await getJSON("/datasets"); }
     catch (error) { if (error.status !== 404) throw error; data = {datasets: [], primary_dataset_id: null}; }
     state.datasets = data.datasets || [];
-    if (!preserve || state.datasetId && !state.datasets.some(item => String(item.id || item.dataset_id) === state.datasetId)) state.datasetId = data.primary_dataset_id || "";
+    const requestedDataset = window.location?.href ? new URL(window.location.href).searchParams.get("dataset") : null;
+    if (!preserve || state.datasetId && !state.datasets.some(item => String(item.id || item.dataset_id) === state.datasetId)) state.datasetId = state.datasets.some(item => item.id === requestedDataset) ? requestedDataset : state.datasets.find(d => d.name?.replace(/\s+/g, " ").trim().toUpperCase() === "NEW DATASET")?.id || data.primary_dataset_id || "";
     if (!$("dataset-select")) return;
     $("dataset-select").innerHTML = '<option value="">All saved datasets</option>' + state.datasets.map(item => `<option value="${escapeHTML(item.id || item.dataset_id)}">${escapeHTML(item.name || item.id || item.dataset_id)}${item.primary || String(item.id || item.dataset_id) === String(data.primary_dataset_id) ? " (Primary)" : ""}</option>`).join("");
     $("dataset-select").value = state.datasetId;
@@ -188,7 +194,9 @@
   }
   async function refresh() { try { await Promise.all([summary(), loadGallery()]); } catch (error) { notice(errorText(error), true); $("library-state").textContent = "Connection unavailable"; } }
   async function navigate(view) {
+    if (state.reviewAction || state.navigationBusy || state.toolBusy || state.busy) return;
     if (!await leaveImage()) return;
+    state.reviewQueue = null;
     state.view = view; state.page = 1; state.rows = [];
     document.querySelectorAll("[data-view]").forEach(button => { const active = button.dataset.view === view; button.classList.toggle("active", active); if (active) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
     $("page-title").textContent = VIEW[view][0]; $("page-description").textContent = VIEW[view][1];
@@ -212,8 +220,9 @@
     $("retry-save").classList.toggle("hidden", state.conflict);
     updateEditControls();
   }
+  const reviewTransition = () => Boolean(state.reviewAction || state.navigationBusy || state.loadingImage);
   function updateEditControls() {
-    const locked = !state.image || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || Boolean(state.drawing) || state.drag?.kind === "vertex";
+    const locked = !state.image || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || reviewTransition() || Boolean(state.drawing) || state.drag?.kind === "vertex";
     if ($("undo-edit")) $("undo-edit").disabled = locked || !state.undoStack.length;
     if ($("redo-edit")) $("redo-edit").disabled = locked || !state.redoStack.length;
   }
@@ -236,13 +245,13 @@
     clearTimeout(state.saveTimer);
     if (!state.conflict && !state.saveError) state.saveTimer = setTimeout(() => void save(), 600);
   }
-  function editAnnotation(ann, patch) {
-    if (!ann || state.readOnly || state.historyLoading || state.objectReviewBusy) return;
+  function editAnnotation(ann, patch, fromTool = false) {
+    if (!ann || state.readOnly || state.historyLoading || state.objectReviewBusy && !fromTool || reviewTransition()) return;
     Object.assign(ann, patch, {updated_at: new Date().toISOString(), status: "edited", review_status: "needs_review", source: ann.source === "manual" ? "manual" : "human_corrected"});
     changed(); renderAnnotations(); renderViewer();
   }
   function restoreEdit(direction) {
-    if (!state.image || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || state.drawing || state.drag?.kind === "vertex") return;
+    if (!state.image || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || reviewTransition() || state.drawing || state.drag?.kind === "vertex") return;
     const from = direction === "undo" ? state.undoStack : state.redoStack, to = direction === "undo" ? state.redoStack : state.undoStack;
     if (!from.length) return;
     const target = from.pop(), current = state.image.annotations, byId = new Map(current.map(ann => [ann.annotation_id, ann])), timestamp = new Date().toISOString();
@@ -287,12 +296,13 @@
     })();
     try { return await state.savePromise; } finally { state.savePromise = null; saveIndicator(state.saveError ? "failed" : state.dirty ? "unsaved" : state.readOnly ? "history" : "saved"); }
   }
-  async function leaveImage() {
+  async function leaveImage(clear = true) {
     if (state.objectReviewBusy) { notice("Wait for the object review to finish saving."); return false; }
     if (state.drawing) { notice("Finish or cancel the polygon before leaving the image.", true); return false; }
     if (state.drag?.kind === "vertex") { notice("Finish the vertex edit before leaving the image.", true); return false; }
     if (state.dirty && !await save()) { notice("Save the current image, or download its recovery draft and reload the saved version, before leaving.", true); return false; }
     if (state.savePromise && !await state.savePromise) return false;
+    if (!clear) return true;
     state.historyRequest++; state.historyLoading = false; state.image = null; state.liveImage = null; state.selectedAnnotation = null; state.readOnly = false; state.masks.clear(); resetEditHistory();
     $("workspace").classList.add("hidden"); $("library-section").classList.remove("hidden"); return true;
   }
@@ -301,31 +311,48 @@
     const image = state.image;
     $("workspace-title").textContent = image.file_name; $("image-details").textContent = `${image.width} × ${image.height} px · Version ${image.version} · Modified ${dateText(image.updated_at || image.modified_at)}`;
     $("image-status").textContent = statusLabel(image); $("image-status").className = `badge ${statusOf(image)}`;
-    const locked = state.readOnly || state.busy || state.historyLoading || state.objectReviewBusy;
+    const locked = state.readOnly || state.busy || state.historyLoading || state.objectReviewBusy || state.reviewAction || state.navigationBusy || state.loadingImage;
     ["review-button", "needs-correction", "reject-image", "run-ai", "add-polygon", "new-class"].forEach(id => { $(id).disabled = locked; });
-    $("approve-button").disabled = locked || !image.annotations.length || image.review_status !== "reviewed";
-    $("approve-button").title = image.review_status === "reviewed" ? "Approve the reviewed annotations" : "Inspect the annotations and mark this image reviewed before approval";
+    const cannotApprove = locked || image.mask_refresh_pending || !image.annotations.some(a => a.status !== "rejected") || state.pixelsReady === false;
+    $("approve-button").disabled = cannotApprove;
+    $("approve-button").textContent = state.reviewAction ? "Saving approval…" : "Approve & Next";
+    $("approve-button").title = "Verify every displayed annotation, save, and open the next image";
+    for (const id of ["fast-approve", "fast-all"]) if ($(id)) $(id).disabled = cannotApprove;
+    for (const id of ["review-prev", "review-next", "regenerate-all", "regenerate-selected"]) if ($(id)) $(id).disabled = locked;
     $("review-button").textContent = image.review_status === "reviewed" ? "✓ Reviewed" : "Mark reviewed";
     $("run-ai").disabled = locked || image.annotations.length > 0;
     $("run-ai").title = image.annotations.length ? "Existing annotations are preserved. AI annotation is available for unannotated images." : "Generate annotations with the existing automation pipeline";
+    for (const id of ["dataset-select", "history-select", "reload-image", "restore-draft", "restore-version"]) if ($(id)) $(id).disabled = reviewTransition() || state.busy || state.objectReviewBusy;
+    if ($("restore-draft")) $("restore-draft").disabled ||= !state.draft || state.draft.image_id !== image.image_id || state.draft.base_version !== image.version;
+    // Include the correction sidebar in the approval/navigation lock.
+    if (currentAnnotation()) renderAnnotations();
     updateEditControls();
   }
   async function openImage(id) {
-    if (state.image && !await leaveImage()) return;
+    if (state.image && !await leaveImage(false)) return false;
     const opening = ++state.opening;
+    state.loadingImage = true; updateWorkspaceHeader();
     notice(""); $("library-state").textContent = "Opening image…";
     try {
-      const image = await getJSON(`/images/${encodeURIComponent(id)}`);
-      if (opening !== state.opening) return;
+      const prefetched = state.prefetched?.get(id);
+      const queuedVersion = state.reviewQueue?.find(r => r.image_id === id)?.version;
+      const image = prefetched && prefetched.version === queuedVersion ? prefetched : await getJSON(`/images/${encodeURIComponent(id)}`);
+      state.prefetched?.delete(id);
+      if (opening !== state.opening) return false;
+      state.historyRequest++; state.pixelsReady = false;
       state.image = copy(image.image || image); state.liveImage = copy(state.image); state.selectedAnnotation = null; state.dirty = false; state.saveError = null; state.conflict = false; state.readOnly = false; state.editRevision = 0; state.zoom = 1; state.centerX = state.image.width / 2; state.centerY = state.image.height / 2; state.masks.clear(); state.maskWarnings.clear(); resetEditHistory();
+      state.reviewStarted = Date.now(); state.multiMasks = new Set(); state.promptPoints = []; state.promptLabels = [];
+      try { localStorage.setItem(`annotation-review-position.${state.datasetId}`, id); } catch (_) {}
       $("library-section").classList.add("hidden"); $("summary-section").classList.add("hidden"); $("dataset-section").classList.add("hidden"); $("export-section").classList.add("hidden"); $("workspace").classList.remove("hidden");
       $("original-link").href = mediaURL(id); $("history-note").textContent = ""; $("restore-version").classList.add("hidden");
       state.draft = readDraft(String(id)); $("draft-recovery").classList.toggle("hidden", !state.draft);
       if (state.draft) { const matching = state.draft.base_version === state.image.version; $("draft-message").textContent = matching ? `Unsaved work from ${dateText(state.draft.saved_at)} can be restored and saved as a new version.` : `This draft was based on version ${state.draft.base_version}; the server has version ${state.image.version}. Download it to recover your work without overwriting newer annotations.`; $("restore-draft").disabled = !matching; }
       populateCategories(); updateWorkspaceHeader(); renderAnnotations(); renderViewer(true); saveIndicator("saved"); await loadHistory();
       $("workspace-title").scrollIntoView({block: "start"});
-    } catch (error) { notice(`Could not open this image: ${errorText(error)}`, true); }
-    finally { $("library-state").textContent = "Library connected"; }
+      $("annotation-svg").focus({preventScroll: true});
+      renderUpcoming(); if (state.preparationActive) void prepareUpcoming(); return true;
+    } catch (error) { notice(`Could not open this image: ${errorText(error)}. The previous saved image is retained; use Next / Skip to retry.`, true); return false; }
+    finally { if (opening === state.opening) { state.loadingImage = false; updateWorkspaceHeader(); } $("library-state").textContent = "Library connected"; }
   }
   function categories() {
     const result = new Map((state.image?.categories || []).map(c => [Number(c.id ?? c.class_id), {...c, id: Number(c.id ?? c.class_id), name: c.name || c.class_name}]));
@@ -338,10 +365,20 @@
     $("add-polygon").disabled = state.readOnly || state.historyLoading || !markup;
   }
   const currentAnnotation = () => state.image?.annotations.find(ann => String(ann.annotation_id) === state.selectedAnnotation);
-  function selectAnnotation(id) { state.selectedAnnotation = id == null ? null : String(id); renderAnnotations(); renderViewer(); }
+  function selectAnnotation(id, additive = false) {
+    state.multiMasks ||= new Set();
+    if (!additive) state.multiMasks.clear();
+    if (additive && state.selectedAnnotation) state.multiMasks.add(state.selectedAnnotation);
+    state.selectedAnnotation = id == null ? null : String(id);
+    if (id != null) state.multiMasks.add(String(id));
+    state.promptPoints=[]; state.promptLabels=[];
+    renderAnnotations(); renderViewer();
+    if (additive) notice(`${state.multiMasks.size} masks selected. Use Merge or assign a shared grade.`);
+  }
   function renderAnnotations() {
     const image = state.image; if (!image) return;
     const selected = currentAnnotation(), groups = new Map();
+    const locked = state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || reviewTransition();
     const definitions = categories(), wholeFish = image.annotations.filter(ann => definitions.some(category => category.id === ann.class_id && category.kind === "whole_fish") && ann.status !== "rejected");
     if ($("fish-options")) $("fish-options").innerHTML = wholeFish.map(ann => `<option value="${escapeHTML(ann.annotation_id)}">${escapeHTML(ann.class_name)}</option>`).join("");
     image.annotations.forEach(ann => { const key = ann.fish_id == null || ann.fish_id === "" ? "" : String(ann.fish_id); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(ann); });
@@ -352,13 +389,15 @@
     $("annotation-editor").classList.toggle("hidden", !selected);
     if (selected) {
       $("selected-id").textContent = `ID ${selected.annotation_id}`; $("selected-source").textContent = `${String(selected.source || "unknown").replaceAll("_", " ")} · ${selected.status === "approved" ? "Approved" : selected.status === "rejected" ? "Rejected" : "Needs review"}`;
+      const alternatives = selected.metadata?.alternative_classes || [];
+      if (alternatives.length) $("selected-source").textContent += " · Other predicted classes: " + alternatives.map(a => categories().find(c => c.id === a.class_id)?.name || a.class_id).join(", ");
       $("class-editor").value = String(selected.class_id); $("fish-editor").value = selected.fish_id ?? ""; $("bbox-editor").value = selected.bbox ? selected.bbox.join(", ") : "";
       const rle = selected.segmentation && !Array.isArray(selected.segmentation);
-      $("polygon-editor").value = JSON.stringify(selected.segmentation || []); $("polygon-editor").readOnly = Boolean(rle) || state.readOnly || state.historyLoading || state.objectReviewBusy; $("apply-polygon").disabled = Boolean(rle) || state.readOnly || state.historyLoading || state.objectReviewBusy;
+      $("polygon-editor").value = JSON.stringify(selected.segmentation || []); $("polygon-editor").readOnly = Boolean(rle) || locked; $("apply-polygon").disabled = Boolean(rle) || locked;
       $("editor-feedback").textContent = rle ? "RLE mask preserved, including holes and disconnected regions. Redraw explicitly to replace it with a polygon." : "Drag a visible vertex to correct a polygon, or edit its coordinates.";
-      ["class-editor", "fish-editor", "bbox-editor", "replace-polygon", "delete-annotation"].forEach(id => { $(id).disabled = state.readOnly || state.historyLoading || state.objectReviewBusy; });
-      if ($("approve-object")) $("approve-object").disabled = state.readOnly || state.historyLoading || state.objectReviewBusy || selected.status === "approved" || !selected.segmentation || Array.isArray(selected.segmentation) && !selected.segmentation.length;
-      if ($("reject-object")) $("reject-object").disabled = state.readOnly || state.historyLoading || state.objectReviewBusy || selected.status === "rejected";
+      ["class-editor", "fish-editor", "bbox-editor", "replace-polygon", "delete-annotation"].forEach(id => { $(id).disabled = locked; });
+      if ($("approve-object")) $("approve-object").disabled = locked || selected.status === "approved" || !selected.segmentation || Array.isArray(selected.segmentation) && !selected.segmentation.length;
+      if ($("reject-object")) $("reject-object").disabled = locked || selected.status === "rejected";
       if (definitions.some(category => category.id === selected.class_id && category.kind === "whole_fish")) { $("fish-editor").disabled = true; $("fish-editor").title = "This whole-fish annotation's ID is the association ID for its anatomical parts."; }
       else $("fish-editor").title = "Choose an existing whole-fish annotation ID, or leave this field empty.";
     }
@@ -383,19 +422,21 @@
     const svg = $("annotation-svg"), selected = currentAnnotation(), selectedFish = selected?.fish_id;
     svg.replaceChildren(svgNode("title", {}, `${image.file_name}: ${image.annotations.length} annotations`));
     const original = svgNode("image", {href: mediaURL(image.image_id), x: 0, y: 0, width: image.width, height: image.height, "data-original": "true"});
-    if (newImage) { $("viewer-loading").textContent = "Loading original image…"; $("viewer-loading").classList.remove("hidden"); original.addEventListener("load", () => $("viewer-loading").classList.add("hidden"), {once: true}); original.addEventListener("error", () => { $("viewer-loading").textContent = "Original image unavailable. Saved annotations remain accessible."; }, {once: true}); }
+    if (newImage) { $("viewer-loading").textContent = "Loading original image…"; $("viewer-loading").classList.remove("hidden"); }
+    original.addEventListener("load", () => { if (state.image?.image_id === image.image_id) { state.pixelsReady = true; $("viewer-loading").classList.add("hidden"); updateWorkspaceHeader(); } }, {once: true});
+    original.addEventListener("error", () => { if (state.image?.image_id === image.image_id) { state.pixelsReady = false; $("viewer-loading").textContent = "Original image unavailable. Retry Next / Skip or reload this image before approving."; $("viewer-loading").classList.remove("hidden"); updateWorkspaceHeader(); } }, {once: true});
     svg.append(original);
     const stroke = Math.max(image.width, image.height) / 550 / state.zoom;
     const labels = svgNode("g", {"pointer-events": "none"}), labelBoxes = [];
     image.annotations.forEach(ann => {
       const active = String(ann.annotation_id) === state.selectedAnnotation, related = selectedFish != null && ann.fish_id != null && String(ann.fish_id) === String(selectedFish), dim = selected && !active && !related;
       const group = svgNode("g", {"data-ann": ann.annotation_id, opacity: dim ? 0.3 : 1}), color = classColor(ann.class_id, state.image?.categories);
-      if ($("show-masks").checked && Array.isArray(ann.segmentation)) ann.segmentation.forEach(ring => { if (Array.isArray(ring) && ring.length >= 6) group.append(svgNode("polygon", {points: ring.reduce((s, v, i) => s + (i % 2 ? `${v} ` : `${v},`), ""), fill: color, "fill-opacity": active ? .47 : .25, stroke: active ? "#ffffff" : color, "stroke-width": stroke * (active ? 1.8 : .8), class: "mask-shape"})); });
+      if ($("show-masks").checked && Array.isArray(ann.segmentation)) ann.segmentation.forEach(ring => { if (Array.isArray(ring) && ring.length >= 6) group.append(svgNode("polygon", {points: ring.reduce((s, v, i) => s + (i % 2 ? `${v} ` : `${v},`), ""), fill: color, "fill-opacity": Number($("mask-opacity")?.value || .35), stroke: active ? "#ffffff" : color, "stroke-width": stroke * (active ? 1.8 : .8), class: "mask-shape"})); });
       else if ($("show-masks").checked && ann.segmentation) {
-        try { const mask = rleImage(ann); group.append(svgNode("image", {href: mask.url, x: 0, y: 0, width: image.width, height: image.height, opacity: active ? .65 : .35, "pointer-events": "none", "image-rendering": "pixelated"})); }
+        try { const mask = rleImage(ann); group.append(svgNode("image", {href: mask.url, x: 0, y: 0, width: image.width, height: image.height, opacity: Number($("mask-opacity")?.value || .35), "pointer-events": "none", "image-rendering": "pixelated"})); }
         catch (error) { if (!state.maskWarnings.has(String(ann.annotation_id))) { state.maskWarnings.add(String(ann.annotation_id)); notice(`Mask preview unavailable for ${ann.class_name}: ${errorText(error)} The saved segmentation is preserved.`, true); } }
       }
-      if (ann.bbox && ($("show-boxes").checked || active)) { const [x, y, width, height] = ann.bbox; group.append(svgNode("rect", {x, y, width, height, fill: "none", stroke: active ? "#fff" : color, "stroke-width": stroke * (active ? 1.8 : 1), "stroke-dasharray": active ? "" : `${stroke * 4} ${stroke * 2}`, "pointer-events": $("show-boxes").checked ? "stroke" : "none", class: "annotation-box"})); }
+      if (ann.bbox && $("show-boxes").checked) { const [x, y, width, height] = ann.bbox; group.append(svgNode("rect", {x, y, width, height, fill: "none", stroke: active ? "#fff" : color, "stroke-width": stroke * (active ? 1.8 : 1), "stroke-dasharray": active ? "" : `${stroke * 4} ${stroke * 2}`, "pointer-events": $("show-boxes").checked ? "stroke" : "none", class: "annotation-box"})); }
       if ($("show-labels").checked) {
         const box = ann.bbox || (Array.isArray(ann.segmentation) && ann.segmentation.length ? polygonBox(ann.segmentation) : null);
         if (box) {
@@ -425,7 +466,7 @@
   function imagePoint(event) { const matrix = $("annotation-svg").getScreenCTM(); if (!matrix) return {x: 0, y: 0}; const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()); return {x: Math.max(0, Math.min(state.image.width, point.x)), y: Math.max(0, Math.min(state.image.height, point.y))}; }
   function zoom(factor) { if (!state.image) return; state.zoom = Math.max(1, Math.min(16, state.zoom * factor)); if (state.zoom === 1) { state.centerX = state.image.width / 2; state.centerY = state.image.height / 2; } renderViewer(); }
   function startDrawing(replace) {
-    if (state.readOnly || state.historyLoading || state.objectReviewBusy || !state.image) return;
+    if (state.readOnly || state.historyLoading || state.objectReviewBusy || reviewTransition() || !state.image) return;
     if (!categories().length) { notice("No class definitions are available. Import a dataset with its original categories before drawing.", true); return; }
     if (replace && !currentAnnotation()) return;
     if (replace && !window.confirm("Replace this annotation's complete mask with a newly drawn polygon? Its previous mask remains in saved version history.")) return;
@@ -456,7 +497,7 @@
     } catch (error) { $("history-note").textContent = `Saved history could not be loaded: ${errorText(error)}`; }
   }
   async function showHistory(version) {
-    if (!state.image || state.objectReviewBusy || state.drawing || state.drag?.kind === "vertex") return;
+    if (!state.image || state.objectReviewBusy || reviewTransition() || state.drawing || state.drag?.kind === "vertex") return;
     if (state.dirty && !await save()) return;
     const id = state.image.image_id, requestId = ++state.historyRequest, editRevision = state.editRevision;
     state.historyLoading = true; updateWorkspaceHeader(); renderAnnotations(); saveIndicator(state.readOnly ? "history" : "saved");
@@ -472,22 +513,18 @@
     finally { if (requestId === state.historyRequest) { state.historyLoading = false; updateWorkspaceHeader(); renderAnnotations(); saveIndicator(state.saveError ? "failed" : state.dirty ? "unsaved" : state.readOnly ? "history" : "saved"); $("history-select").value = state.readOnly ? String(state.image.version) : ""; } }
   }
   async function setReview(reviewStatus, status) {
-    if (!state.image || state.readOnly || state.historyLoading) return;
+    if (!state.image || state.readOnly || state.historyLoading || reviewTransition()) return;
     if (state.drawing) { notice("Finish or cancel the polygon before changing review state.", true); return; }
     if (reviewStatus === "reviewed" && !state.image.annotations.length) { notice("Add annotations before marking this image reviewed.", true); return; }
     state.image.review_status = reviewStatus; if (status) state.image.status = status;
     changed({review: false}); updateWorkspaceHeader(); await save();
   }
   async function approveCurrent() {
-    if (!state.image || state.readOnly || state.historyLoading || state.image.review_status !== "reviewed") return;
-    if (!await save()) return;
-    $("approve-button").disabled = true;
-    try { await postJSON("/approve", {images: [{image_id: state.image.image_id, base_version: state.image.version}]}); const id = state.image.image_id; await openImage(id); notice("Annotations approved and saved."); }
-    catch (error) { notice(`Approval failed: ${errorText(error)}`, true); updateWorkspaceHeader(); }
+    return approveAndMove();
   }
   async function reviewObject(action) {
     const selected = currentAnnotation();
-    if (!selected || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy) return false;
+    if (!selected || state.readOnly || state.historyLoading || state.objectReviewBusy || state.busy || reviewTransition()) return false;
     if (state.drawing || state.drag?.kind === "vertex") { notice("Finish the mask edit before reviewing this object.", true); return false; }
     const imageId = state.image.image_id, annotationId = selected.annotation_id;
     try {
@@ -534,6 +571,12 @@
     if (state.readOnly && scope === "current") { notice("Return to the current version or restore this version before exporting. Exports use the latest saved version.", true); return; }
     $("export-feedback").textContent = "Validating saved annotations…"; $("download-export").disabled = true;
     try {
+      if (scope === "verified") {
+        const result = await window.VerifiedAnnotations.download(packageImages, request);
+        $("export-feedback").textContent = packageImages ? "Downloaded all verified annotations as COCO JSON with matching images." : `Downloaded ${result.imageCount} verified images and ${result.annotationCount} annotations as COCO JSON.`;
+        notice("All verified annotations downloaded from saved data.");
+        return;
+      }
       const payload = {scope, image_ids: ids, package: false, ...(state.datasetId ? {dataset_id: state.datasetId} : {})}, jsonResponse = await request("/export", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)}), data = validateExport(await jsonResponse.json());
       if (!data.images.length) throw new Error("No saved annotations match this export scope.");
       let blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}), disposition = jsonResponse.headers.get("content-disposition") || "";
@@ -554,18 +597,282 @@
     $("upload-input").value = ""; setBusy(false); notice(`Added ${count} image(s).${errors.length ? ` ${errors.length} failed: ${errors.join("; ")}` : " Original images are ready to annotate."}`, Boolean(errors.length)); await refresh();
   }
   async function runAI() {
-    if (!state.image || state.image.annotations.length || state.readOnly || state.busy) return;
+    if (!state.image || state.image.annotations.length || state.readOnly || state.busy || state.reviewAction || state.navigationBusy) return;
     if (state.dirty && !await save()) return;
     setBusy(true); updateWorkspaceHeader(); $("run-ai").textContent = "Generating masks…"; notice("Running the existing annotation pipeline. This may take a moment.");
     const id = state.image.image_id;
-    try { await postJSON(`/api/annotations/images/${encodeURIComponent(id)}/auto`, {expected_revision: state.image.version}); await openImage(id); notice("AI annotations saved. Inspect each mask and class before marking this image reviewed."); }
+    try { await postJSON(`/api/annotations/images/${encodeURIComponent(id)}/auto`, {expected_revision: state.image.version}); if (await openImage(id)) notice(state.image.annotations.length ? "Annotations ready. Inspect the image, then press Enter or Approve & Next." : "No usable masks were detected. Use Next / Skip or add the missing regions."); }
     catch (error) { notice(`AI annotation failed: ${errorText(error)} Your saved annotations are preserved.`, true); }
-    finally { setBusy(false); $("run-ai").textContent = "Run AI annotation"; updateWorkspaceHeader(); }
+    finally { setBusy(false); $("run-ai").textContent = "Auto-annotate this image"; updateWorkspaceHeader(); }
+  }
+  async function reviewQueue() {
+    if (!state.reviewQueue) {
+      const query = new URLSearchParams();
+      if (state.datasetId) query.set("dataset_id", state.datasetId);
+      if (state.reviewMode && state.reviewMode !== "all") query.set("queue", state.reviewMode);
+      const result = await getJSON(`/review-queue${query.size ? "?" + query : ""}`);
+      if (!Array.isArray(result.items)) throw new Error("The review queue could not be loaded. Refresh and retry.");
+      state.reviewQueue = result.items;
+    }
+    return state.reviewQueue;
+  }
+  async function moveImage(direction, internal = false) {
+    if ((!internal && state.reviewAction) || state.navigationBusy || state.loadingImage || state.busy || state.objectReviewBusy || state.toolBusy || state.drawing || state.drag?.kind === "vertex") return false;
+    state.navigationBusy = true; updateWorkspaceHeader();
+    try {
+      if (!await save()) return false;
+      const queue = await reviewQueue(), index = queue.findIndex(row => row.image_id === state.image?.image_id);
+      const candidates = direction > 0 ? queue.slice(index + 1) : queue.slice(0, Math.max(0, index)).reverse();
+      const ready = row => row.review_status !== "approved" && row.annotation_count !== 0 && !row.mask_refresh_pending;
+      let next = candidates.find(row => direction < 0 || ready(row));
+      if (!next && direction > 0) {
+        // Batch inference continues while reviewing: include new ready images
+        // without immediately returning to an image the reviewer skipped.
+        const previous = new Map(queue.map(row => [row.image_id, row]));
+        state.reviewQueue = null;
+        const fresh = await reviewQueue(), position = fresh.findIndex(row => row.image_id === state.image?.image_id);
+        next = fresh.slice(position + 1).find(ready) || fresh.find(row => row.image_id !== state.image?.image_id && ready(row) && (!previous.has(row.image_id) || previous.get(row.image_id).annotation_count === 0 || previous.get(row.image_id).mask_refresh_pending));
+      }
+      if (!next) { state.waitingForReady=Boolean(state.preparationActive); notice("Your annotations are saved. Waiting for the next prepared image; it will open automatically. Difficult images are available in the Difficult queue."); return false; }
+      return await openImage(next.image_id);
+    } catch (error) { notice(`Next image could not load: ${errorText(error)}. Saved approvals are preserved; retry Next / Skip.`, true); return false; }
+    finally { state.navigationBusy = false; updateWorkspaceHeader(); renderUpcoming(); }
+  }
+  async function startReview() {
+    if (state.reviewAction || state.navigationBusy || state.busy || state.loadingImage) return;
+    state.reviewQueue = null;
+    state.navigationBusy = true; updateWorkspaceHeader();
+    try {
+      const queue = await reviewQueue();
+      let resume=null; try {resume=localStorage.getItem(`annotation-review-position.${state.datasetId}`);} catch (_) {}
+      const eligible=row=>row.review_status!=="approved" && row.annotation_count && !row.mask_refresh_pending;
+      const first=queue.find(row=>row.image_id===resume && eligible(row)) || queue.find(eligible);
+      if (first) await openImage(first.image_id);
+      else if (queue.some(row => row.mask_refresh_pending)) notice("Fish masks are being prepared. Wait for the next result, then choose Start / Resume review.");
+      else { state.waitingForReady=Boolean(state.preparationActive); notice("No prepared image in this queue yet. Preparation continues automatically; use the Difficult queue to review flagged cases."); }
+    } catch (error) { notice(`Could not start review: ${errorText(error)}`, true); }
+    finally { state.navigationBusy = false; updateWorkspaceHeader(); }
+  }
+  async function approveAndMove(next = true) {
+    if (!state.image || state.reviewAction || state.navigationBusy || state.loadingImage || state.busy || state.objectReviewBusy || state.historyLoading || state.toolBusy || state.drawing || state.drag?.kind === "vertex" || state.readOnly || state.pixelsReady === false) return false;
+    if (state.image.mask_refresh_pending) { notice("Whole-fish masks are being prepared for this image. Use Start / Resume review to open a ready image."); return false; }
+    if (!state.image.annotations.some(a => a.status !== "rejected")) { notice("This image has no annotations to verify. Choose Auto-annotate this image or Next / Skip.", true); return false; }
+    state.reviewAction = true; updateWorkspaceHeader();
+    let approved = false;
+    try {
+      if (!await save()) return false;
+      const id = state.image.image_id, filename = state.image.file_name, version = state.image.version;
+      let record = state.image;
+      if (record.review_status !== "approved") {
+        record = await postJSON(`/images/${encodeURIComponent(id)}/verify`, {base_version: version, review_time_ms: Math.min(86400000, Math.max(0, Date.now() - (state.reviewStarted || Date.now())))});
+        if (record.saved !== true || record.image_id !== id || record.review_status !== "approved" || !Number.isInteger(record.version) || record.version <= version) throw new Error("The server did not confirm the saved approval. Your current image is retained.");
+      }
+      state.image = copy(record); state.liveImage = copy(record); state.dirty = false; removeDraft(id);
+      for (const queue of [state.rows, state.reviewQueue || []]) { const row = queue.find(row => row.image_id === id); if (row) Object.assign(row, {review_status: "approved", status: "approved", version: record.version}); }
+      approved = true; updateWorkspaceHeader(); renderAnnotations(); saveIndicator("saved");
+      notice(`Approved and saved: ${filename}.`);
+      if (next && await moveImage(1, true)) notice(`Approved and saved: ${filename}. Inspect the next image, then press Enter.`);
+      void summary().catch(() => {});
+      return true;
+    } catch (error) { notice(`${approved ? "Approval saved; next image unavailable" : "Approval could not be confirmed"}: ${errorText(error)}. Your current image is retained.`, true); return false; }
+    finally { state.reviewAction = false; updateWorkspaceHeader(); }
+  }
+  function renderUpcoming() {
+    if (!$("upcoming-queue")) return;
+    const queue = state.reviewQueue || state.rows, index = queue.findIndex(row => row.image_id === state.image?.image_id);
+    $("upcoming-queue").innerHTML = queue.slice(Math.max(0,index), Math.max(0,index)+8).map(row =>
+      `<button type="button" class="button secondary" data-upcoming="${escapeHTML(row.image_id)}"><img width="88" height="56" loading="lazy" src="${mediaURL(row.image_id,true)}" alt="">${escapeHTML(statusLabel(row))}</button>`).join("");
+    const quality = state.image?.review_quality;
+    $("review-confidence").textContent = quality ? `${quality.level.toUpperCase()} review confidence (${quality.score.toFixed(2)}) · ${quality.reasons.join(", ")} · thresholds are not yet calibrated` : "Confidence not assessed";
+    if ($("review-warning")) $("review-warning").textContent = state.image?.mask_refresh_pending ? "Whole-fish masks are being prepared for this image. Start / Resume review opens ready images." : state.image?.whole_fish_masks === 0 ? "No usable whole-fish silhouette was found. Inspect the part masks and correct missing fish boundaries before approval." : state.image?.annotations.some(a => a.metadata?.alternative_classes?.length) ? "Some regions have competing class predictions. Check their class labels before approving." : "";
+  }
+  async function maskProposal(points = [], labels = [], adding = false, box = null) {
+    const selected = currentAnnotation();
+    if (!state.image || state.toolBusy || state.readOnly || (!adding && !selected)) return;
+    if (!await save()) return;
+    const imageId = state.image.image_id, version = state.image.version;
+    state.toolBusy = true; state.objectReviewBusy = true; updateWorkspaceHeader();
+    try {
+      const proposal = await postJSON(`/api/annotations/images/${encodeURIComponent(imageId)}/refine`, {expected_revision: version, annotation_id: adding ? null : selected.annotation_id, points, labels, box});
+      if (state.image?.image_id !== imageId || state.image.version !== version) throw new Error("Image changed while refining; proposal withheld.");
+      if (adding) {
+        const category = categories().find(c => c.id === Number($("new-class").value));
+        if (!category) throw new Error("Choose the region class before adding a mask.");
+        const id = crypto.randomUUID();
+        state.image.annotations.push({annotation_id:id, object_id:id, fish_id:null, class_id:category.id, class_name:category.name,
+          segmentation:proposal.segmentation, bbox:proposal.bbox, confidence:null, status:"edited", review_status:"needs_review", source:"manual", metadata:{prompt_provenance:proposal.provenance}});
+        state.selectedAnnotation=id; changed();
+      } else editAnnotation(currentAnnotation(), {segmentation:proposal.segmentation,bbox:proposal.bbox}, true);
+      state.promptPoints=[]; state.promptLabels=[]; state.maskTool="select"; $("mask-tool").value="select";
+      renderAnnotations(); renderViewer();
+    } catch(error) { notice(errorText(error),true); }
+    finally { state.toolBusy=false; state.objectReviewBusy=false; updateWorkspaceHeader(); if (state.dirty) await save(); }
+  }
+  function handleToolDown(event) {
+    const tool=state.maskTool || "select";
+    if (tool === "select") return false;
+    if (state.readOnly || state.toolBusy || state.objectReviewBusy || state.savePromise) return true;
+    const p=imagePoint(event), point=[Math.min(state.image.width-1,p.x),Math.min(state.image.height-1,p.y)];
+    if (tool === "add") { void maskProposal([point],[1],true); return true; }
+    if (tool === "box") { state.boxStart = point; $("annotation-svg").setPointerCapture(event.pointerId); return true; }
+    if (tool === "positive" || tool === "negative") {
+      state.promptPoints ||= []; state.promptLabels ||= [];
+      state.promptPoints.push(point); state.promptLabels.push(tool === "positive" ? 1 : 0);
+      $("annotation-svg").append(svgNode("circle",{cx:point[0],cy:point[1],r:5/state.zoom,fill:tool === "positive" ? "#39ff88" : "#ff4455",stroke:"white"}));
+      notice(`${state.promptPoints.length} points selected. Apply points to refine the selected region.`); return true;
+    }
+    if (!currentAnnotation()) { notice("Select a mask before brushing."); return true; }
+    clearTimeout(state.saveTimer); state.brushStroke=[point]; $("annotation-svg").setPointerCapture(event.pointerId); return true;
+  }
+  async function applyBrush(points) {
+    const ann=currentAnnotation(); if (!ann || state.toolBusy) return;
+    state.toolBusy=true; state.objectReviewBusy=true;
+    try {
+      const proposal=await postJSON(`/api/annotations/images/${encodeURIComponent(state.image.image_id)}/brush`,{
+        expected_revision:state.image.version,segmentation:ann.segmentation,points,radius:Number($("brush-radius").value),erase:state.maskTool === "erase"});
+      editAnnotation(ann,{segmentation:proposal.segmentation,bbox:proposal.bbox},true); renderAnnotations(); renderViewer();
+    } catch(error) { notice(errorText(error),true); }
+    finally { state.toolBusy=false; state.objectReviewBusy=false; if(state.dirty) await save(); }
+  }
+  async function regenerateAll() {
+    if (!state.image || state.toolBusy || state.readOnly || !await save()) return;
+    const id=state.image.image_id; state.toolBusy=true; state.objectReviewBusy=true;
+    try { await postJSON(`/api/annotations/images/${encodeURIComponent(id)}/regenerate`,{expected_revision:state.image.version}); state.objectReviewBusy=false; await openImage(id); }
+    catch(error) { notice(errorText(error),true); }
+    finally { state.toolBusy=false; state.objectReviewBusy=false; updateWorkspaceHeader(); }
+  }
+  async function pollBatch() {
+    try {
+      const status=await getJSON("/api/annotations/batch"), c=status.counts;
+      $("batch-status").textContent=`${status.state} · ${status.total} total · ${c.completed||0} generated · ${c.cached||0} preserved · ${c.pending||0} pending · ${c.failed||0} failed · ${status.images_per_minute?.toFixed(1)||"—"} images/min · ETA ${status.eta_seconds ? Math.ceil(status.eta_seconds/60)+" min" : "—"}${status.failures.length ? " · "+status.failures[0].error : ""}`;
+      $("batch-status").textContent = `${status.state} · ${status.total} total · ${(c.completed||0)+(c.difficult||0)} pre-annotated · ${status.approved||0} approved · ${status.pending_review||0} pending review · ${status.difficult||0} difficult · ${c.failed||0} failed · buffer ${status.buffer_ready||0}/${status.buffer_size||30} · average review ${status.average_review_seconds ? status.average_review_seconds.toFixed(1)+" s" : "not measured"} · review ETA ${status.review_eta_seconds ? Math.ceil(status.review_eta_seconds/60)+" min" : "not measured"}${status.failures.length ? " · "+status.failures[0].error : ""}`;
+      if (state.image && !state.dirty && !state.savePromise && !state.toolBusy && !state.reviewAction && (state.image.mask_refresh_pending || !state.image.annotations.length)) {
+        const latest = await getJSON(`/images/${encodeURIComponent(state.image.image_id)}`);
+        if (latest.version > state.image.version && !latest.mask_refresh_pending && !state.dirty) await openImage(latest.image_id);
+      }
+      if (state.waitingForReady && !state.navigationBusy && !state.reviewAction) { state.reviewQueue = null; if (await moveImage(1)) state.waitingForReady = false; }
+      if (status.state === "running" && $("workspace").classList.contains("hidden")) await refresh();
+    } catch(error) { $("batch-status").textContent=errorText(error); }
+  }
+  function assignLabel(region = null, grade = null) {
+    const selected = currentAnnotation();
+    if (!selected || state.readOnly || state.objectReviewBusy || state.toolBusy || reviewTransition()) return;
+    const definitions = categories(), current = definitions.find(c => c.id === selected.class_id);
+    const group = selected.metadata?.fish_instance_id || selected.fish_id;
+    const targets = grade && $("grade-fish")?.checked && group ? state.image.annotations.filter(a => (a.metadata?.fish_instance_id || a.fish_id) === group) : state.multiMasks?.size > 1 && grade ? state.image.annotations.filter(a => state.multiMasks.has(a.annotation_id)) : [selected];
+    let changedCount = 0;
+    for (const ann of targets) {
+      const definition = definitions.find(c => c.id === ann.class_id);
+      const label = anatomicalLabel(definition, region, grade || state.pendingGrade, definitions);
+      if (!label) continue;
+      Object.assign(ann, {class_id:label.id, class_name:label.name, fish_id:definition?.kind === "whole_fish" ? null : ann.fish_id,
+        status:"edited", review_status:"needs_review", source:"human_corrected"});
+      changedCount++;
+    }
+    if (!changedCount) { if (grade) state.pendingGrade=grade; notice("Choose Head (1), Body (2), or Tail (3) for this recovered region; its existing pixels will be preserved."); return; }
+    state.pendingGrade = null; changed(); renderAnnotations(); renderViewer();
+    notice(`${changedCount} mask label${changedCount === 1 ? "" : "s"} changed. Mask geometry preserved.`);
+  }
+  async function skipDifficult() {
+    if (!state.image || state.toolBusy || state.objectReviewBusy || reviewTransition()) return;
+    const id=state.image.image_id;
+    await setReview("needs_correction", "needs_correction");
+    if (state.dirty || state.saveError) return;
+    const row=state.reviewQueue?.find(r=>r.image_id===id); if(row)row.difficult=true;
+    await moveImage(1);
+  }
+  async function geometryProposal(operation, points = []) {
+    if (!state.image || state.toolBusy || state.objectReviewBusy || state.readOnly || !currentAnnotation() || !await save()) return;
+    const selected = currentAnnotation(), ids=operation === "merge" ? [...(state.multiMasks || new Set([selected.annotation_id]))] : [selected.annotation_id];
+    if (operation === "merge" && ids.length < 2) { notice("Shift-click two or more masks to merge."); return; }
+    const id=state.image.image_id, version=state.image.version;
+    state.toolBusy=true; state.objectReviewBusy=true; updateWorkspaceHeader();
+    try {
+      const result=await postJSON(`/api/annotations/images/${encodeURIComponent(id)}/geometry`,{expected_revision:version,operation,annotation_ids:ids,points});
+      if (state.image.image_id!==id || state.image.version!==version) throw Error("Image changed during mask operation.");
+      const replacements=result.proposals.map((proposal,index)=>({...copy(selected),...proposal,
+        annotation_id:index ? crypto.randomUUID() : selected.annotation_id, fish_id:selected.fish_id===selected.annotation_id ? null : selected.fish_id,
+        status:"edited", review_status:"needs_review", source:"human_corrected"}));
+      state.image.annotations=state.image.annotations.filter(a=>!ids.includes(a.annotation_id));
+      state.image.annotations.push(...replacements); state.multiMasks=new Set([replacements[0].annotation_id]);
+      state.selectedAnnotation=replacements[0].annotation_id;
+      // Removing a parent must not strand any remaining child association.
+      state.image.annotations.forEach(a=>{if(ids.includes(a.fish_id) && !state.image.annotations.some(p=>p.annotation_id===a.fish_id && categories().find(c=>c.id===p.class_id)?.kind==="whole_fish")) a.fish_id=null;});
+      changed(); renderAnnotations(); renderViewer();
+    } catch(error) { notice(errorText(error),true); }
+    finally { state.toolBusy=false; state.objectReviewBusy=false; updateWorkspaceHeader(); if(state.dirty) await save(); }
+  }
+  async function prepareUpcoming() {
+    if (!state.preparationActive || state.preparing) return;
+    state.preparing=true;
+    try {
+      const queue=await reviewQueue(), index=queue.findIndex(r=>r.image_id===state.image?.image_id);
+      const upcoming=queue.slice(Math.max(0,index+1),Math.max(0,index+1)+(state.bufferSize||30));
+      await postJSON('/api/annotations/prepare',{...(state.datasetId ? {dataset_id:state.datasetId}:{}), image_id:state.image?.image_id, upcoming:upcoming.map(r=>r.image_id), buffer_size:state.bufferSize||30});
+      state.prefetched ||= new Map();
+      const ready=upcoming.filter(r=>r.annotation_count && !r.mask_refresh_pending).slice(0,3);
+      for(const id of state.prefetched.keys())if(!ready.some(r=>r.image_id===id))state.prefetched.delete(id);
+      await Promise.all(ready.map(async row=>{
+        if(state.prefetched.get(row.image_id)?.version===row.version)return;
+        const record=await getJSON(`/images/${encodeURIComponent(row.image_id)}`);
+        state.prefetched.set(row.image_id,record);
+        if(typeof Image!=="undefined"){const image=new Image();image.src=mediaURL(row.image_id);}
+      }));
+    } catch(error) { notice(`Background preparation: ${errorText(error)}`,true); }
+    finally { state.preparing=false; }
+  }
+  function reviewKey(event) {
+    if(!state.image||state.drawing||state.readOnly||state.toolBusy||state.objectReviewBusy||state.reviewAction||state.navigationBusy||state.loadingImage||state.busy||event.repeat||event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    const key=event.key.toLowerCase();
+    if((event.ctrlKey||event.metaKey)&&key==='y'){event.preventDefault();restoreEdit('redo');return;}
+    if(event.ctrlKey||event.metaKey||event.altKey)return;
+    const actions={enter:()=>approveAndMove(),a:()=>assignLabel(null,'Grade_A'),b:()=>assignLabel(null,'Grade_B'),c:()=>assignLabel(null,'Grade_C'),d:()=>assignLabel(null,'Rejected'),
+      '1':()=>assignLabel('head'),'2':()=>assignLabel('body'),'3':()=>assignLabel('tail'),r:()=>maskProposal(),n:()=>moveImage(1),p:()=>moveImage(-1),s:()=>skipDifficult(),f:()=>setReview('needs_correction'),delete:()=>$("delete-annotation").click()};
+    if(actions[key]){event.preventDefault();void actions[key]();}
+  }
+  function installReviewTools() {
+    const batch=document.createElement("section"); batch.className="panel"; batch.style.padding="16px";
+    batch.innerHTML='<h2>Annotate, then approve</h2><p>Start auto-annotation once. Open review and press Enter for each image that looks correct.</p><button id="batch-start" class="button primary">Auto-annotate remaining images</button> <button id="start-review" class="button primary">Start / Resume review</button> <button data-batch="pause" class="button secondary">Pause annotation</button> <button data-batch="retry" class="button secondary">Retry failed</button><details><summary>Add an image folder or manage the job</summary><label>Source folder (optional) <input id="batch-directory" style="width:70%" placeholder="Leave blank to use uploaded images in the selected dataset"></label> <button data-batch="cancel" class="button secondary">Cancel annotation</button></details><p id="batch-status" role="status">Loading job status…</p><p class="small muted">Approvals are saved before moving to the next image. Skip images that need correction.</p>';
+    $("summary-section").before(batch);
+    batch.querySelector('p').textContent='Images are prepared automatically. Review the saved masks, make corrections, then press Enter.';
+    $("batch-start").textContent='Resume preparation';
+    batch.insertAdjacentHTML('beforeend','<label>Prepared-image buffer <input id="prepare-buffer" type="number" min="20" max="200" value="30" style="width:75px"></label> <label>Review queue <select id="review-queue-mode"><option value="ready">Ready for review</option><option value="difficult">Difficult / skipped</option><option value="all">All images</option></select></label>');
+    state.reviewMode='ready'; state.bufferSize=30;
+    $("prepare-buffer").onchange=async()=>{state.bufferSize=Number($("prepare-buffer").value);await prepareUpcoming();};
+    $("review-queue-mode").onchange=()=>{state.reviewMode=$("review-queue-mode").value; state.reviewQueue=null; state.waitingForReady=false; void startReview();};
+    try { $("batch-directory").value=localStorage.getItem("annotation-source-folder")||""; } catch (_) { /* Server persistence remains available without browser storage. */ }
+    $("start-review").onclick=()=>void startReview();
+    $("batch-start").onclick=async()=>{ $("batch-start").disabled=true; try {const directory=$("batch-directory").value.trim(); try { localStorage.setItem("annotation-source-folder",directory); } catch (_) {} const result=await postJSON("/api/annotations/batch",{directory,refresh_fish_masks:true,...(state.datasetId ? {dataset_id:state.datasetId} : {})}); notice(result.message || "Auto-annotation started. You can review saved results while the remaining images are prepared."); await loadDatasets(true); await pollBatch();} catch(e){notice(errorText(e),true);} finally {$("batch-start").disabled=false;} };
+    batch.querySelectorAll("[data-batch]").forEach(button=>button.onclick=async()=>{try {await postJSON("/api/annotations/batch/control",{action:button.dataset.batch});await pollBatch();}catch(e){notice(errorText(e),true);}});
+    const bar=document.createElement("div"); bar.className="panel quick-review-controls";bar.style.padding="12px";
+    bar.innerHTML=`<div class="review-actions"><button id="fast-approve" class="button primary">Approve & Next · Enter</button><button id="review-next" class="button secondary">Next / Skip</button><button id="review-prev" class="button secondary">Previous</button></div>
+      <p class="small">Inspect the masks and classes, then press Enter. Each approval is saved automatically. S skips an image.</p><p id="review-warning" class="small" role="status"></p>
+      <details><summary>Correct this image</summary><div class="review-actions"><button id="fast-all" class="button secondary">Approve without moving</button><button id="regenerate-selected" class="button secondary">Regenerate selected mask</button><button id="regenerate-all" class="button secondary">Regenerate unreviewed masks</button></div>
+      <label>Mask tool <select id="mask-tool"><option value="select">Select / drag vertices</option><option value="add">Click to add missing region</option><option value="positive">Positive points</option><option value="negative">Negative points</option><option value="brush">Brush add area</option><option value="erase">Eraser remove area</option></select></label> <button id="apply-points" class="button secondary">Apply points</button>
+      <label>Brush radius <input id="brush-radius" type="number" min="1" max="200" value="8" style="width:65px"></label> <label>Mask opacity <input id="mask-opacity" type="range" min=".05" max=".9" step=".05" value=".35"></label><p id="review-confidence" class="small"></p></details>
+      <div id="upcoming-queue" style="display:flex;gap:8px;overflow:auto"></div>`;
+    $("workspace-title").closest(".workspace-heading").after(bar);
+    bar.querySelector('p').textContent='Enter approves and advances · A/B/C/D grades (D = Rejected) · 1/2/3 Head/Body/Tail · R refines · S flags and skips · Delete removes · Ctrl+Z undoes';
+    bar.insertAdjacentHTML('afterbegin','<div class="review-actions"><span>Grade</span> <button data-grade="Grade_A" class="button secondary">A</button><button data-grade="Grade_B" class="button secondary">B</button><button data-grade="Grade_C" class="button secondary">C</button><button data-grade="Rejected" class="button secondary">Rejected · D</button> <label><input id="grade-fish" type="checkbox"> Apply to associated parts</label><span>Anatomy</span> <button data-anatomy="head" class="button secondary">Head · 1</button><button data-anatomy="body" class="button secondary">Body · 2</button><button data-anatomy="tail" class="button secondary">Tail · 3</button><button id="merge-masks" class="button secondary">Merge selected masks</button><span class="small">Shift-click to select several masks</span></div>');
+    bar.querySelectorAll('[data-grade]').forEach(button=>button.onclick=()=>assignLabel(null,button.dataset.grade));
+    bar.querySelectorAll('[data-anatomy]').forEach(button=>button.onclick=()=>assignLabel(button.dataset.anatomy));
+    $("merge-masks").onclick=()=>void geometryProposal('merge');
+    $("mask-tool").insertAdjacentHTML('beforeend','<option value="box">Rough box to add region</option><option value="split">Draw line to split mask</option>');
+    $("fast-approve").onclick=()=>void approveAndMove(); $("fast-all").onclick=()=>void approveAndMove(false);
+    $("review-prev").onclick=()=>void moveImage(-1); $("review-next").onclick=()=>void skipDifficult();
+    $("regenerate-selected").onclick=()=>void maskProposal(); $("regenerate-all").onclick=()=>void regenerateAll();
+    $("mask-tool").onchange=()=>{state.maskTool=$("mask-tool").value; state.promptPoints=[];state.promptLabels=[];};
+    $("apply-points").onclick=()=>void maskProposal(state.promptPoints||[],state.promptLabels||[]);
+    $("mask-opacity").oninput=()=>renderViewer();
+    $("upcoming-queue").onclick=event=>{const target=event.target.closest("[data-upcoming]"); if(target&&!state.toolBusy&&!state.reviewAction&&!state.navigationBusy&&!state.busy&&!state.loadingImage)void openImage(target.dataset.upcoming);};
+    document.addEventListener("keydown",reviewKey);
+    setInterval(()=>void pollBatch(),5000); void pollBatch();
   }
   function bindEvents() {
     $("annotation-editor").addEventListener("submit", event => event.preventDefault());
     if ($("dataset-select")) $("dataset-select").addEventListener("change", async () => {
       const selected = $("dataset-select").value;
+      if (reviewTransition() || state.busy || state.objectReviewBusy) { $("dataset-select").value = state.datasetId; return; }
       if (!await leaveImage()) { $("dataset-select").value = state.datasetId; return; }
       state.datasetId = selected; state.selected.clear(); await navigate(state.view);
     });
@@ -594,6 +901,7 @@
     $("history-select").addEventListener("change", () => void showHistory($("history-select").value));
     $("restore-version").addEventListener("click", () => { if (!state.readOnly || state.historyLoading) return; state.editBaseline = copy(state.liveImage.annotations); state.image.version = state.liveImage.version; state.image.status = "edited"; state.image.review_status = "needs_review"; state.image.annotations.forEach(ann => { if (ann.status !== "rejected") { ann.status = "edited"; ann.review_status = "needs_review"; } }); state.readOnly = false; $("restore-version").classList.add("hidden"); $("history-select").value = ""; $("history-note").textContent = "Historical annotations restored as an editable new version. Previous saved versions remain available."; changed(); populateCategories(); renderAnnotations(); renderViewer(); void save(); });
     $("class-editor").addEventListener("change", () => {
+      if (reviewTransition()) return;
       const ann = currentAnnotation(), category = categories().find(c => c.id === Number($("class-editor").value)); if (!ann || !category) return;
       const wasFish = categories().some(c => c.id === ann.class_id && c.kind === "whole_fish"), children = state.image.annotations.filter(item => item !== ann && String(item.fish_id) === String(ann.annotation_id));
       if (wasFish && category.kind !== "whole_fish" && children.length) {
@@ -612,24 +920,29 @@
     svg.addEventListener("wheel", event => { if (!state.image) return; event.preventDefault(); zoom(event.deltaY < 0 ? 1.12 : 1 / 1.12); }, {passive: false});
     svg.addEventListener("pointerdown", event => {
       if (!state.image || event.button !== 0) return;
+      if (handleToolDown(event)) return;
       const point = imagePoint(event), vertex = event.target.closest("[data-vertex]"), ann = event.target.closest("[data-ann]");
       if (state.drawing) { state.drawing.points.push(Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100); renderViewer(); return; }
-      if (vertex && !state.readOnly && !state.historyLoading && !state.objectReviewBusy) {
+      if (vertex && !state.readOnly && !state.historyLoading && !state.objectReviewBusy && !reviewTransition()) {
         if (state.savePromise) { notice("Wait for the current save to finish before moving a vertex."); return; }
         clearTimeout(state.saveTimer);
         const selected = currentAnnotation(); state.drag = {kind: "vertex", annotationId: selected.annotation_id, originalSegmentation: copy(selected.segmentation), ring: Number(vertex.dataset.ring), index: Number(vertex.dataset.vertex), moved: false}; updateEditControls(); svg.setPointerCapture(event.pointerId); event.preventDefault(); return;
       }
       // Select the actual topmost mask pixels, including holes in RLE masks.
-      if ($("show-masks").checked) { const hit = [...state.image.annotations].reverse().find(item => { try { return maskContains(item.segmentation, point.x, point.y, state.image.width, state.image.height); } catch (_) { return false; } }); if (hit) { selectAnnotation(hit.annotation_id); return; } }
+      if ($("show-masks").checked) { const hit = [...state.image.annotations].reverse().find(item => { try { return maskContains(item.segmentation, point.x, point.y, state.image.width, state.image.height); } catch (_) { return false; } }); if (hit) { selectAnnotation(hit.annotation_id, event.shiftKey); return; } }
       if (ann && ($("show-boxes").checked || event.target.closest(".annotation-label"))) { selectAnnotation(ann.dataset.ann); return; }
       state.drag = {kind: "pan", x: event.clientX, y: event.clientY, centerX: state.centerX, centerY: state.centerY}; svg.setPointerCapture(event.pointerId);
     });
     svg.addEventListener("pointermove", event => {
+      if (state.boxStart) { const p=imagePoint(event), [x,y]=state.boxStart; $("prompt-box-preview")?.remove(); svg.append(svgNode('rect',{id:'prompt-box-preview',x:Math.min(x,p.x),y:Math.min(y,p.y),width:Math.abs(x-p.x),height:Math.abs(y-p.y),fill:'none',stroke:'#ffff55','stroke-width':3/state.zoom})); return; }
+      if (state.brushStroke) { const p = imagePoint(event), previous=state.brushStroke.at(-1), next=[Math.min(state.image.width-1,p.x), Math.min(state.image.height-1,p.y)]; state.brushStroke.push(next); svg.append(svgNode('line',{x1:previous[0],y1:previous[1],x2:next[0],y2:next[1],stroke:state.maskTool==='erase'?'#ff4455':'#39ff88','stroke-width':state.maskTool==='split'?3:Number($("brush-radius").value)*2,opacity:.6})); return; }
       if (!state.drag || !state.image) return;
       if (state.drag.kind === "vertex") { const ann = state.image.annotations.find(item => item.annotation_id === state.drag.annotationId); if (!ann) return; const point = imagePoint(event), ring = ann.segmentation[state.drag.ring]; ring[state.drag.index] = Math.round(point.x * 100) / 100; ring[state.drag.index + 1] = Math.round(point.y * 100) / 100; state.drag.moved = true; renderViewer(); }
       else { const rect = svg.getBoundingClientRect(), unit = Math.max(state.image.width / state.zoom / rect.width, state.image.height / state.zoom / rect.height); state.centerX = state.drag.centerX - (event.clientX - state.drag.x) * unit; state.centerY = state.drag.centerY - (event.clientY - state.drag.y) * unit; updateViewBox(); }
     });
     function endPointer(event) {
+      if (state.boxStart) { const p=imagePoint(event), [x,y]=state.boxStart; state.boxStart=null; $("prompt-box-preview")?.remove(); if(event?.type!=="pointercancel")void maskProposal([],[],true,[Math.min(x,p.x),Math.min(y,p.y),Math.abs(x-p.x),Math.abs(y-p.y)]); return; }
+      if (state.brushStroke) { const points = state.brushStroke; state.brushStroke = null; if (event?.type !== "pointercancel") { if(state.maskTool==='split')void geometryProposal('split',points); else void applyBrush(points); } else renderViewer(); return; }
       const drag = state.drag; state.drag = null;
       if (drag?.kind === "vertex") {
         const ann = state.image?.annotations.find(item => item.annotation_id === drag.annotationId); if (!ann) return;
@@ -652,11 +965,12 @@
     window.addEventListener("online", () => { if (state.dirty && !state.conflict) void save(); });
   }
   async function initialize() {
-    bindEvents();
+    bindEvents(); installReviewTools();
     try {
       const mode = await (await fetch("/api/auth/mode", {credentials: "same-origin", cache: "no-store"})).json();
       if (mode.lan_security) { const response = await fetch("/api/auth/session", {credentials: "same-origin", cache: "no-store"}); if (!response.ok) { $("auth-message").classList.remove("hidden"); $("library-state").textContent = "Sign in required"; return; } state.csrf = (await response.json()).csrf_token; }
       await loadDatasets(); await refresh();
+      state.preparationActive=true; await prepareUpcoming();
     } catch (error) { notice(`Unable to initialize the annotation library: ${errorText(error)}`, true); $("library-state").textContent = "Connection unavailable"; }
   }
   // Other annotation panels use this small bridge to the same persistence queue.
