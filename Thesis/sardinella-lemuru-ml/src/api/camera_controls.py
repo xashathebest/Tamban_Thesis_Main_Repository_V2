@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import logging
 from math import isfinite
+from numbers import Integral
 from pathlib import Path
 from threading import RLock
 from typing import Any, Mapping
@@ -614,10 +615,9 @@ class CameraHardwareController:
             return None
         if not isinstance(value, (list, tuple)) or len(value) != 2:
             raise CameraControlError("processing_resolution must contain [width, height].")
-        try:
-            width, height = (int(value[0]), int(value[1]))
-        except (TypeError, ValueError) as exc:
-            raise CameraControlError("processing_resolution must contain integer dimensions.") from exc
+        if any(not isinstance(dimension, Integral) or isinstance(dimension, bool) for dimension in value):
+            raise CameraControlError("processing_resolution must contain integer dimensions.")
+        width, height = (int(value[0]), int(value[1]))
         if width <= 0 or height <= 0:
             raise CameraControlError("processing_resolution dimensions must be positive.")
         return [width, height]
@@ -685,6 +685,13 @@ class CameraHardwareController:
             if not profile:
                 return {"profile_available": False, "reproducible": None, "warnings": []}
             warnings: list[dict[str, object]] = []
+            if profile.get("device_index", self.camera_index) != self.camera_index:
+                warnings.append({
+                    "code": "CAMERA_DEVICE_CHANGED",
+                    "expected": profile.get("device_index"),
+                    "actual": self.camera_index,
+                    "message": "The active camera index differs from the saved inspection profile.",
+                })
             if self._capture is None:
                 warnings.append(
                     {
@@ -912,6 +919,16 @@ class CameraHardwareController:
             if missing:
                 raise CameraControlError(
                     "Operator confirmation requires installation metadata for: " + ", ".join(missing) + "."
+                )
+            drift = self.profile_drift()
+            changed = [warning for warning in drift["warnings"] if warning.get("code") in {
+                "CAMERA_DISCONNECTED", "CAMERA_DEVICE_CHANGED", "CAMERA_BACKEND_CHANGED",
+                "CAMERA_PROPERTY_CHANGED", "CAMERA_RESOLUTION_CHANGED",
+            }]
+            if changed:
+                raise CameraControlError(
+                    "The camera no longer matches the saved profile. Save the current camera profile "
+                    "and review its reference scenes before confirming calibration."
                 )
             name = str(operator_name).strip() if operator_name is not None else ""
             profile["installation"] = combined_installation

@@ -11,6 +11,7 @@ import math
 from typing import Iterable, Mapping
 
 from src.features.surface_export import SURFACE_FIELDS, surface_export_record, surface_candidate_rows
+from src.features.coverage import feature_counters
 from src.inference.structural_evidence import requires_human_review
 
 
@@ -1112,8 +1113,7 @@ def make_xlsx(
     for column in inspections.columns:
         inspections.column_dimensions[column[0].column_letter].width = min(48, max(14, max(len(str(cell.value or "")) for cell in column) + 2))
 
-    surface_rows = list(surface_candidate_rows(event for event in event_rows
-        if _analysis(event).get("brightness") or "candidates" in (_analysis(event).get("surface_damage") or {})))
+    surface_rows = list(surface_candidate_rows(event_rows))
     if surface_rows:
         surface_sheet = workbook.create_sheet("Surface Candidates")
         surface_fields = list(surface_rows[0])
@@ -1130,12 +1130,13 @@ def make_xlsx(
     summary_sheet.column_dimensions["A"].width, summary_sheet.column_dimensions["B"].width = 42, 26
 
     feature_sheet = workbook.create_sheet("Feature Summary")
-    feature_sheet.append(["Feature", "Count", "Percentage of fish", "Source"])
+    feature_sheet.append(["Feature", "Count", "Percentage of fish", "Source", "Unavailable / not observed", "Total fish"])
     _style_header(feature_sheet)
     total = len(event_rows)
+    coverage = feature_counters(event_rows)
     for region in ("Head", "Body", "Tail"):
         count = sum(int(_part_analysis(_analysis(event), region).get("present") is True) for event in event_rows)
-        feature_sheet.append([f"{region} confidently observed", count, round(count / total * 100, 2) if total else 0.0, "Model 2 part detector"])
+        feature_sheet.append([f"{region} confidently observed", count, round(count / total * 100, 2) if total else 0.0, "Model 2 part detector", total-count, total])
     measured_color = sum(
         1 for event in event_rows
         if any(_color_analysis(_analysis(event), region).get("status") == "measured"
@@ -1143,8 +1144,13 @@ def make_xlsx(
     )
     feature_sheet.append(["HSV colour metrics (diagnostic only)", measured_color,
                           round(measured_color / total * 100, 2) if total else 0.0,
-                          "Rectangular ROI proxy; not used for grading"])
-    feature_sheet.append(["Trained defect labels", 0, 0.0, "None in supplied Model 1/Model 2 checkpoints"])
+                          "Rectangular ROI proxy; not used for grading", total-measured_color, total])
+    feature_sheet.append(["Trained defect labels", 0, 0.0, "None in supplied Model 1/Model 2 checkpoints", total, total])
+    for name in ("Brightness", "Oiliness", "Cracks"):
+        detail = coverage[name]
+        feature_sheet.append([f"{name} {detail['basis']}", detail["count"],
+                              round(detail["count"] / total * 100, 2) if total else 0.0,
+                              detail["source"], detail["unavailable"], detail["total"]])
     for column, width in {"A": 30, "B": 14, "C": 22, "D": 56}.items():
         feature_sheet.column_dimensions[column].width = width
 

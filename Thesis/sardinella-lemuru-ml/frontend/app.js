@@ -26,7 +26,7 @@ const elements = {
   segmentationOptions: $("upload-segmentation-options"), segmentationExperiment: $("upload-mobilesam"), segmentationNote: $("upload-segmentation-note"), inspectMasks: $("inspect-upload-masks"),
   maskPreview: $("upload-mask-preview"), maskPreviewCanvas: $("upload-mask-canvas"), maskPreviewStatus: $("upload-mask-status"), maskPreviewShow: $("upload-mask-show"), maskPreviewModel1: $("upload-mask-model1"), maskPreviewModel2: $("upload-mask-model2"), maskPreviewOpacity: $("upload-mask-opacity"), maskPreviewOpacityValue: $("upload-mask-opacity-value"), maskPreviewFish: $("upload-mask-fish"), maskPreviewZoom: $("upload-mask-zoom"), maskPreviewCancel: $("upload-mask-cancel"), maskPreviewLegend: $("upload-mask-legend"),
   maskPreviewBoxes: $("upload-display-boxes"), maskPreviewMasks: $("upload-display-masks"), maskPreviewCracks: $("upload-mask-cracks"), maskPreviewMeasurements: $("upload-mask-measurements"), maskPreviewEvidence: $("upload-mask-evidence"), maskPreviewCrackDetails: $("upload-crack-details"),
-  brightnessView: $("upload-brightness-view"), crackRedOverlay: $("upload-crack-overlay"), crackRejections: $("upload-crack-rejections"), surfaceFeatureMonitor: $("upload-surface-monitor"), surfaceExport: $("upload-surface-export"), surfaceComparison: $("upload-surface-comparison"), crackOriginalFigure: $("upload-crack-original-figure"), crackOriginalCanvas: $("upload-crack-original"), surfaceCaption: $("upload-surface-caption"),
+  brightnessView: $("upload-brightness-view"), crackRedOverlay: $("upload-crack-overlay"), crackRejections: $("upload-crack-rejections"), featureCoverage: $("upload-feature-coverage"), surfaceFeatureMonitor: $("upload-surface-monitor"), surfaceExport: $("upload-surface-export"), surfaceComparison: $("upload-surface-comparison"), crackOriginalFigure: $("upload-crack-original-figure"), crackOriginalCanvas: $("upload-crack-original"), surfaceCaption: $("upload-surface-caption"),
   maskPreviewAssociation: $("upload-association-debug"), maskPreviewAssociationStatus: $("upload-association-debug-status"), maskPreviewAssociationLegend: $("upload-association-debug-legend"), maskPreviewOverlayStatus: $("upload-mask-overlay-status"),
   maskPreviewViewport: $("upload-mask-viewport"),
   maskPreviewLoading: $("upload-mask-loading"),
@@ -816,11 +816,15 @@ function latestFeatureRows(event) {
   });
   const measuredBrightness = analysisFor(event).brightness || {};
   const brightness = measuredBrightness.mean_brightness;
-  rows.push(["Brightness", typeof brightness === "number" && Number.isFinite(brightness) ? `${brightness.toFixed(1)}% (HSV value; whole owned mask; ${measuredBrightness.measurement_reliability})` : "Not measured: owned whole-fish mask unavailable", brightness == null ? "unmeasured" : "detected"]);
+  const brightnessMeasured = measuredBrightness.status === "measured" && typeof brightness === "number" && Number.isFinite(brightness) && brightness >= 0 && brightness <= 100;
+  rows.push(["Brightness", brightnessMeasured ? `${brightness.toFixed(1)}% (HSV value; whole owned mask; ${measuredBrightness.measurement_reliability})` : `Not measured: owned whole-fish mask unavailable${measuredBrightness.reason ? ` · ${measuredBrightness.reason}` : ""}`, brightnessMeasured ? "detected" : "unmeasured"]);
   if (measuredBrightness.status === "measured") {
     rows.push(["Median brightness", Number.isFinite(measuredBrightness.median_brightness) ? `${measuredBrightness.median_brightness.toFixed(1)}%` : "Not measured", "detected"]);
     rows.push(["Brightness variation", Number.isFinite(measuredBrightness.brightness_std) ? `${measuredBrightness.brightness_std.toFixed(1)} percentage points` : "Not measured", "detected"]);
   }
+  const oiliness = analysisFor(event).oiliness || {}, shine = oiliness.highlight_fraction_percent;
+  const oilinessMeasured = oiliness.status === "measured" && typeof shine === "number" && Number.isFinite(shine) && shine >= 0 && shine <= 100;
+  rows.push(["Oiliness (shine proxy)", oilinessMeasured ? `${shine.toFixed(2)}% highlighted surface · ${oiliness.measurement_reliability || "estimated mask"}` : `Not measured · ${oiliness.reason || "Owned whole-fish mask unavailable"}`, oilinessMeasured ? "detected" : "unmeasured"]);
   const damageEvidence = surfaceDamageEvidence(event);
   rows.push(["Cracks", damageEvidence.state, damageEvidence.suspected || damageEvidence.validated ? "detected" : "unmeasured"]);
   const damage = damageEvidence.damage;
@@ -1045,6 +1049,7 @@ function renderLatest(data) {
   elements.resultEmptyCopy.textContent = "The current track and its quality evidence will appear here.";
   if (!hasEvent) { elements.classificationPolicy.textContent = "Model 1 detection, Model 2 evidence, and final weighted support are reported separately."; return; }
   if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(elements.latestFeatures, event);
+  if (typeof latestFeatureRows === "function") appendResultTable(elements.latestFeatures, ["Surface feature", "Recorded result"], latestFeatureRows(event).filter(([name]) => ["Brightness", "Oiliness (shine proxy)", "Cracks"].includes(name)).map(row => row.slice(0, 2)));
   elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`; elements.resultLabel.textContent = manual ? `Manual: ${manual}` : aiGrade; const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span"); if (verdictLabel) verdictLabel.textContent = liveTrack ? "LIVE VERDICT" : "FINAL VERDICT";
   elements.confidence.textContent = scoreText(support); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(support) || 0) * 100))}%`;
   const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = "Weighted final support";
@@ -1120,9 +1125,9 @@ function renderFeatureCounters(data) {
       featureCards.set(name, record);
     }
     record.card.className = `feature-counter${detail.available ? "" : " unavailable"}`;
-    const valueText = detail.available ? String(detail.count || 0) : "Not measured";
+    const valueText = detail.available ? detail.total == null ? String(detail.count || 0) : `${detail.count || 0} / ${detail.total}` : "Not measured";
     if (record.value.textContent !== valueText) record.value.textContent = valueText;
-    const noteText = String(detail.source || "");
+    const noteText = `${detail.total == null ? "" : `${detail.basis || "observed"}; ${detail.unavailable || 0} unavailable / not observed. `}${detail.source || ""}`;
     if (record.note.textContent !== noteText) record.note.textContent = noteText;
     return record.card;
   });
@@ -1576,6 +1581,7 @@ function appendResultCard(parent, event) {
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Unvalidated mask geometry and visual crack candidates cannot change the grade. Calibrated width support and verified structural rules retain their own source and explanation. A whole-fish silhouette does not independently validate Body anatomy."}));
     }, expanded);
     lazyResultSection(body, "C. Image Features and Measurements", `${key}:C`, (section) => {
+      if (typeof latestFeatureRows === "function") appendResultTable(section, ["Fish feature", "Recorded result"], latestFeatureRows(event).map(row => row.slice(0, 2)));
       appendResultTable(section, ["Region", "Status", "Bounding box", ...measurementColumns.map(([, label]) => label)], measurementRows(event));
       appendResultTable(section, ["Texture / mask evidence", "Recorded value"], textureEvidenceRows(event));
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Color measurements are diagnostic only; rectangular ROIs can include background. Brightness uses HSV value (brightness proxy). Mask availability is recorded above. Physical dimensions require applied, validated calibration. Yellow and highlight values are not validated defect or shininess detection."}));
@@ -1662,6 +1668,7 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
   elements.resultsSource.value = resultsSource;
   const visible = resultsFilter === "All" ? rows : rows.filter((event) => resultGrade(event) === resultsFilter); elements.resultsSummary.textContent = `${dataset.metadata.source_name || (resultsSource === "upload" ? "Uploaded photo" : "Live inspection session")} · ${visible.length} shown / ${rows.length} unique fish. Expand a class, then a fish, to inspect its evidence.`;
   if (dataset.metadata.normalization_error) elements.resultsSummary.textContent += ` ${dataset.metadata.normalization_error}`;
+  if (dataset.metadata.counting?.scope === "sampled_video_detections") elements.resultsSummary.textContent += ` ${dataset.metadata.counting.note || "Estimated unique fish from analyzed frames."}`;
   elements.resultsGroups.replaceChildren();
   const groups = resultsFilter === "All" ? sessionGradeBuckets : [resultsFilter];
   const expanded = resultDisclosureStates.get(resultsSource) || new Set();
@@ -2033,7 +2040,8 @@ function resultReportHtml(rows = selectedResultEvents()) {
   const metadata = resultDatasets[resultsSource].metadata;
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
-  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p></header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 provides Body / Head / Tail classification evidence with original weights 50% / 30% / 20%. The recorded policy determines effective weights and acceptance safeguards. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
+  const countingNote = metadata.counting?.scope === "sampled_video_detections" ? String(metadata.counting.note || "Estimated unique fish from analyzed frames.") : "";
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 provides Body / Head / Tail classification evidence with original weights 50% / 30% / 20%. The recorded policy determines effective weights and acceptance safeguards. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
 }
 async function exportResultsPdf() {
   const report = window.open("", "_blank"); if (!report) return;
@@ -2936,7 +2944,7 @@ function maskPreviewEntries(data) {
     && (Array.isArray(data.fish) ? data.fish : []).every(fish => String(identityMap[fish.source_parent_id ?? fish.id]) === String(fish.id))
     && new Set(Object.values(identityMap).map(String)).size === Object.keys(identityMap).length;
   const validBox = box => Array.isArray(box) && box.length === 4 && box.every(value => typeof value === "number" && Number.isFinite(value)) && box[0] >= 0 && box[1] >= 0 && box[2] > box[0] && box[3] > box[1] && box[2] <= source.width && box[3] <= source.height;
-  return (Array.isArray(data.fish) ? data.fish : []).slice(0, 64).flatMap((fish, index) => {
+  return (Array.isArray(data.fish) ? data.fish : []).flatMap((fish, index) => {
     const id = fish?.id;
     if (!Number.isInteger(id) || seen.has(id) || !validBox(fish.bbox)) return [];
     seen.add(id);
@@ -2969,10 +2977,10 @@ function maskPreviewEntries(data) {
 function inspectionFishEvidenceEntry(fish, frameMatches = true) {
   const analysis = fish?.analysis || fish?.quality_analysis || {}, id = fishZoomId(fish);
   const segmentation = fish?.segmentation || analysis.segmentation || {};
-  const sourceParentId = fish.source_parent_id ?? analysis.quality_inference?.association?.source_parent_id ?? id;
+  const sourceParentId = fish.source_parent_id ?? analysis.quality_inference?.association?.source_parent_id ?? fish.source_detection_id ?? analysis.inspection_source?.source_detection_id ?? id;
   return {id, bbox: fish.bbox, analysis, segmentation, frameMatches, sourceParentId,
-    sourceIdNamespace: fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null || segmentation.source_detection_id != null,
-    sourceIdentityVerified: fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null || segmentation.source_detection_id == null || String(segmentation.source_detection_id) === String(id)};
+    sourceIdNamespace: fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null || fish.source_detection_id != null || analysis.inspection_source?.source_detection_id != null || segmentation.source_detection_id != null,
+    sourceIdentityVerified: fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null || fish.source_detection_id != null || analysis.inspection_source?.source_detection_id != null || segmentation.source_detection_id == null || String(segmentation.source_detection_id) === String(id)};
 }
 function inspectionEvidenceScope(record, entry, source) {
   if (entry.sourceIdentityVerified === false) return "Fish ownership cannot be matched to the source detection.";
@@ -3018,7 +3026,12 @@ function measurementOverlayEvidence(entry, source) {
 function surfaceBrightnessEvidence(entry, source) {
   const record = entry.analysis?.brightness || {};
   const reason = inspectionEvidenceScope(record, entry, source);
-  return {record, available: !reason && record.status === "measured" && typeof record.mean_brightness === "number" && Number.isFinite(record.mean_brightness), reason: reason || record.reason || "Whole-fish brightness was not recorded."};
+  return {record, available: !reason && record.status === "measured" && typeof record.mean_brightness === "number" && Number.isFinite(record.mean_brightness) && record.mean_brightness >= 0 && record.mean_brightness <= 100, reason: reason || record.reason || "Whole-fish brightness was not recorded."};
+}
+function surfaceOilinessEvidence(entry, source) {
+  const record = entry.analysis?.oiliness || {}, value = record.highlight_fraction_percent;
+  const reason = inspectionEvidenceScope(record, entry, source);
+  return {record, available: !reason && record.status === "measured" && typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100, reason: reason || record.reason || "Oiliness was not recorded; an owned whole-fish mask is required."};
 }
 function surfaceBrightnessLabel(entry, source) {
   const evidence = surfaceBrightnessEvidence(entry, source);
@@ -3054,15 +3067,28 @@ function drawSurfaceBrightnessLabels(context, entries, source, line, font) {
   context.restore(); return placed.map(box=>({...box,height}));
 }
 function surfaceFeatureExport(event) {
-  const analysis = event.analysis || {}, brightness = analysis.brightness || {}, damage = analysis.surface_damage || {};
+  const analysis = event.analysis || event.quality_analysis || {}, brightness = analysis.brightness || {}, damage = analysis.surface_damage || {};
   const candidates = Array.isArray(damage.candidates) ? damage.candidates : [];
   const record = {fish_id: event.track_id ?? event.id ?? event.fish_id ?? ""};
   for (const key of ["mean_brightness", "median_brightness", "brightness_std", "brightness_pixel_count", "brightness_mask_coverage"]) record[key] = brightness[key] ?? "";
   record.brightness_percentiles = JSON.stringify(brightness.brightness_percentiles || {});
   record.brightness_distribution = JSON.stringify(brightness.distribution || {});
   record.brightness_reliability = brightness.measurement_reliability || "unavailable";
+  record.brightness_status = brightness.status || "unavailable";
+  record.brightness_reason = brightness.reason || "Brightness was not recorded.";
+  const oiliness = analysis.oiliness || {};
+  record.oiliness_status = oiliness.status || "unavailable";
+  for (const key of ["highlight_fraction_percent", "highlight_pixel_count", "analyzed_pixel_count", "mask_coverage"]) record[`oiliness_${key}`] = oiliness[key] ?? "";
+  record.oiliness_reliability = oiliness.measurement_reliability || "unavailable";
+  record.oiliness_reason = oiliness.reason || "Oiliness was not recorded; owned whole-fish mask required.";
+  record.oiliness_thresholds = JSON.stringify(oiliness.thresholds || {});
+  record.oiliness_raw_measurements = JSON.stringify(oiliness.raw_measurements || {});
   record.crack_detection_reliability = damage.detection_reliability || "unavailable";
   record.crack_candidates_omitted = damage.candidates_omitted ?? "";
+  const review = damage.crack_review || {};
+  const reviewFields = {crack_area_percent: "area_percent", crack_component_count: "component_count", crack_longest_span_percent: "longest_span_percent", crack_review_status: "status", crack_review_threshold_exceeded: "threshold_exceeded"};
+  for (const [column, key] of Object.entries(reviewFields)) record[column] = review[key] ?? "";
+  record.crack_review_assessment = JSON.stringify(review);
   const fields = {crack_candidate_id: "candidate_id", crack_candidate_type: "candidate_type", crack_confidence: "confidence", crack_length: "estimated_length_px", crack_width: "median_width_px", crack_area: "area_px", crack_density: "crack_density", crack_aspect_ratio: "aspect_ratio", crack_skeleton_length: "skeleton_length_px", crack_owner_fish_id: "owner_fish_id", crack_validation_status: "validation_status", crack_exclusion_reason: "exclusion_reason"};
   for (const [column, key] of Object.entries(fields)) record[column] = JSON.stringify(candidates.map(candidate => candidate[key] ?? null));
   record.surface_raw_measurements = JSON.stringify({brightness: brightness.raw_measurements || {}, cracks: damage.raw_measurements || {}, candidates});
@@ -3072,17 +3098,18 @@ function surfaceFeatureExport(event) {
 function surfaceEvidenceExportRows(events) {
   const fields = {crack_candidate_id: "candidate_id", crack_candidate_type: "candidate_type", crack_confidence: "confidence", crack_length: "estimated_length_px", crack_width: "median_width_px", crack_area: "area_px", crack_density: "crack_density", crack_aspect_ratio: "aspect_ratio", crack_skeleton_length: "skeleton_length_px", crack_owner_fish_id: "owner_fish_id", crack_validation_status: "validation_status", crack_exclusion_reason: "exclusion_reason"};
   return events.flatMap(event => {
-    const base = surfaceFeatureExport(event), candidates = event.analysis?.surface_damage?.candidates || [];
+    const analysis = event.analysis || event.quality_analysis || {};
+    const base = surfaceFeatureExport(event), candidates = analysis.surface_damage?.candidates || [];
     return (candidates.length ? candidates : [null]).map(candidate => {
       const record = {...base};
       for (const [column, key] of Object.entries(fields)) record[column] = candidate?.[key] ?? "";
-      record.surface_raw_measurements = JSON.stringify({brightness: event.analysis?.brightness?.raw_measurements || {}, cracks: event.analysis?.surface_damage?.raw_measurements || {}});
+      record.surface_raw_measurements = JSON.stringify({brightness: analysis.brightness?.raw_measurements || {}, cracks: analysis.surface_damage?.raw_measurements || {}});
       record.crack_candidate_evidence = JSON.stringify(candidate || {});
       record.crack_raw_measurements = JSON.stringify(candidate?.raw_measurements || {});
       record.crack_calibrated_measurements = JSON.stringify(candidate?.calibrated_measurements ?? null);
-      record.frame_id = event.analysis?.brightness?.frame_id ?? event.analysis?.surface_damage?.frame_id ?? "";
-      record.coordinate_space = event.analysis?.surface_damage?.coordinate_space || "";
-      record.crop_bounds = JSON.stringify(event.analysis?.surface_damage?.crop_bounds || []);
+      record.frame_id = analysis.brightness?.frame_id ?? analysis.surface_damage?.frame_id ?? "";
+      record.coordinate_space = analysis.surface_damage?.coordinate_space || "";
+      record.crop_bounds = JSON.stringify(analysis.surface_damage?.crop_bounds || []);
       record.measurement_units = "brightness percent; length/width native pixels; area native pixels squared; density fraction";
       record.crack_confidence_kind = candidate?.confidence_kind || "heuristic_not_probability";
       return record;
@@ -3093,13 +3120,14 @@ function exportSurfaceEvidenceCsv() {
   const source = maskPreviewSource(uploadMaskPreview.data);
   if (!source || uploadMaskPreview.file !== selectedUpload) return;
   const entries = maskPreviewEntries(uploadMaskPreview.data);
-  const records = surfaceEvidenceExportRows(entries.map(entry => ({id: entry.id, analysis: entry.analysis})));
+  const completed = uploadMaskPreview.analysisFile === selectedUpload ? uploadMaskPreview.analysis : null;
+  const records = surfaceEvidenceExportRows(completed?.analysis_mode === "video" ? completed.fish || [] : entries.map(entry => ({id: entry.id, analysis: entry.analysis})));
   if (!records.length) return;
   const headers = Object.keys(records[0]);
   const escape = value => { let text = String(value ?? ""); if (/^[\t\r\n]/.test(text) || /^[=+\-@]/.test(text.trimStart())) text = "'" + text; return `"${text.replaceAll('"', '""')}"`; };
   const csv = [headers.map(escape).join(","), ...records.map(row => headers.map(key => escape(row[key])).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"}));
-  const link = document.createElement("a"); link.href = url; link.download = "fish-brightness-crack-candidates.csv"; link.click(); URL.revokeObjectURL(url);
+  const link = document.createElement("a"); link.href = url; link.download = "fish-brightness-oiliness-crack-candidates.csv"; link.click(); URL.revokeObjectURL(url);
 }
 function drawBrightnessGrayscale(context, entries, source) {
   if (elements.brightnessView?.value !== "grayscale" || elements.maskPreviewCracks?.checked) return;
@@ -3118,8 +3146,8 @@ function drawBrightnessGrayscale(context, entries, source) {
     if (stored.ready) { context.imageSmoothingEnabled = false; context.drawImage(stored.image, bounds[0], bounds[1], bounds[2]-bounds[0], bounds[3]-bounds[1]); }
   }
 }
-function drawSurfaceBinaryPixels(context, entry, source, color = "#fff") {
-  const damage = entry.analysis?.surface_damage || {}, mask = damage.binary_mask, bounds = damage.crop_bounds;
+function drawSurfaceBinaryPixels(context, entry, source, color = "#fff", feature = "surface_damage") {
+  const damage = entry.analysis?.[feature] || {}, mask = damage.binary_mask, bounds = damage.crop_bounds;
   if (inspectionEvidenceScope(damage, entry, source) || damage.coordinate_space !== "crop_local_native_pixels" || mask?.encoding !== "row_runs" || !Array.isArray(mask.runs) || !Array.isArray(mask.shape) || !Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isInteger)) return;
   const [left, top, right, bottom] = bounds, [height, width] = mask.shape;
   if (left < 0 || top < 0 || right > source.width || bottom > source.height || right-left !== width || bottom-top !== height || width <= 0 || height <= 0) return;
@@ -3135,10 +3163,18 @@ function drawSurfaceBinaryPixels(context, entry, source, color = "#fff") {
 }
 function renderSurfaceVisualization(context, entries, source, line, font) {
   const cracks = elements.maskPreviewCracks?.checked === true;
+  const oiliness = !cracks && elements.brightnessView?.value === "oiliness";
   const overlay = elements.crackRedOverlay?.checked === true;
   elements.crackOriginalFigure?.classList[cracks ? "remove" : "add"]("hidden");
   elements.surfaceComparison?.classList.toggle("is-comparing", cracks);
-  if (elements.surfaceCaption) elements.surfaceCaption.textContent = cracks ? overlay ? "Red localized crack candidates · original image" : "Binary crack candidates · white pixels on black" : elements.brightnessView?.value === "grayscale" ? "Owned fish brightness · 0% black to 100% white" : "Inspection image · measured brightness per fish";
+  if (elements.surfaceCaption) elements.surfaceCaption.textContent = cracks ? overlay ? "Red localized crack candidates · original image" : "Binary crack candidates · white pixels on black" : oiliness ? "Oiliness · cyan surface highlights on the original image" : elements.brightnessView?.value === "grayscale" ? "Owned fish brightness · 0% black to 100% white" : "Inspection image · measured brightness per fish";
+  if (oiliness) {
+    context.drawImage(uploadMaskPreview.image, 0, 0, source.width, source.height);
+    context.save(); context.globalAlpha = .75;
+    for (const entry of entries) if (surfaceOilinessEvidence(entry, source).available) drawSurfaceBinaryPixels(context, entry, source, "#00e5ff", "oiliness");
+    context.restore();
+    drawSurfaceBrightnessLabels(context, entries, source, line, font);
+  }
   if (!cracks) return;
   if (!overlay) { context.fillStyle = "#000"; context.fillRect(0, 0, source.width, source.height); }
   else context.drawImage(uploadMaskPreview.image, 0, 0, source.width, source.height);
@@ -3160,8 +3196,11 @@ function renderSurfaceFeatureMonitor(entries, source) {
   const metric = (value, suffix = "") => typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(2)}${suffix}` : "Unavailable";
   for (const entry of entries) {
     const evidence = surfaceBrightnessEvidence(entry, source), brightness = evidence.available ? evidence.record : {};
+    const oilEvidence = surfaceOilinessEvidence(entry, source), oiliness = oilEvidence.available ? oilEvidence.record : {};
     const rawDamage = entry.analysis?.surface_damage || {}, damage = inspectionEvidenceScope(rawDamage, entry, source) ? {} : rawDamage;
     const article = Object.assign(document.createElement("article"), {className: "surface-feature-card"});
+    article.dataset.fishId = String(entry.id);
+    article.classList.toggle("is-selected", String(entry.id) === elements.maskPreviewFish?.value);
     const select = Object.assign(document.createElement("button"), {type: "button", className: "button quiet", textContent: `Fish #${entry.id} | ${surfaceBrightnessLabel(entry, source)}`});
     select.addEventListener("click", () => selectInspectionFish(entry.id, {revealCard: true})); article.append(select);
     const rows = [["Mean brightness", metric(brightness.mean_brightness, "%")], ["Median brightness", metric(brightness.median_brightness, "%")], ["Brightness variation (SD)", metric(brightness.brightness_std, " percentage points")], ["Owned / complete mask", brightness.brightness_mask_coverage == null ? "Unavailable" : `${(100*brightness.brightness_mask_coverage).toFixed(1)}% · ${brightness.brightness_pixel_count} pixels`], ["Measurement reliability", brightness.measurement_reliability || evidence.reason]];
@@ -3174,11 +3213,59 @@ function renderSurfaceFeatureMonitor(entries, source) {
       brightness.distribution.counts.forEach((count, i) => { const bar = document.createElement("i"); bar.style.height = `${count/peak*100}%`; bar.title = `${brightness.distribution.bin_edges[i]}–${brightness.distribution.bin_edges[i+1]}%: ${count} pixels`; histogram.append(bar); }); article.append(histogram);
       article.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: `Distribution: 0% → 100%. P5 ${metric(brightness.brightness_percentiles?.p5, "%")} · P50 ${metric(brightness.brightness_percentiles?.p50, "%")} · P95 ${metric(brightness.brightness_percentiles?.p95, "%")}. Low/moderate/high thresholds are not calibrated.`}));
     }
+    article.append(Object.assign(document.createElement("h4"), {textContent: "Oiliness · surface shine"}));
+    addRows([["Highlighted surface", metric(oiliness.highlight_fraction_percent, "%")], ["Highlight / analyzed pixels", oilEvidence.available ? `${oiliness.highlight_pixel_count} / ${oiliness.analyzed_pixel_count}` : "Unavailable"], ["Shine mask coverage", oiliness.mask_coverage == null ? "Unavailable" : metric(100*oiliness.mask_coverage, "%")], ["Shine measurement reliability", oiliness.measurement_reliability || oilEvidence.reason]]);
+    article.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: oilEvidence.available ? "Bright, low-saturation pixels on the owned fish mask. Lighting, moisture and pale scales affect this visual oiliness proxy; it does not measure oil content or change the grade. Choose Oiliness in Surface view to inspect the cyan highlights." : oilEvidence.reason}));
     article.append(Object.assign(document.createElement("h4"), {textContent: "Crack Detection"}));
     addRows([["Confirmed candidates", damage.confirmed_count ?? "Unavailable"], ["Suspected candidates (all types)", damage.suspected_count ?? "Unavailable"], ["Split-like / uncertain", damage.suspected_crack_count == null ? "Unavailable" : `${damage.suspected_crack_count} / ${damage.uncertain_count}`], ["Rejected false-positive hypotheses", damage.rejected_count ?? "Unavailable"], ["Candidate skeleton length", metric(damage.total_crack_length_px, " px")], ["Crack-candidate area", metric(damage.crack_area_px, " px²")], ["Crack density (owned surface)", damage.crack_density == null ? "Unavailable" : metric(damage.crack_density*100, "%")], ["Detection reliability", damage.detection_reliability || "unavailable"]]);
+    const review = damage.crack_review || {}, thresholds = review.thresholds || {};
+    const reviewLabels = {threshold_exceeded: "Review threshold met", below_threshold: "Below review thresholds", no_candidates: "No retained split candidates", unavailable: "Unavailable", limited_evidence: "Limited evidence; review the original"};
+    const areaCalculation = typeof damage.crack_area_px === "number" && Number.isFinite(damage.crack_area_px) && typeof damage.foreground_pixel_count === "number" && damage.foreground_pixel_count > 0 && typeof review.area_percent === "number" && Number.isFinite(review.area_percent)
+      ? `${damage.crack_area_px} / ${damage.foreground_pixel_count} owned fish pixels × 100 = ${metric(review.area_percent, "%")}` : "Unavailable";
+    const spanCalculation = typeof review.longest_span_px === "number" && Number.isFinite(review.longest_span_px) && typeof review.fish_axis_length_px === "number" && Number.isFinite(review.fish_axis_length_px) && review.fish_axis_length_px > 0 && typeof review.longest_span_percent === "number" && Number.isFinite(review.longest_span_percent)
+      ? `${metric(review.longest_span_px, " px")} / ${metric(review.fish_axis_length_px, " px")} visible fish length × 100 = ${metric(review.longest_span_percent, "%")}` : "Unavailable";
+    addRows([["Review threshold result", reviewLabels[review.status] || "Unavailable; threshold assessment was not recorded"], ["Distinct connected split regions", review.component_count ?? "Unavailable"], ["Affected surface calculation", areaCalculation], ["Area review threshold", metric(thresholds.area_percent, "%")], ["Longest split span calculation", spanCalculation], ["Split-span review threshold", metric(thresholds.span_percent, "% of visible fish length")]]);
+    article.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: `${review.reason || "No crack amount threshold assessment is available for this observation."} Review is flagged when affected area meets its threshold OR the longest connected split span meets its threshold. These are engineering review thresholds, not validated severity or grading cutoffs.`}));
     article.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: `${damage.reason || "No matching crack evidence."} Length, area and density describe unvalidated split-like pixels. Rejected hypotheses are not measured ground-truth false positives. No automatic grading contribution.`}));
     container.append(article);
   }
+}
+function renderFeatureCoverage(data, source) {
+  const container = elements.featureCoverage;
+  if (!container) return;
+  container.replaceChildren();
+  const completed = uploadMaskPreview.analysisFile === selectedUpload ? uploadMaskPreview.analysis : null;
+  if (data && data === uploadMaskPreview.data && completed?.analysis_mode === "video") { data = completed; source = null; }
+  const fish = Array.isArray(data?.fish) ? data.fish : [];
+  container.classList.toggle("hidden", !fish.length);
+  if (!fish.length) return;
+  const entries = fish.map(item => inspectionFishEvidenceEntry(item));
+  const finite = value => typeof value === "number" && Number.isFinite(value);
+  const recordedForFish = (entry, record) => record.frame_id != null && String(record.source_parent_id ?? record.parent_track_id) === String(entry.sourceIdNamespace ? entry.sourceParentId : entry.id);
+  const measured = (entry, key, metric) => {
+    const record = entry.analysis?.[key] || {}, value = record[metric];
+    return (source ? !inspectionEvidenceScope(record, entry, source) : recordedForFish(entry, record)) && record.status === "measured" && finite(value) && value >= 0 && value <= 100;
+  };
+  const rows = ["Head", "Body", "Tail"].map(region => [region, "Observed", entries.filter(entry => partFor(entry, region).present === true).length]);
+  rows.push(["Brightness", "Measured", entries.filter(entry => measured(entry, "brightness", "mean_brightness")).length]);
+  rows.push(["Oiliness (shine proxy)", "Measured", entries.filter(entry => measured(entry, "oiliness", "highlight_fraction_percent")).length]);
+  rows.push(["Cracks", "Assessed", entries.filter(entry => {
+    const damage = entry.analysis?.surface_damage || {};
+    return (source ? !inspectionEvidenceScope(damage, entry, source) : recordedForFish(entry, damage)) && ["not_detected", "suspected", "validated"].includes(damage.status) && finite(damage.foreground_pixel_count) && damage.foreground_pixel_count > 0;
+  }).length]);
+  const video = data.analysis_mode === "video";
+  container.append(Object.assign(document.createElement("h3"), {textContent: `Feature coverage · ${fish.length} ${video ? "tracked" : "detected"} fish`}));
+  const table = document.createElement("table"), head = document.createElement("thead"), header = document.createElement("tr");
+  for (const label of ["Feature", "Result", "Measured / observed / assessed", "Unavailable / not observed", "Total fish"]) { const cell = document.createElement("th"); cell.scope = "col"; cell.textContent = label; header.append(cell); }
+  head.append(header); table.append(head);
+  const body = document.createElement("tbody");
+  for (const [feature, result, count] of rows) {
+    const row = document.createElement("tr");
+    for (const value of [feature, result, count, fish.length-count, fish.length]) row.append(Object.assign(document.createElement("td"), {textContent: String(value)}));
+    body.append(row);
+  }
+  table.append(body); container.append(table);
+  container.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: "Every fish is included in each total. Unavailable measurements stay visible and are not treated as zero. Crack assessment counts fish checked, including those with no retained candidates. " + (video ? "Totals cover all video tracks using their saved observations. The image and surface cards show one recorded frame; open a fish's Image Features and Measurements in the grouped results for its saved features." : "Highlighting a fish changes the image view; these totals and cards cover all fish.")}));
 }
 function crackOverlayEvidence(entry, source) {
   const damage = entry.analysis?.surface_damage || {};
@@ -3431,6 +3518,7 @@ function renderMaskPreview() {
   const source = maskPreviewSource(data);
   if (!source || !image || uploadMaskPreview.file !== selectedUpload || !elements.maskPreviewCanvas) {
     elements.surfaceFeatureMonitor?.replaceChildren(); elements.surfaceExport?.classList.add("hidden");
+    if (typeof renderFeatureCoverage === "function") renderFeatureCoverage(null, null);
     if (typeof renderMaskOverlayFeedback === "function") renderMaskOverlayFeedback([], null);
     elements.maskPreviewEvidence?.replaceChildren(); elements.maskPreviewCrackDetails?.classList.add("hidden");
     elements.maskPreviewViewport?.classList.add("hidden");
@@ -3451,7 +3539,8 @@ function renderMaskPreview() {
   const opacity = Math.max(0, Math.min(.8, Number(elements.maskPreviewOpacity?.value ?? 40) / 100));
   if (elements.maskPreviewOpacityValue) elements.maskPreviewOpacityValue.textContent = `${Math.round(opacity * 100)}%`;
   const selection = elements.maskPreviewFish?.value || "all";
-  const entries = maskPreviewEntries(data).filter(item => selection === "all" || String(item.id) === selection);
+  const allEntries = maskPreviewEntries(data);
+  const entries = allEntries.filter(item => selection === "all" || String(item.id) === selection);
   if (typeof drawBrightnessGrayscale === "function") drawBrightnessGrayscale(context, entries, source);
   const maskMode = elements.maskPreviewMasks ? elements.maskPreviewMasks.checked : true;
   const showMasks = maskMode && elements.maskPreviewShow?.checked !== false && elements.brightnessView?.value !== "grayscale";
@@ -3505,7 +3594,8 @@ function renderMaskPreview() {
   if (typeof renderAnatomicalAssociationDebug === "function") renderAnatomicalAssociationDebug(context, entries, source, selection, line, font);
   if (elements.surfaceFeatureMonitor && typeof drawSurfaceBrightnessLabels === "function") uploadMaskPreview.brightnessLabels = drawSurfaceBrightnessLabels(context, entries, source, line, font);
   if (typeof renderSurfaceVisualization === "function") renderSurfaceVisualization(context, entries, source, line, font);
-  if (typeof renderSurfaceFeatureMonitor === "function") renderSurfaceFeatureMonitor(entries, source);
+  if (typeof renderSurfaceFeatureMonitor === "function") renderSurfaceFeatureMonitor(allEntries, source);
+  if (typeof renderFeatureCoverage === "function") renderFeatureCoverage(data, source);
   if (typeof renderMaskInspectionEvidence === "function") renderMaskInspectionEvidence(entries, source);
   if (typeof renderMaskOverlayFeedback === "function") renderMaskOverlayFeedback(entries, source);
   if (uploadMaskPreview.selectedCrack && !entries.some(entry => crackOverlayEvidence(entry, source).candidates.some(candidate => candidate.id === uploadMaskPreview.selectedCrack))) {
@@ -3565,16 +3655,11 @@ async function prepareRecordedMaskPreview(analysis, file) {
     const recorded = analysis.fish.filter(fish => fish?.analysis?.segmentation?.mask_overlay);
     const overlay = recorded[0]?.analysis.segmentation.mask_overlay;
     if (overlay && overlay.coordinate_space === "original_frame") {
-      const matching = recorded.filter(fish => {
-        const candidate = fish.analysis.segmentation.mask_overlay;
-        return String(candidate.frame_id) === String(overlay.frame_id)
-          && candidate.frame_width_px === overlay.frame_width_px && candidate.frame_height_px === overlay.frame_height_px;
-      });
       const originalSource = typeof uploadPreviewUrl === "string" && uploadPreviewUrl ? uploadPreviewUrl : (temporarySource = URL.createObjectURL(file));
       data = {status: "generated", preview_image: originalSource,
         source: {frame_id: overlay.frame_id, frame_width_px: overlay.frame_width_px, frame_height_px: overlay.frame_height_px},
-        fish: matching.map(fish => ({id: fish.track_id ?? fish.id, bbox: fish.bbox, parts: fish.parts || [],
-          analysis: fish.analysis, segmentation: fish.analysis.segmentation})),
+        fish: analysis.fish.map(fish => ({...fish, id: fish.track_id ?? fish.id, parts: fish.parts || [],
+          analysis: fish.analysis || {}, segmentation: fish.segmentation || fish.analysis?.segmentation || {}})),
         performance: {segmentation_ms: analysis.performance?.segmentation_processing_ms}};
     }
   }
@@ -3728,6 +3813,7 @@ function stopMaskPreviewTimer() {
 }
 function clearMaskPreview() {
   elements.surfaceFeatureMonitor?.replaceChildren(); elements.surfaceExport?.classList.add("hidden");
+  elements.featureCoverage?.replaceChildren(); elements.featureCoverage?.classList.add("hidden");
   elements.maskPreviewOverlayStatus?.classList.add("hidden");
   if (elements.maskPreviewOverlayStatus) elements.maskPreviewOverlayStatus.textContent = "";
   uploadMaskPreview.selectedCrack = null;
@@ -4008,7 +4094,7 @@ elements.inspectMasks?.addEventListener("click", () => {
   void inspectUploadMasks();
 });
 for (const control of [elements.maskPreviewShow, elements.maskPreviewModel1, elements.maskPreviewModel2, elements.maskPreviewMeasurements, elements.maskPreviewCracks, elements.maskPreviewAssociation, elements.maskPreviewOpacity, elements.maskPreviewZoom, elements.brightnessView, elements.crackRedOverlay, elements.crackRejections]) control?.addEventListener("input", () => {
-  if (control === elements.brightnessView && control.value === "grayscale" && elements.maskPreviewCracks) elements.maskPreviewCracks.checked = false;
+  if (control === elements.brightnessView && ["grayscale", "oiliness"].includes(control.value) && elements.maskPreviewCracks) elements.maskPreviewCracks.checked = false;
   if (control === elements.crackRedOverlay && control.checked && elements.maskPreviewCracks) elements.maskPreviewCracks.checked = true;
   renderMaskPreview();
 });
@@ -4132,7 +4218,7 @@ elements.analyze.addEventListener("click", async () => {
       elements.uploadImage.alt = `Annotated analysis result: ${upload.name}`;
       elements.uploadImage.classList.remove("hidden");
     }
-    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, segmentation_backend_requested: requestedSegmentationBackend};
+    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, counting: analysis.counting || analysis.source_metadata?.counting || null, segmentation_backend_requested: requestedSegmentationBackend};
     let fish = isPartPreview ? [] : analysis.fish;
     let normalizationError = null;
     if (!isPartPreview) {
@@ -4149,6 +4235,7 @@ elements.analyze.addEventListener("click", async () => {
       try { await acceptAutomaticMaskPreview(analysis, upload); }
       catch (error) { if (requestVersion === uploadRequestVersion) { elements.maskPreview?.classList.remove("hidden"); elements.maskPreviewStatus.textContent = `Mask display unavailable: ${error instanceof Error ? error.message : "source image mismatch"}. Grading evidence remains recorded.`; } }
     }
+    if (!isPartPreview && !uploadMaskPreview.data) renderFeatureCoverage(analysis, null);
     if (requestVersion !== uploadRequestVersion || upload !== selectedUpload) return;
     const elapsed = uploadElapsedSeconds();
     elements.uploadStatus.textContent = normalizationError || (isPartPreview ? `Part preview: ${analysis.parts_detected || 0} parts; individual fish grading is unavailable.` : `Analysis completed in ${elapsed.toFixed(1)}s${requestedSegmentationBackend ? segmentationCompletionNote(fish) : ""}${maskBackendWarning}`);

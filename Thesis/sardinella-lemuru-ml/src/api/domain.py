@@ -152,6 +152,7 @@ class TrackState:
     previous_center: tuple[float, float] | None
     current_center: tuple[float, float]
     counted: bool = False
+    pending_crossing: bool = False
     observations: list[tuple[str, float]] = field(default_factory=list)
     # ``observations`` is deliberately bounded for classification aggregation;
     # retain the independent lifetime count so audit records never mistake the
@@ -428,6 +429,15 @@ class TrackingManager:
             return previous[1] < line <= current[1]
         return previous[1] > line >= current[1]
 
+    def _downstream(self, center: tuple[float, float], frame_size: tuple[int, int]) -> bool:
+        """Whether a pending crossing still belongs to the configured exit side."""
+
+        axis = 0 if self.config.line_orientation == "vertical" else 1
+        line = frame_size[axis] * self.config.line_position
+        if self.config.conveyor_direction in {"left_to_right", "top_to_bottom"}:
+            return center[axis] >= line
+        return center[axis] <= line
+
     @staticmethod
     def _event_analysis(
         track: TrackState,
@@ -637,13 +647,22 @@ class TrackingManager:
                         notifications.append(("updated", updated_event))
                 if track_id in self._counted_track_ids or track.counted or track.previous_center is None:
                     continue
+                # A genuine crossing can occur on a detection strong enough
+                # for tracking but below the independent counting threshold.
+                # Retain that movement until confidence recovers downstream;
+                # discarding it would lose the fish permanently after the line.
+                if self._crossed(track.previous_center, track.current_center, frame_size):
+                    track.pending_crossing = True
+                elif not self._downstream(track.current_center, frame_size):
+                    track.pending_crossing = False
                 if detection.confidence < self.config.counting_confidence_threshold:
                     continue
-                if not self._crossed(track.previous_center, track.current_center, frame_size):
+                if not track.pending_crossing:
                     continue
 
                 final_class, final_confidence = track.aggregate_classification()
                 track.counted = True
+                track.pending_crossing = False
                 self._counted_track_ids.add(track_id)
                 track.final_class = final_class
                 track.final_confidence = final_confidence

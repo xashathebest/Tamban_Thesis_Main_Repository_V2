@@ -623,7 +623,7 @@
       if (!await save()) return false;
       const queue = await reviewQueue(), index = queue.findIndex(row => row.image_id === state.image?.image_id);
       const candidates = direction > 0 ? queue.slice(index + 1) : queue.slice(0, Math.max(0, index)).reverse();
-      const ready = row => row.review_status !== "approved" && row.annotation_count !== 0 && !row.mask_refresh_pending;
+      const ready = row => row.review_status !== "approved" && (row.annotation_count !== 0 || state.reviewMode === "difficult") && !row.mask_refresh_pending;
       let next = candidates.find(row => direction < 0 || ready(row));
       if (!next && direction > 0) {
         // Batch inference continues while reviewing: include new ready images
@@ -645,7 +645,7 @@
     try {
       const queue = await reviewQueue();
       let resume=null; try {resume=localStorage.getItem(`annotation-review-position.${state.datasetId}`);} catch (_) {}
-      const eligible=row=>row.review_status!=="approved" && row.annotation_count && !row.mask_refresh_pending;
+      const eligible=row=>row.review_status!=="approved" && (row.annotation_count || state.reviewMode === "difficult") && !row.mask_refresh_pending;
       const first=queue.find(row=>row.image_id===resume && eligible(row)) || queue.find(eligible);
       if (first) await openImage(first.image_id);
       else if (queue.some(row => row.mask_refresh_pending)) notice("Fish masks are being prepared. Wait for the next result, then choose Start / Resume review.");
@@ -684,7 +684,7 @@
       `<button type="button" class="button secondary" data-upcoming="${escapeHTML(row.image_id)}"><img width="88" height="56" loading="lazy" src="${mediaURL(row.image_id,true)}" alt="">${escapeHTML(statusLabel(row))}</button>`).join("");
     const quality = state.image?.review_quality;
     $("review-confidence").textContent = quality ? `${quality.level.toUpperCase()} review confidence (${quality.score.toFixed(2)}) · ${quality.reasons.join(", ")} · thresholds are not yet calibrated` : "Confidence not assessed";
-    if ($("review-warning")) $("review-warning").textContent = state.image?.mask_refresh_pending ? "Whole-fish masks are being prepared for this image. Start / Resume review opens ready images." : state.image?.whole_fish_masks === 0 ? "No usable whole-fish silhouette was found. Inspect the part masks and correct missing fish boundaries before approval." : state.image?.annotations.some(a => a.metadata?.alternative_classes?.length) ? "Some regions have competing class predictions. Check their class labels before approving." : "";
+    if ($("review-warning")) $("review-warning").textContent = state.image?.mask_refresh_pending ? "Masks are being prepared for this image. Start / Resume review opens ready images." : state.image?.annotations.some(a => a.metadata?.requires_anatomy_assignment) ? "Recovered regions need Head, Body, or Tail labels before approval. Inspect their boundaries." : state.image?.annotations.some(a => a.metadata?.alternative_classes?.length) ? "Some regions have competing class predictions. Check their class labels before approving." : "";
   }
   async function maskProposal(points = [], labels = [], adding = false, box = null) {
     const selected = currentAnnotation();

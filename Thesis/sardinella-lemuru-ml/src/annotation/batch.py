@@ -83,7 +83,7 @@ class BatchQueue:
             failed = [{'source': r[0], 'error': r[1]} for r in db.execute("SELECT source,error FROM annotation_queue WHERE state='failed' LIMIT 20")]
             approved, ready, difficult, reviewed, review_ms = db.execute("""
                 SELECT COALESCE(sum(json_extract(i.document,'$.status') IN ('approved','manual_verified')),0),
-                    COALESCE(sum(json_array_length(i.document,'$.annotations')>0 AND json_extract(i.document,'$.status') NOT IN ('approved','manual_verified','rejected')),0),
+                    COALESCE(sum(q.state IN ('completed','cached','difficult') AND json_array_length(i.document,'$.annotations')>0 AND json_extract(i.document,'$.status') NOT IN ('approved','manual_verified','rejected')),0),
                     COALESCE(sum((q.state='difficult' OR json_extract(i.document,'$.metadata.library_review_status')='needs_correction') AND json_extract(i.document,'$.status') NOT IN ('approved','manual_verified')),0),
                     count(json_extract(i.document,'$.metadata.human_review.review_time_ms')),
                     COALESCE(sum(json_extract(i.document,'$.metadata.human_review.review_time_ms')),0)
@@ -120,10 +120,10 @@ class BatchQueue:
 
     def register_saved(self, dataset_id=None):
         from src.annotation.primary_baseline import dataset_id as identity
-        documents = self.store._selected()
+        documents = self.store.list()['images']
         if dataset_id is not None and dataset_id not in {d['id'] for d in self.store.datasets()['datasets']}:
             raise AnnotationError('Choose a registered dataset before starting auto-annotation.')
-        pending = [d for d in documents if d['status'] == 'unreviewed' and not d['annotations'] and not d.get('baseline')
+        pending = [d for d in documents if d['status'] == 'unreviewed' and not d['annotation_count'] and not d.get('baseline')
                    and (dataset_id is None or identity(d) == dataset_id)]
         with self.store.connection(write=True) as db:
             for d in pending:
@@ -201,7 +201,7 @@ class BatchQueue:
                 old=d.get('automation') or {}
                 if d.get('baseline') or d['status']!='unreviewed' or d.get('metadata',{}).get('human_review') or d.get('metadata',{}).get('library_review_status') or any(a.get('source')=='user' or a.get('status') in {'corrected','approved','manual_verified'} for a in d['annotations']):
                     continue
-                if old and (old.get('mask_pipeline_version')!=3 or old.get('prediction_model_version')!=version):
+                if old and (old.get('mask_pipeline_version')!=4 or old.get('prediction_model_version')!=version):
                     changed.append((source,))
             db.executemany("UPDATE annotation_queue SET state='pending',regenerate=1,error=NULL WHERE source=?", changed)
         return len(changed)

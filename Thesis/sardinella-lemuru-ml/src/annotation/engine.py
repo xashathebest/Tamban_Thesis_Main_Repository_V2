@@ -22,7 +22,7 @@ def needs_fish_mask_refresh(document):
     metadata = document.get('metadata') or {}
     return (document.get('status') == 'unreviewed' and not document.get('baseline')
             and not metadata.get('human_review') and not metadata.get('library_review_status')
-            and bool(automation.get('models')) and automation.get('mask_pipeline_version', 0) < 3
+            and bool(automation.get('models')) and automation.get('mask_pipeline_version', 0) < 4
             and all(a.get('status') == 'unreviewed' and a.get('source') == 'automated'
                     for a in document.get('annotations', [])))
 
@@ -40,6 +40,7 @@ class AnnotationEngine:
     def __init__(self, store):
         self.store = store
         self.detector = self.parts = self.sam = None
+        self.geometry = None
         self._lock = RLock()
         self.version = 'existing-segmentation'
         self._model_check_at = 0
@@ -58,8 +59,22 @@ class AnnotationEngine:
         if deployed and not os.getenv('FISH_ANNOTATION_CHECKPOINT'):
             checkpoint = Path(deployed)
         self.version = learner.deployed_version()
+        import json
+        import hashlib
+        with self.store.connection() as db:
+            row = db.execute("SELECT value FROM meta WHERE key='validated_anatomy_model'").fetchone()
+        descriptor = json.loads(row[0]) if row else None
+        geometry_path = None
+        if descriptor:
+            profile = primary_profile(self.store)
+            geometry_path = Path(descriptor['checkpoint'])
+            if (descriptor.get('accepted') is not True or not profile
+                    or descriptor.get('baseline_sha256') != profile['source_sha256']
+                    or hashlib.sha256(geometry_path.read_bytes()).hexdigest() != descriptor['candidate_sha256']):
+                raise RuntimeError('Anatomical checkpoint validation or integrity check failed.')
+            self.version += ':' + descriptor['version']
         self._model_check_at = time.monotonic()
-        if self.parts is not None and self.parts.weights_path == checkpoint:
+        if self.parts is not None and self.parts.weights_path == checkpoint and getattr(self.geometry, 'weights_path', None) == geometry_path:
             return
         detector = YoloFishDetector(root / 'models/fish_detector/weights/model1_fish_parent_detector.pt')
         detector.load()  # Foreground proposals and native parts still work if this auxiliary model fails.
@@ -70,6 +85,12 @@ class AnnotationEngine:
         parts.fp16 = False
         parts.infer_crop = parts.predict
         self.detector, self.parts = detector, parts
+        self.geometry = None
+        if geometry_path:
+            self.geometry = YoloPartModel(geometry_path, confidence=.2)
+            if not self.geometry.load():
+                raise RuntimeError(self.geometry.error)
+            self.geometry.fp16 = False
         self.sam = get_sam2_service()
         self.sam.load()
 
@@ -85,7 +106,7 @@ class AnnotationEngine:
         detector, parts, recovery = self.detector, self.parts, {}
         if hasattr(self.parts, 'predict'):
             from src.annotation.hybrid import prepare_predictions
-            detector, parts, recovery = prepare_predictions(frame, self.detector, self.parts)
+            detector, parts, recovery = prepare_predictions(frame, self.detector, self.parts, geometry=self.geometry)
         output = generate_annotations(document, frame, classes, detector=detector, quality_model=parts,
             sam_service=self.sam, reference_root=self.store.root / profile['reference_profile_path'] if profile else self.store.manual_source, preserve_part_boundaries=True)
         from src.annotation.masks import segmentation_to_mask, mask_to_rle
@@ -115,7 +136,9 @@ class AnnotationEngine:
             ann.setdefault('metadata', {})['fish_instance_id'] = ann.get('parent_id')
             ann['metadata']['anatomy'] = ann['metadata'].get('region')
             ann['metadata']['suggested_grade'] = ann['metadata'].get('grade')
-            ann['metadata']['grade_uncertain'] = (ann.get('confidence') or 0) < .7 or mapping is None
+            ann['metadata']['grade_uncertain'] = bool(recovery.get('separate_geometry_model')) or (ann.get('confidence') or 0) < .7 or mapping is None
+            if recovery.get('separate_geometry_model'):
+                ann.setdefault('flags', []).append('grade_suggestion_requires_review')
             if mapping is not None:
                 ann['metadata']['baseline_category'] = {'id': mapping['source_category_id'], 'name': mapping['source_name']}
             retained.append(ann)
@@ -158,7 +181,11 @@ class AnnotationEngine:
             if ann['class_id'] in whole_classes:
                 covered = np.zeros(mask.shape, np.uint8)
                 for child, pixels in unique:
-                    if child.get('parent_id') == ann['id']:
+                    # Coverage asks whether pixels already have anatomical
+                    # proposals, independently of uncertain fish ownership.
+                    # Ambiguous associations must not duplicate a complete
+                    # part mask as a second whole-fish review object.
+                    if child['class_id'] not in whole_classes:
                         covered |= pixels
                 missing = float(np.count_nonzero(mask & ~covered)) / max(1,np.count_nonzero(mask))
                 if missing < .3:
@@ -179,7 +206,7 @@ class AnnotationEngine:
         output['automation']['unresolved_detections'] = unresolved
         output['automation']['errors'].extend(u['reason'] for u in unresolved)
         output['automation']['baseline_dataset_id'] = profile['dataset_id'] if profile else None
-        output['automation']['mask_pipeline_version'] = 3
+        output['automation']['mask_pipeline_version'] = 4
         output['automation']['prediction_model_version'] = self.version
         output['automation']['recovery'] = recovery
         if not final:

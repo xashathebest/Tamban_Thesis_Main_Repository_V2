@@ -1290,6 +1290,8 @@ class CameraInspectionService:
             damage.pop("overlay_mask", None)
             if "brightness" in damage:
                 analysis["brightness"] = damage.pop("brightness")
+            if "oiliness" in damage:
+                analysis["oiliness"] = damage.pop("oiliness")
             analysis["surface_damage"] = damage
             self._latest_damage_evidence[int(detection.track_id)] = dict(damage)
         performance = analysis.get("performance") if isinstance(analysis.get("performance"), dict) else {}

@@ -199,5 +199,72 @@ class TrackingConfirmationDomainTests(unittest.TestCase):
         self.assertEqual(len(tracker.update([fish(1, 60, confidence=0.0)], FRAME_SIZE, timestamp=0.1)), 1)
 
 
+class PendingCountingConfidenceTests(unittest.TestCase):
+    def tracker(self, **kwargs):
+        return TrackingManager(TrackingConfig(
+            line_position=0.5, counting_confidence_threshold=0.7,
+            track_timeout=1.0, **kwargs,
+        ))
+
+    def test_crossing_below_count_threshold_waits_for_confident_downstream_observation(self):
+        for direction, orientation, positions in (
+            ("left_to_right", "vertical", ((40, 40), (60, 40), (70, 40))),
+            ("right_to_left", "vertical", ((60, 40), (40, 40), (30, 40))),
+            ("top_to_bottom", "horizontal", ((40, 40), (40, 60), (40, 70))),
+            ("bottom_to_top", "horizontal", ((40, 60), (40, 40), (40, 30))),
+        ):
+            with self.subTest(direction=direction):
+                tracker = self.tracker(conveyor_direction=direction, line_orientation=orientation)
+                for index, (x, y) in enumerate(positions):
+                    events = tracker.update(
+                        [fish(center_x=x, center_y=y, confidence=0.6 if index == 1 else 0.9)],
+                        FRAME_SIZE, timestamp=index / 10,
+                    )
+                    self.assertEqual(len(events), 1 if index == 2 else 0)
+                self.assertEqual(tracker.counters()["total"], 1)
+                self.assertEqual(tracker.quality_counters()["Ungraded"], 1)
+                self.assertEqual(tracker.update(
+                    [fish(center_x=positions[-1][0], center_y=positions[-1][1])],
+                    FRAME_SIZE, timestamp=0.3,
+                ), [])
+
+    def test_confirmation_crossing_can_wait_for_counting_confidence(self):
+        tracker = self.tracker()
+        detection = confirmed_fish()
+        self.assertEqual(tracker.update(
+            [replace(detection, confidence=0.6)], FRAME_SIZE, timestamp=0.1,
+        ), [])
+        self.assertEqual(len(tracker.update([fish(1, 70)], FRAME_SIZE, timestamp=0.2)), 1)
+
+    def test_low_confidence_never_counts_without_later_confident_evidence(self):
+        tracker = self.tracker()
+        for index, x in enumerate((40, 60, 70, 80)):
+            self.assertEqual(tracker.update(
+                [fish(1, x, confidence=0.6)], FRAME_SIZE, timestamp=index / 10,
+            ), [])
+        self.assertEqual(tracker.counters()["total"], 0)
+
+    def test_retreat_cancels_pending_crossing_until_the_fish_crosses_again(self):
+        tracker = self.tracker()
+        for index, (x, confidence) in enumerate(((40, .9), (60, .6), (40, .9), (45, .9))):
+            self.assertEqual(tracker.update(
+                [fish(1, x, confidence=confidence)], FRAME_SIZE, timestamp=index / 10,
+            ), [])
+        self.assertEqual(len(tracker.update([fish(1, 60)], FRAME_SIZE, timestamp=.4)), 1)
+
+    def test_track_expiry_discards_pending_crossing(self):
+        tracker = self.tracker()
+        tracker.update([fish(1, 40)], FRAME_SIZE, timestamp=0.)
+        tracker.update([fish(1, 60, confidence=.6)], FRAME_SIZE, timestamp=.1)
+        self.assertEqual(tracker.update([fish(1, 70)], FRAME_SIZE, timestamp=2.), [])
+        self.assertEqual(tracker.counters()["total"], 0)
+
+    def test_fish_first_observed_after_the_line_does_not_gain_a_pending_crossing(self):
+        tracker = self.tracker()
+        tracker.update([fish(1, 60, confidence=.6)], FRAME_SIZE, timestamp=0.)
+        self.assertEqual(tracker.update([fish(1, 70)], FRAME_SIZE, timestamp=.1), [])
+        self.assertEqual(tracker.counters()["total"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

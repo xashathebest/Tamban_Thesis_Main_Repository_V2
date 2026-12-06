@@ -6,6 +6,9 @@ import json
 
 BRIGHTNESS_FIELDS = ("mean_brightness", "median_brightness", "brightness_std",
                      "brightness_percentiles", "brightness_pixel_count", "brightness_mask_coverage")
+OILINESS_FIELDS = ("oiliness_status", "oiliness_highlight_fraction_percent", "oiliness_highlight_pixel_count",
+                   "oiliness_analyzed_pixel_count", "oiliness_mask_coverage", "oiliness_reliability",
+                   "oiliness_reason", "oiliness_thresholds", "oiliness_raw_measurements")
 CANDIDATE_FIELDS = {
     "crack_candidate_id": "candidate_id", "crack_candidate_type": "candidate_type",
     "crack_confidence": "confidence", "crack_length": "estimated_length_px",
@@ -14,8 +17,15 @@ CANDIDATE_FIELDS = {
     "crack_owner_fish_id": "owner_fish_id", "crack_validation_status": "validation_status",
     "crack_exclusion_reason": "exclusion_reason",
 }
+CRACK_REVIEW_FIELDS = {
+    "crack_area_percent": "area_percent", "crack_component_count": "component_count",
+    "crack_longest_span_percent": "longest_span_percent", "crack_review_status": "status",
+    "crack_review_threshold_exceeded": "threshold_exceeded",
+}
 SURFACE_FIELDS = (*BRIGHTNESS_FIELDS, "brightness_distribution", "brightness_reliability",
-                  *CANDIDATE_FIELDS, "crack_detection_reliability", "crack_candidates_omitted", "surface_raw_measurements", "surface_calibrated_measurements")
+                  "brightness_status", "brightness_reason", *OILINESS_FIELDS,
+                  *CANDIDATE_FIELDS, "crack_detection_reliability", "crack_candidates_omitted",
+                  *CRACK_REVIEW_FIELDS, "crack_review_assessment", "surface_raw_measurements", "surface_calibrated_measurements")
 
 
 def _json(value):
@@ -30,8 +40,22 @@ def surface_export_record(event):
     record.update(brightness_percentiles=_json(brightness.get("brightness_percentiles") or {}),
                   brightness_distribution=_json(brightness.get("distribution") or {}),
                   brightness_reliability=brightness.get("measurement_reliability") or "unavailable")
+    record.update(brightness_status=brightness.get("status") or "unavailable",
+                  brightness_reason=brightness.get("reason") or "Brightness was not recorded.")
+    oiliness = analysis.get("oiliness") or {}
+    record["oiliness_status"] = oiliness.get("status") or "unavailable"
+    for key in ("highlight_fraction_percent", "highlight_pixel_count", "analyzed_pixel_count", "mask_coverage"):
+        record[f"oiliness_{key}"] = oiliness.get(key) if oiliness.get(key) is not None else ""
+    record.update(oiliness_reliability=oiliness.get("measurement_reliability") or "unavailable",
+                  oiliness_reason=oiliness.get("reason") or "Oiliness was not recorded; owned whole-fish mask required.",
+                  oiliness_thresholds=_json(oiliness.get("thresholds") or {}),
+                  oiliness_raw_measurements=_json(oiliness.get("raw_measurements") or {}))
     record["crack_detection_reliability"] = damage.get("detection_reliability") or "unavailable"
     record["crack_candidates_omitted"] = damage.get("candidates_omitted", "")
+    review = damage.get("crack_review") or {}
+    record.update({column: review.get(key) if review.get(key) is not None else ""
+                   for column, key in CRACK_REVIEW_FIELDS.items()})
+    record["crack_review_assessment"] = _json(review)
     # Session CSVs remain one row per fish. Candidate arrays share the same
     # order; the dedicated candidate CSV/XLSX sheet is one row per candidate.
     record.update({column: _json([candidate.get(key) for candidate in candidates])

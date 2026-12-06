@@ -83,7 +83,7 @@ for (const name of ["titleCase", "formatPercent", "analysisFor", "finiteNumber",
   "scoreText", "partFor", "partStatus", "surfaceDamageEvidence", "latestFeatureRows", "surfaceDamageRows"]) include(name);
 const inputs = [
   {},
-  {analysis: {brightness: {mean_brightness: 50, measurement_reliability: "reviewed_mask"}, surface_damage: {status: "not_detected"}}},
+  {analysis: {brightness: {status: "measured", mean_brightness: 50, measurement_reliability: "reviewed_mask"}, surface_damage: {status: "not_detected"}}},
   {analysis: {surface_damage: {status: "suspected", locations: []}}},
   {analysis: {surface_damage: {status: "suspected", locations: [{}], evidence_state: "Validated Damage"}}},
   {analysis: {surface_damage: {status: "suspected", locations: [{x: 1, y: 2, width: 3, height: 4}], evidence_state: "Validated Damage"}}},
@@ -91,17 +91,18 @@ const inputs = [
 ];
 console.log(JSON.stringify(inputs.map(event => ({features: latestFeatureRows(event), damage: surfaceDamageRows(event)}))));
 '''
-        result = subprocess.run([node, "-e", script], cwd=ROOT, capture_output=True, text=True, check=True)
+        result = subprocess.run([node, "-e", script], cwd=ROOT, input="", capture_output=True, text=True, check=True)
         rendered = json.loads(result.stdout)
         for index, item in enumerate(rendered):
-            self.assertEqual([row[0] for row in item["features"]], ["Body", "Head", "Tail", "Brightness", "Cracks"])
+            main = [row[0] for row in item["features"] if row[0] not in {"Median brightness", "Brightness variation"}]
+            self.assertEqual(main, ["Body", "Head", "Tail", "Brightness", "Oiliness (shine proxy)", "Cracks"])
             self.assertEqual(item["features"][-1][1], "Suspected Damage" if index == 4 else "No reliable evidence")
             damage = dict(item["damage"])
             self.assertEqual(damage["Validation"], "Not validated for crack classification")
             self.assertEqual(damage["Automatic grade effect"], "None; supporting diagnostic evidence")
             self.assertNotEqual(damage["Evidence state"], "Validated Damage")
-        self.assertIn("HSV value", rendered[1]["features"][-2][1])
-        self.assertIn("Not measured", rendered[5]["features"][-2][1])
+        self.assertIn("HSV value", dict((row[0], row[1]) for row in rendered[1]["features"])["Brightness"])
+        self.assertIn("Not measured", dict((row[0], row[1]) for row in rendered[5]["features"])["Brightness"])
 
 
 if __name__ == "__main__":

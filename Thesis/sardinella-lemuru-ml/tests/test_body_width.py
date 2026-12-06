@@ -129,6 +129,29 @@ def test_linear_points_calibration_and_continuity():
     assert result["normal_reference_range"] is None
 
 
+def test_bbox_proxy_cannot_use_reviewed_anatomical_width_calibration():
+    config = calibrated(
+        scoring_enabled=True,
+        reference_metric="body_width_to_fish_length_ratio",
+        reference_source_id="synthetic-camera-plane",
+        reference_review_provenance="Synthetic software fixture only",
+        reference_distribution=(.15, .18),
+        reference_sample_ids=("synthetic-1", "synthetic-2"),
+    )
+    result = analyze_body_width(
+        (10, 20, 210, 70), [part("Body", (50, 25, 150, 65))], config=config,
+    )
+    assert result["relative_width_proxy"] == .2
+    assert result["measurement_status"] == "Measured"
+    assert result["score_status"] == "Reference metric mismatch"
+    assert result["contribution_reason"] == "calibration_metric_mismatch"
+    assert result["class_c_supporting_points"] is None
+    original = {"Body": {"Class A": .3, "Class B": .3, "Class C": .4}}
+    adjusted, applied = supplement_body_scores(original, result, config)
+    assert adjusted == original
+    assert not applied["score_contributed"]
+
+
 def test_bounded_body_only_support_preserves_mass_and_rejected_without_double_counting():
     cfg = calibrated(scoring_enabled=True)
     original = {"Body": {"Class A": .30, "Class B": .30, "Class C": .30, "Rejected": .10},

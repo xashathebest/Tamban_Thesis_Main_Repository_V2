@@ -353,6 +353,9 @@ def analyze_body_width(
                   width_abnormality="Not calibrated")
     if not rules.calibration_validated:
         return result
+    if rules.reference_metric != "axis_aligned_bounding_box_proxy":
+        result.update(score_status="Reference metric mismatch", contribution_reason="calibration_metric_mismatch")
+        return result
     points = min(10.0, max(0.0, 10.0 * (proxy - rules.normal_reference_max) / (rules.extreme_reference - rules.normal_reference_max)))
     # Bins describe a continuous score; there are no discontinuities in points.
     abnormality = "Normal" if points == 0 else "Slight abnormality" if points <= 3 else "Moderate abnormality" if points <= 6 else "Significant abnormality" if points < 10 else "Extreme abnormality"

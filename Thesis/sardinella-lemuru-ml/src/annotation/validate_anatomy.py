@@ -62,7 +62,8 @@ def main():
     import torch
     store=AnnotationStore();profile=primary_profile(store)
     if not profile or profile['status']!='ready':raise ValueError('Verified primary baseline required.')
-    docs=[d for d in store._selected() if dataset_id(d)==profile['dataset_id'] and d.get('split') in {'val','valid'}]
+    docs=[store.get_revision(d['id'], 1) for d in store._selected()
+          if dataset_id(d)==profile['dataset_id'] and d.get('split') in {'val','valid'}]
     if not docs:raise ValueError('Independent baseline validation set is missing.')
     incumbent=project_root()/'models/yolo_parts/yolo26n_seg_exp4/weights/exp-4.pt'
     candidate=Path(args.candidate).resolve()
@@ -74,6 +75,7 @@ def main():
         evidence[label]=evaluate(YOLO(str(path)),docs,store,0 if torch.cuda.is_available() else 'cpu')
         print(label,json.dumps(evidence[label]),flush=True)
     evidence['accepted']=all(evidence['candidate'][r]['gt']>0 and all(evidence['candidate'][r][m]>=evidence['incumbent'][r][m] for m in ('mean_iou','recall_50','precision_50')) for r in ('body','head','tail')) and sum(evidence['candidate'][r]['mean_iou']-evidence['incumbent'][r]['mean_iou'] for r in ('body','head','tail'))/3>=.005
+    evidence['accepted'] = bool(evidence['accepted'])
     output=Path(args.output);output.parent.mkdir(exist_ok=True,parents=True)
     output.write_text(json.dumps(evidence,indent=2))
     if args.activate and evidence['accepted']:

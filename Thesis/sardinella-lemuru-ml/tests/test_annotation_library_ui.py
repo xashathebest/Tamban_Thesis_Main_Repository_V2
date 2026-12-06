@@ -42,6 +42,16 @@ def run_node(script):
     return json.loads(result.stdout)
 
 
+def test_difficult_queue_can_open_zero_detection_image_for_recovery():
+    result = run_node(r'''
+state.reviewMode="difficult";state.reviewQueue=[{image_id:"image-1"},
+ {image_id:"empty",review_status:"needs_review",annotation_count:0,mask_refresh_pending:false}];
+context.fetch=async()=>({ok:true,json:async()=>({...image(),image_id:"empty",annotations:[]})});
+(async()=>{const moved=await editor.moveImage(1);console.log(JSON.stringify({moved,id:state.image.image_id}));})();
+''')
+    assert result == {'moved': True, 'id': 'empty'}
+
+
 def test_approve_next_is_one_commit_and_skips_approved_images_beyond_gallery_page():
     result = run_node(r'''
 let calls=[];state.rows=[{image_id:"image-1"}];state.pixelsReady=true;

@@ -21,7 +21,7 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
         if context.backend == "mobilesam_experimental":
             from src.inference.surface_evidence import measure_owned_surface
             evidence = measure_owned_surface(context._experimental, parent_id)
-            return {**evidence["surface_damage"], "brightness": evidence["brightness"]}
+            return {**evidence["surface_damage"], "brightness": evidence["brightness"], "oiliness": evidence["oiliness"]}
         else:
             mask, metadata = context.get(parent_id, bounds)
         lookup_ms = round((perf_counter() - lookup_started) * 1000, 3)
@@ -42,6 +42,11 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
                       performance={"mask_lookup_ms": lookup_ms, "rgb_conversion_ms": color_ms,
                                    "structural_detection_ms": round((perf_counter() - damage_started) * 1000, 3),
                                    "scope": "cached factory execution; cache hits reuse this original evidence"})
+        from src.inference.surface_evidence import unavailable_surface_measurements
+        result.update(unavailable_surface_measurements(
+            reason="Whole-fish pixel ownership is unavailable for this segmentation backend; review a native fish-mask preview.",
+            parent_id=parent_id, frame_id=frame_id, frame_shape=frame.shape,
+            crop_bounds=[bounds.x1, bounds.y1, bounds.x2, bounds.y2]))
         for location in result.get("locations", []):
             location["frame_bbox"] = [location["x"] + bounds.x1, location["y"] + bounds.y1,
                                       location["x"] + location["width"] + bounds.x1,
@@ -61,6 +66,7 @@ def parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
                               parent_context=parent_context, frame_id=frame_id)
     except Exception as error:
         logging.getLogger(__name__).warning("Optional damage diagnostics failed for fish %s: %s", parent_id, error)
+        from src.inference.surface_evidence import unavailable_surface_measurements
         return {"status": "unavailable", "label": "No reliable evidence", "evidence_state": "No reliable evidence",
                 "confidence": None, "severity": "unassessed", "estimated_length_px": None, "locations": [],
                 "mask_validated_for_cracks": False, "used_for_grading": False,
@@ -68,7 +74,11 @@ def parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
                 "parent_track_id": parent_id, "frame_id": frame_id,
                 "coordinate_space": "crop_local_native_pixels",
                 "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
-                "overlay_mask": np.zeros((bounds.height, bounds.width), dtype=np.uint8)}
+                "overlay_mask": np.zeros((bounds.height, bounds.width), dtype=np.uint8),
+                **unavailable_surface_measurements(
+                    reason="surface_diagnostics_failed", parent_id=parent_id, frame_id=frame_id,
+                    frame_shape=frame.shape, crop_bounds=[bounds.x1, bounds.y1, bounds.x2, bounds.y2],
+                    error_type=type(error).__name__)}
 
 
 def draw_damage(frame, damage, bounds: CropBounds):

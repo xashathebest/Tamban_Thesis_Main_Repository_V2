@@ -22,6 +22,7 @@ def surface_fixture():
     from test_fish_surface import scene, provider
     from src.inference.surface_evidence import measure_owned_surface
     first, a, _ = scene('branch')
+    first[90:98, 95:105] = 245
     second, b, _ = scene('spot', brightness=120, contrast=85)
     image = np.hstack((first, second))
     masks = {1:np.pad(a,((0,0),(0,320))), 2:np.pad(b,((0,0),(320,0)))}
@@ -61,6 +62,7 @@ checks.everyFishHasImageLabel=entries.every(entry=>labels.some(label=>label.id==
 checks.imageLabelsDoNotOverlap=labels.every((a,i)=>labels.every((b,j)=>i===j||a.x>=b.x+b.width||b.x>=a.x+a.width||a.y>=b.y+b.height||b.y>=a.y+a.height));
 checks.everyEligibleBrightnessVisible=[...elements.surfaceFeatureMonitor.querySelectorAll('article')].length===entries.length&&measured.every(e=>elements.surfaceFeatureMonitor.textContent.includes(e.analysis.brightness.mean_brightness.toFixed(1)+'%'));
 checks.rootAndPreviewAgree=analysis.fish.every(f=>{const preview=payload.fish.find(p=>p.id===f.id);return JSON.stringify(f.analysis.brightness)===JSON.stringify(preview.analysis.brightness)&&JSON.stringify(f.analysis.surface_damage)===JSON.stringify(preview.analysis.surface_damage);});
+checks.oilinessRootAndPreviewAgree=analysis.fish.every(f=>JSON.stringify(f.analysis.oiliness)===JSON.stringify(payload.fish.find(p=>p.id===f.id).analysis.oiliness));
 checks.gradingUnchanged=analysis.fish.every(f=>f.analysis.brightness.used_for_grading===false&&f.analysis.surface_damage.used_for_grading===false);
 const diagnosticsBefore=await (await rawFetch('/__qa/diagnostics')).json();
 const actualDesktop=elements.maskPreviewCanvas.toDataURL();
@@ -69,12 +71,19 @@ setUploadSelection(new File(['controlled software fixture'],'controlled-surface.
 await acceptAutomaticMaskPreview({segmentation_preview:fixture},selectedUpload);
 resultDatasets.upload.rows=fixture.fish;elements.maskPreviewFish.value='all';renderMaskPreview();
 checks.syntheticBothFishVisible=elements.surfaceFeatureMonitor.querySelectorAll('article').length===2;
+checks.coverageIncludesBothFish=elements.featureCoverage.textContent.includes('2 detected fish')&&elements.featureCoverage.querySelectorAll('tbody tr').length===6;
 const canvas=elements.maskPreviewCanvas,context=canvas.getContext('2d');
 const plain=document.createElement('canvas');plain.width=640;plain.height=160;plain.getContext('2d').drawImage(uploadMaskPreview.image,0,0,640,160);
 const original=plain.toDataURL(),boxOnly=canvas.toDataURL();
+elements.brightnessView.value='oiliness';elements.brightnessView.dispatchEvent(new Event('input',{bubbles:true}));
+let shinePixels=context.getImageData(0,0,canvas.width,canvas.height).data,cyan=0;
+for(let i=0;i<shinePixels.length;i+=4)if(shinePixels[i+1]>shinePixels[i]+80&&shinePixels[i+2]>shinePixels[i+1])cyan++;
+checks.oilinessHighlightsMatchBackend=cyan===fixture.fish[0].analysis.oiliness.highlight_pixel_count&&cyan>0;
+checks.oilinessCardsVisible=elements.surfaceFeatureMonitor.textContent.includes('Oiliness')&&elements.surfaceFeatureMonitor.textContent.includes('0.00%');
 elements.brightnessView.value='grayscale';renderMaskPreview();await delay(120);renderMaskPreview();
 const grayscale=canvas.toDataURL();checks.grayscaleChangesView=grayscale!==boxOnly;
 elements.brightnessView.value='original';elements.maskPreviewCracks.checked=true;elements.maskPreviewFish.value='1';renderMaskPreview();
+checks.highlightPreservesAllFishCards=elements.surfaceFeatureMonitor.querySelectorAll('article').length===2;
 let pixels=context.getImageData(0,0,canvas.width,canvas.height).data,white=0,invalid=0,outside=0;
 const one=fixture.fish[0],owned=one.analysis.brightness.owned_mask,ownedBounds=one.analysis.brightness.crop_bounds;
 const ownership=new Uint8Array(640*160);for(const [row,start,length]of owned.runs)for(let x=start;x<start+length;x++)ownership[(ownedBounds[1]+row)*640+ownedBounds[0]+x]=1;

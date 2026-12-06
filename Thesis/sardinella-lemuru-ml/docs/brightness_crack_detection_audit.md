@@ -4,6 +4,94 @@ Brightness now appears on the inspection image and in a visible per-fish feature
 
 Date: November 23, 2026.
 
+## Large splits and calculated review thresholds — December 5, 2026
+
+The whole-owned-fish detector now uses `whole_owned_multiscale_surface_v2`.
+The previous width limit depended on the surrounding canvas, rejected supported
+wide splits, and could discard the complete split because a rejected local edge
+occupied its bounding box. Width limits now follow the visible fish PCA minor
+axis. Complete broad proposals are evaluated first; overlapping scale proposals
+are suppressed using actual retained pixels. A larger supported proposal may
+extend an earlier smaller one. Totals still use the pixel union.
+
+Fine candidates retain the existing length/width ratio of at least 5. Wide
+splits require a ratio of at least 3, PCA aspect of at least 3 or supported
+branching geometry, skeleton span of
+at least 20% of the fish axis, at least 70% two-sided original-image contrast
+support, and width no greater than 40% of the visible fish minor-axis extent.
+These are engineering shape filters. Broad supported splits are exempt from
+fine parallel-texture rejection. Collinear fragments cannot establish repeated
+parallel texture without transverse separation.
+
+The feature panel records these reproducible calculations per fish:
+
+- **Affected area (%)** = `100 × unique retained crack pixels / uniquely owned fish pixels`.
+- **Longest split span (%)** = `100 × longest connected candidate PCA span / visible fish PCA major-axis span`.
+- **Review trigger** = affected area **≥ 1% OR** longest split span **≥ 20%**.
+
+Cutoffs are configurable in `configs/crack_review.json`: `area_percent` and
+`span_percent` must be finite percentages greater than zero and at most 100.
+New analyses record the actual settings under `analysis.surface_damage.crack_review`;
+historical records retain their original settings. The panel shows numeric
+numerators, denominators, thresholds, and the result. Both comparisons are
+inclusive. A long thin crack can trigger review even when its area is below 1%.
+PCA spans use visible mask pixels and are distinct from skeleton path length;
+separate components are measured separately so the gap between them is excluded.
+Connected regions are not a count of biological cracks.
+
+An unavailable mask or unassigned fish returns unavailable amounts and a null
+threshold decision. Partial visibility, uncertain ownership, uncertain defect
+hypotheses, or a candidate-processing limit return limited evidence. An observed
+threshold exceedance can still flag review, but a negative conclusion is withheld.
+The configuration supplies provisional inspection cutoffs, **not expert-validated
+acceptable damage limits, severity categories, or grading thresholds**. No
+automatic grading contribution is introduced. The legacy interior-only detector
+and independently reviewed structural/fusion measurement rules retain their
+separate behavior; this update applies to the whole-owned-surface inspection path.
+
+CSV and XLSX exports add `crack_area_percent`, `crack_component_count`,
+`crack_longest_span_percent`, `crack_review_status`,
+`crack_review_threshold_exceeded`, and the complete JSON `crack_review_assessment`.
+Browser and backend exports agree, including null decisions and old records
+without a threshold assessment.
+
+The reproducible synthetic evaluator now includes four wide split sizes and
+three simultaneous wide parallel splits. All five added cases retain candidates,
+with 98.97% of drawn crack pixels retained and zero extra pixels in those five
+cases. The existing 42 cases retain their prior aggregate results. This validates
+software behavior on supplied masks; independent real-fish labels remain needed
+to establish biological crack accuracy. Faint contrast, occlusion and broad dark
+patches without elongated two-sided support can still abstain.
+
+Run the focused checks with:
+
+```powershell
+py -3.14 -m pytest tests/test_large_crack_detection.py tests/test_crack_review_ui.py tests/test_fish_surface.py -q
+py -3.14 tests/evaluate_surface_features.py --output results/qa/crack_thresholds
+```
+
+Follow-up verification on December 5 used the complete checkpoint-free test
+runner: **2,834 passed, 17 skipped, 127 subtests passed**. Subsequent stress
+testing identified and corrected wide branching splits being forced to meet a
+straight-line aspect ratio. The final focused suite, including the two new
+wide-branch regression cases and negative texture/spot/shadow controls, passed
+**84 tests**. Very broad merged or transverse shapes without sufficient
+elongation and two-sided support remain uncertain.
+
+`py -3.14 -B tests/verify_crack_runtime.py` also passed using the installed,
+checksum-verified Model 1, Model 2 and MobileSAM on CPU through the in-process
+upload API. The real photograph produced nine detector instances, seven with
+eligible measured surfaces. Checks recomputed area from lossless binary masks,
+verified containment in the owned mask, and matched review decisions and
+CSV/XLSX assessments. Root and preview damage records agreed. Four synthetic
+wide splits also passed through native-mask cropping, surface measurement and
+export. All three model hashes remained unchanged. Ordinary history and
+annotation workspaces were isolated; no camera or browser was started. The
+report is `results/qa/crack_thresholds/runtime_verification.json` and the actual
+response is `results/qa/crack_thresholds/real_upload_response.json`. These checks
+establish runtime and calculation consistency, not real-fish biological crack
+accuracy.
+
 | Previous problem | Implemented behavior |
 | --- | --- |
 | HSV Value was a regional color diagnostic, without a prominent whole-fish brightness display. Rectangular regions could include background. | Mean, median, population standard deviation, percentiles, histogram, pixel count, owned-mask coverage and reliability use only the complete owned silhouette. Labels show the measured percentage. |

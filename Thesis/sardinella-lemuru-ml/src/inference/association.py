@@ -277,6 +277,12 @@ def score_part_parent(
     """Score a part against one parent without making anatomical assumptions."""
 
     rules = config or AssociationConfig()
+    # Detector coordinates can be NumPy scalars. Normalize before arithmetic
+    # so persisted association evidence contains standard JSON scalar types.
+    part_bbox = tuple(float(value) for value in part_bbox)
+    parent = replace(parent, bbox=tuple(float(value) for value in parent.bbox),
+                     orientation=tuple(float(value) for value in parent.orientation)
+                     if parent.orientation is not None else None)
     part_area = _area(part_bbox)
     parent_area = _area(parent.bbox)
     if (not all(isfinite(value) for value in (*part_bbox, *parent.bbox))

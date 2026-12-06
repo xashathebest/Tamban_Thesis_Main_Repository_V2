@@ -58,7 +58,7 @@ def datasets(store):
         entries = _meta(db, REGISTRY_META, [])
         profile = _meta(db, PRIMARY_META)
         has_legacy = False
-        for (serialized,) in db.execute("SELECT document FROM images"):
+        for (serialized,) in db.execute("SELECT summary FROM image_listing"):
             if dataset_id(json.loads(serialized)) == LEGACY_DATASET_ID:
                 has_legacy = True
                 break

@@ -204,6 +204,7 @@ def _preview_analysis(frame, item, provider, report):
     from src.inference.surface_evidence import measure_owned_surface
     surface = measure_owned_surface(provider, parent_id)
     analysis["brightness"] = surface["brightness"]
+    analysis["oiliness"] = surface["oiliness"]
     analysis["surface_damage"] = {key: value for key, value in surface["surface_damage"].items() if key != "overlay_mask"}
     analysis["inspection_source"] = {"type": "mask_preview", "frame_id": frame_id,
                                      "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0]}

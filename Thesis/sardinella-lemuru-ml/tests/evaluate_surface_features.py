@@ -66,6 +66,20 @@ def synthetic_cases():
         image, mask, truth = scene(kind, brightness=170, contrast=45)
         image = np.clip(image.astype(float)+rng.normal(0,3,image.shape[:2])[...,None],0,255).astype(np.uint8)
         yield f"{kind}_noisy", image, mask, truth, "noise_sigma_3"
+    for thickness in (11, 19, 29, 39):
+        image, mask, _ = scene()
+        truth = np.zeros(mask.shape, np.uint8)
+        cv2.line(truth, (75,80), (240,80), 1, thickness)
+        truth = (truth > 0) & mask
+        image[truth] = 35
+        yield f"wide_split_{thickness}px", image, mask, truth, "wide_split"
+    image, mask, _ = scene()
+    truth = np.zeros(mask.shape, np.uint8)
+    for y in (50,80,110):
+        cv2.line(truth, (85,y), (235,y), 1, 19)
+    truth = (truth > 0) & mask
+    image[truth] = 35
+    yield "three_large_parallel_splits", image, mask, truth, "wide_split"
 
 
 def manifest_cases(path):
@@ -101,7 +115,8 @@ def main():
         record = {"id":identity,"condition":condition,"before":confusion(before["overlay_mask"]>0,truth,mask),
             "after":confusion(after["overlay_mask"]>0,truth,mask),"processing_ms":elapsed_ms,
             "categories":dict(Counter(item["candidate_type"] for item in after["candidates"])),
-            "candidate_count":len(after["candidates"]), "confirmed_count":after["confirmed_count"]}
+            "candidate_count":len(after["candidates"]), "confirmed_count":after["confirmed_count"],
+            "crack_review":after["crack_review"]}
         cases.append(record)
         if condition == "controlled" and identity.endswith("moderate"):
             folder = args.output/identity; folder.mkdir(exist_ok=True)
@@ -114,6 +129,7 @@ def main():
         "case_count":len(cases),"before":aggregate([case["before"] for case in cases]),
         "after":aggregate([case["after"] for case in cases]),
         "controlled_after":aggregate([case["after"] for case in cases if case["condition"]=="controlled"]),
+        "wide_split_after":aggregate([case["after"] for case in cases if case["condition"]=="wide_split"]),
         "brightness_max_absolute_error_percentage_points":max(brightness_errors,default=0.),
         "unvalidated_candidates_influence_grading":False,"cases":cases}
     (args.output/"detection_metrics.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")

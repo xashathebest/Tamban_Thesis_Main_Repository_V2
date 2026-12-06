@@ -310,10 +310,12 @@ class StillImageAnalyzer:
         analysis["traceability"] = traceability
         if fish.damage_result is not None:
             analysis["surface_damage"] = {
-                key: value for key, value in fish.damage_result.items() if key not in {"overlay_mask", "brightness"}
+                key: value for key, value in fish.damage_result.items() if key not in {"overlay_mask", "brightness", "oiliness"}
             }
             if "brightness" in fish.damage_result:
                 analysis["brightness"] = fish.damage_result["brightness"]
+            if "oiliness" in fish.damage_result:
+                analysis["oiliness"] = fish.damage_result["oiliness"]
         analysis["inspection_source"] = {
             "type": "uploaded_photo", "frame_width_px": frame_width, "frame_height_px": frame_height,
         }
@@ -571,7 +573,14 @@ class VideoUploadAnalyzer:
             raise VideoUploadError("The uploaded video could not be opened.")
         total_frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
+        if not np.isfinite(fps) or fps <= 0:
+            fps = 0.0
         sample_every = max(1, total_frames // 90) if total_frames else 1
+        # An archived location is not evidence that a later fish is the same
+        # individual. Bound association to recent observations while retaining
+        # every completed result. Always allow adjacent sampled frames, even
+        # when a long video's sample interval exceeds the normal timeout.
+        maximum_association_gap = max(sample_every, round(fps * 1.5)) if fps else sample_every * 3
         tracks: list[dict[str, Any]] = []
         annotated_frames: list[str] = []
         frame_index = 0
@@ -604,12 +613,15 @@ class VideoUploadAnalyzer:
                 # Assign the entire frame once. Greedy per-detection matching
                 # could merge two fish or consume a neighbor's best match.
                 assignments = {}
-                if tracks and result["fish"]:
+                active_indices = [index for index, track in enumerate(tracks)
+                                  if frame_index - track["last_seen_frame"] <= maximum_association_gap]
+                if active_indices and result["fish"]:
                     from scipy.optimize import linear_sum_assignment
-                    overlaps = np.array([[_box_iou(track["bbox"], fish["bbox"]) for fish in result["fish"]] for track in tracks])
+                    overlaps = np.array([[_box_iou(tracks[index]["bbox"], fish["bbox"]) for fish in result["fish"]]
+                                         for index in active_indices])
                     costs = np.where(overlaps >= .3, 1. - overlaps, 1e6)
                     track_indices, detection_indices = linear_sum_assignment(costs)
-                    assignments = {int(detection): int(track) for track, detection in zip(track_indices, detection_indices)
+                    assignments = {int(detection): active_indices[int(track)] for track, detection in zip(track_indices, detection_indices)
                                    if overlaps[track, detection] >= .3}
                 source_to_track = {}
                 for detection_index, fish in enumerate(result["fish"]):
@@ -645,6 +657,7 @@ class VideoUploadAnalyzer:
                                                     "source_detection_id": match["segmentation_snapshot"].get("parent_track_id")}
                     selected["analysis"] = analysis
                     match["bbox"] = bbox
+                    match["last_seen_frame"] = frame_index
                 if isinstance(result.get("segmentation_preview"), dict):
                     from copy import deepcopy
                     latest_mask_preview = deepcopy(result["segmentation_preview"])
@@ -681,6 +694,12 @@ class VideoUploadAnalyzer:
             "total_frames": total_frames or frame_index,
             "video_fps": fps,
             "analysis_mode": "video",
+            "counting": {
+                "scope": "sampled_video_detections",
+                "frame_sample_interval": sample_every,
+                "association_max_gap_frames": maximum_association_gap,
+                "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association.",
+            },
             **({"segmentation_preview": latest_mask_preview} if latest_mask_preview is not None else {}),
             **({"segmentation_schedule": adaptive.diagnostics()} if adaptive is not None else {}),
             "performance": {"total_processing_ms": round((perf_counter() - started) * 1000, 3),

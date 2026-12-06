@@ -82,6 +82,20 @@ console.log(JSON.stringify({accepted,networkCalls,unchanged:before===JSON.string
     assert actual=={"accepted":True,"networkCalls":0,"unchanged":True,"masks":2,"visible":True}
 
 
+def test_partial_recorded_masks_preserve_fish_without_overlays_in_preview_and_totals():
+    actual=node(MAIN+r'''
+const fixture=JSON.parse(fs.readFileSync(0,"utf8"));global.uploadPreviewUrl=fixture.preview_image;
+const existing={fish:fixture.fish.map(row=>({id:row.id,bbox:row.bbox,parts:row.parts,analysis:{segmentation:row.segmentation}}))};
+delete existing.fish[1].analysis.segmentation;
+(async()=>{await acceptAutomaticMaskPreview(existing,selectedUpload);
+console.log(JSON.stringify({ids:uploadMaskPreview.data.fish.map(f=>f.id),entries:maskPreviewEntries(uploadMaskPreview.data).map(f=>({id:f.id,contours:f.contours.length})),networkCalls}));})();
+''',payload())
+    assert actual["ids"] == [1, 2]
+    assert [entry["id"] for entry in actual["entries"]] == [1, 2]
+    assert actual["entries"][1]["contours"] == 0
+    assert actual["networkCalls"] == 0
+
+
 def test_canvas_is_inside_original_main_view_and_all_control_ids_are_retained():
     class Structure(HTMLParser):
         def __init__(self):super().__init__();self.stack=[];self.ancestors={}

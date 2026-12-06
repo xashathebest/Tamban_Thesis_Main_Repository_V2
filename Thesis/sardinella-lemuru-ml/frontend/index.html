@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#FFFFFF">
     <title>Tamban Quality Inspection System | Live Inspection</title>
-    <link rel="stylesheet" href="/assets/styles.css?v=surface-features-20261123">
+    <link rel="stylesheet" href="/assets/styles.css?v=surface-inspection-20261206">
     <link rel="stylesheet" href="/assets/annotation-review.css?v=verified-export-2">
   </head>
   <body>
@@ -404,14 +404,14 @@
                     <label>Highlight <select id="upload-mask-fish" aria-label="Highlight fish mask"><option value="all">All fish</option></select></label>
                     <label>Zoom <select id="upload-mask-zoom" aria-label="Mask preview zoom"><option value="1">Fit image</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label>
                     <label><input id="upload-mask-measurements" type="checkbox"> Show Measurements</label>
-                    <label>Brightness view <select id="upload-brightness-view"><option value="original">Original + measured labels</option><option value="grayscale">Brightness grayscale</option></select></label>
+                    <label>Surface view <select id="upload-brightness-view"><option value="original">Original + measured labels</option><option value="grayscale">Brightness grayscale</option><option value="oiliness">Oiliness · shine highlights</option></select></label>
                     <label><input id="upload-mask-cracks" type="checkbox"> Crack Detection</label>
                     <label><input id="upload-crack-overlay" type="checkbox"> Red crack overlay</label>
                     <label><input id="upload-crack-rejections" type="checkbox"> Show other defect hypotheses</label>
                     <details class="inspection-overlay-options"><summary>Evidence overlays</summary><label><input id="upload-mask-show" type="checkbox" checked> Fish masks visibility</label><label><input id="upload-mask-model1" type="checkbox" checked> Model 1 boxes</label><label><input id="upload-mask-model2" type="checkbox"> Assigned Model 2 parts</label><label><input id="upload-association-debug" type="checkbox" aria-describedby="upload-association-debug-status"> Anatomical Association Debug View</label></details>
                   </div>
                   <p id="upload-mask-overlay-status" class="mask-overlay-status hidden" role="status" aria-live="polite" aria-atomic="true"></p>
-                  <p id="upload-surface-legend" class="surface-legend">Brightness: HSV V, 0% black → 100% white. Crack mask: white = split-like candidates; black = other pixels and outside the selected fish. Dashed outlines are unvalidated. Strength is not probability.</p>
+                  <p id="upload-surface-legend" class="surface-legend">Brightness: HSV V, 0% black → 100% white. Oiliness: cyan marks bright, low-saturation surface highlights; the percentage describes visible shine, not oil content. Crack mask: white = split-like candidates; black = other pixels and outside the selected fish. Dashed outlines are unvalidated. Strength is not probability.</p>
                   <p id="upload-association-debug-status" class="association-debug-status hidden" role="status" aria-live="polite"></p>
                   <ul id="upload-association-debug-legend" class="association-debug-legend hidden" aria-label="Anatomical debug colors"><li data-kind="raw">Raw detector candidate</li><li data-kind="accepted">Accepted for highlighted fish</li><li data-kind="rejected">Rejected / unassigned candidate</li><li data-kind="ambiguous">Ambiguous / owned by another fish</li></ul>
                   <details class="inspection-reliability"><summary>Mask reliability and ownership</summary><ul id="upload-mask-legend" class="mask-preview-legend" aria-label="Fish mask reliability"></ul></details>
@@ -426,8 +426,9 @@
                 <div id="upload-mask-viewport" class="mask-preview-viewport hidden"><div id="upload-surface-comparison" class="surface-comparison"><figure id="upload-crack-original-figure" class="hidden"><figcaption>Original image · numbered candidate boundaries</figcaption><canvas id="upload-crack-original" aria-label="Original fish image with candidate numbering"></canvas></figure><figure><figcaption id="upload-surface-caption">Inspection image · measured brightness per fish</figcaption><canvas id="upload-mask-canvas" aria-label="Inspection image with measured brightness"></canvas></figure></div></div>
                 <div class="fish-click-targets" id="upload-fish-targets" aria-label="Detected fish"></div>
               </div>
-              <section id="upload-surface-monitor" class="surface-feature-monitor" aria-label="Brightness and crack feature monitor" aria-live="polite"></section>
-              <button id="upload-surface-export" type="button" class="button quiet hidden">Export brightness and crack candidates CSV</button>
+              <section id="upload-feature-coverage" class="feature-coverage hidden" aria-label="Feature coverage for all detected fish" aria-live="polite"></section>
+              <section id="upload-surface-monitor" class="surface-feature-monitor" aria-label="Brightness, oiliness and crack feature monitor" aria-live="polite"></section>
+              <button id="upload-surface-export" type="button" class="button quiet hidden">Export brightness, oiliness and crack candidates CSV</button>
               <div id="upload-mask-evidence" class="mask-inspection-evidence" aria-label="Geometry and structural damage per fish"></div>
               <section id="upload-crack-details" class="crack-candidate-details hidden" aria-label="Selected crack candidate" aria-live="polite"></section>
               <div class="upload-results hidden" id="upload-results"></div>
@@ -1199,7 +1200,7 @@
         </div>
       </div>
     </section>
-    <script src="/assets/app.js?v=feature-contributions-20261123" defer></script>
+    <script src="/assets/app.js?v=measurements-counts-20261206" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=verified-export-2" defer></script>
   </body>

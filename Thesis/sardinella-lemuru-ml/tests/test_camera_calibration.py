@@ -8,9 +8,10 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 
 from src.api.camera import CameraInspectionService
-from src.api.camera_controls import CameraHardwareController
+from src.api.camera_controls import CameraControlError, CameraHardwareController
 from src.api.domain import Detection, InspectionState, TrackingConfig
 
 
@@ -65,6 +66,38 @@ class _Detector:
 
     def reset_tracker(self) -> None:
         return None
+
+
+@pytest.mark.parametrize("resolution", [[True, 720], [1280, False], [1280.5, 720],
+                                        [1280, float("inf")], [float("nan"), 720], ["1280", 720]])
+def test_calibration_resolution_rejects_coerced_dimensions(resolution):
+    with pytest.raises(CameraControlError, match="integer dimensions"):
+        CameraHardwareController._resolution(resolution)
+
+
+@pytest.mark.parametrize("change", ["exposure", "resolution", "device", "disconnected"])
+def test_confirmation_rejects_stale_camera_profile(tmp_path, change):
+    controller = CameraHardwareController(0, tmp_path / "camera.yaml")
+    capture = _FakeCapture()
+    controller.attach(capture, _FakeCv2(), "DSHOW")
+    controller.save_camera_profile(reference_scenes={"empty_conveyor": {
+        "statistics": {"background_mean_brightness": 42.0},
+    }})
+    if change == "exposure":
+        capture.values[_FakeCv2.CAP_PROP_EXPOSURE] = -2.0
+    elif change == "resolution":
+        capture.values[_FakeCv2.CAP_PROP_FRAME_WIDTH] = 1280
+    elif change == "device":
+        controller.select_camera_index(1)
+    else:
+        controller.detach()
+    with pytest.raises(CameraControlError, match="no longer matches"):
+        controller.confirm_camera_profile(operator_confirmed=True, installation={
+            "device_identity": "Test UVC Camera", "camera_height": "45 cm",
+            "camera_angle": "90 degrees", "conveyor_position": "centered",
+            "lighting_position": "left/right diffuse",
+        })
+    assert controller.profile()["operator_confirmation"]["confirmed"] is False
 
 
 class CameraHardwareControllerTests(unittest.TestCase):

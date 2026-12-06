@@ -33,8 +33,9 @@ from src.api.segmentation_preview import PreviewSnapshotCache, PreviewSnapshotEr
 from src.inference.body_width import BodyWidthConfig
 from src.inference.experimental_segmentation import inspection_segmentation_backend
 from src.inference.inspection_results import normalize_inspection_results
-from src.api.domain import FEATURE_CAPABILITIES, QUALITY_COUNTER_NAMES, InspectionState, TrackingConfig
+from src.api.domain import QUALITY_COUNTER_NAMES, InspectionState, TrackingConfig
 from src.api.export import DEFAULT_EXPORT_FIELDS, EXPORT_FIELDS, make_csv, make_xlsx, make_surface_csv
+from src.features.coverage import feature_counters, update_feature_counters
 from src.api.expert_library import router as expert_library_router
 from src.api.annotation_library import router as annotation_library_router
 from src.api.annotation_workspace import router as annotation_workspace_router, set_automation as set_annotation_automation
@@ -762,25 +763,8 @@ async def protect_lan_requests(request: Request, call_next):
 
 
 def _feature_counters(events: list[dict[str, object]]) -> dict[str, dict[str, object]]:
-    """Count fish with real final Model 2 regional evidence, never fake defects."""
-
-    observed_regions: dict[str, int] = {name: 0 for name in FEATURE_CAPABILITIES}
-    for event in events:
-        analysis = event.get("analysis")
-        part_results = analysis.get("part_results") if isinstance(analysis, dict) and isinstance(analysis.get("part_results"), dict) else {}
-        for region in observed_regions:
-            result = part_results.get(region) if isinstance(part_results, dict) else None
-            if isinstance(result, dict) and result.get("present") is True:
-                observed_regions[region] += 1
-    counters: dict[str, dict[str, object]] = {}
-    for name, capability in FEATURE_CAPABILITIES.items():
-        counters[name] = {
-            "count": observed_regions[name],
-            "available": bool(capability["available"]),
-            "source": capability["source"],
-        }
-    return counters
-
+    """Compatibility wrapper for shared dashboard/export feature accounting."""
+    return feature_counters(events)
 
 class _RunningValues:
     """Keep the sum and count used by dashboard averages without retaining samples."""
@@ -894,10 +878,7 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
             for code in codes or {"Not recorded"}:
                 ungraded_reasons[code] = ungraded_reasons.get(code, 0) + 1
         part_results = analysis.get("part_results") if isinstance(analysis, dict) and isinstance(analysis.get("part_results"), dict) else {}
-        for region, counter in feature_counts.items():
-            result = part_results.get(region)
-            if isinstance(result, dict) and result.get("present") is True:
-                counter["count"] += 1
+        update_feature_counters(feature_counts, event)
         colors = analysis.get("color") if isinstance(analysis, dict) and isinstance(analysis.get("color"), dict) else {}
         if isinstance(analysis, dict):
             status = "NEEDS_REVIEW" if requires_human_review(analysis) else analysis.get("verdict_status")

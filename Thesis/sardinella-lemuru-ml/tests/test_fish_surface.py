@@ -334,7 +334,7 @@ console.log(JSON.stringify({fish:surfaceFeatureExport(event),candidates:surfaceE
     browser = json.loads(run.stdout)
     expected = surface_export_record(event)
     for key, value in expected.items():
-        if key in {"brightness_percentiles","brightness_distribution","surface_raw_measurements","surface_calibrated_measurements",*CANDIDATE_FIELDS}:
+        if key in {"brightness_percentiles","brightness_distribution","oiliness_thresholds","oiliness_raw_measurements","surface_raw_measurements","surface_calibrated_measurements","crack_review_assessment",*CANDIDATE_FIELDS}:
             assert json.loads(browser["fish"][key]) == json.loads(value)
         else: assert browser["fish"][key] == value
     for actual, expected in zip(browser["candidates"], surface_candidate_rows([event])):

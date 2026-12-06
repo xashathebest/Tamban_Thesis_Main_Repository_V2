@@ -109,6 +109,28 @@ class AnnotationStore:
                     CREATE TABLE IF NOT EXISTS imports (import_key TEXT PRIMARY KEY,image_id TEXT NOT NULL);
                     CREATE INDEX IF NOT EXISTS images_hash ON images(content_hash);
                 """)
+                # Derived summaries are maintained transactionally even when
+                # another process writes images. No annotation truth is moved.
+                def summary_sql(document):
+                    return f"""json_set(json_remove({document}, '$.annotations'),
+                        '$.annotation_count', json_array_length({document}, '$.annotations'),
+                        '$.unreviewed_count', (SELECT count(*) FROM json_each({document}, '$.annotations')
+                            WHERE json_extract(value, '$.status') IN ('unreviewed','corrected')))"""
+                db.executescript(f"""
+                    CREATE TABLE IF NOT EXISTS image_listing (id TEXT PRIMARY KEY, sequence INTEGER, summary TEXT NOT NULL);
+                    CREATE TRIGGER IF NOT EXISTS image_listing_insert AFTER INSERT ON images BEGIN
+                        INSERT OR REPLACE INTO image_listing VALUES (new.id,new.rowid,{summary_sql('new.document')});
+                    END;
+                    CREATE TRIGGER IF NOT EXISTS image_listing_update AFTER UPDATE ON images BEGIN
+                        INSERT OR REPLACE INTO image_listing VALUES (new.id,new.rowid,{summary_sql('new.document')});
+                    END;
+                    CREATE TRIGGER IF NOT EXISTS image_listing_delete AFTER DELETE ON images BEGIN
+                        DELETE FROM image_listing WHERE id=old.id;
+                    END;
+                """)
+                db.execute(f"""INSERT OR IGNORE INTO image_listing
+                    SELECT i.id,i.rowid,{summary_sql('i.document')} FROM images i
+                    LEFT JOIN image_listing l ON l.id=i.id WHERE l.id IS NULL""")
                 if db.execute("SELECT 1 FROM meta WHERE key='classes_revision'").fetchone() is None:
                     categories = []
                     for split in SPLITS:
@@ -133,7 +155,9 @@ class AnnotationStore:
     @contextmanager
     def _db(self, write=False):
         self._initialize()
-        with self._lock:
+        # Each reader owns its connection; WAL permits it to run alongside
+        # learning snapshots and background writes without an app-wide lock.
+        with self._lock if write else nullcontext():
             db = sqlite3.connect(self.root / "annotations.sqlite3", timeout=30)
             db.execute("PRAGMA synchronous=FULL")
             try:
@@ -262,10 +286,9 @@ class AnnotationStore:
 
     def list(self):
         with self._db() as db:
-            documents = [json.loads(row[0]) for row in db.execute("SELECT document FROM images ORDER BY rowid DESC")]
-        return {"root": str(self.root), "images": [{**{k: v for k, v in d.items() if k != "annotations"},
-                "annotation_count": len(d["annotations"]),
-                "unreviewed_count": sum(a["status"] in {"unreviewed", "corrected"} for a in d["annotations"])} for d in documents]}
+            rows = db.execute('SELECT summary FROM image_listing ORDER BY sequence DESC')
+            summaries = [json.loads(row[0]) for row in rows]
+        return {"root": str(self.root), "images": summaries}
 
     def _decode(self, data):
         if not data or len(data) > 40 * 1024 * 1024:
