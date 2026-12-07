@@ -13,7 +13,8 @@ def test_explanation_shows_fallback_conflicts_weights_and_anatomical_hold():
         pytest.skip("Node is unavailable for the dashboard logic check")
     source = (Path(__file__).resolve().parents[1] / "frontend/app.js").read_text(encoding="utf-8")
     names = ("anatomicalReviewHeld", "decisionFusionEvidence", "decisionFusionState", "decisionFusionSummaryRows",
-             "decisionFusionFeatureRows", "decisionFusionClassRows", "decisionFusionMeasurementRows", "decisionFusionBadge", "appendDecisionFusionPanel")
+             "decisionFusionFeatureRows", "decisionFusionClassRows", "decisionFusionMeasurementRows", "decisionFusionBadge",
+             "bodyFeatureEvidenceRows", "appendBodyFeaturePanel", "appendDecisionFusionPanel")
     functions = []
     for name in names:
         match = re.search(r"function " + name + r"\([^\n]*\)[ \t]*\{[\s\S]*?(?=\nfunction |\Z)", source)
@@ -98,6 +99,12 @@ fallback.analysis.structural_evidence = {regions:{Head:{state:"confirmed_absent"
 assert.equal(decisionFusionBadge(fallback).className, "fusion-state fusion-state-critical");
 assert.equal(decisionFusionSummaryRows(fallback).find(row=>row[0]==="Automatic or human review")[1], "Human review required");
 assert.equal(fallback.analysis.feature_fusion.decision_fusion.model_only_prediction, "Class A");
+const bodyEvent = {analysis:{frame_quality:{latest:{body_feature_evidence:{status:"estimated_measurements",used_for_grading:false,
+ values:{body_median_width_to_extent:.3,"color.specular_ratio_proxy":.12},belly_openings:{candidate_count:0,status:"no_enclosed_void_candidates"}}}}}};
+assert.match(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Grade contribution")[1], /Excluded/);
+assert.match(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Confirmed belly defects")[1], /Not established/);
+assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Central median width \/ Body extent")[1], "0.3000");
+assert.deepEqual(bodyFeatureEvidenceRows({analysis:{}}), []);
 console.log("Fusion explanation logic passed");
 '''
     result = subprocess.run([node, "-e", script], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)

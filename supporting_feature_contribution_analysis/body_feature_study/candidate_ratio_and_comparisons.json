@@ -4,24 +4,24 @@
   "runtime_installable": false,
   "selection_rule": "Highest source-grouped training OOF balanced accuracy among four predeclared Body ratios; validation never selects threshold or ratio",
   "selected_ratio": {
-    "configuration": "ratio:body_max_width_to_extent",
+    "configuration": "ratio:body_area_to_extent_squared",
     "features": [
-      "body_max_width_to_extent"
+      "body_area_to_extent_squared"
     ],
     "target": "independent Body Class C versus A/B; Rejected excluded",
     "grouped_training_oof": {
-      "n": 183,
-      "accuracy": 0.6721311475409836,
-      "balanced_accuracy": 0.6511054086063957,
-      "macro_f1": 0.5922459893048129,
+      "n": 244,
+      "accuracy": 0.5409836065573771,
+      "balanced_accuracy": 0.49843652282676676,
+      "macro_f1": 0.45269566610590406,
       "confusion_matrix": [
         [
-          102,
-          47
+          115,
+          90
         ],
         [
-          13,
-          21
+          22,
+          17
         ]
       ],
       "classes": [
@@ -30,28 +30,112 @@
       ]
     },
     "validated_for_grading": false,
-    "training_only_threshold": 0.3824523538351059,
-    "greater_than_threshold_predicts_C": false,
+    "training_only_threshold": 0.4905983656644821,
+    "greater_than_threshold_predicts_C": true,
     "fixed_validation": {
-      "n": 11,
-      "accuracy": 0.7272727272727273,
-      "balanced_accuracy": 0.6785714285714286,
-      "macro_f1": 0.6857142857142857,
+      "n": 24,
+      "accuracy": 0.75,
+      "balanced_accuracy": 0.6666666666666666,
+      "macro_f1": 0.6666666666666667,
       "confusion_matrix": [
         [
-          6,
-          1
+          15,
+          0
         ],
         [
-          2,
-          2
+          6,
+          3
+        ]
+      ],
+      "classes": [
+        0,
+        1
+      ],
+      "uncalibrated_candidate_brier": 0.21591917744482772
+    },
+    "fixed_validation_uncertainty": {
+      "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+      "valid_draws": 1000,
+      "balanced_accuracy_ci95": [
+        0.5,
+        0.85
+      ]
+    },
+    "all_eligible_validation": {
+      "n": 98,
+      "measured_n": 24,
+      "measurement_coverage": 0.24489795918367346,
+      "accuracy_counting_missing_as_incorrect": 0.1836734693877551,
+      "measurement_abstention_rate": 0.7551020408163265
+    },
+    "training_acquisition_holdouts": []
+  },
+  "selected_width_ratio": {
+    "configuration": "ratio:body_median_width_to_extent",
+    "features": [
+      "body_median_width_to_extent"
+    ],
+    "target": "independent Body Class C versus A/B; Rejected excluded",
+    "grouped_training_oof": {
+      "n": 244,
+      "accuracy": 0.7295081967213115,
+      "balanced_accuracy": 0.4860537836147592,
+      "macro_f1": 0.4856923863055697,
+      "confusion_matrix": [
+        [
+          173,
+          32
+        ],
+        [
+          34,
+          5
         ]
       ],
       "classes": [
         0,
         1
       ]
-    }
+    },
+    "validated_for_grading": false,
+    "training_only_threshold": 0.7142161130905151,
+    "greater_than_threshold_predicts_C": true,
+    "fixed_validation": {
+      "n": 24,
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.5555555555555556,
+      "macro_f1": 0.49473684210526314,
+      "confusion_matrix": [
+        [
+          15,
+          0
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "classes": [
+        0,
+        1
+      ],
+      "uncalibrated_candidate_brier": 0.23459216517966686
+    },
+    "fixed_validation_uncertainty": {
+      "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+      "valid_draws": 1000,
+      "balanced_accuracy_ci95": [
+        0.5,
+        0.7142857142857143
+      ]
+    },
+    "all_eligible_validation": {
+      "n": 98,
+      "measured_n": 24,
+      "measurement_coverage": 0.24489795918367346,
+      "accuracy_counting_missing_as_incorrect": 0.16326530612244897,
+      "measurement_abstention_rate": 0.7551020408163265
+    },
+    "training_acquisition_holdouts": []
   },
   "comparisons": [
     {
@@ -61,18 +145,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.6721311475409836,
-        "balanced_accuracy": 0.6511054086063957,
-        "macro_f1": 0.5922459893048129,
+        "n": 244,
+        "accuracy": 0.7172131147540983,
+        "balanced_accuracy": 0.4787367104440275,
+        "macro_f1": 0.47893906100089756,
         "confusion_matrix": [
           [
-            102,
-            47
+            170,
+            35
           ],
           [
-            13,
-            21
+            34,
+            5
           ]
         ],
         "classes": [
@@ -81,28 +165,45 @@
         ]
       },
       "validated_for_grading": false,
-      "training_only_threshold": 0.3824523538351059,
+      "training_only_threshold": 0.4198887050151825,
       "greater_than_threshold_predicts_C": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.7272727272727273,
-        "balanced_accuracy": 0.6785714285714286,
-        "macro_f1": 0.6857142857142857,
+        "n": 24,
+        "accuracy": 0.375,
+        "balanced_accuracy": 0.3,
+        "macro_f1": 0.2727272727272727,
         "confusion_matrix": [
           [
-            6,
-            1
+            9,
+            6
           ],
           [
-            2,
-            2
+            9,
+            0
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.27448306827476493
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.1875,
+          0.4090909090909091
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.09183673469387756,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "ratio:body_median_width_to_extent",
@@ -111,18 +212,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.639344262295082,
-        "balanced_accuracy": 0.6423213580734307,
-        "macro_f1": 0.57109375,
+        "n": 244,
+        "accuracy": 0.7295081967213115,
+        "balanced_accuracy": 0.4860537836147592,
+        "macro_f1": 0.4856923863055697,
         "confusion_matrix": [
           [
-            95,
-            54
+            173,
+            32
           ],
           [
-            12,
-            22
+            34,
+            5
           ]
         ],
         "classes": [
@@ -131,28 +232,45 @@
         ]
       },
       "validated_for_grading": false,
-      "training_only_threshold": 0.3224126696586609,
-      "greater_than_threshold_predicts_C": false,
+      "training_only_threshold": 0.7142161130905151,
+      "greater_than_threshold_predicts_C": true,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.6363636363636364,
-        "balanced_accuracy": 0.5,
-        "macro_f1": 0.3888888888888889,
+        "n": 24,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.5555555555555556,
+        "macro_f1": 0.49473684210526314,
         "confusion_matrix": [
           [
-            7,
+            15,
             0
           ],
           [
-            4,
-            0
+            8,
+            1
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.23459216517966686
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5,
+          0.7142857142857143
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.16326530612244897,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "ratio:body_p90_width_to_extent",
@@ -161,18 +279,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.6666666666666666,
-        "balanced_accuracy": 0.6363995262534544,
-        "macro_f1": 0.5829254623575566,
+        "n": 244,
+        "accuracy": 0.7459016393442623,
+        "balanced_accuracy": 0.475046904315197,
+        "macro_f1": 0.4703081232492997,
         "confusion_matrix": [
           [
-            102,
-            47
+            179,
+            26
           ],
           [
-            14,
-            20
+            36,
+            3
           ]
         ],
         "classes": [
@@ -181,28 +299,45 @@
         ]
       },
       "validated_for_grading": false,
-      "training_only_threshold": 0.3685027062892914,
-      "greater_than_threshold_predicts_C": false,
+      "training_only_threshold": 0.730756402015686,
+      "greater_than_threshold_predicts_C": true,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.7272727272727273,
-        "balanced_accuracy": 0.6785714285714286,
-        "macro_f1": 0.6857142857142857,
+        "n": 24,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.5555555555555556,
+        "macro_f1": 0.49473684210526314,
         "confusion_matrix": [
           [
-            6,
-            1
+            15,
+            0
           ],
           [
-            2,
-            2
+            8,
+            1
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.23710877891899104
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5,
+          0.7142857142857143
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.16326530612244897,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "ratio:body_area_to_extent_squared",
@@ -211,18 +346,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.6338797814207651,
-        "balanced_accuracy": 0.616265298065535,
-        "macro_f1": 0.5575722585068379,
+        "n": 244,
+        "accuracy": 0.5409836065573771,
+        "balanced_accuracy": 0.49843652282676676,
+        "macro_f1": 0.45269566610590406,
         "confusion_matrix": [
           [
-            96,
-            53
+            115,
+            90
           ],
           [
-            14,
-            20
+            22,
+            17
           ]
         ],
         "classes": [
@@ -231,28 +366,45 @@
         ]
       },
       "validated_for_grading": false,
-      "training_only_threshold": 0.2739863097667694,
-      "greater_than_threshold_predicts_C": false,
+      "training_only_threshold": 0.4905983656644821,
+      "greater_than_threshold_predicts_C": true,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.8181818181818182,
-        "balanced_accuracy": 0.75,
-        "macro_f1": 0.7708333333333333,
+        "n": 24,
+        "accuracy": 0.75,
+        "balanced_accuracy": 0.6666666666666666,
+        "macro_f1": 0.6666666666666667,
         "confusion_matrix": [
           [
-            7,
+            15,
             0
           ],
           [
-            2,
-            2
+            6,
+            3
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.21591917744482772
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5,
+          0.85
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.1836734693877551,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "brightness_only",
@@ -261,17 +413,17 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.7213114754098361,
-        "balanced_accuracy": 0.7267074615080932,
-        "macro_f1": 0.6512983373809079,
+        "n": 244,
+        "accuracy": 0.6188524590163934,
+        "balanced_accuracy": 0.6278298936835522,
+        "macro_f1": 0.5400425661295226,
         "confusion_matrix": [
           [
-            107,
-            42
+            126,
+            79
           ],
           [
-            9,
+            14,
             25
           ]
         ],
@@ -282,25 +434,42 @@
       },
       "validated_for_grading": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.8181818181818182,
-        "balanced_accuracy": 0.8571428571428572,
-        "macro_f1": 0.8166666666666667,
+        "n": 24,
+        "accuracy": 0.6666666666666666,
+        "balanced_accuracy": 0.6888888888888889,
+        "macro_f1": 0.6643356643356644,
         "confusion_matrix": [
           [
-            5,
-            2
+            9,
+            6
           ],
           [
-            0,
-            4
+            2,
+            7
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.23118431315136076
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.48241854636591475,
+          0.854570707070707
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.16326530612244897,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "sheen_only",
@@ -309,18 +478,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.8633879781420765,
-        "balanced_accuracy": 0.8139557836557443,
-        "macro_f1": 0.7903780068728522,
+        "n": 244,
+        "accuracy": 0.819672131147541,
+        "balanced_accuracy": 0.7265791119449656,
+        "macro_f1": 0.7002791736460078,
         "confusion_matrix": [
           [
-            133,
-            16
+            177,
+            28
           ],
           [
-            9,
-            25
+            16,
+            23
           ]
         ],
         "classes": [
@@ -330,25 +499,42 @@
       },
       "validated_for_grading": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 0.8181818181818182,
-        "balanced_accuracy": 0.75,
-        "macro_f1": 0.7708333333333333,
+        "n": 24,
+        "accuracy": 0.8333333333333334,
+        "balanced_accuracy": 0.8222222222222222,
+        "macro_f1": 0.8222222222222222,
         "confusion_matrix": [
           [
-            7,
-            0
+            13,
+            2
           ],
           [
             2,
-            2
+            7
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.14490572233950405
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5998026315789473,
+          1.0
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.20408163265306123,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "color",
@@ -361,18 +547,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.8633879781420765,
-        "balanced_accuracy": 0.848006316620608,
-        "macro_f1": 0.801819363222872,
+        "n": 244,
+        "accuracy": 0.8565573770491803,
+        "balanced_accuracy": 0.831582238899312,
+        "macro_f1": 0.7748305956178976,
         "confusion_matrix": [
           [
-            130,
-            19
+            178,
+            27
           ],
           [
-            6,
-            28
+            8,
+            31
           ]
         ],
         "classes": [
@@ -382,25 +568,42 @@
       },
       "validated_for_grading": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 1.0,
-        "balanced_accuracy": 1.0,
-        "macro_f1": 1.0,
+        "n": 24,
+        "accuracy": 0.9583333333333334,
+        "balanced_accuracy": 0.9666666666666667,
+        "macro_f1": 0.956442831215971,
         "confusion_matrix": [
           [
-            7,
-            0
+            14,
+            1
           ],
           [
             0,
-            4
+            9
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.038828469090702804
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.9,
+          1.0
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.23469387755102042,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "texture",
@@ -413,18 +616,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.6994535519125683,
-        "balanced_accuracy": 0.6792341097512831,
-        "macro_f1": 0.6192259675405742,
+        "n": 244,
+        "accuracy": 0.7213114754098361,
+        "balanced_accuracy": 0.7199499687304565,
+        "macro_f1": 0.6323998582063098,
         "confusion_matrix": [
           [
-            106,
-            43
+            148,
+            57
           ],
           [
-            12,
-            22
+            11,
+            28
           ]
         ],
         "classes": [
@@ -434,25 +637,42 @@
       },
       "validated_for_grading": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 1.0,
-        "balanced_accuracy": 1.0,
-        "macro_f1": 1.0,
+        "n": 24,
+        "accuracy": 0.7916666666666666,
+        "balanced_accuracy": 0.7666666666666666,
+        "macro_f1": 0.7722960151802657,
         "confusion_matrix": [
           [
-            7,
-            0
+            13,
+            2
           ],
           [
-            0,
-            4
+            3,
+            6
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.14285483081584524
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5896929824561403,
+          0.9348505434782607
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.19387755102040816,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     },
     {
       "configuration": "body_size_color_texture",
@@ -474,18 +694,18 @@
       ],
       "target": "independent Body Class C versus A/B; Rejected excluded",
       "grouped_training_oof": {
-        "n": 183,
-        "accuracy": 0.8469945355191257,
-        "balanced_accuracy": 0.8379392025266482,
-        "macro_f1": 0.7836879432624113,
+        "n": 244,
+        "accuracy": 0.8729508196721312,
+        "balanced_accuracy": 0.8413383364602877,
+        "macro_f1": 0.7940928270042193,
         "confusion_matrix": [
           [
-            127,
-            22
+            182,
+            23
           ],
           [
-            6,
-            28
+            8,
+            31
           ]
         ],
         "classes": [
@@ -495,41 +715,301 @@
       },
       "validated_for_grading": false,
       "fixed_validation": {
-        "n": 11,
-        "accuracy": 1.0,
-        "balanced_accuracy": 1.0,
-        "macro_f1": 1.0,
+        "n": 24,
+        "accuracy": 0.9166666666666666,
+        "balanced_accuracy": 0.9333333333333333,
+        "macro_f1": 0.9142857142857144,
         "confusion_matrix": [
           [
-            7,
-            0
+            13,
+            2
           ],
           [
             0,
-            4
+            9
           ]
         ],
         "classes": [
           0,
           1
+        ],
+        "uncalibrated_candidate_brier": 0.05399994338406739
+      },
+      "fixed_validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.8,
+          1.0
         ]
-      }
+      },
+      "all_eligible_validation": {
+        "n": 98,
+        "measured_n": 24,
+        "measurement_coverage": 0.24489795918367346,
+        "accuracy_counting_missing_as_incorrect": 0.22448979591836735,
+        "measurement_abstention_rate": 0.7551020408163265
+      },
+      "training_acquisition_holdouts": []
     }
   ],
-  "train_n": 183,
-  "validation_n": 11,
-  "train_source_groups": 128,
-  "validation_source_groups": 9,
+  "three_class_comparisons": [
+    {
+      "configuration": "color",
+      "target": "independent Body A/B/C, not defect severity",
+      "grouped_training_oof": {
+        "n": 244,
+        "accuracy": 0.8319672131147541,
+        "balanced_accuracy": 0.7513657948995771,
+        "macro_f1": 0.752165922814387,
+        "confusion_matrix": [
+          [
+            139,
+            6,
+            1
+          ],
+          [
+            7,
+            39,
+            13
+          ],
+          [
+            1,
+            13,
+            25
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "fixed_validation": {
+        "n": 24,
+        "accuracy": 0.8333333333333334,
+        "balanced_accuracy": 0.762962962962963,
+        "macro_f1": 0.765993265993266,
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            8
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "validated_for_grading": false
+    },
+    {
+      "configuration": "texture",
+      "target": "independent Body A/B/C, not defect severity",
+      "grouped_training_oof": {
+        "n": 244,
+        "accuracy": 0.7049180327868853,
+        "balanced_accuracy": 0.6411288322131137,
+        "macro_f1": 0.6264639942606044,
+        "confusion_matrix": [
+          [
+            118,
+            18,
+            10
+          ],
+          [
+            10,
+            31,
+            18
+          ],
+          [
+            6,
+            10,
+            23
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "fixed_validation": {
+        "n": 24,
+        "accuracy": 0.5833333333333334,
+        "balanced_accuracy": 0.5407407407407407,
+        "macro_f1": 0.5,
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            5,
+            2
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "validated_for_grading": false
+    },
+    {
+      "configuration": "body_size_color_texture",
+      "target": "independent Body A/B/C, not defect severity",
+      "grouped_training_oof": {
+        "n": 244,
+        "accuracy": 0.819672131147541,
+        "balanced_accuracy": 0.7536776743881456,
+        "macro_f1": 0.7459861993577919,
+        "confusion_matrix": [
+          [
+            135,
+            10,
+            1
+          ],
+          [
+            6,
+            38,
+            15
+          ],
+          [
+            0,
+            12,
+            27
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "fixed_validation": {
+        "n": 24,
+        "accuracy": 0.7916666666666666,
+        "balanced_accuracy": 0.6962962962962962,
+        "macro_f1": 0.6789701526543631,
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            8
+          ]
+        ],
+        "classes": [
+          "Class A",
+          "Class B",
+          "Class C"
+        ]
+      },
+      "validated_for_grading": false
+    }
+  ],
+  "train_n": 244,
+  "validation_n": 24,
+  "train_source_groups": 146,
+  "validation_source_groups": 14,
   "source_role_counts": "{('calibration_reference', 'Class A'): 186, ('calibration_reference', 'Class B'): 377, ('calibration_reference', 'Class C'): 222, ('calibration_reference', 'Rejected'): 387, ('validation', 'Class A'): 14, ('validation', 'Class B'): 17, ('validation', 'Class C'): 67, ('validation', 'Rejected'): 93}",
   "train_acquisitions": {
-    "20260823": 183
+    "20260823": 244
   },
   "validation_acquisitions": {
-    "phone_gallery": 7,
-    "20260823": 4
+    "phone_gallery": 19,
+    "20260823": 5
   },
+  "coverage_by_body_grade": [
+    {
+      "role": "calibration_reference",
+      "body_grade": "Class A",
+      "all_instances": 186,
+      "complete_comparison_instances": 146,
+      "coverage": 0.7849462365591398
+    },
+    {
+      "role": "calibration_reference",
+      "body_grade": "Class B",
+      "all_instances": 377,
+      "complete_comparison_instances": 59,
+      "coverage": 0.15649867374005305
+    },
+    {
+      "role": "calibration_reference",
+      "body_grade": "Class C",
+      "all_instances": 222,
+      "complete_comparison_instances": 39,
+      "coverage": 0.17567567567567569
+    },
+    {
+      "role": "calibration_reference",
+      "body_grade": "Rejected",
+      "all_instances": 387,
+      "complete_comparison_instances": 0,
+      "coverage": 0.0
+    },
+    {
+      "role": "validation",
+      "body_grade": "Class A",
+      "all_instances": 14,
+      "complete_comparison_instances": 10,
+      "coverage": 0.7142857142857143
+    },
+    {
+      "role": "validation",
+      "body_grade": "Class B",
+      "all_instances": 17,
+      "complete_comparison_instances": 5,
+      "coverage": 0.29411764705882354
+    },
+    {
+      "role": "validation",
+      "body_grade": "Class C",
+      "all_instances": 67,
+      "complete_comparison_instances": 9,
+      "coverage": 0.13432835820895522
+    },
+    {
+      "role": "validation",
+      "body_grade": "Rejected",
+      "all_instances": 93,
+      "complete_comparison_instances": 0,
+      "coverage": 0.0
+    }
+  ],
   "exclusions": {
-    "non_ABC_or_incomplete_measurements": 1169
+    "non_ABC_or_incomplete_measurements": 1095
   },
   "limitations": [
     "No reviewed Body tissue masks or specimen identities; source groups are not guaranteed independent fish",

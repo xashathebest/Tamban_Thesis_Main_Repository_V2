@@ -32,7 +32,7 @@ class TailOptionalPolicyTests(unittest.TestCase):
     def test_runtime_config_selects_versioned_tail_optional_policy(self):
         config = load_grading_config()
         self.assertEqual(config.grading_mode, "tail_optional_v1")
-        self.assertEqual(config.config_version, "4.1")
+        self.assertEqual(config.config_version, "4.2")
 
     def test_three_parts_and_absent_or_weak_tail(self):
         body, head = part("Body", "Class A", .87), part("Head", "Class A", .79)

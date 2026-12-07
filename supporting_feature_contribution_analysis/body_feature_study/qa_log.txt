@@ -1,0 +1,73 @@
+Running in a temporary source copy with no checkpoints: C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\python.exe -B -m pytest -q -p no:cacheprovider tests --basetemp C:\Users\User\AppData\Local\Temp\tamban-model-free-wfzd3icb\pytest --tb=short
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+...................................sssss................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+......................................................ssssss............ [ 31%]
+.......................................................s................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+..................s.............................................. [ 53%]
+..........................................................ss........ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+................................................................... [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+..............s......................................................... [ 75%]
+.................................................................... [ 77%]
+.................................................... [ 79%]
+........................................................................ [ 81%]
+..........................s................................................................................. [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+............................................................ [ 94%]
+............................. [ 95%]
+........................................................................ [ 98%]
+.........................................................                [100%]
+============================== warnings summary ===============================
+..\..\..\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_annotation_store.py::test_coco_rasterizer_matches_optional_official_reference
+tests/test_annotation_store.py::test_coco_rasterizer_matches_optional_official_reference
+tests/test_annotation_store.py::test_coco_rasterizer_matches_optional_official_reference
+tests/test_annotation_store.py::test_coco_rasterizer_matches_optional_official_reference
+  C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pycocotools\mask.py:91: DeprecationWarning: __array__ implementation doesn't accept a copy keyword, so passing copy=False failed. __array__ must implement 'dtype' and 'copy' keyword arguments. To learn more, see the migration guide https://numpy.org/devdocs/numpy_2_0_migration_guide.html#adapting-to-changes-in-the-copy-keyword
+    return _mask.decode([rleObjs])[:,:,0]
+
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+  C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\sklearn\metrics\_classification.py:614: UserWarning: A single label was found in 'y_true' and 'y_pred'. For the confusion matrix to have the correct shape, use the 'labels' parameter to pass all known labels.
+    warnings.warn(
+
+tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_rejected_false_accept_is_complement_of_recall
+  C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\sklearn\metrics\_classification.py:2939: UserWarning: y_pred contains classes not in y_true
+    warnings.warn("y_pred contains classes not in y_true")
+
+tests/test_primary_annotation_baseline.py::test_zip_security_rejects_unsafe_members_before_switch[duplicate]
+  C:\Users\User\AppData\Local\Python\pythoncore-3.14-64\Lib\zipfile\__init__.py:1730: UserWarning: Duplicate name: 'images/1.png'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2933 passed, 17 skipped, 12 warnings, 131 subtests passed in 146.27s (0:02:26)

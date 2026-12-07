@@ -1,16 +1,17 @@
 BODY FEATURE STUDY — 2026-12-06
 
 Audited source rows: 1363; exclusions: {'calibration_reference_split_excluded': 0, 'validation_split_excluded': 0}
-Shared ABC comparison cohort: 183 calibration / 11 validation.
+Shared ABC comparison cohort: 244 calibration / 24 validation.
 Targets come directly from each Body annotation; Head/Tail labels are never substituted.
-Masks: deterministic rectangle-prompted GrabCut, 3 iterations, seed 61206, native pixels; all neighbor Body boxes withheld.
+Masks: deterministic whole-parent rectangle-prompted GrabCut, then restricted to Body window; 3 iterations, seed 61206, native pixels; all neighbor Body boxes withheld.
+Comparison screen: at least 128 Body pixels, >=98% in largest connected component, and no neighbor-removal truncation. These are engineering screens, not quality thresholds or independent mask validation.
 Green contact-sheet outlines are estimated foreground; orange lines are measured perpendicular sections.
 No examples have been relabeled. Contact sheets use a fixed-seed sample of distinct calibration captures.
 
-Exploratory ratio selected on grouped training only: ratio:body_max_width_to_extent
-Training-only threshold: 0.3824523538351059; greater predicts C: False
-Grouped training: {'n': 183, 'accuracy': 0.6721311475409836, 'balanced_accuracy': 0.6511054086063957, 'macro_f1': 0.5922459893048129, 'confusion_matrix': [[102, 47], [13, 21]], 'classes': [0, 1]}
-Fixed validation: {'n': 11, 'accuracy': 0.7272727272727273, 'balanced_accuracy': 0.6785714285714286, 'macro_f1': 0.6857142857142857, 'confusion_matrix': [[6, 1], [2, 2]], 'classes': [0, 1]}
+Exploratory ratio selected on grouped training only: ratio:body_area_to_extent_squared
+Training-only threshold: 0.4905983656644821; greater predicts C: True
+Grouped training: {'n': 244, 'accuracy': 0.5409836065573771, 'balanced_accuracy': 0.49843652282676676, 'macro_f1': 0.45269566610590406, 'confusion_matrix': [[115, 90], [22, 17]], 'classes': [0, 1]}
+Fixed validation: {'n': 24, 'accuracy': 0.75, 'balanced_accuracy': 0.6666666666666666, 'macro_f1': 0.6666666666666667, 'confusion_matrix': [[15, 0], [6, 3]], 'classes': [0, 1], 'uncalibrated_candidate_brier': 0.21591917744482772}
 This candidate is stored with approved=false and cannot be loaded as a runtime grading artifact.
 A larger Body ratio is a shape descriptor, not a defect or automatic rejection. Size does not measure physical size without camera calibration.
 

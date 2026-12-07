@@ -831,7 +831,8 @@ class WeightedGradingEngine:
         try:
             quality["body_feature_evidence"] = measure_associated_body(
                 crop_bgr[..., ::-1], body_mask, body_part, metadata=body_metadata)
-        except (ValueError, TypeError, IndexError, ArithmeticError) as error:
+        except Exception as error:
+            # A diagnostic backend failure must not suppress Model 2 grading.
             quality["body_feature_evidence"] = {"status": "unavailable", "used_for_grading": False,
                 "reason": "body_diagnostic_extraction_failed", "error_type": type(error).__name__}
         body_seconds = perf_counter() - body_started

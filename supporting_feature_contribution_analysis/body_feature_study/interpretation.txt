@@ -1,0 +1,20 @@
+IMPLEMENTATION AND INTERPRETATION
+
+The approved 60% Body / 25% Head / 15% Tail policy is active in configuration 4.2.
+Live Body diagnostics now extract masked size, color and texture and expose separate enclosed-opening proposals. None is falsely marked calibrated.
+
+Best width-ratio candidate on grouped training: ratio:body_median_width_to_extent.
+Training balanced accuracy: 0.4861; fixed validation: 0.5556.
+No width cutoff demonstrated reliable transfer. The selected exploratory threshold is retained for audit, not installed.
+Only 24 of 98 validation A/B/C Body instances have complete screened measurements.
+Successful measurements are strongly enriched for Class A. Complete-case accuracy must not be generalized to all fish.
+The reported all-eligible accuracy counts missing measurements as incorrect; these are descriptor predictions, not production grades.
+Color and sheen show promising associations on the measured subset. They still need reviewed masks and source-separated validation before grade influence.
+Visual examination found reflective silver surfaces in A, B and C crops. C examples include broad yellowish bodies, but broadness and brightness are not unique grade labels.
+Texture entropy overlaps between B and C. Independent part grades do not establish an ordered flawless / damaged / wrecked texture ground truth.
+The retained training cohort has only one acquisition family, so leave-acquisition-out training validation cannot be estimated.
+There are no localized expert belly-hole labels in this study. Enclosed mask voids remain candidates; open tears, exposed flesh and filled-in holes can be missed.
+
+Needed annotations: native Body tissue masks and consistent endpoints; normal-broad C versus damaged C attributes; localized holes/tears versus acceptable processing openings; verified texture severity; exposure/specular controls; physical specimen IDs across independent captures.
+Do not infer physical size, defective tissue or a whole-fish ground-truth label from the available part annotations.
+No neural-model weights or original exported events were changed. The separate ten-fish policy replay is not a new inference run or accuracy evaluation.

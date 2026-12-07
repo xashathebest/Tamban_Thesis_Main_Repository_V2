@@ -35,7 +35,7 @@ def part(region, confidence=.9, grade="Class A"):
 
 def active_engine(**options):
     config = load_grading_config()
-    assert config.config_version == "4.1" and config.grading_mode == "tail_optional_v1"
+    assert config.config_version == "4.2" and config.grading_mode == "tail_optional_v1"
     assert config.to_policy().required_regions() == ("Body", "Head")
     return WeightedGradingEngine(config, **options)
 
@@ -56,11 +56,11 @@ def test_optional_tail_preserves_current_support_math(grade, tail_confidence):
     result = active_engine().evaluate(1, IMAGE, parts, stabilize=False).to_dict()
     evaluated = tail_confidence is not None and tail_confidence >= .25
     assert result["final_grade"] == grade
-    assert result["weighted_scores"][grade] == pytest.approx(.852 if evaluated else .84)
+    assert result["weighted_scores"][grade] == pytest.approx(.8545 if evaluated else (.87 * .60 + .79 * .25) / .85)
     assert result["effective_weights"] == pytest.approx(
-        {"Body": .5, "Head": .3, "Tail": .2} if evaluated else {"Body": .625, "Head": .375, "Tail": 0.}
+        {"Body": .6, "Head": .25, "Tail": .15} if evaluated else {"Body": .6/.85, "Head": .25/.85, "Tail": 0.}
     )
-    assert result["original_weight_coverage"] == pytest.approx(1. if evaluated else .8)
+    assert result["original_weight_coverage"] == pytest.approx(1. if evaluated else .85)
     assert result["grading_config"]["grading_mode"] == "tail_optional_v1"
 
 

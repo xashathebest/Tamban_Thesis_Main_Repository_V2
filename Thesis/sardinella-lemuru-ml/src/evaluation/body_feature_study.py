@@ -215,6 +215,20 @@ def score(y, predictions):
             "classes":sorted(set(y))}
 
 
+def grouped_uncertainty(truth, prediction, groups):
+    """Descriptive source bootstrap; not specimen independence proof."""
+    from sklearn.metrics import balanced_accuracy_score
+    truth=np.asarray(truth);prediction=np.asarray(prediction);groups=np.asarray(groups)
+    unique=np.unique(groups);rng=np.random.default_rng(61206);values=[]
+    for _ in range(1000):
+        sampled=rng.choice(unique,len(unique),replace=True)
+        indices=np.concatenate([np.flatnonzero(groups==group) for group in sampled])
+        if len(np.unique(truth[indices]))<2:continue
+        values.append(float(balanced_accuracy_score(truth[indices],prediction[indices])))
+    return {"method":"source-group bootstrap, 1000 draws; single-class draws omitted",
+            "valid_draws":len(values),"balanced_accuracy_ci95":np.quantile(values,[.025,.975]).tolist() if values else None}
+
+
 def grouped_comparisons(frame, output):
     import pandas as pd
     from sklearn.model_selection import GroupKFold
@@ -243,18 +257,46 @@ def grouped_comparisons(frame, output):
             result["greater_than_threshold_predicts_C"]=bool(model.predict([[train[features[0]].max()+1]])[0])
         if len(validation):
             pred=model.predict(validation[features].to_numpy())
-            result["fixed_validation"]=score((validation.body_grade=="Class C").astype(int).tolist(),pred.tolist())
+            truth=(validation.body_grade=="Class C").astype(int).to_numpy()
+            result["fixed_validation"]=score(truth.tolist(),pred.tolist())
+            result["fixed_validation_uncertainty"]=grouped_uncertainty(truth,pred,validation.source_group.to_numpy())
+            result["fixed_validation"]["uncalibrated_candidate_brier"]=float(np.mean((model.predict_proba(validation[features].to_numpy())[:,list(model.classes_).index(1)]-truth)**2))
+            all_count=int(((frame.role=="validation") & frame.body_grade.isin(["Class A","Class B","Class C"])).sum())
+            result["all_eligible_validation"]={"n":all_count,"measured_n":len(validation),
+                "measurement_coverage":len(validation)/all_count,
+                "accuracy_counting_missing_as_incorrect":float(np.count_nonzero(pred==truth)/all_count),
+                "measurement_abstention_rate":1-len(validation)/all_count}
             for instance,truth,p in zip(validation.instance_id,validation.body_grade,pred):
                 predictions.append({"instance_id":instance,"configuration":name,"body_grade":truth,"prediction_C_vs_AB":int(p)})
+        acquisition_results=[]
+        for acquisition in sorted(train.acquisition.unique()):
+            held=(train.acquisition==acquisition).to_numpy(); fit=~held
+            if len(set(y[fit]))<2 or not held.any():continue
+            model.fit(x[fit],y[fit]); acquisition_results.append({"held_acquisition":str(acquisition),**score(y[held].tolist(),model.predict(x[held]).tolist())})
+        result["training_acquisition_holdouts"]=acquisition_results
         results.append(result)
     ratios=[r for r in results if r["configuration"].startswith("ratio:")]
     chosen=max(ratios,key=lambda r:r["grouped_training_oof"]["balanced_accuracy"])
+    width_chosen=max(ratios[:3],key=lambda r:r["grouped_training_oof"]["balanced_accuracy"])
+    multiclass=[]
+    for name,features in (("color",COLOR_METRICS),("texture",TEXTURE_METRICS),("body_size_color_texture",SIZE_METRICS+COLOR_METRICS+TEXTURE_METRICS)):
+        model=make_pipeline(StandardScaler(),LogisticRegression(class_weight="balanced",max_iter=1000,random_state=61206))
+        x=train[features].to_numpy();target=train.body_grade.to_numpy();out=np.empty(len(train),dtype=object)
+        for fit,hold in cv.split(x,target,group):model.fit(x[fit],target[fit]);out[hold]=model.predict(x[hold])
+        model.fit(x,target);pred=model.predict(validation[features].to_numpy())
+        multiclass.append({"configuration":name,"target":"independent Body A/B/C, not defect severity",
+             "grouped_training_oof":score(target.tolist(),out.tolist()),
+             "fixed_validation":score(validation.body_grade.tolist(),pred.tolist()),"validated_for_grading":False})
     result={"schema_version":"exploratory_body_candidates_v1","approved":False,"runtime_installable":False,
             "selection_rule":"Highest source-grouped training OOF balanced accuracy among four predeclared Body ratios; validation never selects threshold or ratio",
-            "selected_ratio":chosen,"comparisons":results,"train_n":len(train),"validation_n":len(validation),
+            "selected_ratio":chosen,"selected_width_ratio":width_chosen,"comparisons":results,
+            "three_class_comparisons":multiclass,"train_n":len(train),"validation_n":len(validation),
             "train_source_groups":train.source_group.nunique(),"validation_source_groups":validation.source_group.nunique(),
             "source_role_counts":frame.groupby(["role","body_grade"]).size().to_dict().__str__(),
             "train_acquisitions":dict(Counter(train.acquisition)),"validation_acquisitions":dict(Counter(validation.acquisition)),
+            "coverage_by_body_grade":[{"role":role,"body_grade":grade,"all_instances":len(group),
+                 "complete_comparison_instances":int(group.instance_id.isin(cohort.instance_id).sum()),
+                 "coverage":float(group.instance_id.isin(cohort.instance_id).mean())} for (role,grade),group in frame.groupby(["role","body_grade"])],
             "exclusions":{"non_ABC_or_incomplete_measurements":len(frame)-len(cohort)},
             "limitations":["No reviewed Body tissue masks or specimen identities; source groups are not guaranteed independent fish",
                            "Class C does not identify normal width, belly defect cause, brightness cause, or texture severity",
@@ -274,14 +316,14 @@ def plots_and_report(frame, result, output, skipped):
     import pandas as pd
     metrics=SIZE_METRICS+COLOR_METRICS+TEXTURE_METRICS
     rows=[]
-    for (role,grade), group in frame.groupby(["role","body_grade"]):
+    for (role,grade), group in frame[frame.comparison_eligible.eq(True)].groupby(["role","body_grade"]):
         for metric in metrics:
             values=group[metric].dropna()
             if not len(values):continue
             q1,q3=values.quantile([.25,.75])
             rows.append({"role":role,"body_grade":grade,"metric":metric,"n":len(values),"mean":values.mean(),"median":values.median(),"std":values.std(),"q25":q1,"q75":q3,"iqr":q3-q1})
     pd.DataFrame(rows).to_csv(output/"body_grade_statistics.csv",index=False)
-    train=frame[frame.role=="calibration_reference"]
+    train=frame[(frame.role=="calibration_reference") & frame.comparison_eligible.eq(True)]
     fig,axes=plt.subplots(2,4,figsize=(17,8))
     displayed=SIZE_METRICS+["color.mean_value","color.specular_ratio_proxy","texture.glcm_entropy","texture.glcm_homogeneity"]
     grades=["Class A","Class B","Class C","Rejected"]
@@ -321,6 +363,62 @@ def plots_and_report(frame, result, output, skipped):
            "Optional Tail is renormalized away when absent; essential anatomy and rejection safeguards remain active.", "", "LIMITATIONS", *result["limitations"]]
     (output/"findings.txt").write_text("\n".join(lines)+"\n",encoding="utf-8")
     write_json(output/"admission_audit.json",{"exclusions":skipped,"held_out_test_opened":False,"production_calibration_promoted":False})
+    width=result["selected_width_ratio"]
+    val_total=sum(row["all_instances"] for row in result["coverage_by_body_grade"] if row["role"]=="validation" and row["body_grade"]!="Rejected")
+    interpretation=["IMPLEMENTATION AND INTERPRETATION", "",
+        "The approved 60% Body / 25% Head / 15% Tail policy is active in configuration 4.2.",
+        "Live Body diagnostics now extract masked size, color and texture and expose separate enclosed-opening proposals. None is falsely marked calibrated.", "",
+        f"Best width-ratio candidate on grouped training: {width['configuration']}.",
+        f"Training balanced accuracy: {width['grouped_training_oof']['balanced_accuracy']:.4f}; fixed validation: {width['fixed_validation']['balanced_accuracy']:.4f}.",
+        "No width cutoff demonstrated reliable transfer. The selected exploratory threshold is retained for audit, not installed.",
+        f"Only {result['validation_n']} of {val_total} validation A/B/C Body instances have complete screened measurements.",
+        "Successful measurements are strongly enriched for Class A. Complete-case accuracy must not be generalized to all fish.",
+        "The reported all-eligible accuracy counts missing measurements as incorrect; these are descriptor predictions, not production grades.",
+        "Color and sheen show promising associations on the measured subset. They still need reviewed masks and source-separated validation before grade influence.",
+        "Visual examination found reflective silver surfaces in A, B and C crops. C examples include broad yellowish bodies, but broadness and brightness are not unique grade labels.",
+        "Texture entropy overlaps between B and C. Independent part grades do not establish an ordered flawless / damaged / wrecked texture ground truth.",
+        "The retained training cohort has only one acquisition family, so leave-acquisition-out training validation cannot be estimated.",
+        "There are no localized expert belly-hole labels in this study. Enclosed mask voids remain candidates; open tears, exposed flesh and filled-in holes can be missed.", "",
+        "Needed annotations: native Body tissue masks and consistent endpoints; normal-broad C versus damaged C attributes; localized holes/tears versus acceptable processing openings; verified texture severity; exposure/specular controls; physical specimen IDs across independent captures.",
+        "Do not infer physical size, defective tissue or a whole-fish ground-truth label from the available part annotations.",
+        "No neural-model weights or original exported events were changed. The separate ten-fish policy replay is not a new inference run or accuracy evaluation."]
+    (output/"interpretation.txt").write_text("\n".join(interpretation)+"\n",encoding="utf-8")
+    import html
+    document='<!doctype html><html lang="en"><meta charset="utf-8"><title>Body feature study</title><style>body{font:16px/1.55 system-ui;max-width:1100px;margin:30px auto;padding:20px;color:#17343a}img{max-width:100%}pre{white-space:pre-wrap}a{color:#087184}</style><h1>Body feature study</h1><pre>'+html.escape("\n".join(interpretation))+'</pre>'
+    for filename in ("body_candidate_comparison.png","body_distributions.png","body_correlation_heatmap.png","Class_A_body_contact_sheet.png","Class_B_body_contact_sheet.png","Class_C_body_contact_sheet.png","Rejected_body_contact_sheet.png"):
+        document+=f'<h2>{html.escape(filename)}</h2><img src="{filename}" alt="{html.escape(filename)}">'
+    document+='<p><a href="candidate_ratio_and_comparisons.json">Candidate metrics, uncertainty and coverage</a> · <a href="body_measurements.csv">All measurements</a> · <a href="body_weight_policy_replay.json">Ten-fish policy replay</a> · <a href="qa_log.txt">Full QA log</a></p></html>'
+    (output/"report.html").write_text(document,encoding="utf-8")
+
+
+def replay_weight_policy(archive, output):
+    """Score-policy replay only; keep mandatory recorded holds and events intact."""
+    import pandas as pd
+    from src.inference.grading_engine import load_grading_config
+    from src.inference.grading_policy import FishGradingInput, grade_fish
+    policy=load_grading_config().to_policy();rows=[]
+    for name in archive.zip.namelist():
+        if not name.endswith("/recorded_ai_event.json"):continue
+        event=archive.read_json(name);analysis=event["analysis"];parts=analysis.get("part_results",{})
+        quality=analysis.get("frame_quality",{});temporal=analysis.get("temporal_stability",{})
+        verdict=grade_fish(FishGradingInput(
+            part_scores={part:data.get("grade_evidence",{}) for part,data in parts.items()},
+            presence_confidence={part:data.get("presence_confidence",0) for part,data in parts.items()},
+            observation_count=analysis.get("observation_count",1),temporal_ready=temporal.get("ready",True),
+            parent_usable=quality.get("parent_usable",True),association_status=quality.get("association_status"),
+            model2_available=quality.get("model2_available",True),out_of_frame=quality.get("out_of_frame",False)),policy)
+        old=analysis.get("final_grade") or "Ungraded"
+        mandatory=[reason for reason in analysis.get("reason_codes",[]) if reason.startswith("UG_") and reason not in {"UG_LOW_GRADE_SUPPORT","UG_LOW_MARGIN"}]
+        after="Rejected" if old=="Rejected" else "Ungraded" if mandatory else verdict.final_grade or "Ungraded"
+        rows.append({"fish_id":event.get("id"),"recorded_grade":old,"replayed_grade":after,
+            "classification_changed":old!=after,"recorded_support":analysis.get("final_support"),
+            "replayed_top_support":verdict.top_support,"replayed_top_grade":verdict.top_grade,
+            "configured_part_weights":policy.to_dict()["part_weights"],"effective_part_weights":verdict.effective_weights,
+            "combined_scores":verdict.weighted_scores,"preserved_mandatory_holds":mandatory,
+            "policy_reasons":list(verdict.reason_codes),"supporting_features_applied":False,
+            "scope":"Frozen part-score policy replay; no neural inference or accuracy claim"})
+    write_json(output/"body_weight_policy_replay.json",rows)
+    pd.DataFrame(rows).to_csv(output/"body_weight_policy_replay.csv",index=False)
 
 
 def main():
@@ -335,6 +433,7 @@ def main():
             frame=pd.read_csv(args.output/"body_measurements.csv")
         else:frame=extract(records,args.output)
         results=grouped_comparisons(frame,args.output);plots_and_report(frame,results,args.output,skipped)
+        replay_weight_policy(archive,args.output)
         print(json.dumps({"rows":len(frame),"selected_ratio":results["selected_ratio"],"skipped":skipped},indent=2))
     finally:archive.close()
 

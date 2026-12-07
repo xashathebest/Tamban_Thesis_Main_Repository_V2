@@ -1,0 +1,35 @@
+{
+  "full_isolated_suite": {
+    "passed": 2933,
+    "skipped": 17,
+    "subtests_passed": 131,
+    "warnings": 12,
+    "duration_seconds": 146.27,
+    "checkpoint_free": true
+  },
+  "final_focused_suite": {
+    "passed": 36,
+    "duration_seconds": 1.28,
+    "includes_new_split_admission_regression": true
+  },
+  "javascript_syntax": "passed",
+  "git_whitespace": "passed",
+  "python": "3.14.6",
+  "packages": {
+    "numpy": "2.5.4",
+    "opencv-python": "5.0.0.93",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.1",
+    "scikit-learn": "1.9.0",
+    "pytest": "9.1.1"
+  },
+  "scope_limits": [
+    "Tests demonstrate software behavior, not real-fish grading accuracy.",
+    "No neural-model retraining or full inference benchmark performed.",
+    "Installed OpenCV 5 differs from the runtime requirements upper bound; this is not certification of a fresh pinned runtime installation."
+  ],
+  "body_extractor_sha256": "28ff8d2200e3b9a552a9c93ca5c053b6a5ac978d9d6fab3a0e857f5e290419b3",
+  "original_archive_modified": false,
+  "trained_model_weights_modified": false,
+  "production_feature_calibration_promoted": false
+}

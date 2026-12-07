@@ -1,0 +1,330 @@
+[
+  {
+    "fish_id": 1,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.434246963262558,
+    "replayed_top_support": 0.3467405170202255,
+    "replayed_top_grade": "Class C",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "combined_scores": {
+      "Class A": 0.3108876943588257,
+      "Class B": 0.0,
+      "Class C": 0.3467405170202255,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "UG_LOW_GRADE_SUPPORT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 2,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.41324540972709656,
+    "replayed_top_support": 0.46672422745648556,
+    "replayed_top_grade": "Class A",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.29411764705882354,
+      "Body": 0.7058823529411765,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.46672422745648556,
+      "Class B": 0.13795288170085235,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "UG_LOW_GRADE_SUPPORT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 3,
+    "recorded_grade": "Class A",
+    "replayed_grade": "Class A",
+    "classification_changed": false,
+    "recorded_support": 0.5278391018509865,
+    "replayed_top_support": 0.5961476915022906,
+    "replayed_top_grade": "Class A",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.29411764705882354,
+      "Body": 0.7058823529411765,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.5961476915022906,
+      "Class B": 0.18585485570571003,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "GR_CONFIDENT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 4,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.36793819069862366,
+    "replayed_top_support": 0.4415258288383484,
+    "replayed_top_grade": "Class A",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.0,
+      "Body": 0.6,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.4415258288383484,
+      "Class B": 0.0,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [
+      "UG_ASSOCIATION_AMBIGUOUS",
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS"
+    ],
+    "policy_reasons": [
+      "UG_ASSOCIATION_AMBIGUOUS",
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS",
+      "UG_LOW_GRADE_SUPPORT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 5,
+    "recorded_grade": "Class C",
+    "replayed_grade": "Class C",
+    "classification_changed": false,
+    "recorded_support": 0.6484658062458037,
+    "replayed_top_support": 0.678808531165123,
+    "replayed_top_grade": "Class C",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "combined_scores": {
+      "Class A": 0.0,
+      "Class B": 0.07788587808609009,
+      "Class C": 0.678808531165123,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "GR_CONFIDENT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 6,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.4359189048409462,
+    "replayed_top_support": 0.49233193958506866,
+    "replayed_top_grade": "Class C",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.29411764705882354,
+      "Body": 0.7058823529411765,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.10598591145347147,
+      "Class B": 0.0,
+      "Class C": 0.49233193958506866,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "UG_LOW_GRADE_SUPPORT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 7,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.36557639837265016,
+    "replayed_top_support": 0.30508242845535277,
+    "replayed_top_grade": "Class A",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "combined_scores": {
+      "Class A": 0.30508242845535277,
+      "Class B": 0.294021463394165,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [
+      "UG_ASSOCIATION_AMBIGUOUS"
+    ],
+    "policy_reasons": [
+      "UG_ASSOCIATION_AMBIGUOUS",
+      "UG_LOW_GRADE_SUPPORT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 8,
+    "recorded_grade": "Class B",
+    "replayed_grade": "Class B",
+    "classification_changed": false,
+    "recorded_support": 0.7658912166953087,
+    "replayed_top_support": 0.7612994172993828,
+    "replayed_top_grade": "Class B",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.29411764705882354,
+      "Body": 0.7058823529411765,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.0,
+      "Class B": 0.7612994172993828,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [],
+    "policy_reasons": [
+      "GR_CONFIDENT"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 9,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.4307298958301544,
+    "replayed_top_support": 0.5168758749961853,
+    "replayed_top_grade": "Class C",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.0,
+      "Body": 0.6,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.0,
+      "Class B": 0.0,
+      "Class C": 0.5168758749961853,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS"
+    ],
+    "policy_reasons": [
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  },
+  {
+    "fish_id": 10,
+    "recorded_grade": "Ungraded",
+    "replayed_grade": "Ungraded",
+    "classification_changed": false,
+    "recorded_support": 0.4452965259552002,
+    "replayed_top_support": 0.5343558311462402,
+    "replayed_top_grade": "Class A",
+    "configured_part_weights": {
+      "Head": 0.25,
+      "Body": 0.6,
+      "Tail": 0.15
+    },
+    "effective_part_weights": {
+      "Head": 0.0,
+      "Body": 0.6,
+      "Tail": 0.0
+    },
+    "combined_scores": {
+      "Class A": 0.5343558311462402,
+      "Class B": 0.0,
+      "Class C": 0.0,
+      "Rejected": 0.0
+    },
+    "preserved_mandatory_holds": [
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS"
+    ],
+    "policy_reasons": [
+      "UG_MISSING_PART_EVIDENCE",
+      "UG_INSUFFICIENT_REGIONS"
+    ],
+    "supporting_features_applied": false,
+    "scope": "Frozen part-score policy replay; no neural inference or accuracy claim"
+  }
+]

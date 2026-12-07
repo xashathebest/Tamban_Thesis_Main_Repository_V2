@@ -309,9 +309,9 @@ class ExplainableExportTests(unittest.TestCase):
             "analysis": verdict.to_dict(), "processing_time_ms": 12.5,
         }
         row = inspection_row(event)
-        self.assertAlmostEqual(float(row["final_weighted_score"]), 63.9)
-        self.assertAlmostEqual(float(row["body_weighted_contribution"]), 29.5)
-        self.assertAlmostEqual(float(row["body_class_a_contribution"]), 29.5)
+        self.assertAlmostEqual(float(row["final_weighted_score"]), 63.0)
+        self.assertAlmostEqual(float(row["body_weighted_contribution"]), 35.4)
+        self.assertAlmostEqual(float(row["body_class_a_contribution"]), 35.4)
         self.assertIn("model2_detector_threshold", row)
         self.assertIn("part_evidence_threshold", row)
         self.assertEqual(row["reason_codes"], "GR_CONFIDENT")

@@ -1,0 +1,210 @@
+{
+  "scope": "20 deterministic screened calibration crops; Body extractor only; no detector, SAM, tracking, UI or end-to-end FPS benchmark",
+  "threads": 1,
+  "python": "3.14.6",
+  "opencv": "5.0.0",
+  "median_ms": 48.01140003837645,
+  "p95_ms": 74.89420497149695,
+  "measurements": [
+    {
+      "instance_id": "train_172_1838",
+      "image_shape": [
+        309,
+        183,
+        3
+      ],
+      "extractor_ms": 48.553200031165034,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_172_1841",
+      "image_shape": [
+        285,
+        151,
+        3
+      ],
+      "extractor_ms": 35.867500002495944,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_172_1844",
+      "image_shape": [
+        344,
+        177,
+        3
+      ],
+      "extractor_ms": 50.758900004439056,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_855_9031",
+      "image_shape": [
+        382,
+        186,
+        3
+      ],
+      "extractor_ms": 59.10090001998469,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_855_9032",
+      "image_shape": [
+        354,
+        237,
+        3
+      ],
+      "extractor_ms": 79.23390000360087,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_413_4483",
+      "image_shape": [
+        296,
+        157,
+        3
+      ],
+      "extractor_ms": 38.48320001270622,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_413_4484",
+      "image_shape": [
+        250,
+        154,
+        3
+      ],
+      "extractor_ms": 30.710000020917505,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_688_7399",
+      "image_shape": [
+        282,
+        107,
+        3
+      ],
+      "extractor_ms": 24.39310000045225,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_688_7400",
+      "image_shape": [
+        328,
+        222,
+        3
+      ],
+      "extractor_ms": 60.8920999802649,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_825_8760",
+      "image_shape": [
+        268,
+        363,
+        3
+      ],
+      "extractor_ms": 74.66579996980727,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_538_5850",
+      "image_shape": [
+        297,
+        309,
+        3
+      ],
+      "extractor_ms": 71.56120002036914,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_538_5853",
+      "image_shape": [
+        294,
+        102,
+        3
+      ],
+      "extractor_ms": 24.163800000678748,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_715_7613",
+      "image_shape": [
+        262,
+        179,
+        3
+      ],
+      "extractor_ms": 37.724100053310394,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_715_7616",
+      "image_shape": [
+        316,
+        193,
+        3
+      ],
+      "extractor_ms": 52.25339997559786,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_141_1495",
+      "image_shape": [
+        324,
+        179,
+        3
+      ],
+      "extractor_ms": 69.53559996327385,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_58_628",
+      "image_shape": [
+        237,
+        193,
+        3
+      ],
+      "extractor_ms": 52.1551999845542,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_692_7430",
+      "image_shape": [
+        119,
+        290,
+        3
+      ],
+      "extractor_ms": 40.67929997108877,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_692_7433",
+      "image_shape": [
+        276,
+        125,
+        3
+      ],
+      "extractor_ms": 47.46960004558787,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_306_3278",
+      "image_shape": [
+        221,
+        199,
+        3
+      ],
+      "extractor_ms": 46.56539997085929,
+      "used_for_grading": false
+    },
+    {
+      "instance_id": "train_197_2088",
+      "image_shape": [
+        284,
+        130,
+        3
+      ],
+      "extractor_ms": 36.42950003268197,
+      "used_for_grading": false
+    }
+  ]
+}

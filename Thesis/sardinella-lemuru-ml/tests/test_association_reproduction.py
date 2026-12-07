@@ -51,11 +51,11 @@ def test_real_supported_head_is_retained_and_required_parts_use_same_policy(scen
     assert {"Head", "Body"}.issubset(verdict["observed_regions"])
     weights = verdict["effective_weights"]
     if "Tail" not in verdict["observed_regions"]:
-        assert weights["Head"] == pytest.approx(.375)
-        assert weights["Body"] == pytest.approx(.625)
+        assert weights["Head"] == pytest.approx(.25/.85)
+        assert weights["Body"] == pytest.approx(.6/.85)
         assert weights["Tail"] == 0
     else:
-        assert weights == {"Head": .3, "Body": .5, "Tail": .2}
+        assert weights == {"Head": .25, "Body": .6, "Tail": .15}
     assigned = [r for r in result["decisions"] if r["status"] == "ASSIGNED"]
     owner_regions = [(r["track_id"], r["part"]["region"]) for r in assigned]
     assert len(owner_regions) == len(set(owner_regions))

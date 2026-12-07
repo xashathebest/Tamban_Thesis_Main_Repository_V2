@@ -7,7 +7,7 @@ the displayed measurements. `analysis.feature_fusion.decision_fusion` records
 the complete comparison and is preserved in SQLite history and exports.
 
 The installed default has **no fitted feature calibration**. It honestly uses
-the existing Model 2 decision and leaves the supporting 30% unallocated. An
+the Model 2 decision, with effective Model 2 weight 100% when no feature is eligible. An
 existing explicitly calibrated legacy width/structural policy remains available
 for historical compatibility and is labeled `legacy_reviewed_rules`; it is not
 represented as calibrated 70/30 fusion. No synthetic fixture is installed as a
@@ -23,10 +23,40 @@ reference distribution. Real-fish accuracy improvement has not been established.
 | Color / brightness | 5% | All owned pixels, reviewed camera/lighting profile and validated RGB correction |
 | Texture | 5% | Masked GLCM, LBP, entropy and surface-gradient characteristics with validated sampling |
 
-Model 2's original Body 50%, Head 30%, Tail 20% weights, optional-Tail
+The active configuration 4.2 uses owner-approved Body 60%, Head 25%, Tail 15%
+weights (2026-12-06). This is an operating policy, not a statistically optimized
+estimate. Historical constructors/replay retain their explicit weights. Optional-Tail
 redistribution, checkpoints, required-region/ownership gates, frame-quality
-gates and temporal requirements are preserved. Supporting features never fill
+gates and temporal requirements remain active. Supporting features never fill
 missing anatomical evidence or override a Rejected safeguard.
+
+### Body-only diagnostic study (2026-12-06)
+
+`analysis.frame_quality.latest.body_feature_evidence` records masked Body
+width/axial-extent ratios, brightness, sheen, yellowing proxies, masked texture,
+and **unconfirmed enclosed mask voids**. The UI includes measured width lines,
+Body/texture masks and color/opening overlays. A Body detector rectangle only
+restricts existing foreground; it cannot become a tissue mask. PCA ratios
+describe straight-axis Body shape, not curved anatomical length or physical size.
+Neighbor ambiguity, unknown ownership removals and missing foreground remain
+explicitly unavailable. A zero opening-candidate count does not establish an
+intact belly. Open tears, flesh and acceptable processing openings require
+localized review under the existing belly-defect annotation rubric.
+
+`src.evaluation.body_feature_study` compares four predeclared Body ratios,
+brightness, sheen and texture using independently assigned **Body** labels.
+It checks the ZIP split audit, verifies local image hashes, avoids test images,
+groups cross-validation by original capture and holds validation out of ratio
+selection. Whole-parent GrabCut proposals are restricted to Body windows;
+their masks remain unreviewed and are not interchangeable with live MobileSAM.
+The candidate artifact has `approved=false` and is not runtime-installable.
+The study does not establish incremental whole-fish grading accuracy.
+
+Reproduce from the application directory with Python and `requirements-research.txt`:
+
+```powershell
+py -3.14 -B -m src.evaluation.body_feature_study --archive C:\Users\User\Downloads\fish-research-dataset_20261206_095544.zip --output ../../supporting_feature_contribution_analysis/body_feature_study
+```
 
 Eligible features may resolve an original Ungraded result caused solely by
 `UG_LOW_GRADE_SUPPORT` or `UG_LOW_MARGIN`. The combined evidence must pass fresh
