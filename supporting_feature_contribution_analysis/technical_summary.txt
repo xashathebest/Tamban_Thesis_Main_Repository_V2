@@ -1,0 +1,118 @@
+SUPPORTING FEATURE CONTRIBUTION ANALYSIS — TECHNICAL SUMMARY
+
+Scope and evidence
+V2 is the repair target, confirmed by the dataset owner. The ZIP comes from a
+different implementation in Downloads/Tamban_Thesis_Main_Repository. All
+300 inventoried artifacts passed SHA-256 and byte-size verification.
+Original ZIP SHA-256: 31eea9b453c1a192e0a3f671637c1e36a8a847e0ba06c6f46607a3e51f05971d
+The original events, source pixels, trained weights and calibration snapshots
+are read-only. The updated results are new replay artifacts, not revised events.
+
+Decisive label finding
+The owner confirmed that Head, Body and Tail were graded independently. The
+export incorrectly declares these references to be verified whole-fish grades.
+No agreement among part labels, Body label, or weighted policy outcome may be
+silently promoted to independent whole-fish truth. V2's dataset_class_reference
+provenance already states the correct part-level policy. Its existing whole-fish
+calibrator consequently has no admissible real reference set here.
+
+Ten inspections
+All ten recorded zero supporting contributions and effective weights 100/0/0/0/0.
+Configured weights were 70/15/5/5/5. Safe score replay preserves every grade:
+Class A=1, Class B=1, Class C=1, Ungraded=7. Coverage=30%; ungraded rate=70%.
+No independently verified whole-fish labels exist for these ten observations.
+Accuracy, precision, recall, F1, balanced accuracy, false rejection rate and
+updated confusion matrices therefore remain null, not zero or inferred truth.
+All ten fish share one source image; they are not ten independent acquisitions.
+
+Mask and measurement verification
+Seven exclusive masks are available; three inspections have no exclusive sample.
+All seven mask pixel counts and native mean HSV Value match the recorded values
+exactly. All 21 pairs of exclusive masks share zero pixels. All seven available
+samples have visible_partial normalization scope. Exclusivity is not proof of
+correct fish anatomy. Body windows are model-associated observations, not expert
+Body tissue masks; none is independently verified. See before_after_fish.csv for
+raw-to-owned pixel removal and Body width endpoint/ratio arithmetic checks.
+Five stored Body-window width axes reproduce width = endpoint span + 1 pixel
+within 6e-14 pixels, and their width/length ratio identities match exactly.
+That verifies arithmetic only, not the anatomical width or length accuracy.
+Masks and width lines are visual diagnostic evidence, not approved measurements.
+
+Recorded feature exclusion counts (four families per inspection)
+{
+  "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded": 7,
+  "class_calibration_failed_acquisition_holdout_validation": 21,
+  "current_exclusive_whole_fish_source_unavailable": 12
+}
+
+Historical calibration
+Size, crack, color and texture are all disabled/unvalidated. Size's historical
+balanced Brier change over the class prior is negative. Crack, color and texture
+have positive point estimates but their 90% source-bootstrap intervals cross
+zero. These comparisons are against class priors, NOT paired Model 2 predictions.
+They do not demonstrate an incremental hybrid-grading benefit. The historical
+targets are also invalid whole-fish references under the confirmed policy.
+The histogram/Gaussian artifacts cover A/B/C only: they cannot validate severe
+defect rejection. Rejected examples in the archive do not repair this by merely
+being concatenated into those artifacts.
+
+Split and statistical limitations
+The central split audit identifies four transitive cross-role conflicts. All
+quarantined rows are excluded from descriptive reference analysis and fitting.
+There are 1,172 unquarantined calibration-reference rows, 191 validation rows and
+100 held-out rows. Zero have verified physical specimen identities. coco:/hitl:
+IDs identify annotation instances, not distinct fish. The test inventory has
+no Class A and only one Class B; four-class generalization cannot be established.
+Held-out feature values are not explored or used for selection. Historical
+snapshot metrics may predate quarantine; they are preserved as historical facts,
+not certified as a clean re-estimate. Per-class distribution plots explicitly
+refer to export-declared labels and remain descriptive only. Rows, images and
+acquisition groups must not be treated as interchangeable statistical units.
+
+Implemented V2 repairs
+1. Model-only fallback reports its actual effective Model 2 weight as 100%, with
+   the configured 70% shown separately. Per-family extraction, calibration,
+   eligibility, use, measurements, class support and contributions are explicit.
+   Allocated budgets are separate from effective weights; reliability residuals
+   are correctly attributed to Model 2 rather than the supporting feature.
+2. Essential-evidence holds exclude supporting features before weighting. Valid
+   features still resolve score-only uncertainty when calibrated acceptance,
+   ownership, source association and temporal requirements pass.
+3. Mandatory accepted Rejected decisions and their scores/override are preserved
+   exactly rather than being converted to Ungraded by contrary supporting scores.
+4. Calibration records reject known quarantine, export records without formal
+   admission, unverified specimen identities and annotation-instance specimen IDs.
+5. Alternative weights are configurable but bound to the calibration policy
+   fingerprint. The deployed defaults remain 70/15/5/5/5. Old calibration policy
+   fingerprints are withheld and require validation under the new policy.
+6. Explicit calibration redundancy groups contribute through one retained family,
+   preventing correlated families from manufacturing multiple corroborating votes.
+   No groups were invented from these invalid-target records or promoted live.
+7. Fitting no longer certifies improvement merely because fusion is enabled and
+   non-inferior. Promotion requires a positive paired capture-bootstrap 95% lower
+   bound for all-fish accuracy gain, no coverage/F1/Rejected-recall regression,
+   no increase in false rejection and actual automatic feature usage. This is
+   a validation gate, not proof of generalization; selection needs a frozen test.
+
+Ablations and timing
+All seven requested configurations have paired score-replay results. Every
+available feature remains excluded; the optimized combination is explicitly
+withheld. The seven variants therefore preserve the same decisions. Replay
+timings are measured CPU policy timings only (25 measured repetitions per fish
+after five warm-ups). They do not include neural inference, masks or extraction.
+Recorded whole-frame timings are exported once by scope, not summed across fish.
+The original frame took 69,300.863 ms (about 0.0144 processing frames/second),
+including 13,731.165 ms segmentation and 61.890 ms initial Model 2 inference.
+Nested child stages overlap; these figures cannot be added. They are one recorded
+frame, not a throughput benchmark or a comparison among feature configurations.
+No before/after latency improvement or real-fish grading gain is claimed.
+
+Reproduction (from Thesis/sardinella-lemuru-ml)
+py -3.14 -B -m src.evaluation.supporting_feature_analysis --archive C:\Users\User\Downloads\fish-research-dataset_20261206_095544.zip --output ../../supporting_feature_contribution_analysis
+py -3.14 -B tests/run_model_free_isolated.py
+The archive analysis installs no calibration and retrains no model. See
+validation_log.txt for the actual integrated test result.
+verification_summary.json records installed package versions. Tests ran in the
+existing Python 3.14 research environment (OpenCV 5), whereas runtime requirements
+currently specify OpenCV <5. These results are not a clean-install verification
+of that older runtime dependency range. No global dependencies were changed.

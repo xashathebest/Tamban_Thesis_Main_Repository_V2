@@ -208,7 +208,8 @@ def test_calibrated_features_cannot_resolve_unavailable_evidence(context, reason
     original = grade_fish(evidence({"Class A": .95}, **context), policy)
     decision, report = fuse_decision(original, measurements({"size": "Class A"}), CONFIG, calibrated,
         fish_id=7, frame_id="frame-1", source=SOURCE, model_context=model_context)
-    assert report["mode"] == "calibrated_fusion"
+    assert report["mode"] == "model2_only"
+    assert not report["contribution_applied"]
     assert decision.final_grade is None and reason in decision.reason_codes
     assert report["resolved_score_review_reasons"] == []
 

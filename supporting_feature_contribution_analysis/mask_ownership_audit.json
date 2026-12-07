@@ -1,0 +1,111 @@
+{
+  "exclusive_masks_available": 7,
+  "pairs": [
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "7d9d030c-708b-50cb-a18b-e1f48bf9f0c5",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "second": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "second": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "second": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "second": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "362df87f-4cbe-58f9-a4b7-6da212e3ac9b",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "second": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "second": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "second": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "313437a1-bd81-509c-9ae4-530764c89c60",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "second": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "second": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "04aab582-dd42-537e-8629-278d93f32dfd",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "second": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "fe27610d-c75e-53dc-8121-209dbea87768",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    },
+    {
+      "first": "af0a35e2-8b39-5d03-bde1-c5845b52e24c",
+      "second": "897b0bdf-1dbe-57c2-b75b-0084b6f70f14",
+      "shared_exclusive_pixels": 0
+    }
+  ],
+  "claim_limit": "Zero shared pixels establishes exclusivity, not anatomical correctness."
+}

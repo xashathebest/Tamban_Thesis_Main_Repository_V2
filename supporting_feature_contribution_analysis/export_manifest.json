@@ -1,0 +1,39 @@
+{
+  "schema_version": "tamban_research_dataset_v1",
+  "created_at_utc": "2026-12-06T14:55:44.769134+00:00",
+  "fish_count": 10,
+  "original_image_count": 1,
+  "external_reference_count": 1483,
+  "python_version": "3.14.6",
+  "opencv_version": "5.0.0",
+  "numpy_version": "2.5.4",
+  "export_pixel_protocol": "research_native_owned_pixels_v1",
+  "implementation_sha256": {
+    "src/api/research_export.py": "f27cb632d261e1169dfa4db5c4c0fac8d2f9c1871602dc3fea7ef8783f21967d",
+    "src/api/research_pixels.py": "50aa8e16e6da3cf972c423572575b6f151a4680187507020e41ba377f8ef0716",
+    "src/api/research_provenance.py": "8e6ff34c74e59f910e498da73a5ef1a510b5a137a6411ab64ec0b2d2c427a5ee",
+    "src/api/image_analysis.py": "3c30f420ff7fcf254d8fbac2262ac21cb70d8ecb0fbe299a09a25585a64dbd77",
+    "src/inference/whole_fish_measurements.py": "b5afadbe69311ab5e5a8b223215c408a3be1b29c7852a7a227e348d08b98e0e5",
+    "src/inference/whole_fish_normalization.py": "2c4033ad03326f881f9556bbdfd195bcd4dbb24b4eb6667fa407f4daad27b7cb",
+    "src/inference/fish_geometry.py": "d75aa43e07c9ebd60264461473c37c63998d236b67e83811c0f218e9885c38db",
+    "src/features/color.py": "0cf162f9766faca6e5926635f52e5cc2ac5d3b7e6b56fc3ecb73f627ac5752bb",
+    "src/features/texture.py": "ac554408ecf3e1b7d9bf7cbe901dd8b6d117b550b6735d2f20dd97ecbe111599",
+    "src/features/damage.py": "b424d9cf0eb645780cc845499ed041c743547f1aba12e034ecff7c23052f84a8",
+    "src/inference/supporting_feature_fusion.py": "b660a28e64a288e27c859b33e95ec408963e219c0a8a466c53ca921ff66d9e29"
+  },
+  "configured_weights": {
+    "model2": 0.7,
+    "size": 0.15,
+    "crack": 0.05,
+    "color": 0.05,
+    "texture": 0.05
+  },
+  "weight_interpretation": "architecture reference only; recorded per-fish and per-session decisions are authoritative",
+  "ai_grades_modified": false,
+  "database_modified": false,
+  "models_retrained": false,
+  "calibration_or_learning_performed": false,
+  "split_conflict_count": 4,
+  "physical_specimen_independence_established": false,
+  "missing_values": "null or empty cell; never fabricated"
+}

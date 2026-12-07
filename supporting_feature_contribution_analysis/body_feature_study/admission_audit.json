@@ -1,0 +1,8 @@
+{
+  "exclusions": {
+    "calibration_reference_split_excluded": 0,
+    "validation_split_excluded": 0
+  },
+  "held_out_test_opened": false,
+  "production_calibration_promoted": false
+}

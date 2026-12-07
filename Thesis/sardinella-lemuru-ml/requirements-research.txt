@@ -1,0 +1,3 @@
+# Optional supporting-feature audit/figure dependencies; runtime remains separate.
+pandas>=2.2,<4
+matplotlib>=3.9,<4

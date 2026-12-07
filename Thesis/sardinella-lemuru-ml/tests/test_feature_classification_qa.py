@@ -69,12 +69,14 @@ def test_size_support_reaches_each_existing_class_with_rejected_safeguard(origin
     assert original.final_grade == original_grade
     decision, report = fuse_decision(original, measurements({"size": target_grade}), CONFIG, artifact(),
         fish_id=7, frame_id="frame-1", source=SOURCE, model_context=CONTEXT)
-    assert report["fused_candidate_prediction"] == target_grade
-    assert report["features"]["size"]["class_support_delta"][target_grade] > 0
     if original_grade == "Rejected":
-        assert decision.final_grade is None
-        assert "UG_FUSION_REJECTED_SAFEGUARD" in decision.reason_codes
+        assert decision == original
+        assert not report["contribution_applied"]
+        assert "mandatory_rejection_preserved" in report["features"]["size"]["reasons"]
+        return
     else:
+        assert report["fused_candidate_prediction"] == target_grade
+        assert report["features"]["size"]["class_support_delta"][target_grade] > 0
         assert decision.final_grade == target_grade
     for grade in GRADE_NAMES:
         assert report["model2_class_probabilities"][grade] + sum(
@@ -155,9 +157,10 @@ def test_feature_usage_counts_and_reference_unit_are_recorded():
     calibrated = fit_calibration(verified_fixture_records())
     comparison = calibrated["validation"]["comparison"]
     assert calibrated["reference_unit"] == "whole_fish"
-    assert comparison["eligible_fusion_automatic_count"] == comparison["specimen_count"]
-    assert comparison["eligible_fusion_count"] == comparison["specimen_count"]
-    assert set(comparison["per_feature_usage_counts"].values()) == {comparison["specimen_count"]}
+    eligible = comparison["specimen_count"] - comparison["truth_counts"]["Rejected"]
+    assert comparison["eligible_fusion_automatic_count"] == eligible
+    assert comparison["eligible_fusion_count"] == eligible
+    assert set(comparison["per_feature_usage_counts"].values()) == {eligible}
 
 
 @pytest.mark.parametrize("count", [None, "invalid", True, float("nan"), float("inf"), -1, .5])

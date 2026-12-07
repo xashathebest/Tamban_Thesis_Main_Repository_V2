@@ -1,15 +1,16 @@
 # Explainable whole-fish grading configuration for the supplied two-model flow.
 # These values are operating rules, not scientifically validated biological
 # thresholds. Keep a version with each finalized fish record for traceability.
-config_version: "4.1"
+config_version: "4.2"
 
 grading:
   # These weights apply to Model 2 Head/Body/Tail evidence only. They are not
   # biological colour thresholds and all weights must sum to 1.0.
   weights:
-    body: 0.50
-    head: 0.30
-    tail: 0.20
+    # Owner-approved operating policy (2026-12-06); not an optimized estimate.
+    body: 0.60
+    head: 0.25
+    tail: 0.15
 
   # Tail-optional mode requires reliable Body and Head. Unobserved Tail remains
   # physically unknown and its weight is redistributed between Body and Head.

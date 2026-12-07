@@ -1,0 +1,213 @@
+[
+  {
+    "role": "calibration_reference",
+    "accepted_for_descriptive_audit": 1172,
+    "excluded": 0,
+    "exclusion_details": [],
+    "recorded_grade_counts": {
+      "Class A": 186,
+      "Class B": 377,
+      "Class C": 222,
+      "Rejected": 387
+    },
+    "verified_physical_specimens": 0,
+    "admitted_to_whole_fish_fitting": 0
+  },
+  {
+    "role": "validation",
+    "accepted_for_descriptive_audit": 191,
+    "excluded": 0,
+    "exclusion_details": [],
+    "recorded_grade_counts": {
+      "Class A": 14,
+      "Class B": 17,
+      "Class C": 67,
+      "Rejected": 93
+    },
+    "verified_physical_specimens": 0,
+    "admitted_to_whole_fish_fitting": 0
+  },
+  {
+    "role": "held_out_test",
+    "accepted_for_descriptive_audit": 100,
+    "excluded": 0,
+    "exclusion_details": [],
+    "recorded_grade_counts": {
+      "Class B": 1,
+      "Class C": 43,
+      "Rejected": 56
+    },
+    "verified_physical_specimens": 0,
+    "admitted_to_whole_fish_fitting": 0
+  },
+  {
+    "role": "quarantine",
+    "accepted_for_descriptive_audit": 0,
+    "excluded": 20,
+    "exclusion_details": [
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:12",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:13",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:14",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:15",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:16",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:17",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:18",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json:19",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:0",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:1",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:2",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:3",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:4",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:5",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:6",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:7",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:8",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:9",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:10",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      },
+      {
+        "research_record_id": "reference:results/qa/features1_execution_20261117/reference/learning_reference_records.json:11",
+        "reasons": [
+          "linked_source_crosses_research_roles",
+          "quarantined_or_quarantine_status_unknown",
+          "research_role_mismatch"
+        ]
+      }
+    ],
+    "recorded_grade_counts": {},
+    "verified_physical_specimens": 0,
+    "admitted_to_whole_fish_fitting": 0
+  }
+]

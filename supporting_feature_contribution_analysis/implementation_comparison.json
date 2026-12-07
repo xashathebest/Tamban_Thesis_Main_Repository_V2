@@ -1,0 +1,57 @@
+{
+  "src/api/research_export.py": {
+    "export_sha256": "f27cb632d261e1169dfa4db5c4c0fac8d2f9c1871602dc3fea7ef8783f21967d",
+    "v2_sha256": null,
+    "matches": false
+  },
+  "src/api/research_pixels.py": {
+    "export_sha256": "50aa8e16e6da3cf972c423572575b6f151a4680187507020e41ba377f8ef0716",
+    "v2_sha256": null,
+    "matches": false
+  },
+  "src/api/research_provenance.py": {
+    "export_sha256": "8e6ff34c74e59f910e498da73a5ef1a510b5a137a6411ab64ec0b2d2c427a5ee",
+    "v2_sha256": null,
+    "matches": false
+  },
+  "src/api/image_analysis.py": {
+    "export_sha256": "3c30f420ff7fcf254d8fbac2262ac21cb70d8ecb0fbe299a09a25585a64dbd77",
+    "v2_sha256": "0a3a9f931f1e505a81caeb8e3004b9e25e44cb09d9bfc3c2033ead531e367033",
+    "matches": false
+  },
+  "src/inference/whole_fish_measurements.py": {
+    "export_sha256": "b5afadbe69311ab5e5a8b223215c408a3be1b29c7852a7a227e348d08b98e0e5",
+    "v2_sha256": null,
+    "matches": false
+  },
+  "src/inference/whole_fish_normalization.py": {
+    "export_sha256": "2c4033ad03326f881f9556bbdfd195bcd4dbb24b4eb6667fa407f4daad27b7cb",
+    "v2_sha256": null,
+    "matches": false
+  },
+  "src/inference/fish_geometry.py": {
+    "export_sha256": "d75aa43e07c9ebd60264461473c37c63998d236b67e83811c0f218e9885c38db",
+    "v2_sha256": "2e1f723cabce759cfcc1b08c939fed03291138eab50c0d63c592d5dccf928918",
+    "matches": false
+  },
+  "src/features/color.py": {
+    "export_sha256": "0cf162f9766faca6e5926635f52e5cc2ac5d3b7e6b56fc3ecb73f627ac5752bb",
+    "v2_sha256": "a21188d9f9e6ef9b1823b198bf59e59374e1e0a05d97a030bfb0edd38af9ce1d",
+    "matches": false
+  },
+  "src/features/texture.py": {
+    "export_sha256": "ac554408ecf3e1b7d9bf7cbe901dd8b6d117b550b6735d2f20dd97ecbe111599",
+    "v2_sha256": "28274ed68998a1ce2327965c7f82873d43b639987dd8e66f0074a3bf69c13ba9",
+    "matches": false
+  },
+  "src/features/damage.py": {
+    "export_sha256": "b424d9cf0eb645780cc845499ed041c743547f1aba12e034ecff7c23052f84a8",
+    "v2_sha256": "4b8d7e35dcbf7f32678dde48c3893f9f24f10abe6234c1590537870bb322d2f3",
+    "matches": false
+  },
+  "src/inference/supporting_feature_fusion.py": {
+    "export_sha256": "b660a28e64a288e27c859b33e95ec408963e219c0a8a466c53ca921ff66d9e29",
+    "v2_sha256": null,
+    "matches": false
+  }
+}

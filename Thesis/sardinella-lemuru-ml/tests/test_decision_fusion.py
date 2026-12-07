@@ -105,8 +105,8 @@ def test_no_calibration_keeps_exact_model2_verdict_and_exposes_absent_support():
     assert report["model2_class_probabilities"] is None
     assert report["feature_only_prediction"] is None
     assert report["evidence_agreement_score"] is None and report["agreement_validated"] is False
-    assert report["effective_weights"]["model2"] == .7
-    assert sum(report["effective_weights"].values()) == .7
+    assert report["effective_weights"]["model2"] == 1.
+    assert sum(report["effective_weights"].values()) == 1.
     assert report["unallocated_supporting_weight"] == .3
     assert report["per_source_class_contributions"] is None
     assert report["contribution_target_grade"] is None
@@ -136,10 +136,12 @@ def test_reliability_changes_supporting_weight_only_and_does_not_hide_uncertaint
     measured = measurements({"size": "Class A", "color": "Class A"})
     measured["features"]["color"]["measurement_reliability"] = .8
     _, report = run(measured)
-    assert report["effective_weights"]["model2"] == .7
+    color_budget = .3 * .05 * .8 / (.15 + .05 * .8)
+    assert report["effective_weights"]["model2"] == pytest.approx(.7 + color_budget * .2)
     assert report["effective_weights"]["size"] == pytest.approx(.3 * .15 / (.15 + .05 * .8))
     assert report["per_feature_reliability"]["color"] == .8
-    assert sum(report["effective_weights"][key] for key in FAMILIES) == pytest.approx(.3)
+    assert sum(report["allocated_weights"][key] for key in FAMILIES) == pytest.approx(.3)
+    assert sum(report["effective_weights"].values()) == pytest.approx(1.)
     for family in FAMILIES:
         feature = report["features"][family]
         assert sum(feature["weighted_class_contributions"].values()) == pytest.approx(report["effective_weights"][family])
@@ -147,9 +149,9 @@ def test_reliability_changes_supporting_weight_only_and_does_not_hide_uncertaint
             weight = report["effective_weights"][family]
             for grade in GRADE_NAMES:
                 assert feature["weighted_class_contributions"][grade] == pytest.approx(
-                    weight * feature["reliability_adjusted_support"][grade])
+                    weight * feature["class_support"][grade])
                 assert feature["class_support_delta"][grade] == pytest.approx(
-                    weight * (feature["reliability_adjusted_support"][grade] - report["model2_class_probabilities"][grade]))
+                    weight * (feature["class_support"][grade] - report["model2_class_probabilities"][grade]))
     for grade in GRADE_NAMES:
         assert sum(source[grade] for source in report["per_source_class_contributions"].values()) == pytest.approx(
             report["per_class_combined_support"][grade])
@@ -250,10 +252,11 @@ def test_fit_uses_real_class_distributions_and_keeps_test_for_separate_evaluatio
     from src.evaluation.calibrate_decision_fusion import evaluate_calibration, fit_calibration
     rows = verified_fixture_records(); before = deepcopy(rows)
     calibrated = fit_calibration(rows, CONFIG)
-    assert calibrated["validation"]["passed"] is True
+    assert calibrated["validation"]["passed"] is False
+    assert calibrated["validation"]["improvement_demonstrated"] is False
     assert calibrated["provenance"]["test_labels_used_for_fitting"] is False
     assert all(entry["validated"] for entry in calibrated["features"].values())
-    result = evaluate_calibration(rows, calibrated, CONFIG)
+    result = evaluate_calibration(rows, calibrated, CONFIG, candidate=True)
     assert result["split"] == "test" and result["specimen_count"] == 8
     assert len(result["candidate"]["confusion_matrix"]) == 4
     assert result["candidate"]["confusion_columns"][-1] == "Ungraded"

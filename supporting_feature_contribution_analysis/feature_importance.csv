@@ -1,0 +1,5 @@
+metric,descriptive_eta_squared,predictive_importance_established
+size.silhouette_area_to_length_squared,0.02188910956862903,False
+crack.normalized_crack_count_density,0.01336681539471264,False
+color.chromatic_red_green_log_ratio,0.19741007143058603,False
+texture.normalized_glcm_entropy,0.10656033868452851,False

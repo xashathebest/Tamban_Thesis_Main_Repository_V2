@@ -7,7 +7,7 @@ the supporting 30%. Agreement measures consistency, never correctness.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 import hashlib
 import json
 import math
@@ -22,7 +22,7 @@ from src.inference.grading_policy import GRADE_NAMES, UG_LOW_GRADE_SUPPORT, UG_L
 WEIGHTS = {"model2": .70, "size": .15, "cracks": .05, "color": .05, "texture": .05}
 FAMILIES = tuple(name for name in WEIGHTS if name != "model2")
 EXTRACTOR_VERSION = "owned_fish_fusion_v1"
-CALIBRATION_POLICY_VERSION = "whole_fish_feature_validation_v5"
+CALIBRATION_POLICY_VERSION = "whole_fish_feature_validation_v6"
 SCORE_REVIEW_REASONS = frozenset((UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN))
 FEATURE_KEYS = {
     "size": ("relative_width_ratio", "body_width_to_length_ratio", "body_width_profile_cv"),
@@ -93,18 +93,25 @@ class DecisionFusionConfig:
     disagreement_penalty: float = .25
     major_conflict_penalty: float = .50
     artifact_path: str = "configs/decision_fusion_calibration.json"
+    weights: dict = field(default_factory=lambda: dict(WEIGHTS))
 
     def __post_init__(self):
         if not isinstance(self.enabled, bool) or not isinstance(self.artifact_path, str):
             raise ValueError("Fusion enablement and artifact path have invalid types.")
         for name, value in asdict(self).items():
-            if name not in {"enabled", "artifact_path"} and (finite(value) is None or not 0 <= value <= 1):
+            if name not in {"enabled", "artifact_path", "weights"} and (finite(value) is None or not 0 <= value <= 1):
                 raise ValueError(f"{name} must be a finite fraction.")
+        if (not isinstance(self.weights, dict) or set(self.weights) != set(WEIGHTS)
+                or any(finite(v) is None or v < 0 for v in self.weights.values())
+                or not math.isclose(sum(self.weights.values()), 1., abs_tol=1e-12)
+                or not 0 < self.weights["model2"] <= 1):
+            raise ValueError("Weights must name every source, be nonnegative, sum to one and retain Model 2.")
+        object.__setattr__(self, "weights", dict(self.weights))
         if self.minimum_reliability <= 0 or self.strong_conflict_reliability < self.minimum_reliability:
             raise ValueError("Reliable conflict evidence must meet the feature reliability gate.")
 
     def to_dict(self):
-        return {**asdict(self), "configured_weights": dict(WEIGHTS)}
+        return {**asdict(self), "configured_weights": dict(self.weights)}
 
     def policy_id(self):
         values = self.to_dict()
@@ -123,9 +130,6 @@ def load_decision_fusion_config(path=None):
     values = yaml.safe_load(target.read_text(encoding="utf-8"))
     if not isinstance(values, dict):
         raise ValueError("Decision fusion configuration must be a mapping.")
-    weights = values.pop("weights", WEIGHTS)
-    if weights != WEIGHTS:
-        raise ValueError("Decision fusion preserves Model 2/size/cracks/color/texture at 70/15/5/5/5 percent.")
     return DecisionFusionConfig(**values)
 
 
@@ -188,6 +192,15 @@ def validate_calibration(artifact, config, *, candidate=False):
     families = artifact.get("features")
     if not isinstance(families, Mapping) or set(families) - set(FAMILIES):
         raise ValueError("Unknown or malformed calibrated feature families.")
+    seen = set()
+    groups = artifact.get("redundancy_groups", [])
+    if not isinstance(groups, list):
+        raise ValueError("Feature redundancy groups must be a list.")
+    for group in groups:
+        if (not isinstance(group, list) or len(group) < 2 or any(not isinstance(f, str) for f in group)
+                or len(set(group)) != len(group) or set(group) - set(FAMILIES) or seen.intersection(group)):
+            raise ValueError("Feature redundancy groups must contain distinct known families without overlap.")
+        seen.update(group)
     for family, entry in families.items():
         if not isinstance(entry, Mapping) or entry.get("validated") is not True:
             continue
@@ -336,18 +349,25 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
     Missing evidence has zero weight; it is never encoded as a low-quality fish.
     """
     fallback = baseline if fallback is None else fallback
+    weights = config.weights
+    model_weight = weights["model2"]
+    supporting_weight = sum(weights[f] for f in FAMILIES)
     measures = measurements if isinstance(measurements, Mapping) else {}
     score_holds = [code for code in baseline.reason_codes if code in SCORE_REVIEW_REASONS] if baseline.final_grade is None else []
     blocking_holds = [code for code in baseline.reason_codes if code not in SCORE_REVIEW_REASONS] if baseline.final_grade is None else []
     if baseline.final_grade is None and not baseline.reason_codes:
         blocking_holds.append("UG_FUSION_BASELINE_EVIDENCE_UNVERIFIED")
-    report = {"schema_version": "decision_fusion_v1", "configured_weights": dict(WEIGHTS),
-              "effective_weights": {"model2": .70, **dict.fromkeys(FAMILIES, 0.)},
-              "unallocated_supporting_weight": .30, "mode": "model2_only",
+    report = {"schema_version": "decision_fusion_v1", "configured_weights": dict(weights),
+              "effective_weights": {"model2": 1., **dict.fromkeys(FAMILIES, 0.)},
+              "allocated_weights": {"model2": 1., **dict.fromkeys(FAMILIES, 0.)},
+              "unallocated_supporting_weight": supporting_weight, "mode": "model2_only",
+              "effective_weight_interpretation": "Weights of the actual scoring path; excluded budget falls back to Model 2.",
+              "model_only_support": baseline.final_support,
               "model_only_prediction": baseline.final_grade or "Ungraded", "model_only_scores": dict(baseline.weighted_scores),
               "model_only_verdict": baseline.to_dict(), "model_context": deepcopy(model_context),
               "model2_class_probabilities": None, "model2_leading_grades": [],
               "feature_only_prediction": None, "feature_only_leading_grades": [],
+              "fused_candidate_prediction": None,
               "combined_leading_grades": [], "tie_resolving_features": [],
               "feature_only_class_support": None, "features": {}, "per_feature_reliability": {},
               "per_class_combined_support": dict(fallback.weighted_scores), "evidence_agreement_score": None,
@@ -383,6 +403,12 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
         entry = entries.get(family, {}) if isinstance(entries, Mapping) else {}
         entry = entry if isinstance(entry, Mapping) else {}
         issues = measurement_issues(family, entry)
+        if weights[family] == 0:
+            issues.append("feature_disabled_by_validated_weight_configuration")
+        if blocking_holds:
+            issues.append("essential_anatomy_or_original_evidence_gates_not_satisfied")
+        if baseline.final_grade == "Rejected" or baseline.override or fallback.final_grade == "Rejected":
+            issues.append("mandatory_rejection_preserved")
         if not bundle_bound:
             issues.append("measurement_source_or_extractor_mismatch")
         calibration = valid_artifact.get("features", {}).get(family, {}) if valid_artifact else {}
@@ -407,6 +433,10 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
             issues.append("calibrated_model2_probabilities_unavailable")
         leaders = [GRADE_NAMES[index] for index in leading_grade_indices(support)] if support is not None else []
         info = {"eligible": not issues, "used_for_grading": False, "reliability": reliability,
+                "extracted": all(finite(entry.get("values", {}).get(k)) is not None for k in FEATURE_KEYS[family])
+                    if isinstance(entry.get("values"), Mapping) else False,
+                "calibration_validated": calibration.get("validated") is True,
+                "effective_weight": 0.,
                 "weighted_class_contributions": dict.fromkeys(GRADE_NAMES, 0.),
                 "class_support_delta": dict.fromkeys(GRADE_NAMES, 0.),
                 "measurement_reliability": entry.get("measurement_reliability"),
@@ -420,32 +450,52 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
         report["per_feature_reliability"][family] = reliability
         if not issues:
             eligible[family] = (support, reliability)
-    decision = fallback
+    # A calibration study may identify redundant families. Count one member
+    # per group; duplicated evidence must not manufacture corroboration.
+    for group in valid_artifact.get("redundancy_groups", []) if valid_artifact else []:
+        available = [f for f in group if f in eligible]
+        if len(available) > 1:
+            retained = max(available, key=lambda f: (eligible[f][1] * weights[f], -FAMILIES.index(f)))
+            for family in available:
+                if family != retained:
+                    del eligible[family]
+                    report["features"][family].update(eligible=False)
+                    report["features"][family]["reasons"].append(f"redundant_with_validated_family:{retained}")
+    decision = baseline if baseline.final_grade == "Rejected" or baseline.override else fallback
+    if blocking_holds:
+        decision = replace(decision, final_grade=None, reason_codes=tuple(dict.fromkeys((*baseline.reason_codes, *blocking_holds))))
     confidence = fallback.final_support or 0.
     if fallback != baseline:
         report.update(mode="legacy_reviewed_rules", score_interpretation="Existing reviewed anatomical/geometry rules; no calibrated 30% fusion evidence.")
     if eligible:
         report["mode"] = "calibrated_fusion"
-        report["score_interpretation"] = "70% calibrated Model 2 plus 30% eligible class support; decision confidence is a conflict-penalized support score, not measured accuracy."
-        denominator = sum(WEIGHTS[f] * r for f, (_, r) in eligible.items())
+        report["effective_weights"]["model2"] = model_weight
+        report["allocated_weights"]["model2"] = model_weight
+        report["score_interpretation"] = f"{model_weight:.0%} calibrated Model 2 plus {supporting_weight:.0%} eligible class support; decision confidence is a conflict-penalized support score, not measured accuracy."
+        denominator = sum(weights[f] * r for f, (_, r) in eligible.items())
         source_contributions = {name: dict.fromkeys(GRADE_NAMES, 0.) for name in WEIGHTS}
-        source_contributions["model2"] = dict(zip(GRADE_NAMES, (.70 * model_p).tolist()))
+        source_contributions["model2"] = dict(zip(GRADE_NAMES, (model_weight * model_p).tolist()))
         feature_p, adjusted_feature_p = np.zeros(len(GRADE_NAMES)), np.zeros(len(GRADE_NAMES))
         mean_distance, severity_distance, strong, contrary = 0., 0., [], []
         for family, (support, reliability) in eligible.items():
-            weight = .30 * WEIGHTS[family] * reliability / denominator
-            report["effective_weights"][family] = weight
+            weight = supporting_weight * weights[family] * reliability / denominator
+            report["allocated_weights"][family] = weight
+            report["effective_weights"][family] = weight * reliability
+            report["effective_weights"]["model2"] += weight * (1 - reliability)
             # Reliability also attenuates a sole feature, even when it owns all
             # available supporting weight. The residual preserves model evidence.
             adjusted = reliability * support + (1 - reliability) * model_p
-            feature_p += weight / .30 * support
-            adjusted_feature_p += weight / .30 * adjusted
+            feature_p += weight / supporting_weight * support
+            adjusted_feature_p += weight / supporting_weight * adjusted
             distance = float(.5 * np.abs(model_p - support).sum())
-            mean_distance += weight / .30 * distance
+            mean_distance += weight / supporting_weight * distance
             info = report["features"][family]
-            weighted_support = dict(zip(GRADE_NAMES, (weight * adjusted).tolist()))
+            # Attribute the residual to Model 2, not to the feature. This is
+            # algebraically the same decision, with truthful source weights.
+            weighted_support = dict(zip(GRADE_NAMES, (weight * reliability * support).tolist()))
             source_contributions[family] = weighted_support
-            info.update(used_for_grading=True, model_disagreement=distance, effective_weight=weight,
+            info.update(used_for_grading=True, model_disagreement=distance, effective_weight=weight * reliability,
+                        allocated_weight=weight, model2_residual_weight=weight * (1 - reliability),
                         weighted_class_contributions=weighted_support,
                         # Compare this feature's share with assigning that same
                         # share to calibrated Model 2. The deltas sum to the
@@ -459,12 +509,13 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
                 contrary.append(family)
                 margin = float(support.max() - support[list(model_indices)].max())
                 severity = min(abs(feature - model) for feature in feature_indices for model in model_indices) / (len(GRADE_NAMES) - 1)
-                severity_distance += weight / .30 * distance * severity
+                severity_distance += weight / supporting_weight * distance * severity
                 info.update(conflict_margin=margin, conflict_severity=severity)
                 report["disagreement_reasons"].append(f"{family}: supports {' / '.join(info['leading_grades'])} over {' / '.join(report['model2_leading_grades'])} by {margin:.4f}; reliability {reliability:.4f}; distribution distance {distance:.4f}.")
                 if reliability >= config.strong_conflict_reliability and margin >= config.strong_conflict_margin:
                     strong.append(family)
-        combined = .70 * model_p + .30 * adjusted_feature_p
+        source_contributions["model2"] = dict(zip(GRADE_NAMES, (report["effective_weights"]["model2"] * model_p).tolist()))
+        combined = model_weight * model_p + supporting_weight * adjusted_feature_p
         feature_leaders = [GRADE_NAMES[index] for index in leading_grade_indices(feature_p)]
         report.update(unallocated_supporting_weight=0., agreement_validated=True,
                       evidence_agreement_score=1 - mean_distance,
@@ -487,7 +538,7 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
         if len(strong) >= 2:
             confidence *= config.major_conflict_penalty
             reasons.append("UG_FUSION_MAJOR_DISAGREEMENT")
-        single_low_weight_change = (unique_candidate and len(contrary) == 1 and WEIGHTS[contrary[0]] <= .05 and first not in model_indices)
+        single_low_weight_change = (unique_candidate and len(contrary) == 1 and weights[contrary[0]] <= .05 and first not in model_indices)
         if unique_candidate and len(model_indices) > 1 and first in model_indices:
             other_leaders = [index for index in model_indices if index != first]
             resolving_families = set()
@@ -498,7 +549,7 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
                 # Check every tied rival, including three/four-way ties.
                 # Families neutral between this pair cannot corroborate a
                 # lone 5% feature that decides their relative support.
-                single_low_weight_change |= len(resolvers) == 1 and WEIGHTS[resolvers[0]] <= .05
+                single_low_weight_change |= len(resolvers) == 1 and weights[resolvers[0]] <= .05
             report["tie_resolving_features"] = [family for family in eligible if family in resolving_families]
         if single_low_weight_change:
             reasons.append("UG_FUSION_SINGLE_LOW_WEIGHT_FEATURE_CHANGED_GRADE")
@@ -532,6 +583,8 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
         decision = replace(decision, final_grade=None, reason_codes=("UG_CONFIRMED_MISSING_HEAD",))
         confidence = 0.
     report.update(final_fused_prediction=decision.final_grade or "Ungraded", decision_confidence=confidence,
+                  contribution_applied=bool(eligible),
+                  final_reason_codes=list(decision.reason_codes),
                   resolved_score_review_reasons=list(score_holds) if eligible and decision.final_grade is not None else [],
                   confidence_kind="conflict_penalized_support_not_accuracy" if eligible else "model2_support_not_probability",
                   review_required=decision.final_grade is None,

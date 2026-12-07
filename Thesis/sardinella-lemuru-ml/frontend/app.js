@@ -1342,6 +1342,7 @@ function decisionFusionSummaryRows(event) {
   const combinedLeaders = Array.isArray(fusion.combined_leading_grades) ? fusion.combined_leading_grades : [];
   return [
     ["Original Model 2-only grade", fusion.model_only_prediction || "Not recorded"],
+    ["Original Model 2 support", scoreText(fusion.model_only_support ?? fusion.model_only_verdict?.final_support)],
     ["Model 2 calibrated leading grades", modelLeaders.length > 1 ? `Tied: ${modelLeaders.join(" / ")}` : modelLeaders[0] || "Unavailable; calibrated leaders not recorded"],
     ["Original score uncertainty", (fusion.baseline_score_review_reasons || []).map(reason => ({UG_LOW_GRADE_SUPPORT: "Insufficient grade support", UG_LOW_MARGIN: "Close class tie"})[reason] || reason).join("; ") || "None recorded"],
     ["Score uncertainty resolved by features", fusion.resolved_score_review_reasons?.length ? "Yes; combined confidence and class margin passed" : "None resolved"],
@@ -1349,6 +1350,8 @@ function decisionFusionSummaryRows(event) {
     ["Feature-only supporting prediction", featureLeaders.length > 1 ? `Tied: ${featureLeaders.join(" / ")}` : fusion.feature_only_prediction || "Unavailable; no eligible calibrated supporting evidence"],
     ["Features distinguishing tied Model 2 grades", (fusion.tie_resolving_features || []).join(", ") || "None recorded"],
     ["Final fused prediction", fusion.final_fused_prediction || "Not recorded"],
+    ["Classification changed", fusion.changed_prediction === true ? "Yes" : fusion.changed_prediction === false ? "No" : "Not recorded"],
+    ["Final decision reasons", (fusion.final_reason_codes || fusion.review_reasons || []).join("; ") || "See recorded grading policy"],
     ["Score contribution target", combinedLeaders.length > 1 ? `Tied: ${combinedLeaders.join(" / ")}; automatic acceptance withheld` : fusion.contribution_target_grade ? `${fusion.contribution_target_grade}${fusion.review_required ? "; automatic acceptance withheld" : ""}` : "No calibrated feature contribution recorded"],
     ["Evidence Agreement", fusion.agreement_validated ? scoreText(fusion.evidence_agreement_score) : "Unavailable; supporting evidence is not calibrated or eligible"],
     ["Model-to-feature disagreement", fusion.agreement_validated ? scoreText(fusion.model_to_feature_disagreement) : "Unavailable"],
@@ -1356,7 +1359,7 @@ function decisionFusionSummaryRows(event) {
     ["Decision confidence", `${scoreText(fusion.decision_confidence)}; ${String(fusion.confidence_kind || "support score").replaceAll("_", " ")}`],
     ["Automatic or human review", fusion.review_required || anatomicalReviewHeld(event) ? "Human review required" : "Automatic; recorded acceptance gates passed"],
     ["Independent Head-integrity review", anatomicalReviewHeld(event) ? "Automatic grading held; original AI prediction retained separately" : fusion.head_integrity?.reason || "No confirmed anatomical absence recorded"],
-    ["Unallocated supporting weight", `${scoreText(fusion.unallocated_supporting_weight)}; Model 2 retains its configured 70%`],
+    ["Unavailable supporting budget", `${scoreText(fusion.unallocated_supporting_weight)}; actual source weights are shown above`],
     ["Conflict warnings", (fusion.disagreement_reasons || []).join(" ") || "No contradiction established by eligible evidence"],
     ["Excluded evidence / validation", (fusion.validation_reasons || []).join(" ") || "See individual feature validation below"],
     ["Human-review reasons", (fusion.review_reasons || []).join(", ") || "None"],
@@ -1397,11 +1400,71 @@ function decisionFusionClassRows(event) {
     points(fusion.per_class_combined_support?.[grade]),
   ]);
 }
+function decisionFusionMeasurementRows(event) {
+  const fusion = decisionFusionEvidence(event); if (!fusion) return [];
+  return Object.entries(fusion.features || {}).map(([family, feature]) => [family,
+    feature.extracted === true ? "Extracted" : feature.extracted === false ? "Unavailable or incomplete" : "See recorded values",
+    feature.calibration_validated === true ? "Validated reference" : "Unvalidated reference",
+    feature.used_for_grading ? "Actively contributing" : feature.eligible ? "Eligible; not applied" : "Excluded",
+    JSON.stringify(feature.measurements || {}), JSON.stringify(feature.class_support ?? null),
+    JSON.stringify(feature.weighted_class_contributions || {})]);
+}
 function decisionFusionBadge(event) {
   const fusion = decisionFusionEvidence(event);
   const anatomyState = ["ANATOMY_REJECTED", "ANATOMY_UNCERTAIN"].includes(fusion?.decision_state);
   const state = !anatomyState && anatomicalReviewHeld(event) ? {label: "Critical anatomical disagreement", style: "critical"} : decisionFusionState(fusion);
   return Object.assign(document.createElement("span"), {className: `fusion-state fusion-state-${state.style}`, textContent: state.label});
+}
+function bodyFeatureEvidenceRows(event) {
+  const body = event?.analysis?.frame_quality?.latest?.body_feature_evidence;
+  if (!body) return [];
+  const values = body.values || {}, openings = body.belly_openings || {};
+  const number = value => typeof value === "number" && Number.isFinite(value) ? value.toFixed(4) : "Unavailable";
+  return [
+    ["Body extraction", `${body.status || "Unavailable"}; ${body.reason || ""}`],
+    ["Body region", body.metadata?.body_region_source || "Not recorded"],
+    ["Maximum width / Body extent", number(values.body_max_width_to_extent)],
+    ["Central median width / Body extent", number(values.body_median_width_to_extent)],
+    ["90th percentile width / Body extent", number(values.body_p90_width_to_extent)],
+    ["Brightness (HSV V)", number(values["color.mean_value"])],
+    ["Bright low-saturation fraction", number(values["color.specular_ratio_proxy"])],
+    ["Yellow pixel proxy fraction", number(values["color.yellow_ratio_proxy"])],
+    ["Texture entropy / homogeneity", `${number(values["texture.glcm_entropy"])} / ${number(values["texture.glcm_homogeneity"])}`],
+    ["Enclosed opening proposals", `${openings.candidate_count ?? "Unavailable"}; ${openings.status || "Unavailable"}`],
+    ["Confirmed belly defects", "Not established; proposals require localized review"],
+    ["Grade contribution", body.used_for_grading ? "See recorded fusion evidence" : "Excluded: Body feature calibration is not validated"],
+  ];
+}
+function appendBodyFeaturePanel(container, event) {
+  const body = event?.analysis?.frame_quality?.latest?.body_feature_evidence;
+  if (!body) return;
+  const details = document.createElement("details");
+  details.append(Object.assign(document.createElement("summary"), {textContent: "Body size, belly openings, color and texture"}));
+  appendResultTable(details, ["Body measurement", "Recorded evidence"], bodyFeatureEvidenceRows(event));
+  details.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Body ratios use segmented pixels inside the assigned Body region. Brightness, sheen and texture do not establish grade or defect cause. No opening proposals does not mean an intact belly."}));
+  details.addEventListener("toggle", () => {
+    if (!details.open || details.querySelector("canvas")) return;
+    const shape = body.body_mask?.shape;
+    if (!Array.isArray(shape) || shape.length !== 2 || !shape.every(v => Number.isInteger(v) && v > 0 && v <= 16384)) return;
+    const canvas = document.createElement("canvas"); canvas.width = Math.min(720, shape[1]); canvas.height = Math.max(1, Math.round(shape[0] * canvas.width / shape[1]));
+    canvas.style.maxWidth = "100%"; canvas.setAttribute("aria-label", "Body mask, texture interior, yellow pixels, highlights, opening proposals and width lines");
+    const ctx = canvas.getContext("2d"); if (!ctx) return;
+    ctx.fillStyle = "#182526"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.scale(canvas.width / shape[1], canvas.height / shape[0]);
+    const draw = (mask, color) => {
+      if (mask?.encoding !== "row_runs" || JSON.stringify(mask.shape) !== JSON.stringify(shape)) return;
+      ctx.fillStyle = color;
+      for (const run of mask.runs || []) if (Array.isArray(run) && run.length === 3 && run.every(Number.isFinite)) ctx.fillRect(run[1], run[0], run[2], 1);
+    };
+    draw(body.body_mask, "#748b89"); draw(body.texture_region, "#3c7775");
+    draw(body.color_masks?.yellow_proxy, "#efd24c"); draw(body.color_masks?.specular_proxy, "#ffffff"); draw(body.belly_openings?.binary_mask, "#ee7192");
+    ctx.strokeStyle = "#51e8ff"; ctx.lineWidth = Math.max(1, shape[1] / canvas.width);
+    for (const line of [body.geometry?.width_axis, body.geometry?.representative_width_axis]) {
+      if (!Array.isArray(line) || line.length !== 2 || !line.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))) continue;
+      ctx.beginPath(); ctx.moveTo(...line[0]); ctx.lineTo(...line[1]); ctx.stroke();
+    }
+    details.append(canvas, Object.assign(document.createElement("p"), {className: "muted", textContent: "Gray: Body foreground; teal: texture interior; yellow: yellow pixel proxy; white: highlights; pink: unconfirmed mask voids; cyan: width sections. These are diagnostic masks."}));
+  });
+  container.append(details);
 }
 function appendDecisionFusionPanel(container, event) {
   const fusion = decisionFusionEvidence(event);
@@ -1413,6 +1476,8 @@ function appendDecisionFusionPanel(container, event) {
   }
   appendResultTable(panel, ["Comparison / decision", "Recorded evidence"], decisionFusionSummaryRows(event));
   appendResultTable(panel, ["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Score contribution", "Exact eligibility reasons"], decisionFusionFeatureRows(event));
+  appendResultTable(panel, ["Feature", "Extraction", "Calibration", "Decision use", "Measured values", "Feature class support", "Actual weighted contributions"], decisionFusionMeasurementRows(event));
+  appendBodyFeaturePanel(panel, event);
   appendResultTable(panel, ["Class", "Model 2 calibrated support", "Size change", "Cracks change", "Color change", "Texture change", "Feature-only support", "Combined support"], decisionFusionClassRows(event));
   panel.append(Object.assign(document.createElement("p"), {className: "muted", textContent: fusion.mode === "calibrated_fusion"
     ? "Values are support points out of 100. Add each feature change to calibrated Model 2 support to obtain combined support. Combined support must also pass the recorded acceptance checks."
@@ -2033,7 +2098,7 @@ function resultReportHtml(rows = selectedResultEvents()) {
     const segmentation = analysis.segmentation || {};
     const segmentationHtml = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true
       ? `<h4>G. Experimental Fish Mask</h4><p>Candidate masks and shadow ownership do not change the active verdict. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
-    const fusionHtml = typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Model 2 retains 70%. Missing supporting weights are redistributed only within the supporting 30% among eligible calibrated features. With no eligible features, the record identifies its fallback and unallocated supporting weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
+    const fusionHtml = typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unused evidence weight returns to Model 2. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
     const anatomyHtml = typeof anatomicalVerificationRows === "function" ? `<h4>Head / Body anatomical verification</h4>${table(["Anatomical evidence", "Recorded result"], anatomicalVerificationRows(event))}` : "";
     return article.replace("</article>", `${anatomyHtml}${segmentationHtml}${fusionHtml}</article>`);
   }).join("")}</section>`).join("");
@@ -2041,7 +2106,7 @@ function resultReportHtml(rows = selectedResultEvents()) {
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
   const countingNote = metadata.counting?.scope === "sampled_video_detections" ? String(metadata.counting.note || "Estimated unique fish from analyzed frames.") : "";
-  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 provides Body / Head / Tail classification evidence with original weights 50% / 30% / 20%. The recorded policy determines effective weights and acceptance safeguards. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 combines independently graded Body / Head / Tail evidence. Each fish records its original part weights, effective weights and acceptance safeguards; historical records retain their original policy. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
 }
 async function exportResultsPdf() {
   const report = window.open("", "_blank"); if (!report) return;

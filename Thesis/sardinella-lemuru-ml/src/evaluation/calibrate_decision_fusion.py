@@ -49,11 +49,19 @@ def validate_records(records):
         # Explicit part targets must never be silently reinterpreted that way.
         if row.get("reference_unit", "whole_fish") != "whole_fish":
             raise ValueError("Whole-fish fusion calibration requires a whole-fish reference grade; independently graded parts require part-level feature calibration.")
+        if (row.get("quarantined") is True or row.get("split_guard", {}).get("quarantined") is True
+                or row.get("research_role") == "quarantine"):
+            raise ValueError("Quarantined or overlapping records cannot enter calibration or evaluation.")
+        if row.get("research_record_id"):
+            raise ValueError("Research exports require split-audit admission and an independently verified whole-fish reference; do not fit exported part labels directly.")
         if row.get("annotator_verified") is not True or row.get("human_grade") not in GRADE_NAMES:
             raise ValueError("Every label must be an explicitly annotator-verified human grade.")
         for key in ("annotator_id", "review_id", "specimen_id", "capture_group_id", "duplicate_group_id"):
             if not isinstance(row.get(key), str) or row[key].strip().lower() in UNKNOWN:
                 raise ValueError(f"A known {key} is required; image/track IDs cannot stand in for specimens.")
+        if (row["specimen_id"].lower().startswith(("coco:", "hitl:"))
+                or row.get("physical_specimen_identity_verified") is False):
+            raise ValueError("Annotation instance IDs are not verified physical specimen identities.")
         if row["specimen_id"] in specimens:
             raise ValueError("Use one representative record per physical specimen; repeated views cannot inflate calibration counts.")
         specimens.add(row["specimen_id"])
@@ -200,13 +208,19 @@ def fit_calibration(records, config=None):
         artifact["validation"] = {"passed": False, "reason": "model2_probability_calibration_worsened_brier_score"}
         return artifact
     comparison = evaluate_calibration(records, artifact, config, split="validation", candidate=True)
-    passed = (comparison["candidate"]["macro_f1"] + 1e-12 >= comparison["model2_only"]["macro_f1"]
+    improvement_interval = comparison["paired_accuracy_delta_group_bootstrap_95_interval"]
+    improvement_demonstrated = bool(improvement_interval and improvement_interval[0] > 0)
+    passed = (improvement_demonstrated
+              and comparison["candidate"]["automatic_coverage"] >= comparison["model2_only"]["automatic_coverage"]
+              and comparison["candidate"]["macro_f1"] + 1e-12 >= comparison["model2_only"]["macro_f1"]
               and comparison["candidate"]["false_rejected_rate"] <= comparison["model2_only"]["false_rejected_rate"] + 1e-12
               and comparison["candidate"]["per_class_recall"]["Rejected"] + 1e-12 >= comparison["model2_only"]["per_class_recall"]["Rejected"]
               and comparison["eligible_fusion_automatic_count"] > 0
               and any(entry.get("validated") for entry in artifact["features"].values()))
     artifact["validation"] = {"passed": bool(passed), "comparison": comparison,
-                              "rule": "paired four-class macro F1 and Rejected recall must not decline, false Rejected rate must not increase, automatic decisions using eligible features must exist"}
+                              "improvement_demonstrated": improvement_demonstrated,
+                              "rule": "paired capture-group bootstrap 95% lower bound for all-fish accuracy improvement must exceed zero; macro F1, coverage and Rejected recall must not decline; false Rejected rate must not increase; automatic decisions using eligible features must exist",
+                              "selection_limit": "This is a validation gate, not a test accuracy claim. Comparing multiple configurations requires an independent selection protocol and a frozen final test."}
     return artifact
 
 

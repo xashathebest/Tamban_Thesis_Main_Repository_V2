@@ -1,0 +1,284 @@
+{
+  "owner_confirmed_label_scope": "independent_parts",
+  "promotion_allowed": false,
+  "reason": "Part grades were declared whole-fish targets without an authorized mapping; statistical failures also remain.",
+  "families": {
+    "size": {
+      "enabled": false,
+      "calibration_validated": false,
+      "calibration_id": "whole_fish_normalized_size_20261117",
+      "source_id": "uploaded_photo",
+      "measurement_method": "whole_fish_normalized_size_v3",
+      "measurement_implementation_sha256": "b57b9e568b17f6b006e70154d3d196cebda6159b53e6616fdf383e1ecbb134d8",
+      "normalization_protocol": "whole_fish_128px_relative_exposure_v1",
+      "label_scope": "annotator_verified_whole_fish_grade",
+      "validation_failure_reasons": [
+        "no_validation_improvement_over_class_prior",
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "supported_visibility_scopes": [
+        "complete"
+      ],
+      "review_provenance": {
+        "reviewer": "Dataset annotators; class-label provenance confirmed by dataset owner",
+        "review_reference": "Dried Fish Quality Grading.v7i.coco-segmentation + verified HITL source reviews",
+        "validation_report": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Thesis\\sardinella-lemuru-ml\\results\\qa\\features1_execution_20261117\\reference\\whole_fish_calibration_report.json"
+      },
+      "selected_metric": "silhouette_area_to_length_squared",
+      "source_balanced": true,
+      "class_balanced": true,
+      "prior_strength": 1.0,
+      "class_prior": {
+        "Class A": 0.3333333333333333,
+        "Class B": 0.3333333333333333,
+        "Class C": 0.3333333333333333
+      },
+      "validation_metrics": {
+        "records": 49,
+        "source_groups": 19,
+        "class_counts": {
+          "Class A": 7,
+          "Class B": 10,
+          "Class C": 32
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6785305737846338,
+        "prior_balanced_brier": 0.6666666666666666,
+        "brier_improvement": -0.011863907117967143,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.08232240223927466,
+          0.058846567657410975
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.46938775510204084,
+        "whole_fish_confusion_matrix": [
+          [
+            4,
+            0,
+            3
+          ],
+          [
+            2,
+            0,
+            8
+          ],
+          [
+            13,
+            0,
+            19
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "validation_basis": "whole_fish_group_cv_and_disjoint_source_acquisition_holdout_brier",
+      "additional_evidence_needed": "See validation failures; collect additional disjoint source groups with verified whole-fish grades and reliable normalized measurements across A/B/C and visibility scopes. Statistical approval requires a positive source-bootstrap lower bound."
+    },
+    "crack": {
+      "enabled": false,
+      "calibration_validated": false,
+      "calibration_id": "whole_fish_normalized_crack_20261117",
+      "source_id": "uploaded_photo",
+      "measurement_method": "whole_fish_normalized_crack_v2",
+      "measurement_implementation_sha256": "b57b9e568b17f6b006e70154d3d196cebda6159b53e6616fdf383e1ecbb134d8",
+      "normalization_protocol": "whole_fish_128px_relative_exposure_v1",
+      "label_scope": "annotator_verified_whole_fish_grade",
+      "validation_failure_reasons": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "supported_visibility_scopes": [
+        "complete"
+      ],
+      "review_provenance": {
+        "reviewer": "Dataset annotators; class-label provenance confirmed by dataset owner",
+        "review_reference": "Dried Fish Quality Grading.v7i.coco-segmentation + verified HITL source reviews",
+        "validation_report": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Thesis\\sardinella-lemuru-ml\\results\\qa\\features1_execution_20261117\\reference\\whole_fish_calibration_report.json"
+      },
+      "selected_metric": "normalized_crack_count_density",
+      "source_balanced": true,
+      "class_balanced": true,
+      "prior_strength": 1.0,
+      "class_prior": {
+        "Class A": 0.3333333333333333,
+        "Class B": 0.3333333333333333,
+        "Class C": 0.3333333333333333
+      },
+      "validation_metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6613604109056401,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.005306255761026724,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.0003104289543526706,
+          0.016278863710248247
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.11688311688311688,
+        "whole_fish_confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            18,
+            1,
+            0
+          ],
+          [
+            43,
+            7,
+            0
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "validation_basis": "whole_fish_group_cv_and_disjoint_source_acquisition_holdout_brier",
+      "additional_evidence_needed": "See validation failures; collect additional disjoint source groups with verified whole-fish grades and reliable normalized measurements across A/B/C and visibility scopes. Statistical approval requires a positive source-bootstrap lower bound."
+    },
+    "color": {
+      "enabled": false,
+      "calibration_validated": false,
+      "calibration_id": "whole_fish_normalized_color_20261117",
+      "source_id": "uploaded_photo",
+      "measurement_method": "whole_fish_normalized_color_v2",
+      "measurement_implementation_sha256": "b57b9e568b17f6b006e70154d3d196cebda6159b53e6616fdf383e1ecbb134d8",
+      "normalization_protocol": "whole_fish_128px_relative_exposure_v1",
+      "label_scope": "annotator_verified_whole_fish_grade",
+      "validation_failure_reasons": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "supported_visibility_scopes": [
+        "complete"
+      ],
+      "review_provenance": {
+        "reviewer": "Dataset annotators; class-label provenance confirmed by dataset owner",
+        "review_reference": "Dried Fish Quality Grading.v7i.coco-segmentation + verified HITL source reviews",
+        "validation_report": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Thesis\\sardinella-lemuru-ml\\results\\qa\\features1_execution_20261117\\reference\\whole_fish_calibration_report.json"
+      },
+      "selected_metric": "chromatic_red_green_log_ratio",
+      "source_balanced": true,
+      "class_balanced": true,
+      "prior_strength": 1.0,
+      "class_prior": {
+        "Class A": 0.3333333333333333,
+        "Class B": 0.3333333333333333,
+        "Class C": 0.3333333333333333
+      },
+      "validation_metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.5379889291225872,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.12867773754407963,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.011373740415684301,
+          0.23349023742728856
+        ],
+        "reference_support_coverage": 0.987012987012987,
+        "whole_fish_grade_accuracy": 0.4805194805194805,
+        "whole_fish_confusion_matrix": [
+          [
+            7,
+            1,
+            0
+          ],
+          [
+            4,
+            9,
+            6
+          ],
+          [
+            23,
+            6,
+            21
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "validation_basis": "whole_fish_group_cv_and_disjoint_source_acquisition_holdout_brier",
+      "additional_evidence_needed": "See validation failures; collect additional disjoint source groups with verified whole-fish grades and reliable normalized measurements across A/B/C and visibility scopes. Statistical approval requires a positive source-bootstrap lower bound."
+    },
+    "texture": {
+      "enabled": false,
+      "calibration_validated": false,
+      "calibration_id": "whole_fish_normalized_texture_20261117",
+      "source_id": "uploaded_photo",
+      "measurement_method": "whole_fish_normalized_texture_v2",
+      "measurement_implementation_sha256": "b57b9e568b17f6b006e70154d3d196cebda6159b53e6616fdf383e1ecbb134d8",
+      "normalization_protocol": "whole_fish_128px_relative_exposure_v1",
+      "label_scope": "annotator_verified_whole_fish_grade",
+      "validation_failure_reasons": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "supported_visibility_scopes": [
+        "complete"
+      ],
+      "review_provenance": {
+        "reviewer": "Dataset annotators; class-label provenance confirmed by dataset owner",
+        "review_reference": "Dried Fish Quality Grading.v7i.coco-segmentation + verified HITL source reviews",
+        "validation_report": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Thesis\\sardinella-lemuru-ml\\results\\qa\\features1_execution_20261117\\reference\\whole_fish_calibration_report.json"
+      },
+      "selected_metric": "normalized_glcm_entropy",
+      "source_balanced": true,
+      "class_balanced": true,
+      "prior_strength": 1.0,
+      "class_prior": {
+        "Class A": 0.3333333333333333,
+        "Class B": 0.3333333333333333,
+        "Class C": 0.3333333333333333
+      },
+      "validation_metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6417063067560704,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.02496035991059642,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.028802641129216832,
+          0.07949191833982094
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.35064935064935066,
+        "whole_fish_confusion_matrix": [
+          [
+            5,
+            1,
+            2
+          ],
+          [
+            7,
+            9,
+            3
+          ],
+          [
+            24,
+            13,
+            13
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "validation_basis": "whole_fish_group_cv_and_disjoint_source_acquisition_holdout_brier",
+      "additional_evidence_needed": "See validation failures; collect additional disjoint source groups with verified whole-fish grades and reliable normalized measurements across A/B/C and visibility scopes. Statistical approval requires a positive source-bootstrap lower bound."
+    }
+  }
+}

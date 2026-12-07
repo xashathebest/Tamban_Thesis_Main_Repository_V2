@@ -1,0 +1,85 @@
+FEATURE EXTRACTION AUDIT
+
+Pipeline inspected
+image_analysis/yolo_quality_model -> Model 1 parents -> Model 2 part detections ->
+association and mask_ownership/experimental_segmentation -> fish_geometry and
+features/fusion -> grading_engine -> decision_fusion -> anatomical gate -> domain
+finalization -> export/frontend. Runtime and replay preserve the canonical part
+policy: Body 50%, Head 30%, optional Tail 20%; a missing optional Tail redistributes
+its weight to required Body and Head. Non-detection is not confirmed absence.
+Confirmed anatomy rejection is applied after quality scoring. Counted tracks are
+kept finalized by TrackingManager; supporting-score repair does not reopen them.
+
+Size and geometry
+V2 uses native segmentation centerline profiles and associated Body support,
+not bounding-box dimensions, for its calibrated geometry evidence. Bounding-box
+proxies remain separate diagnostics. Its width sections are transverse to the
+PCA alignment; the fusion extractor additionally checks local perpendicularity,
+owned endpoints and ratio identities. Curved, clipped, unreviewed or ownership-
+ambiguous silhouettes cannot become calibrated anatomical measurements. Pixels
+are not centimeters: no verified camera-distance or physical scale is supplied.
+Dimensionless ratios remove isotropic image scaling, not perspective or fins.
+The exported complete-silhouette width explicitly includes visible fins and must
+not be substituted for Body tissue width. Camera foreshortening, roll and endpoint
+accuracy cannot be validated without physical references and expert landmarks.
+
+The archive's extent gate blocks any excluded ownership pixels or clipped extent.
+That can be restrictive even when few pixels are removed; it is not safe to infer
+that the missing pixels are irrelevant to the length/width extrema. Body-only
+measurements can be calibrated to the independently graded Body target after
+Body ownership and boundaries are verified. They require a separate descriptor,
+scope and calibration artifact; they must enter the Body evidence once before
+the canonical part-weight policy. A Body ratio cannot replace whole-fish length
+or be applied again through an overall size term. Current Body windows do not
+provide the required anatomical validation, so no such artifact is installed.
+No evidence establishes that large fish are defective or that size distinguishes
+Class C independent of yellowing, acquisition or class imbalance.
+
+Color
+HSV/LAB and yellow/brown/dark/specular masks are diagnostic measurements. Pixel
+ownership is confirmed arithmetically on saved samples, not semantically. The
+visuals show yellow proxies around natural head/gill coloration as well as body
+patches, and crack candidates near natural anatomical lines. These observations
+do not assign defect truth. Shadows, silver reflections and camera color casts
+need nuisance labels and neutral/color references. The export divides exposure
+by each fish's V90 and uses chromatic ratios; this removes scalar brightness but
+cannot identify illuminant color and may erase useful absolute-darkness evidence.
+V2 instead requires reviewed RGB gains/offsets matched to a capture profile and
+penalizes clipping. Their extractor hashes and normalization protocols differ;
+export distributions cannot be silently loaded into V2. Native brightness
+recomputation matches all seven available masks exactly; normalization accuracy
+or yellowing cause is not thereby established.
+
+Cracks
+Candidate count/area/length/density describe image structures, not confirmed
+cracks. Original RGB contrast, interior masks, skeleton length and nuisance-line
+filters exist, but no verified crack-positive/negative masks, severity labels or
+causal validation are supplied. Canonical 128-pixel processing changes small-line
+visibility; minimum candidate lengths and spatial scale must be validated jointly.
+The historical crack classifier predominantly predicted Class A and detected no
+Class C in its historical holdout matrix; its tiny Brier change is not evidence
+of useful grading. No crack candidate is promoted to a defect or rejection.
+
+Texture
+GLCM uses valid masked pixel pairs; LBP requires a valid neighborhood; gradient
+and edge features require owned interiors. Native pixel resolution and exposure
+alter these measurements. The archive's canonical normalization is not V2's
+extractor and needs separately matched references. Correlation CSV covers all
+numeric exported descriptors; the heatmap shows four representative metrics.
+Descriptive eta-squared is labeled association, not causal/predictive importance.
+No corrected-target paired validation establishes an incremental texture benefit.
+GLCM/gradient/crack/color redundancy must be assessed jointly on grouped validation
+data; configured weights do not establish independence.
+
+Specific exclusion interpretation
+model_only_all_supporting_features_excluded: expected safe fallback, not a defect
+label and not evidence that measured feature values are zero.
+class_calibration_failed_acquisition_holdout_validation: statistical validation
+failed, independently of whether measurement extraction succeeded.
+current_exclusive_whole_fish_source_unavailable: no acceptable source-bound owned
+sample, even if a raw MobileSAM/display mask is available.
+complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded:
+whole-fish extrema cannot be asserted from the surviving sample.
+essential_anatomy_or_original_evidence_gates_not_satisfied: original anatomy,
+association or acquisition requirements block final scoring; low support/margin
+alone may be revisited only by otherwise valid calibrated evidence.

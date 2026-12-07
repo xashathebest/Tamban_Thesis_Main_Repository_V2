@@ -1,0 +1,35 @@
+THESIS-READY FINDINGS AND LIMITATIONS
+
+In a diagnostic export containing ten fish from one image, no supporting feature
+contributed to the recorded grade. The nominal Model 2/geometry/crack/color/texture
+weights of 70/15/5/5/5 became 100/0/0/0/0 after eligibility checks. Seven exclusive
+pixel masks were recoverable and had exact recorded pixel-count and mean-brightness
+agreement on recomputation, with zero shared pixels across 21 mask pairs. All
+seven samples were marked partially visible; three additional fish lacked an
+exclusive feature sample. These checks establish data consistency and pixel
+exclusivity, not correct anatomical segmentation or valid defect interpretation.
+
+All historical feature calibrations were unvalidated. Their recorded uncertainty
+intervals failed to demonstrate improvement over a class prior, and they did not
+measure incremental performance over Model 2. The dataset owner additionally
+confirmed independently assigned part grades, invalidating the archive's declared
+whole-fish target scope. Unknown physical specimen identity, cross-role quarantine,
+acquisition differences, class imbalance and absent Class A in the held-out test
+further restrict inference. Historical descriptive plots cannot resolve these
+design limitations.
+
+Software repairs make weight reporting and exclusion states explicit, preserve
+mandatory rejections, reject unsafe calibration provenance, bind weight choices
+to frozen calibration policies, prevent declared redundant families from counting
+as separate corroboration and require a statistically positive validation gain
+for calibration promotion. Synthetic integration controls test that eligible
+features can change combined scores and classifications, while invalid features,
+missing mandatory evidence and incorrect source association cannot do so.
+
+Replaying the original ten recorded decisions preserved one Class A, one Class B,
+one Class C and seven Ungraded outcomes. Grading coverage was 30%. No verified
+whole-fish targets or paired independent validation cohort were available, so no
+accuracy gain, optimal feature weights, improved processing throughput or benefit
+of any individual supporting feature is established. Correctly linked, reviewed
+part measurements and independent whole-fish evaluation targets are required
+before a scientifically defensible improvement claim or live calibration release.

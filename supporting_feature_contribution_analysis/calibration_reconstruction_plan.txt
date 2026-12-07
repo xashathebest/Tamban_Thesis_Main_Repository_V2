@@ -1,0 +1,51 @@
+CALIBRATION RECONSTRUCTION AND PREREGISTERED VALIDATION PLAN
+
+Keep the confirmed independent Head/Body/Tail annotation policy. Obtain verified
+part-to-physical-fish links, capture session, source image hashes, near-duplicate
+family, camera settings, illumination/reference chart, native masks and reviewed
+landmarks. Record explicit part labels rather than inheriting a whole-fish label.
+Collect separate adjudicated whole-fish labels if retaining whole-fish fusion;
+otherwise calibrate per-part evidence and evaluate the resulting policy against
+an independently specified whole-fish endpoint. Do not train on policy predictions.
+
+For each class and acquisition condition collect: intact and damaged Body masks,
+complete and legitimately partial visibility scopes, scale/pose references,
+yellowing vs natural-color vs lighting nuisance labels, genuine crack masks with
+scale/edge/shadow negatives, severity judgments, and independently confirmed
+Rejected cases. Include Class A/B in a new frozen test set. No universal sample
+count guarantees power; use acquisition-level pilot variance and a prespecified
+minimum useful gain to design a sample-size/power study.
+
+Audit all identities transitively before splitting. Quarantine every linked
+cross-role member. Group by physical fish and acquisition, keep neural training
+exposures separate from calibration, and never admit held-out test into fitting.
+Fit normalization/statistics/distributions on calibration only. Use grouped inner
+resampling for descriptor and regularization selection; reserve independent
+validation for the selected candidate's improvement test. Optimize weights only
+within that selection protocol. Freeze hashes, features, scopes, groups, weights,
+thresholds and code before one final held-out test. Do not repeatedly inspect the
+test and then change the method. The audit only inventories its labels/splits.
+
+Seven fixed comparisons: Model 2 only; plus Size; plus Color; plus Crack; plus
+Texture; all features; optimized validated subset. Use identical fish, mandatory
+gates, source pixels, checkpoint, temporal windows and hardware. Preserve raw
+Model 2 supports; no score normalization may silently alter acceptance semantics.
+All-fish accuracy and classwise recall must count abstention as failure; also
+report conditional graded accuracy, per-class precision/F1, macro F1, balanced
+accuracy, false rejection with denominator, ungraded rate and coverage. Use paired
+acquisition-cluster confidence intervals for differences, correct for prespecified
+multiple comparisons, and publish errors/outliers without deleting them by grade.
+Assess probability reliability only for explicitly calibrated probabilities.
+Detector support is not probability. Permute correlated descriptor groups jointly
+on validation for predictive importance; marginal importance can be misleading.
+
+Record cold and warm Model 1/Model 2/SAM/extraction/fusion/end-to-end latency with
+hardware, frame size, fish count, repetitions and distribution summaries. Count
+each shared frame stage once. Report measured FPS for the complete pipeline,
+not 1/policy-replay latency. Never claim a real gain from synthetic software tests.
+
+Sources for evaluation method (not fish-specific grading thresholds)
+https://scikit-learn.org/stable/common_pitfalls.html
+https://scikit-learn.org/stable/modules/cross_validation.html
+https://scikit-learn.org/stable/modules/permutation_importance.html
+https://scikit-learn.org/stable/auto_examples/inspection/plot_permutation_importance_multicollinear.html

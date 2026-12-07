@@ -51,16 +51,21 @@ means, regularized scales, empirical priors, and validation-selected
 temperature scaling. Raw width, brightness or entropy is never called a class
 probability.
 
-For eligible feature `f`, effective weight is
+For eligible feature `f`, its allocated budget is
 `0.30 * configured_weight[f] * reliability[f] / sum(eligible weight * reliability)`.
-Model 2 always retains 0.70. Reliability combines validation Brier skill and
+The actual feature weight is that budget multiplied by reliability. The
+remaining budget is attributed to Model 2, so its effective weight is at least
+0.70. `allocated_weights` and `effective_weights` distinguish these quantities.
+Reliability combines validation Brier skill and
 balanced accuracy, the proposed class's held-out recall, and measurement
 reliability. Supporting distributions are also shrunk toward Model 2 by their
 reliability, so a sole eligible feature does not become certain merely by
 receiving the available 30%. Raw feature-only support is recorded independently
 of this shrinkage. Out-of-reference observations are withheld, not labeled bad
 fish. No eligible feature means zero supporting weights and a labeled fallback;
-the displayed 70% is not silently rescaled to 100%.
+the configured weight remains 70%, while the actual fallback weight is 100%.
+Alternative configured weights require a matching frozen calibration policy;
+the deployed defaults above have not been optimized on this diagnostic export.
 
 When calibrated fusion applies, previous width/structural score transfers are
 not applied a second time. A separately reviewed structural eligibility
@@ -117,13 +122,13 @@ conflicts, decision confidence and automatic/review status. Green, amber and
 red badges include text labels; the uncalibrated fallback is neutral. CSV/XLSX
 and printed reports preserve the same evidence and separate manual corrections.
 
-Each feature now records `weighted_class_contributions`: its effective weight
-times its reliability-adjusted class support. The corresponding
+Each feature records `weighted_class_contributions`: its actual effective weight
+times its feature class support. The corresponding
 `class_support_delta` compares that share with assigning the same share to
 calibrated Model 2. These signed deltas sum to the change from calibrated Model 2
 support to fused support; they are score attribution, not a measured accuracy
 gain or independent causal effects. `per_source_class_contributions` includes
-the 70% Model 2 term and zero entries for excluded feature families. Its columns
+the Model 2 term (including reliability residuals) and zero entries for excluded feature families. Its columns
 sum to `per_class_combined_support`. This ledger is unavailable in a fallback;
 no calibrated contribution is invented from the original detector scores.
 
@@ -288,7 +293,8 @@ The fit tool records class-specific distributions, sample counts, per-class
 recall, Brier scores, calibration error, temperatures, reliability and provenance.
 Runtime rejects a mismatched checkpoint, policy, extraction version, capture
 profile, malformed artifact or failed validation comparison. Validation requires
-non-decreasing paired four-class macro F1 and Rejected recall, no increase in
+a positive 95% paired capture-group bootstrap lower bound for all-fish accuracy
+gain, non-decreasing coverage, paired four-class macro F1 and Rejected recall, no increase in
 false Rejected rate, and actual automatic decisions that used eligible features.
 Automatic fallback decisions alone cannot pass this last requirement. Reports
 record `eligible_fusion_count`, `eligible_fusion_automatic_count` and
@@ -298,13 +304,22 @@ Measurements and fitted artifacts explicitly identify `reference_unit` as
 `whole_fish`. Runtime rejects an explicit part target as well as the fitting
 tool's record-level check. Historical v1 records without this field retain their
 defined whole-fish meaning. The policy fingerprint now includes
-`whole_fish_feature_validation_v5` and the mathematical measurement domains;
+`whole_fish_feature_validation_v6`, configured weights and the mathematical measurement domains;
 calibrations fitted under the previous acceptance rules require refitting.
 Version v4 additionally withholds tied combined scores even with a zero configured
 margin and preserves explicit inference/frame-quality holds with cached scores.
 Version v5 compares all tied leaders symmetrically, retains the single-low-weight
 tie safeguard, and excludes ambiguous class predictions from calibration recall.
 No previous artifact can be reused without validation against these rules.
+Version v6 reports actual reliability-attenuated source weights, excludes
+features under essential-evidence holds, preserves accepted mandatory rejection,
+supports explicit calibration redundancy groups and requires a demonstrated
+validation gain instead of treating unchanged accuracy as success. Synthetic
+control fixtures are not automatically promoted by an unchanged perfect score.
+Known quarantined records and `coco:`/`hitl:` annotation-instance identities are
+rejected. Research export rows require an explicit split/label admission step;
+the December 2026 export is not admissible whole-fish calibration because its
+labels are independently assigned part grades, as reconfirmed by the owner.
 This includes the previous v2 rule that left all original Ungraded results on
 hold. Validation and untouched-test reports now count resolved score holds and
 how many match their human reference grades. These counts describe the supplied

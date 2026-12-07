@@ -1,0 +1,905 @@
+[
+  {
+    "variant": "Model 2 only",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.0,
+      "cracks": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "model2": 1.0
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.508549990830943,
+    "policy_replay_p95_ms_per_fish": 1.7683150072116405,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + Size",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.15,
+      "cracks": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "model2": 0.85
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.5430499915964901,
+    "policy_replay_p95_ms_per_fish": 1.8306599842617288,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + Color",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.0,
+      "cracks": 0.0,
+      "color": 0.05,
+      "texture": 0.0,
+      "model2": 0.95
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.4444499975070357,
+    "policy_replay_p95_ms_per_fish": 1.64977497770451,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + Crack",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.0,
+      "cracks": 0.05,
+      "color": 0.0,
+      "texture": 0.0,
+      "model2": 0.95
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.115799997933209,
+    "policy_replay_p95_ms_per_fish": 1.5789899800438432,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + Texture",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.0,
+      "cracks": 0.0,
+      "color": 0.0,
+      "texture": 0.05,
+      "model2": 0.95
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.3666500162798911,
+    "policy_replay_p95_ms_per_fish": 1.6815299983136356,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + All",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.15,
+      "cracks": 0.05,
+      "color": 0.05,
+      "texture": 0.05,
+      "model2": 0.7
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.5105000347830355,
+    "policy_replay_p95_ms_per_fish": 1.7315199889708308,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "safe_fallback_score_replay",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  },
+  {
+    "variant": "Model 2 + Optimized validated combination",
+    "total_fish": 10,
+    "verified_label_count": 0,
+    "graded_count": 3,
+    "grading_coverage": 0.3,
+    "ungraded_rate": 0.7,
+    "all_eligible_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "successfully_graded_fish": {
+      "denominator": 0,
+      "accuracy": null,
+      "precision_macro": null,
+      "recall_macro": null,
+      "macro_f1": null,
+      "balanced_accuracy": null,
+      "false_rejection_rate": null,
+      "false_rejection_denominator": 0,
+      "per_class": {
+        "Class A": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class B": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Class C": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        },
+        "Rejected": {
+          "precision": null,
+          "recall": null,
+          "f1": null,
+          "support": 0
+        }
+      },
+      "confusion_matrix": null,
+      "confusion_columns": [
+        "Class A",
+        "Class B",
+        "Class C",
+        "Rejected",
+        "Ungraded"
+      ],
+      "macro_scope": "classes with reference support or predictions; missing reference classes are not a measured success"
+    },
+    "configured_weights": {
+      "size": 0.0,
+      "cracks": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "model2": 1.0
+    },
+    "supporting_contribution_count": 0,
+    "policy_replay_median_ms_per_fish": 1.671899954089895,
+    "policy_replay_p95_ms_per_fish": 1.8167749862186608,
+    "policy_replay_protocol": "30 repetitions per fish; first 5 discarded; median per fish; same archived scores, no extraction or neural inference",
+    "calibration_reliability": null,
+    "inference_latency_ms": null,
+    "total_processing_latency_ms": null,
+    "fps": null,
+    "optimized_weights": null,
+    "status": "optimization_withheld_invalid_targets_and_no_paired_validation",
+    "comparison_scope": "same recorded fish; excluded nominal family budgets return to Model 2; no calibrated supporting evidence",
+    "predictions": [
+      "Ungraded",
+      "Ungraded",
+      "Class A",
+      "Ungraded",
+      "Class C",
+      "Ungraded",
+      "Ungraded",
+      "Class B",
+      "Ungraded",
+      "Ungraded"
+    ],
+    "accuracy_unavailable_reason": "No annotator-confirmed whole-fish truth for these inspections"
+  }
+]

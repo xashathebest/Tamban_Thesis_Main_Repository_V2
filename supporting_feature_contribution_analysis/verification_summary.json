@@ -1,0 +1,45 @@
+{
+  "full_model_free_suite": {
+    "passed": 2919,
+    "skipped": 17,
+    "subtests_passed": 131,
+    "warnings": 12,
+    "seconds": 208.12,
+    "exit_code": 0,
+    "log": "validation_log.txt"
+  },
+  "final_audit_specific_tests": {
+    "passed": 21,
+    "seconds": 1.17,
+    "exit_code": 0,
+    "note": "Includes two archive ledger regressions added after the full-suite source snapshot."
+  },
+  "archive_integrity": {
+    "verified_artifacts": 300,
+    "failures": 0
+  },
+  "original_ten_replay": {
+    "changed_grades": 0,
+    "valid_whole_fish_labels": 0,
+    "supporting_contributions": 0
+  },
+  "real_fish_accuracy_improvement_established": false,
+  "neural_inference_rerun": false,
+  "trained_weights_modified": false,
+  "original_archive_modified": false,
+  "environment": {
+    "python": "3.14.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.4",
+      "opencv-python": "5.0.0.93",
+      "pandas": "3.0.5",
+      "matplotlib": "3.11.1",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.0",
+      "torch": "2.11.0+cu128",
+      "pytest": "9.1.1",
+      "ultralytics": "8.4.223"
+    }
+  }
+}

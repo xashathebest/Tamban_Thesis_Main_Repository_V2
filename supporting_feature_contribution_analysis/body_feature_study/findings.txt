@@ -1,0 +1,31 @@
+BODY FEATURE STUDY — 2026-12-06
+
+Audited source rows: 1363; exclusions: {'calibration_reference_split_excluded': 0, 'validation_split_excluded': 0}
+Shared ABC comparison cohort: 183 calibration / 11 validation.
+Targets come directly from each Body annotation; Head/Tail labels are never substituted.
+Masks: deterministic rectangle-prompted GrabCut, 3 iterations, seed 61206, native pixels; all neighbor Body boxes withheld.
+Green contact-sheet outlines are estimated foreground; orange lines are measured perpendicular sections.
+No examples have been relabeled. Contact sheets use a fixed-seed sample of distinct calibration captures.
+
+Exploratory ratio selected on grouped training only: ratio:body_max_width_to_extent
+Training-only threshold: 0.3824523538351059; greater predicts C: False
+Grouped training: {'n': 183, 'accuracy': 0.6721311475409836, 'balanced_accuracy': 0.6511054086063957, 'macro_f1': 0.5922459893048129, 'confusion_matrix': [[102, 47], [13, 21]], 'classes': [0, 1]}
+Fixed validation: {'n': 11, 'accuracy': 0.7272727272727273, 'balanced_accuracy': 0.6785714285714286, 'macro_f1': 0.6857142857142857, 'confusion_matrix': [[6, 1], [2, 2]], 'classes': [0, 1]}
+This candidate is stored with approved=false and cannot be loaded as a runtime grading artifact.
+A larger Body ratio is a shape descriptor, not a defect or automatic rejection. Size does not measure physical size without camera calibration.
+
+Belly opening implementation measures enclosed segmentation voids separately from thin surface crack candidates.
+It excludes ownership cuts and never confirms a defect or establishes an intact belly from zero proposals.
+Real tears, exposed tissue and normal processing openings need localized, reviewed positive/negative annotations.
+Bright/shiny pixels and surface texture remain measurable descriptors; they do not independently establish Class C or flawless tissue.
+
+POLICY: owner approved Body 60%, Head 25%, Tail 15%. This is an operating policy, not an empirical optimum.
+Optional Tail is renormalized away when absent; essential anatomy and rejection safeguards remain active.
+
+LIMITATIONS
+No reviewed Body tissue masks or specimen identities; source groups are not guaranteed independent fish
+Class C does not identify normal width, belly defect cause, brightness cause, or texture severity
+No comparison with Model 2 on verified whole-fish labels; no incremental grading benefit established
+PCA Body extent is a straight-axis measurement; curvature and annotation endpoint conventions affect ratios
+GrabCut and live MobileSAM are different segmentation sources; thresholds cannot transfer without validation
+No held-out test images or measurements opened; acquisition and lighting are not randomized

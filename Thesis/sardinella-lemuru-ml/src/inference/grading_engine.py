@@ -23,6 +23,7 @@ from src.features.color import ColorSettings, extract_color_features
 from src.features.texture import TextureSettings, extract_texture_features
 from src.features.runtime import RuntimeFeatureContext
 from src.features.fusion import extract_fusion_measurements
+from src.features.body_evidence import measure_associated_body
 from src.inference.decision_fusion import (
     DecisionFusionConfig, fingerprint, fuse_decision, load_calibration, load_decision_fusion_config,
     serializable_evidence,
@@ -814,6 +815,28 @@ class WeightedGradingEngine:
         fusion_seconds = perf_counter() - fusion_started
         self.last_feature_timings["fusion_measurement_seconds"] = fusion_seconds
         self.last_feature_timings["feature_processing_seconds"] += fusion_seconds
+        body_started = perf_counter()
+        body_part = strongest.get("Body")
+        body_mask = fish_mask if fish_mask is not None else texture_mask
+        body_metadata = dict(texture_mask_metadata or {})
+        body_metadata.update(fish_id=quality.get("fusion_fish_id"), frame_id=frame_id,
+                             coordinate_space="crop_local_native_pixels")
+        if (body_part is None or body_part.confidence < self.config.minimum_part_confidence
+                or str(quality.get("association_status", "")).lower() == "ambiguous"
+                or quality.get("parent_usable") is False
+                or quality.get("evidence_identity_mismatch") is True
+                or body_metadata.get("parent_isolation_reliable") is False
+                or body_metadata.get("ownership_ambiguous") is True):
+            body_part = None
+        try:
+            quality["body_feature_evidence"] = measure_associated_body(
+                crop_bgr[..., ::-1], body_mask, body_part, metadata=body_metadata)
+        except (ValueError, TypeError, IndexError, ArithmeticError) as error:
+            quality["body_feature_evidence"] = {"status": "unavailable", "used_for_grading": False,
+                "reason": "body_diagnostic_extraction_failed", "error_type": type(error).__name__}
+        body_seconds = perf_counter() - body_started
+        self.last_feature_timings["body_measurement_seconds"] = body_seconds
+        self.last_feature_timings["feature_processing_seconds"] += body_seconds
         return FrameEvidence(scores, presence, colors, frame_id=frame_id, frame_quality=quality)
 
     def _is_evidence_bearing(self, frame: FrameEvidence) -> bool:
@@ -1185,6 +1208,8 @@ class WeightedGradingEngine:
             intelligent_fusion.update(
                 quality_prediction_before_anatomical_verification=quality_decision.final_grade or "Ungraded",
                 final_fused_prediction=decision.final_grade or "Ungraded", decision_confidence=None,
+                final_reason_codes=list(decision.reason_codes),
+                final_decision_authority="mandatory_anatomical_gate",
                 changed_prediction=decision.final_grade != model2_decision.final_grade,
                 confidence_kind="anatomical_gate_no_quality_probability",
                 decision_state="ANATOMY_REJECTED" if anatomy.get("automatic_rejection") else "ANATOMY_UNCERTAIN",

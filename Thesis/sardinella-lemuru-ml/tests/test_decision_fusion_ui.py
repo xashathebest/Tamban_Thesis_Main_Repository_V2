@@ -13,7 +13,7 @@ def test_explanation_shows_fallback_conflicts_weights_and_anatomical_hold():
         pytest.skip("Node is unavailable for the dashboard logic check")
     source = (Path(__file__).resolve().parents[1] / "frontend/app.js").read_text(encoding="utf-8")
     names = ("anatomicalReviewHeld", "decisionFusionEvidence", "decisionFusionState", "decisionFusionSummaryRows",
-             "decisionFusionFeatureRows", "decisionFusionClassRows", "decisionFusionBadge", "appendDecisionFusionPanel")
+             "decisionFusionFeatureRows", "decisionFusionClassRows", "decisionFusionMeasurementRows", "decisionFusionBadge", "appendDecisionFusionPanel")
     functions = []
     for name in names:
         match = re.search(r"function " + name + r"\([^\n]*\)[ \t]*\{[\s\S]*?(?=\nfunction |\Z)", source)

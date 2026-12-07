@@ -321,8 +321,9 @@ class ExplainableExportTests(unittest.TestCase):
         workbook = make_xlsx([event], DEFAULT_EXPORT_FIELDS, {"Total Fish": 1}, verdict.to_dict().get("grading_config", {"part_weights": {"Body": .5, "Head": .3, "Tail": .2}}))
         from openpyxl import load_workbook
         loaded = load_workbook(BytesIO(workbook), data_only=True)
-        self.assertEqual(loaded.sheetnames[:5], ["Fish Inspections", "Session Summary", "Feature Summary", "Grade Calculation Rules", "Review Queue"])
-        self.assertTrue(set(loaded.sheetnames[5:]).issubset({"Extended Evidence"}))
+        core_sheets = [name for name in loaded.sheetnames if name != "Surface Candidates"]
+        self.assertEqual(core_sheets[:5], ["Fish Inspections", "Session Summary", "Feature Summary", "Grade Calculation Rules", "Review Queue"])
+        self.assertTrue(set(core_sheets[5:]).issubset({"Extended Evidence"}))
         for header, cell in zip(loaded["Fish Inspections"][1], loaded["Fish Inspections"][2]):
             original = csv_rows[0][header.value]
             if len(original.encode("utf-16-le")) // 2 <= 32767:
