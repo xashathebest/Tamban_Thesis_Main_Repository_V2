@@ -1,0 +1,22 @@
+{
+  "backend": "mobilesam_experimental",
+  "default_enabled": false,
+  "checkpoint_available": true,
+  "dependencies_available": true,
+  "loaded": true,
+  "requested_device": "cuda",
+  "device": "cuda:0",
+  "minimum_free_gpu_mb": 1024,
+  "gpu_budget_mb": 1024,
+  "gpu_budget_scope": "Preflight free-device-memory requirement; not a global allocator limit for other models.",
+  "precision": "FP32",
+  "checkpoint": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\experimental\\mobilesam\\mobile_sam.pt",
+  "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+  "fallback_reason": null,
+  "checkpoint_integrity": "verified",
+  "embedding_count": 309,
+  "frame_count": 309,
+  "cleanup_error": null,
+  "ownership_validated": false,
+  "approved_for_grading": false
+}

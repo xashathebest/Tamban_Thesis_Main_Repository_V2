@@ -1,0 +1,88 @@
+{
+  "scope": "20 screened calibration crops; full Body diagnostic extractor only; excludes detector, SAM, tracking and UI; not end-to-end FPS",
+  "opencv_threads": 1,
+  "median_ms": 21.48245001444593,
+  "p95_ms": 28.445249996730126,
+  "rows": [
+    {
+      "instance_id": "train_172_1838",
+      "milliseconds": 28.61149999080226
+    },
+    {
+      "instance_id": "train_172_1841",
+      "milliseconds": 18.81520001916215
+    },
+    {
+      "instance_id": "train_172_1844",
+      "milliseconds": 17.757699999492615
+    },
+    {
+      "instance_id": "train_855_9031",
+      "milliseconds": 28.43649999704212
+    },
+    {
+      "instance_id": "train_855_9032",
+      "milliseconds": 23.96209997823462
+    },
+    {
+      "instance_id": "train_413_4483",
+      "milliseconds": 24.974300002213567
+    },
+    {
+      "instance_id": "train_413_4484",
+      "milliseconds": 21.802400005981326
+    },
+    {
+      "instance_id": "train_688_7399",
+      "milliseconds": 18.11559998895973
+    },
+    {
+      "instance_id": "train_688_7400",
+      "milliseconds": 23.774300003424287
+    },
+    {
+      "instance_id": "train_825_8760",
+      "milliseconds": 27.168399945367128
+    },
+    {
+      "instance_id": "train_538_5850",
+      "milliseconds": 21.971600013785064
+    },
+    {
+      "instance_id": "train_538_5853",
+      "milliseconds": 16.8161999899894
+    },
+    {
+      "instance_id": "train_715_7613",
+      "milliseconds": 21.162500022910535
+    },
+    {
+      "instance_id": "train_715_7616",
+      "milliseconds": 25.903899979311973
+    },
+    {
+      "instance_id": "train_141_1495",
+      "milliseconds": 19.670200010295957
+    },
+    {
+      "instance_id": "train_58_628",
+      "milliseconds": 21.83760004118085
+    },
+    {
+      "instance_id": "train_58_629",
+      "milliseconds": 15.17460000468418
+    },
+    {
+      "instance_id": "train_692_7430",
+      "milliseconds": 20.1422999962233
+    },
+    {
+      "instance_id": "train_692_7433",
+      "milliseconds": 18.762000021524727
+    },
+    {
+      "instance_id": "train_197_2088",
+      "milliseconds": 20.113400008995086
+    }
+  ]
+}

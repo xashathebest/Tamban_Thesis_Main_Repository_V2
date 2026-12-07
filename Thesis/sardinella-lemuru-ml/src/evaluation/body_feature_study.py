@@ -109,7 +109,7 @@ def estimated_body_mask(image_bgr, bbox, parent_bbox=None):
     return crop, region, foreground, bounds
 
 
-def extract(records, output):
+def extract(records, output, *, segmentation_service=None):
     import pandas as pd
     output.mkdir(parents=True, exist_ok=True)
     masks = output / "estimated_body_masks"; masks.mkdir(exist_ok=True)
@@ -121,12 +121,27 @@ def extract(records, output):
         if image is None:
             raise ValueError(f"Unavailable source image: {filename}")
         source_sha = hashlib.sha256(Path(filename).read_bytes()).hexdigest()
+        sam_candidates={}
+        if segmentation_service is not None:
+            with segmentation_service.open_frame(image,source_sha) as session:
+                for row in instances:
+                    sam_candidates[row["key"]]=session.predict(row["key"],row["record"]["parent_bbox"])
         candidates = []
         for row in instances:
             expected = row["record"].get("image_sha256")
             if expected != source_sha:
                 raise ValueError(f"Source bytes differ from audited export: {filename}")
-            crop, region, foreground, bounds = estimated_body_mask(image, row["body"]["bbox"], row["record"]["parent_bbox"])
+            if segmentation_service is None:
+                crop, region, foreground, bounds = estimated_body_mask(image, row["body"]["bbox"], row["record"]["parent_bbox"])
+            else:
+                x,y,w,h=row["body"]["bbox"];ih,iw=image.shape[:2]
+                left,top=max(0,int(np.floor(x))),max(0,int(np.floor(y)))
+                right,bottom=min(iw,int(np.ceil(x+w))),min(ih,int(np.ceil(y+h)))
+                bounds=[max(0,left-8),max(0,top-8),min(iw,right+8),min(ih,bottom+8)]
+                a,b,c,d=bounds;crop=image[b:d,a:c].copy();region=np.zeros(crop.shape[:2],bool)
+                region[top-b:bottom-b,left-a:right-a]=True
+                native=sam_candidates[row["key"]].get("mask")
+                foreground=(native[b:d,a:c]&region) if isinstance(native,np.ndarray) else np.zeros_like(region)
             full = np.zeros(image.shape[:2], bool)
             a,b,c,d = bounds; full[b:d,a:c] = foreground
             candidates.append((row, crop, region, foreground, bounds, full))
@@ -161,6 +176,7 @@ def extract(records, output):
                     "acquisition":row["acquisition"], "source_image":filename, "source_sha256":source_sha,
                     "crop_bounds":json.dumps(bounds), "mask_path":str(Path("estimated_body_masks")/(row["key"]+".png")),
                     "measurement_status":evidence["status"], "body_mask_reviewed":False,
+                    "mask_backend":"mobilesam_experimental" if segmentation_service else "grabcut_whole_parent",
                     "physical_specimen_identity_verified":False, "body_pixels":int(owned.sum()),
                     "neighbor_pixels_withheld":int((foreground & excluded).sum()),
                     "largest_component_fraction":largest_fraction,

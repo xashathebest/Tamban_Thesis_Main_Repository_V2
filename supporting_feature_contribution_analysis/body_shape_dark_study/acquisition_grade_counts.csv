@@ -1,0 +1,6 @@
+role,acquisition,Class A,Class B,Class C,Rejected
+calibration_reference,20260823,186,377,222,0
+calibration_reference,20260902,0,0,0,383
+validation,20260823,0,0,54,0
+validation,20260902,0,0,0,89
+validation,phone_gallery,14,17,13,0

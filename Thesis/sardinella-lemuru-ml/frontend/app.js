@@ -1426,6 +1426,11 @@ function bodyFeatureEvidenceRows(event) {
     ["Maximum width / Body extent", number(values.body_max_width_to_extent)],
     ["Central median width / Body extent", number(values.body_median_width_to_extent)],
     ["90th percentile width / Body extent", number(values.body_p90_width_to_extent)],
+    ["Central width / shoulder width", number(values.body_central_to_shoulders_ratio)],
+    ["Positive middle bulge fraction", number(values.body_positive_bulge_area_fraction)],
+    ["Side straightness residual", number(values.body_side_straightness_residual)],
+    ["Dark pixel fraction (adaptive)", number(values["dark.dark_fraction"])],
+    ["Dark region count", body.dark_regions?.values?.dark_component_count ?? "Unavailable"],
     ["Brightness (HSV V)", number(values["color.mean_value"])],
     ["Bright low-saturation fraction", number(values["color.specular_ratio_proxy"])],
     ["Yellow pixel proxy fraction", number(values["color.yellow_ratio_proxy"])],
@@ -1457,12 +1462,13 @@ function appendBodyFeaturePanel(container, event) {
     };
     draw(body.body_mask, "#748b89"); draw(body.texture_region, "#3c7775");
     draw(body.color_masks?.yellow_proxy, "#efd24c"); draw(body.color_masks?.specular_proxy, "#ffffff"); draw(body.belly_openings?.binary_mask, "#ee7192");
+    draw(body.dark_regions?.binary_mask, "#a86cdb");
     ctx.strokeStyle = "#51e8ff"; ctx.lineWidth = Math.max(1, shape[1] / canvas.width);
-    for (const line of [body.geometry?.width_axis, body.geometry?.representative_width_axis]) {
+    for (const line of [body.geometry?.width_axis, body.geometry?.representative_width_axis, ...(body.geometry?.shape_measurement_axes || []).map(section => section.axis)]) {
       if (!Array.isArray(line) || line.length !== 2 || !line.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))) continue;
       ctx.beginPath(); ctx.moveTo(...line[0]); ctx.lineTo(...line[1]); ctx.stroke();
     }
-    details.append(canvas, Object.assign(document.createElement("p"), {className: "muted", textContent: "Gray: Body foreground; teal: texture interior; yellow: yellow pixel proxy; white: highlights; pink: unconfirmed mask voids; cyan: width sections. These are diagnostic masks."}));
+    details.append(canvas, Object.assign(document.createElement("p"), {className: "muted", textContent: "Gray: Body foreground; teal: texture interior; yellow: yellow pixel proxy; white: highlights; pink: unconfirmed mask voids; purple: dark regions of unknown cause; cyan: width sections. Dark pixels are not confirmed cracks."}));
   });
   container.append(details);
 }

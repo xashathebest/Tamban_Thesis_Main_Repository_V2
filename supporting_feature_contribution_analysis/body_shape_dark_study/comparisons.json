@@ -1,0 +1,2110 @@
+{
+  "results": [
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "middle_vs_shoulders",
+      "features": [
+        "body_central_to_shoulders_ratio"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.4110429447852761,
+        "balanced_accuracy": 0.5805434417980543,
+        "macro_f1": 0.4011022657685242,
+        "confusion_matrix": [
+          [
+            88,
+            183
+          ],
+          [
+            9,
+            46
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5238095238095238,
+        "balanced_accuracy": 0.5247058823529411,
+        "macro_f1": 0.5194508009153318,
+        "confusion_matrix": [
+          [
+            9,
+            8
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.3721759259259259,
+          0.6871836007130125
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.22448979591836735,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 1.1924256682395935,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "bulge_area",
+      "features": [
+        "body_positive_bulge_area_fraction"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.44171779141104295,
+        "balanced_accuracy": 0.570010063737001,
+        "macro_f1": 0.4221434415053177,
+        "confusion_matrix": [
+          [
+            102,
+            169
+          ],
+          [
+            13,
+            42
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.4764705882352941,
+        "macro_f1": 0.47593582887700536,
+        "confusion_matrix": [
+          [
+            6,
+            11
+          ],
+          [
+            10,
+            15
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.2975744047619048,
+          0.6561088217338217
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.21428571428571427,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.16538695245981216,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "side_bulge",
+      "features": [
+        "body_max_side_bulge_to_shoulder_width"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.3159509202453988,
+        "balanced_accuracy": 0.5088560885608856,
+        "macro_f1": 0.3144996275376941,
+        "confusion_matrix": [
+          [
+            59,
+            212
+          ],
+          [
+            11,
+            44
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5476190476190477,
+        "balanced_accuracy": 0.4788235294117647,
+        "macro_f1": 0.43121881682109764,
+        "confusion_matrix": [
+          [
+            2,
+            15
+          ],
+          [
+            4,
+            21
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.34090610047846887,
+          0.5790471813725491
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.23469387755102042,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.5627108812332153,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "side_straightness",
+      "features": [
+        "body_side_straightness_residual"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.2361963190184049,
+        "balanced_accuracy": 0.5260986246226098,
+        "macro_f1": 0.23010385545596812,
+        "confusion_matrix": [
+          [
+            24,
+            247
+          ],
+          [
+            2,
+            53
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5952380952380952,
+        "balanced_accuracy": 0.528235294117647,
+        "macro_f1": 0.49109052031361367,
+        "confusion_matrix": [
+          [
+            3,
+            14
+          ],
+          [
+            3,
+            22
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.40274621212121214,
+          0.6322126436781609
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.25510204081632654,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.13635580986738205,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "all_shape",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.4294478527607362,
+        "balanced_accuracy": 0.5191546460919154,
+        "macro_f1": 0.40349427458387443,
+        "confusion_matrix": [
+          [
+            104,
+            167
+          ],
+          [
+            19,
+            36
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5238095238095238,
+        "balanced_accuracy": 0.5058823529411764,
+        "macro_f1": 0.5058823529411764,
+        "confusion_matrix": [
+          [
+            7,
+            10
+          ],
+          [
+            10,
+            15
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.3471200980392157,
+          0.6627352150537633
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.22448979591836735,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "dark_pixel_regions",
+      "features": [
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.6226993865030674,
+        "balanced_accuracy": 0.6426366990942637,
+        "macro_f1": 0.5526524237184136,
+        "confusion_matrix": [
+          [
+            166,
+            105
+          ],
+          [
+            18,
+            37
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.47619047619047616,
+        "balanced_accuracy": 0.4752941176470588,
+        "macro_f1": 0.47139588100686497,
+        "confusion_matrix": [
+          [
+            8,
+            9
+          ],
+          [
+            13,
+            12
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.352215677875348,
+          0.6437547348484849
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.20408163265306123,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "absolute_dark_pixels",
+      "features": [
+        "color.dark_patch_ratio_proxy"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.6288343558282209,
+        "balanced_accuracy": 0.6390808453539081,
+        "macro_f1": 0.554720218542224,
+        "confusion_matrix": [
+          [
+            169,
+            102
+          ],
+          [
+            19,
+            36
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.6428571428571429,
+        "balanced_accuracy": 0.6152941176470588,
+        "macro_f1": 0.616555082166768,
+        "confusion_matrix": [
+          [
+            8,
+            9
+          ],
+          [
+            6,
+            19
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.4930979793233083,
+          0.736280345471522
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.2755102040816326,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.06618295609951019,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "shape_plus_dark",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual",
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.6257668711656442,
+        "balanced_accuracy": 0.6154981549815498,
+        "macro_f1": 0.5440663976522377,
+        "confusion_matrix": [
+          [
+            171,
+            100
+          ],
+          [
+            22,
+            33
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5476190476190477,
+        "balanced_accuracy": 0.5541176470588236,
+        "macro_f1": 0.5452991452991452,
+        "confusion_matrix": [
+          [
+            10,
+            7
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.44144668737060044,
+          0.6836608391608391
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.23469387755102042,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "middle_vs_shoulders",
+      "features": [
+        "body_central_to_shoulders_ratio"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.4981549815498155,
+        "balanced_accuracy": 0.5220006591957811,
+        "macro_f1": 0.4749259174834739,
+        "confusion_matrix": [
+          [
+            39,
+            109
+          ],
+          [
+            27,
+            96
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.35294117647058826,
+        "balanced_accuracy": 0.46212121212121215,
+        "macro_f1": 0.315018315018315,
+        "confusion_matrix": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.375,
+          0.6068526785714284
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.1935483870967742,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 1.565410554409027,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "bulge_area",
+      "features": [
+        "body_positive_bulge_area_fraction"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.4612546125461255,
+        "balanced_accuracy": 0.4792902658756317,
+        "macro_f1": 0.44863433667781494,
+        "confusion_matrix": [
+          [
+            42,
+            106
+          ],
+          [
+            40,
+            83
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.35294117647058826,
+        "balanced_accuracy": 0.46212121212121215,
+        "macro_f1": 0.315018315018315,
+        "confusion_matrix": [
+          [
+            1,
+            10
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.375,
+          0.6068526785714284
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.1935483870967742,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.33913080394268036,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "side_bulge",
+      "features": [
+        "body_max_side_bulge_to_shoulder_width"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.5018450184501845,
+        "balanced_accuracy": 0.49447923533289384,
+        "macro_f1": 0.49387839800788547,
+        "confusion_matrix": [
+          [
+            85,
+            63
+          ],
+          [
+            72,
+            51
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.5294117647058824,
+        "balanced_accuracy": 0.5606060606060606,
+        "macro_f1": 0.5277777777777778,
+        "confusion_matrix": [
+          [
+            5,
+            6
+          ],
+          [
+            2,
+            4
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.3333333333333333,
+          0.7479687499999997
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.2903225806451613,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.13331779837608337,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "side_straightness",
+      "features": [
+        "body_side_straightness_residual"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.5793357933579336,
+        "balanced_accuracy": 0.5867117117117118,
+        "macro_f1": 0.5790549378678875,
+        "confusion_matrix": [
+          [
+            75,
+            73
+          ],
+          [
+            41,
+            82
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.47058823529411764,
+        "balanced_accuracy": 0.4772727272727273,
+        "macro_f1": 0.4631578947368421,
+        "confusion_matrix": [
+          [
+            5,
+            6
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.2895032051282051,
+          0.6666666666666667
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.25806451612903225,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.04002741351723671,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "all_shape",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.7084870848708487,
+        "balanced_accuracy": 0.6919083717864205,
+        "macro_f1": 0.6901063906781502,
+        "confusion_matrix": [
+          [
+            129,
+            19
+          ],
+          [
+            60,
+            63
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.6470588235294118,
+        "balanced_accuracy": 0.6136363636363636,
+        "macro_f1": 0.6136363636363636,
+        "confusion_matrix": [
+          [
+            8,
+            3
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.375,
+          0.9285714285714286
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.3548387096774194,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "dark_pixel_regions",
+      "features": [
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.6937269372693727,
+        "balanced_accuracy": 0.6914414414414414,
+        "macro_f1": 0.6913058395663213,
+        "confusion_matrix": [
+          [
+            106,
+            42
+          ],
+          [
+            41,
+            82
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.7647058823529411,
+        "balanced_accuracy": 0.7045454545454546,
+        "macro_f1": 0.7166666666666667,
+        "confusion_matrix": [
+          [
+            10,
+            1
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.6092532467532468,
+          0.75
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.41935483870967744,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "absolute_dark_pixels",
+      "features": [
+        "color.dark_patch_ratio_proxy"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.5940959409594095,
+        "balanced_accuracy": 0.5542188529993408,
+        "macro_f1": 0.4703269367448472,
+        "confusion_matrix": [
+          [
+            146,
+            2
+          ],
+          [
+            108,
+            15
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.6470588235294118,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.39285714285714285,
+        "confusion_matrix": [
+          [
+            11,
+            0
+          ],
+          [
+            6,
+            0
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.5,
+          0.5
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.3548387096774194,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.23821283876895905,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "shape_plus_dark",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual",
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.7232472324723247,
+        "balanced_accuracy": 0.7164084816523841,
+        "macro_f1": 0.7176965706904455,
+        "confusion_matrix": [
+          [
+            117,
+            31
+          ],
+          [
+            44,
+            79
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.7058823529411765,
+        "balanced_accuracy": 0.6212121212121212,
+        "macro_f1": 0.6222222222222222,
+        "confusion_matrix": [
+          [
+            10,
+            1
+          ],
+          [
+            4,
+            2
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.5087499999999999,
+          0.75
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.3870967741935484,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "middle_vs_shoulders",
+      "features": [
+        "body_central_to_shoulders_ratio"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.6252252252252253,
+        "balanced_accuracy": 0.5607937953760013,
+        "macro_f1": 0.5208845208845209,
+        "confusion_matrix": [
+          [
+            303,
+            23
+          ],
+          [
+            185,
+            44
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.5353535353535354,
+        "balanced_accuracy": 0.5902255639097744,
+        "macro_f1": 0.498015873015873,
+        "confusion_matrix": [
+          [
+            40,
+            2
+          ],
+          [
+            44,
+            13
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.545906771799629,
+          0.6319261942198263
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.28342245989304815,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 1.061514139175415,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "bulge_area",
+      "features": [
+        "body_positive_bulge_area_fraction"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.618018018018018,
+        "balanced_accuracy": 0.54296487797037,
+        "macro_f1": 0.47318934021061676,
+        "confusion_matrix": [
+          [
+            317,
+            9
+          ],
+          [
+            203,
+            26
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.46464646464646464,
+        "balanced_accuracy": 0.5288220551378446,
+        "macro_f1": 0.3930595720069404,
+        "confusion_matrix": [
+          [
+            40,
+            2
+          ],
+          [
+            51,
+            6
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.48387732870099043,
+          0.5728556368100779
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.24598930481283424,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.03717825748026371,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "side_bulge",
+      "features": [
+        "body_max_side_bulge_to_shoulder_width"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.6036036036036037,
+        "balanced_accuracy": 0.5969606451094382,
+        "macro_f1": 0.5954059857381439,
+        "confusion_matrix": [
+          [
+            207,
+            119
+          ],
+          [
+            101,
+            128
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.6565656565656566,
+        "balanced_accuracy": 0.6547619047619048,
+        "macro_f1": 0.6522727272727273,
+        "confusion_matrix": [
+          [
+            27,
+            15
+          ],
+          [
+            19,
+            38
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.5461200571848628,
+          0.7539711520784574
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.34759358288770054,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.24784138798713684,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "side_straightness",
+      "features": [
+        "body_side_straightness_residual"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.5963963963963964,
+        "balanced_accuracy": 0.6129142443807432,
+        "macro_f1": 0.5963321817284464,
+        "confusion_matrix": [
+          [
+            169,
+            157
+          ],
+          [
+            67,
+            162
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.7171717171717171,
+        "balanced_accuracy": 0.7042606516290727,
+        "macro_f1": 0.7063559322033899,
+        "confusion_matrix": [
+          [
+            26,
+            16
+          ],
+          [
+            12,
+            45
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.6038280010576416,
+          0.8074084179126194
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.37967914438502676,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.05714968405663967,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "all_shape",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.7783783783783784,
+        "balanced_accuracy": 0.7626249095828757,
+        "macro_f1": 0.7667342106072462,
+        "confusion_matrix": [
+          [
+            278,
+            48
+          ],
+          [
+            75,
+            154
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.7676767676767676,
+        "balanced_accuracy": 0.7763157894736843,
+        "macro_f1": 0.7668202764976959,
+        "confusion_matrix": [
+          [
+            35,
+            7
+          ],
+          [
+            16,
+            41
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.681861708987213,
+          0.8459614878710678
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.40641711229946526,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "dark_pixel_regions",
+      "features": [
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.7135135135135136,
+        "balanced_accuracy": 0.711308168349988,
+        "macro_f1": 0.7080387362737346,
+        "confusion_matrix": [
+          [
+            236,
+            90
+          ],
+          [
+            69,
+            160
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.7878787878787878,
+        "balanced_accuracy": 0.7844611528822054,
+        "macro_f1": 0.7835502342529932,
+        "confusion_matrix": [
+          [
+            32,
+            10
+          ],
+          [
+            11,
+            46
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.6966344202672328,
+          0.8599975969344377
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.41711229946524064,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "absolute_dark_pixels",
+      "features": [
+        "color.dark_patch_ratio_proxy"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.4540540540540541,
+        "balanced_accuracy": 0.5287794357971441,
+        "macro_f1": 0.38497745301339653,
+        "confusion_matrix": [
+          [
+            33,
+            293
+          ],
+          [
+            10,
+            219
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.5757575757575758,
+        "balanced_accuracy": 0.5093984962406015,
+        "macro_f1": 0.4225,
+        "confusion_matrix": [
+          [
+            3,
+            39
+          ],
+          [
+            3,
+            54
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.4667912282752708,
+          0.5621651404151404
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.3048128342245989,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.19208712130784988,
+      "higher_value_predicts_positive": false
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "shape_plus_dark",
+      "features": [
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_max_side_bulge_to_shoulder_width",
+        "body_side_straightness_residual",
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.8108108108108109,
+        "balanced_accuracy": 0.8051745385377878,
+        "macro_f1": 0.8049757537423572,
+        "confusion_matrix": [
+          [
+            273,
+            53
+          ],
+          [
+            52,
+            177
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.8181818181818182,
+        "balanced_accuracy": 0.8076441102756893,
+        "macro_f1": 0.811228813559322,
+        "confusion_matrix": [
+          [
+            31,
+            11
+          ],
+          [
+            7,
+            50
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.7224200975549092,
+          0.879258084723201
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.43315508021390375,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false
+    }
+  ],
+  "selected_shape_candidates": [
+    {
+      "target": "Body_C_vs_AB",
+      "configuration": "middle_vs_shoulders",
+      "features": [
+        "body_central_to_shoulders_ratio"
+      ],
+      "train_n": 326,
+      "validation_n": 42,
+      "training_grouped_oof": {
+        "n": 326,
+        "accuracy": 0.4110429447852761,
+        "balanced_accuracy": 0.5805434417980543,
+        "macro_f1": 0.4011022657685242,
+        "confusion_matrix": [
+          [
+            88,
+            183
+          ],
+          [
+            9,
+            46
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 42,
+        "accuracy": 0.5238095238095238,
+        "balanced_accuracy": 0.5247058823529411,
+        "macro_f1": 0.5194508009153318,
+        "confusion_matrix": [
+          [
+            9,
+            8
+          ],
+          [
+            12,
+            13
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.3721759259259259,
+          0.6871836007130125
+        ]
+      },
+      "all_validation_n": 98,
+      "measurement_coverage": 0.42857142857142855,
+      "accuracy_missing_as_incorrect": 0.22448979591836735,
+      "training_capture_clusters": 157,
+      "validation_capture_clusters": 20,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 1.1924256682395935,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Body_B_vs_A",
+      "configuration": "side_straightness",
+      "features": [
+        "body_side_straightness_residual"
+      ],
+      "train_n": 271,
+      "validation_n": 17,
+      "training_grouped_oof": {
+        "n": 271,
+        "accuracy": 0.5793357933579336,
+        "balanced_accuracy": 0.5867117117117118,
+        "macro_f1": 0.5790549378678875,
+        "confusion_matrix": [
+          [
+            75,
+            73
+          ],
+          [
+            41,
+            82
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 17,
+        "accuracy": 0.47058823529411764,
+        "balanced_accuracy": 0.4772727272727273,
+        "macro_f1": 0.4631578947368421,
+        "confusion_matrix": [
+          [
+            5,
+            6
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 894,
+        "balanced_accuracy_ci95": [
+          0.2895032051282051,
+          0.6666666666666667
+        ]
+      },
+      "all_validation_n": 31,
+      "measurement_coverage": 0.5483870967741935,
+      "accuracy_missing_as_incorrect": 0.25806451612903225,
+      "training_capture_clusters": 134,
+      "validation_capture_clusters": 8,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 1,
+      "grade_and_acquisition_confounded": false,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.04002741351723671,
+      "higher_value_predicts_positive": true
+    },
+    {
+      "target": "Rejected_Body_vs_ABC",
+      "configuration": "side_straightness",
+      "features": [
+        "body_side_straightness_residual"
+      ],
+      "train_n": 555,
+      "validation_n": 99,
+      "training_grouped_oof": {
+        "n": 555,
+        "accuracy": 0.5963963963963964,
+        "balanced_accuracy": 0.6129142443807432,
+        "macro_f1": 0.5963321817284464,
+        "confusion_matrix": [
+          [
+            169,
+            157
+          ],
+          [
+            67,
+            162
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.7171717171717171,
+        "balanced_accuracy": 0.7042606516290727,
+        "macro_f1": 0.7063559322033899,
+        "confusion_matrix": [
+          [
+            26,
+            16
+          ],
+          [
+            12,
+            45
+          ]
+        ],
+        "classes": [
+          0,
+          1
+        ]
+      },
+      "validation_uncertainty": {
+        "method": "source-group bootstrap, 1000 draws; single-class draws omitted",
+        "valid_draws": 1000,
+        "balanced_accuracy_ci95": [
+          0.6038280010576416,
+          0.8074084179126194
+        ]
+      },
+      "all_validation_n": 187,
+      "measurement_coverage": 0.5294117647058824,
+      "accuracy_missing_as_incorrect": 0.37967914438502676,
+      "training_capture_clusters": 224,
+      "validation_capture_clusters": 39,
+      "training_acquisition_by_grade": {
+        "20260823": {
+          "Class A": 148,
+          "Class B": 123,
+          "Class C": 55,
+          "Rejected": 0
+        },
+        "20260902": {
+          "Class A": 0,
+          "Class B": 0,
+          "Class C": 0,
+          "Rejected": 229
+        }
+      },
+      "training_acquisitions_containing_both_target_classes": 0,
+      "grade_and_acquisition_confounded": true,
+      "approved_for_grading": false,
+      "mask_ownership_independently_validated": false,
+      "training_only_threshold": 0.05714968405663967,
+      "higher_value_predicts_positive": true
+    }
+  ],
+  "selection_rule": "Highest grouped training OOF balanced accuracy among four predeclared shape descriptors; validation does not choose thresholds.",
+  "production_calibration_promoted": false,
+  "validation_partition_reused": true,
+  "held_out_test_opened": false
+}

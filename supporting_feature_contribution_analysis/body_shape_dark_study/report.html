@@ -1,0 +1,264 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Body shape and dark-pixel study</title><style>body{font:16px/1.5 system-ui;max-width:1100px;margin:30px auto;padding:15px}img{max-width:100%}pre{white-space:pre-wrap}</style><h1>Body shape and dark-pixel study</h1><pre>BODY SHAPE AND DARK PIXELS
+
+The middle/shoulder shape candidate reaches 52.5% balanced accuracy on 42 measured A/B/C validation bodies. This does not establish a reliable Class C cutoff.
+Shape plus dark descriptors reach 80.8% balanced accuracy on 99 measured validation bodies for Rejected versus A/B/C. Measurement coverage is 52.9%.
+CRITICAL LIMITATION: Rejected and A/B/C fitting examples come from different acquisition families with no mixed-class acquisition. Appearance differences may reflect capture conditions. This result cannot establish defect-specific rejection ability or justify activating a rejection rule.
+Visual audit: the dark masks also highlight scales and shaded sides on Class A bodies. Rejected examples include missing/broken tissue whose shape is not a belly-hole annotation. More black pixels alone is not a verified crack rule.
+All reported accuracy is descriptor classification against independent Body labels, not an incremental Model 2 whole-fish fusion benefit.
+
+Expert Body class annotations are the targets. Photos supply measured pixels; neither black pixels nor model masks are new defect ground truth.
+Middle/shoulders = median width at 35–65% of observed Body extent divided by the mean median widths at 10–25% and 75–90%.
+A ratio near 1 indicates similar central/shoulder widths; larger values indicate a wider middle. The ratio itself does not assign a grade.
+Positive bulge area compares the width profile with a line between shoulder widths. Side bulge and straightness describe the silhouette without guessing anatomical belly orientation.
+Dark regions use an Otsu threshold learned from the current owned Body pixels. Shadows, scales, dried coloration and openings can all enter this mask.
+Source grouping uses exact image/pixel hashes, original capture names and pHash/secondary hash/SSIM matches. Cross-role connected groups are excluded before fitting.
+These checks reduce repeated-image leakage; they cannot prove physical fish identity across different poses.
+No held-out test images opened. Development validation has been examined previously and is not a fresh independent test.
+The existing MobileSAM checkpoint is unchanged. Predicted foreground is restricted to the associated Body window; neighbor Body boxes are withheld.
+No feature rule is installed from these experiments; masks remain unreviewed and whole-fish benefit has not been demonstrated.
+
+MEASUREMENT COVERAGE
+                 role body_grade  all_instances  screened_masks
+calibration_reference    Class A            186             148
+calibration_reference    Class B            377             123
+calibration_reference    Class C            222              55
+calibration_reference   Rejected            383             229
+           validation    Class A             14              11
+           validation    Class B             17               6
+           validation    Class C             67              25
+           validation   Rejected             89              57
+
+TRAINING-SELECTED SHAPE CANDIDATES
+[
+  {
+    &quot;target&quot;: &quot;Body_C_vs_AB&quot;,
+    &quot;configuration&quot;: &quot;middle_vs_shoulders&quot;,
+    &quot;features&quot;: [
+      &quot;body_central_to_shoulders_ratio&quot;
+    ],
+    &quot;train_n&quot;: 326,
+    &quot;validation_n&quot;: 42,
+    &quot;training_grouped_oof&quot;: {
+      &quot;n&quot;: 326,
+      &quot;accuracy&quot;: 0.4110429447852761,
+      &quot;balanced_accuracy&quot;: 0.5805434417980543,
+      &quot;macro_f1&quot;: 0.4011022657685242,
+      &quot;confusion_matrix&quot;: [
+        [
+          88,
+          183
+        ],
+        [
+          9,
+          46
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;development_validation&quot;: {
+      &quot;n&quot;: 42,
+      &quot;accuracy&quot;: 0.5238095238095238,
+      &quot;balanced_accuracy&quot;: 0.5247058823529411,
+      &quot;macro_f1&quot;: 0.5194508009153318,
+      &quot;confusion_matrix&quot;: [
+        [
+          9,
+          8
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;validation_uncertainty&quot;: {
+      &quot;method&quot;: &quot;source-group bootstrap, 1000 draws; single-class draws omitted&quot;,
+      &quot;valid_draws&quot;: 1000,
+      &quot;balanced_accuracy_ci95&quot;: [
+        0.3721759259259259,
+        0.6871836007130125
+      ]
+    },
+    &quot;all_validation_n&quot;: 98,
+    &quot;measurement_coverage&quot;: 0.42857142857142855,
+    &quot;accuracy_missing_as_incorrect&quot;: 0.22448979591836735,
+    &quot;training_capture_clusters&quot;: 157,
+    &quot;validation_capture_clusters&quot;: 20,
+    &quot;training_acquisition_by_grade&quot;: {
+      &quot;20260823&quot;: {
+        &quot;Class A&quot;: 148,
+        &quot;Class B&quot;: 123,
+        &quot;Class C&quot;: 55
+      }
+    },
+    &quot;training_acquisitions_containing_both_target_classes&quot;: 1,
+    &quot;grade_and_acquisition_confounded&quot;: false,
+    &quot;approved_for_grading&quot;: false,
+    &quot;mask_ownership_independently_validated&quot;: false,
+    &quot;training_only_threshold&quot;: 1.1924256682395935,
+    &quot;higher_value_predicts_positive&quot;: true
+  },
+  {
+    &quot;target&quot;: &quot;Body_B_vs_A&quot;,
+    &quot;configuration&quot;: &quot;side_straightness&quot;,
+    &quot;features&quot;: [
+      &quot;body_side_straightness_residual&quot;
+    ],
+    &quot;train_n&quot;: 271,
+    &quot;validation_n&quot;: 17,
+    &quot;training_grouped_oof&quot;: {
+      &quot;n&quot;: 271,
+      &quot;accuracy&quot;: 0.5793357933579336,
+      &quot;balanced_accuracy&quot;: 0.5867117117117118,
+      &quot;macro_f1&quot;: 0.5790549378678875,
+      &quot;confusion_matrix&quot;: [
+        [
+          75,
+          73
+        ],
+        [
+          41,
+          82
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;development_validation&quot;: {
+      &quot;n&quot;: 17,
+      &quot;accuracy&quot;: 0.47058823529411764,
+      &quot;balanced_accuracy&quot;: 0.4772727272727273,
+      &quot;macro_f1&quot;: 0.4631578947368421,
+      &quot;confusion_matrix&quot;: [
+        [
+          5,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;validation_uncertainty&quot;: {
+      &quot;method&quot;: &quot;source-group bootstrap, 1000 draws; single-class draws omitted&quot;,
+      &quot;valid_draws&quot;: 894,
+      &quot;balanced_accuracy_ci95&quot;: [
+        0.2895032051282051,
+        0.6666666666666667
+      ]
+    },
+    &quot;all_validation_n&quot;: 31,
+    &quot;measurement_coverage&quot;: 0.5483870967741935,
+    &quot;accuracy_missing_as_incorrect&quot;: 0.25806451612903225,
+    &quot;training_capture_clusters&quot;: 134,
+    &quot;validation_capture_clusters&quot;: 8,
+    &quot;training_acquisition_by_grade&quot;: {
+      &quot;20260823&quot;: {
+        &quot;Class A&quot;: 148,
+        &quot;Class B&quot;: 123
+      }
+    },
+    &quot;training_acquisitions_containing_both_target_classes&quot;: 1,
+    &quot;grade_and_acquisition_confounded&quot;: false,
+    &quot;approved_for_grading&quot;: false,
+    &quot;mask_ownership_independently_validated&quot;: false,
+    &quot;training_only_threshold&quot;: 0.04002741351723671,
+    &quot;higher_value_predicts_positive&quot;: true
+  },
+  {
+    &quot;target&quot;: &quot;Rejected_Body_vs_ABC&quot;,
+    &quot;configuration&quot;: &quot;side_straightness&quot;,
+    &quot;features&quot;: [
+      &quot;body_side_straightness_residual&quot;
+    ],
+    &quot;train_n&quot;: 555,
+    &quot;validation_n&quot;: 99,
+    &quot;training_grouped_oof&quot;: {
+      &quot;n&quot;: 555,
+      &quot;accuracy&quot;: 0.5963963963963964,
+      &quot;balanced_accuracy&quot;: 0.6129142443807432,
+      &quot;macro_f1&quot;: 0.5963321817284464,
+      &quot;confusion_matrix&quot;: [
+        [
+          169,
+          157
+        ],
+        [
+          67,
+          162
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;development_validation&quot;: {
+      &quot;n&quot;: 99,
+      &quot;accuracy&quot;: 0.7171717171717171,
+      &quot;balanced_accuracy&quot;: 0.7042606516290727,
+      &quot;macro_f1&quot;: 0.7063559322033899,
+      &quot;confusion_matrix&quot;: [
+        [
+          26,
+          16
+        ],
+        [
+          12,
+          45
+        ]
+      ],
+      &quot;classes&quot;: [
+        0,
+        1
+      ]
+    },
+    &quot;validation_uncertainty&quot;: {
+      &quot;method&quot;: &quot;source-group bootstrap, 1000 draws; single-class draws omitted&quot;,
+      &quot;valid_draws&quot;: 1000,
+      &quot;balanced_accuracy_ci95&quot;: [
+        0.6038280010576416,
+        0.8074084179126194
+      ]
+    },
+    &quot;all_validation_n&quot;: 187,
+    &quot;measurement_coverage&quot;: 0.5294117647058824,
+    &quot;accuracy_missing_as_incorrect&quot;: 0.37967914438502676,
+    &quot;training_capture_clusters&quot;: 224,
+    &quot;validation_capture_clusters&quot;: 39,
+    &quot;training_acquisition_by_grade&quot;: {
+      &quot;20260823&quot;: {
+        &quot;Class A&quot;: 148,
+        &quot;Class B&quot;: 123,
+        &quot;Class C&quot;: 55,
+        &quot;Rejected&quot;: 0
+      },
+      &quot;20260902&quot;: {
+        &quot;Class A&quot;: 0,
+        &quot;Class B&quot;: 0,
+        &quot;Class C&quot;: 0,
+        &quot;Rejected&quot;: 229
+      }
+    },
+    &quot;training_acquisitions_containing_both_target_classes&quot;: 0,
+    &quot;grade_and_acquisition_confounded&quot;: true,
+    &quot;approved_for_grading&quot;: false,
+    &quot;mask_ownership_independently_validated&quot;: false,
+    &quot;training_only_threshold&quot;: 0.05714968405663967,
+    &quot;higher_value_predicts_positive&quot;: true
+  }
+]</pre><h2>shape_dark_comparison.png</h2><img src="shape_dark_comparison.png" alt="shape_dark_comparison.png"><h2>shape_dark_distributions.png</h2><img src="shape_dark_distributions.png" alt="shape_dark_distributions.png"><h2>Class_A_shape_dark_examples.png</h2><img src="Class_A_shape_dark_examples.png" alt="Class_A_shape_dark_examples.png"><h2>Class_B_shape_dark_examples.png</h2><img src="Class_B_shape_dark_examples.png" alt="Class_B_shape_dark_examples.png"><h2>Class_C_shape_dark_examples.png</h2><img src="Class_C_shape_dark_examples.png" alt="Class_C_shape_dark_examples.png"><h2>Rejected_shape_dark_examples.png</h2><img src="Rejected_shape_dark_examples.png" alt="Rejected_shape_dark_examples.png"><p><a href="comparisons.json">All comparisons</a> · <a href="source_group_admission.csv">Source grouping</a> · <a href="body_measurements.csv">Measurements</a></p></html>

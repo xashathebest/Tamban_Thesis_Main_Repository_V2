@@ -1,0 +1,40 @@
+{
+  "full_isolated_suite": {
+    "passed": 2943,
+    "skipped": 17,
+    "warnings": 12,
+    "subtests_passed": 131,
+    "duration_seconds": 155.01
+  },
+  "final_focused_suite": {
+    "passed": 40,
+    "duration_seconds": 2.17,
+    "scope": "Includes final shape measurement lines and UI fields"
+  },
+  "javascript_syntax": "passed",
+  "git_whitespace": "passed",
+  "python": "3.14.6",
+  "packages": {
+    "numpy": "2.5.4",
+    "opencv-python": "5.0.0.93",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.9.0",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.223",
+    "pytest": "9.1.1"
+  },
+  "source_hashes": {
+    "src\\features\\body_evidence.py": "5ff5381f2acc4b87de858eea324be21971021ba57fc71d35d1031891989ab803",
+    "src\\features\\body_shape_dark.py": "4f2e9cd97a0c1b85d58813af912827a1c5643cd1ae27330def94231424856169",
+    "src\\evaluation\\body_shape_dark_study.py": "cf10f3185ae327759a643274c6a9641fe14b9b6411234fe07e27a7d3b2c8797c",
+    "src\\evaluation\\body_feature_study.py": "ddb367cdd51fec219b579322ab4affb1f789e3c66904743302482210d047562e"
+  },
+  "limitations": [
+    "Software tests are not biological accuracy validation.",
+    "Installed OpenCV 5 differs from runtime OpenCV<5 pin; no clean pinned environment certification.",
+    "Whole-fish hybrid grading benefit remains unmeasured."
+  ],
+  "production_calibration_promoted": false,
+  "trained_model_weights_modified": false,
+  "held_out_test_images_opened": false
+}

@@ -52,6 +52,28 @@ their masks remain unreviewed and are not interchangeable with live MobileSAM.
 The candidate artifact has `approved=false` and is not runtime-installable.
 The study does not establish incremental whole-fish grading accuracy.
 
+The follow-up `src.evaluation.body_shape_dark_study` uses the existing MobileSAM
+checkpoint to examine independently graded Body shape and dark-region evidence.
+`owned_body_measurements_v2` measures central width (35–65% of observed Body
+extent) divided by the average of the two shoulder medians (10–25% and 75–90%).
+It also records positive bulge area and side-straightness residuals. These sampling
+windows define reproducible measurements; they are not grade thresholds or
+verified anatomical belly landmarks. The UI displays the corresponding sections.
+
+Dark-region candidates use an Otsu threshold estimated only from owned Body
+interior luminance. Components remain `dark_region_unconfirmed_cause`, with
+`confirmed_defect_count=null`. A uniform dark sample is unavailable, rather than
+an invented negative. Dark scales, shadows and drying marks can respond just as
+holes do. The source photo supplies pixels, while expert part labels supply the
+classification targets; neither substitutes for the other.
+
+The follow-up groups exact image/pixel hashes, original capture names and the
+repository's pHash/secondary-hash/SSIM matches transitively. Groups crossing
+calibration and validation are excluded on both sides. This reduces repeated-image
+leakage but does not prove physical specimen identity across changed poses.
+The reused validation partition is explicitly development validation. Held-out
+test images remain unopened and no learned threshold is automatically promoted.
+
 Reproduce from the application directory with Python and `requirements-research.txt`:
 
 ```powershell

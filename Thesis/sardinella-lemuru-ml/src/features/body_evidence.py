@@ -14,9 +14,10 @@ import numpy as np
 from src.features.color import ColorSettings, extract_color_features, rgb_to_hsv
 from src.features.fish_surface import pixel_runs
 from src.features.texture import TextureSettings, extract_texture_features
+from src.features.body_shape_dark import profile_shape_descriptors, dark_region_candidates
 
 
-BODY_EXTRACTOR_VERSION = "owned_body_measurements_v1"
+BODY_EXTRACTOR_VERSION = "owned_body_measurements_v2"
 
 
 def measure_associated_body(image_rgb, owned_mask, part, *, metadata=None):
@@ -100,10 +101,20 @@ def body_profile(mask):
     def line(i):
         longitudinal = projected[:, 0].min() + indices[i] + .5
         return [(center + axis * longitudinal + normal * y).tolist() for y in (low[indices[i]], high[indices[i]])]
+    shape_values, shape_profile = profile_shape_descriptors(position, width, low[valid], high[valid])
+    values.update(shape_values)
+    shape_axes=[]
+    if shape_profile["status"]=="measured":
+        for label,start,stop in (("first_shoulder",.10,.25),("central",.35,.65),("second_shoulder",.75,.90)):
+            choices=np.flatnonzero((position>=start)&(position<=stop))
+            selected=int(choices[np.argmin(abs(width[choices]-np.median(width[choices])))])
+            shape_axes.append({"region":label,"axis":line(selected),"observed_width_px":float(width[selected]),
+                               "region_median_width_px":float(np.median(width[choices]))})
     return {"status": "measured", "method": "native_body_pca_perpendicular_sections",
             "values": values, "width_axis": line(int(np.argmax(width))),
             "representative_width_axis": line(representative),
             "principal_axis": [(center + axis * t).tolist() for t in (projected[:, 0].min(), projected[:, 0].max())],
+            "shape_profile":shape_profile,"shape_measurement_axes":shape_axes,
             "section_count": len(indices), "longitudinal_gap_count": int((~valid).sum()),
             "interpretation": "Body-only axial ratio; not whole-fish length, physical size, or curved anatomical length."}
 
@@ -187,6 +198,8 @@ def measure_body_evidence(image_rgb, owned_mask, body_region, *, excluded_mask=N
         sheen = interior & (hsv[..., 1] <= settings.specular_saturation_max) & (hsv[..., 2] >= settings.specular_value_min)
         color_masks = {name: {"encoding": "row_runs", "shape": list(shape), "runs": pixel_runs(binary)} for name, binary in (("yellow_proxy", yellow), ("specular_proxy", sheen))}
     openings = opening_candidates(body, excluded_mask=excluded | ~region, belly_region=belly_region)
+    dark_regions=dark_region_candidates(image,interior)
+    values.update({"dark."+key:value for key,value in dark_regions["values"].items()})
     complete_pixels = metadata.get("full_frame_foreground_pixels")
     exclusions_unknown = excluded_mask is None and (
         any(metadata.get(key, 0) for key in ("shared_pixels_excluded", "neighbor_box_pixels_excluded", "ambiguous_pixel_count"))
@@ -198,6 +211,7 @@ def measure_body_evidence(image_rgb, owned_mask, body_region, *, excluded_mask=N
     result.update(status="estimated_measurements", reason="body_mask_and_capture_validation_pending",
                   body_pixel_count=int(body.sum()), interior_pixel_count=int(interior.sum()),
                   values=values, geometry=profile, belly_openings=openings, color_masks=color_masks,
+                  dark_regions=dark_regions,
                   body_mask={"encoding": "row_runs", "shape": list(shape), "runs": pixel_runs(body)},
                   texture_region={"encoding": "row_runs", "shape": list(shape), "runs": pixel_runs(interior)},
                   interpretation="Brightness and sheen are image measurements, not automatic Class C evidence. Texture does not establish flawless, damaged, or wrecked tissue without reviewed defect targets.")

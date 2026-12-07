@@ -100,10 +100,12 @@ assert.equal(decisionFusionBadge(fallback).className, "fusion-state fusion-state
 assert.equal(decisionFusionSummaryRows(fallback).find(row=>row[0]==="Automatic or human review")[1], "Human review required");
 assert.equal(fallback.analysis.feature_fusion.decision_fusion.model_only_prediction, "Class A");
 const bodyEvent = {analysis:{frame_quality:{latest:{body_feature_evidence:{status:"estimated_measurements",used_for_grading:false,
- values:{body_median_width_to_extent:.3,"color.specular_ratio_proxy":.12},belly_openings:{candidate_count:0,status:"no_enclosed_void_candidates"}}}}}};
+ values:{body_median_width_to_extent:.3,body_central_to_shoulders_ratio:1.2,"dark.dark_fraction":.15,"color.specular_ratio_proxy":.12},belly_openings:{candidate_count:0,status:"no_enclosed_void_candidates"}}}}}};
 assert.match(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Grade contribution")[1], /Excluded/);
 assert.match(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Confirmed belly defects")[1], /Not established/);
 assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Central median width \/ Body extent")[1], "0.3000");
+assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Central width / shoulder width")[1], "1.2000");
+assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Dark pixel fraction (adaptive)")[1], "0.1500");
 assert.deepEqual(bodyFeatureEvidenceRows({analysis:{}}), []);
 console.log("Fusion explanation logic passed");
 '''

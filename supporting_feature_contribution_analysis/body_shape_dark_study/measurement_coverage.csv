@@ -1,0 +1,9 @@
+role,body_grade,all_instances,screened_masks
+calibration_reference,Class A,186,148
+calibration_reference,Class B,377,123
+calibration_reference,Class C,222,55
+calibration_reference,Rejected,383,229
+validation,Class A,14,11
+validation,Class B,17,6
+validation,Class C,67,25
+validation,Rejected,89,57

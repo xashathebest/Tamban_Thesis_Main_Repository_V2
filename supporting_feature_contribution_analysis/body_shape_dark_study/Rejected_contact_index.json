@@ -1,0 +1,50 @@
+[
+  {
+    "instance_id": "train_100_1081",
+    "source_group": "capture_cluster_b66b2e209b54b997"
+  },
+  {
+    "instance_id": "train_716_7619",
+    "source_group": "capture_cluster_875e3c741898ab65"
+  },
+  {
+    "instance_id": "train_484_5313",
+    "source_group": "capture_cluster_523adf3beb9be362"
+  },
+  {
+    "instance_id": "train_193_2062",
+    "source_group": "capture_cluster_4196a6bb7c503cff"
+  },
+  {
+    "instance_id": "train_544_5939",
+    "source_group": "capture_cluster_6e1cdfd548beebb2"
+  },
+  {
+    "instance_id": "train_89_979",
+    "source_group": "capture_cluster_5dc16244e638e651"
+  },
+  {
+    "instance_id": "train_609_6593",
+    "source_group": "capture_cluster_d0ec10f18685381e"
+  },
+  {
+    "instance_id": "train_432_4711",
+    "source_group": "capture_cluster_6f3e0463ea63c777"
+  },
+  {
+    "instance_id": "train_568_6173",
+    "source_group": "capture_cluster_5d7aa9f6de5c7938"
+  },
+  {
+    "instance_id": "train_74_814",
+    "source_group": "capture_cluster_3e7f92d888232313"
+  },
+  {
+    "instance_id": "train_61_672",
+    "source_group": "capture_cluster_bb13a589096aaf25"
+  },
+  {
+    "instance_id": "train_437_4779",
+    "source_group": "capture_cluster_eb196f872acb83b3"
+  }
+]
