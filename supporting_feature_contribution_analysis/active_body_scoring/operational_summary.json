@@ -1,0 +1,38 @@
+{
+  "purpose": "Operational check on calibration images; not independent accuracy evaluation",
+  "images": 4,
+  "detected_fish": 27,
+  "feature_contributing_fish": 1,
+  "classification_changes": 0,
+  "graded_fish": 3,
+  "grading_coverage": 0.1111111111111111,
+  "ungraded_rate": 0.8888888888888888,
+  "replays_verified": 20,
+  "no_regional_evidence_to_replay": 7,
+  "exclusion_counts": {
+    "UG_MISSING_PART_EVIDENCE": 24,
+    "UG_INSUFFICIENT_REGIONS": 20,
+    "required_body_head_evidence_unavailable": 24,
+    "body_measurement_identity_mismatch": 24,
+    "body_measurements_unavailable": 26,
+    "native_body_ownership_checks_unavailable": 26,
+    "body_mask_fragmented_or_insufficient": 26,
+    "essential_anatomy_not_confirmed": 24,
+    "UG_INSUFFICIENT_COVERAGE": 7,
+    "UG_ASSOCIATION_AMBIGUOUS": 3
+  },
+  "per_image_processing_ms": [
+    3577.8578000026755,
+    2119.5411999942735,
+    2721.3308000355028,
+    1918.9681999851018
+  ],
+  "latency_includes": "Detection, part inference, segmentation, feature extraction, grading, and payload creation; includes cold start",
+  "accuracy_all_detected": null,
+  "accuracy_graded_only": null,
+  "false_rejection_rate": null,
+  "reason_accuracy_unavailable": "Independent part annotations are not matched whole-fish truth",
+  "artifact_sha256": "784ae2dbd30b2400ca79a1dea28a349ac8857d1e0cafe935765ccf685c8e4d5f",
+  "source_model_weights_modified": false,
+  "test_images_opened": false
+}

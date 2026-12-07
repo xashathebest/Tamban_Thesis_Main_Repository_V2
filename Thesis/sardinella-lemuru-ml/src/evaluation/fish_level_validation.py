@@ -339,6 +339,7 @@ class EvaluationRules:
     body_width: Mapping[str, Any] | None = None
     structural_features: Mapping[str, Any] | None = None
     decision_fusion: Mapping[str, Any] | None = None
+    experimental_body_features: Mapping[str, Any] | None = None
 
     def __post_init__(self) -> None:
         try:
@@ -383,6 +384,20 @@ class EvaluationRules:
             # Uncalibrated snapshots describe the existing fallback. Retain the
             # 70/30 configuration without manufacturing supporting evidence.
             object.__setattr__(self, "decision_fusion", snapshot)
+        if self.experimental_body_features is not None:
+            from src.inference.body_feature_scoring import validate_artifact
+            from src.inference.decision_fusion import fingerprint
+            if not isinstance(self.experimental_body_features, Mapping):
+                raise FishLevelValidationError("Experimental Body replay configuration must be a mapping.")
+            snapshot = dict(self.experimental_body_features)
+            if snapshot.get("enabled"):
+                try:
+                    artifact = validate_artifact(snapshot.get("artifact"))
+                    if fingerprint(artifact) != snapshot.get("parameters_sha256"):
+                        raise ValueError("Frozen parameters fingerprint mismatch")
+                except (TypeError, ValueError) as exc:
+                    raise FishLevelValidationError(f"Experimental Body replay requires its frozen artifact: {exc}") from exc
+            object.__setattr__(self, "experimental_body_features", snapshot)
 
     def to_policy(self) -> GradingPolicy:
         """Return the exact pure policy used by live inference.
@@ -446,7 +461,7 @@ class EvaluationRules:
             "deprecated_minimum_final_score_used", "active_final_verdict_threshold",
             "frame_quality", "best_frame", "hsv_adjustment", "storage",
             "weights", "part_weights", "rejected_override", "temporal",
-            "body_width", "structural_features", "decision_fusion",
+            "body_width", "structural_features", "decision_fusion", "experimental_body_features",
         }
         metadata_keys = {"name", "id", "description", "notes", "metadata", "config_version", "dataset_split"}
         source_allowed = direct_keys | (metadata_keys if source is values else set())
@@ -454,7 +469,7 @@ class EvaluationRules:
         if unknown:
             raise FishLevelValidationError(f"Unknown evaluation rule configuration key(s): {', '.join(unknown)}.")
         if source is not values:
-            root_unknown = sorted(str(key) for key in values if key not in metadata_keys | {"grading", "storage", "body_width", "structural_features", "decision_fusion"})
+            root_unknown = sorted(str(key) for key in values if key not in metadata_keys | {"grading", "storage", "body_width", "structural_features", "decision_fusion", "experimental_body_features"})
             if root_unknown:
                 raise FishLevelValidationError(f"Unknown evaluation rule wrapper key(s): {', '.join(root_unknown)}.")
         weight_unknown = sorted(str(key) for key in weights if key not in {"body", "head", "tail", "Body", "Head", "Tail"})
@@ -607,6 +622,7 @@ class EvaluationRules:
                 body_width=source.get("body_width", values.get("body_width")),
                 structural_features=source.get("structural_features", values.get("structural_features")),
                 decision_fusion=source.get("decision_fusion", values.get("decision_fusion")),
+                experimental_body_features=source.get("experimental_body_features", values.get("experimental_body_features")),
             )
         except (TypeError, ValueError) as exc:
             raise FishLevelValidationError(f"Invalid evaluation rule configuration: {exc}") from exc
@@ -628,6 +644,8 @@ class EvaluationRules:
             values["structural_features"] = dict(self.structural_features)
         if self.decision_fusion is not None:
             values["decision_fusion"] = dict(self.decision_fusion)
+        if self.experimental_body_features is not None:
+            values["experimental_body_features"] = dict(self.experimental_body_features)
         return values
 
 
@@ -721,8 +739,7 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
         width_replay["scoring_enabled"] = width_config.scoring_enabled
         if width_config.scoring_method == "body_component_v1":
             scores, width_replay = supplement_body_scores(scores, width_replay, config=width_config)
-    decision = grade_fish(
-        FishGradingInput(
+    policy_input = FishGradingInput(
             part_scores=scores,
             presence_confidence=presence,
             recorded_present=recorded_present,
@@ -734,9 +751,8 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
             frame_quality_rejected=rejected_frame_count > 0.0 and observation_count == 0,
             model2_available=model2_available,
             temporal_grade_stddev=temporal_grade_stddev,
-        ),
-        rules.to_policy(),
-    )
+        )
+    decision = grade_fish(policy_input, rules.to_policy())
     anatomical_decision = decision
     geometric_support = None
     if width_replay is not None and width_config.scoring_method == "post_weighted_v2":
@@ -746,6 +762,7 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
             decision, width_replay, width_config, rules.to_policy(), part_scores=scores,
         )
     structural_fusion = None
+    structural, eligibility = {}, {"restricted_grades": []}
     if rules.structural_features is not None:
         from src.inference.feature_fusion import StructuralFusionConfig, integrate_structural_support, feature_fusion_report
         latest = _as_mapping(_as_mapping(analysis.get("frame_quality")).get("latest"))
@@ -754,6 +771,19 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
             fish_id=payload.get("track_id", payload.get("id", payload.get("fish_id"))), frame_id=latest.get("frame_id"),
             source_context=latest.get("source_context"))
         structural_fusion = feature_fusion_report(anatomical_decision, geometric_support or {}, structural, eligibility, decision)
+    body_scoring = None
+    if rules.experimental_body_features and rules.experimental_body_features.get("enabled"):
+        from src.inference.body_feature_scoring import apply_body_features
+        latest = _as_mapping(frame_quality.get("latest")) or {}
+        decision, body_scoring = apply_body_features(
+            decision, policy_input, rules.to_policy(),
+            latest.get("body_feature_evidence") if latest.get("usable", True) else {},
+            rules.experimental_body_features["artifact"], enabled=True,
+            fish_id=payload.get("track_id", payload.get("id", payload.get("fish_id"))),
+            frame_id=latest.get("frame_id"), anatomy=latest.get("anatomical_verification"),
+            restricted_grades=eligibility["restricted_grades"],
+            prior_scoring_applied=bool((geometric_support or {}).get("contribution_applied")
+                                      or structural.get("score_shift") or (width_replay or {}).get("score_applied")))
     anatomy_replay = None
     if isinstance(analysis.get("anatomical_verification"), Mapping) and analysis["anatomical_verification"].get("version") == "1":
         from src.inference.anatomical_verification import verify_anatomy, apply_anatomical_gate
@@ -815,6 +845,10 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
         result["feature_fusion"] = structural_fusion
     if anatomy_replay is not None:
         result["anatomical_verification"] = anatomy_replay
+    if body_scoring is not None:
+        body_scoring.update(final_grade=decision.final_grade or UNGRADED,
+                            classification_changed=decision.final_grade != anatomical_decision.final_grade)
+        result["experimental_body_features"] = body_scoring
     return result
 
 

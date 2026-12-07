@@ -1,11 +1,13 @@
 # Grading evidence and image feature claims
 
-This describes the supplied implementation, not independent validation of the models or grading policy. The default original weights are Body 50%, Head 30% and Tail 20%; when Tail is unavailable, the configured adaptive policy uses Body 62.5% and Head 37.5%. See the README for the policy and its limitations.
+This describes the supplied implementation, not independent validation of the models or grading policy. Active configuration 4.2 uses the owner-approved Body 60%, Head 25% and Tail 15%. Optional Tail absence renormalizes Body and Head to 70.59% and 29.41%. Historical configuration snapshots retain their original weights.
+
+Update, 2026-12-07: the owner explicitly requested annotation-trained feature points in final grading. `configs/body_feature_scoring.json` enables an **experimental** Body-only score pool in configuration 4.2. Grouped training selected color and texture; size and dark-region candidates received zero weight. This stage changes Body scores before the existing anatomical grading policy. It preserves Head/Tail evidence, mandatory rejection, association and source-identity gates. It does not claim validated accuracy improvement, verified belly-hole detection, or calibrated probabilities. The whole-fish calibrated fusion path below still has no validated artifact. See `supporting_feature_contribution_analysis/active_body_scoring/report.html` at the repository root for measurements, operational QA and limitations.
 
 Runtime update, 2026-11-23: [calibrated decision fusion](intelligent_decision_fusion.md)
 is implemented for size, cracks, color/brightness and texture. No reference
-calibration is installed, so these supporting features currently have zero
-effective scoring weight. Native-mask integration tests establish software
+calibration is installed in that path; its supporting features have zero
+effective scoring weight. The later experimental Body path is described above. Native-mask integration tests establish software
 contribution behavior only; they do not establish improved fish-grading accuracy.
 
 Grading QA, 2026-11-23: configuration 4.1 requires a unique winning score,

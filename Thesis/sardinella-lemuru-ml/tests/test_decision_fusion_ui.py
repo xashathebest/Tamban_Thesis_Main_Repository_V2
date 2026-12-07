@@ -68,6 +68,14 @@ contributing.analysis.feature_fusion.decision_fusion.features.size.class_support
 assert.equal(decisionFusionClassRows(contributing)[0][2], "-6.00");
 const classTable = element(); appendDecisionFusionPanel(classTable, contributing);
 assert.deepEqual(classTable.children[0].children.find(child => child.headers?.[0] === "Class").rows, decisionFusionClassRows(contributing));
+const experimental = JSON.parse(JSON.stringify(contributing));
+Object.assign(experimental.analysis.feature_fusion.decision_fusion, {mode:"experimental_body_features",
+  body_feature_scoring:{model_only_scores:{"Class B":.62}}, agreement_validated:false});
+assert.equal(decisionFusionState(decisionFusionEvidence(experimental)).label,"Experimental Body feature scoring active");
+assert.equal(decisionFusionClassRows(experimental)[1][1],"62.00");
+assert.match(decisionFusionFeatureRows(experimental)[0][6],/accuracy improvement unvalidated/);
+const experimentalTable=element();appendDecisionFusionPanel(experimentalTable,experimental);
+assert.equal(experimentalTable.children[0].children.find(child=>child.headers?.[0]==="Class").headers[1],"Model 2 raw support");
 assert.equal(decisionFusionClassRows(fallback)[0][1], "Not calibrated");
 assert.equal(decisionFusionClassRows(fallback)[0][2], "No contribution");
 assert.match(decisionFusionSummaryRows(contributing).find(row=>row[0]==="Score contribution target")[1], /automatic acceptance withheld/);

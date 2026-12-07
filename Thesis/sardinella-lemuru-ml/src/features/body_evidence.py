@@ -182,6 +182,8 @@ def measure_body_evidence(image_rgb, owned_mask, body_region, *, excluded_mask=N
         result["reason"] = "no_exclusive_body_pixels"
         return result
     profile = body_profile(body)
+    _,_,component_stats,_=cv2.connectedComponentsWithStats(body.astype(np.uint8),connectivity=8)
+    largest_fraction=float(component_stats[1:,cv2.CC_STAT_AREA].max()/body.sum())
     # Erode before color/texture measurements: segmentation edges and box cuts
     # are not tissue roughness. The texture implementation also checks neighbors.
     interior = cv2.erode(body.astype(np.uint8), np.ones((3, 3), np.uint8), borderType=cv2.BORDER_CONSTANT, borderValue=0).astype(bool)
@@ -210,6 +212,7 @@ def measure_body_evidence(image_rgb, owned_mask, body_region, *, excluded_mask=N
                     "absence_of_defect_established": False, "used_for_grading": False}
     result.update(status="estimated_measurements", reason="body_mask_and_capture_validation_pending",
                   body_pixel_count=int(body.sum()), interior_pixel_count=int(interior.sum()),
+                  largest_body_component_fraction=largest_fraction,
                   values=values, geometry=profile, belly_openings=openings, color_masks=color_masks,
                   dark_regions=dark_regions,
                   body_mask={"encoding": "row_runs", "shape": list(shape), "runs": pixel_runs(body)},

@@ -24,6 +24,7 @@ from src.features.texture import TextureSettings, extract_texture_features
 from src.features.runtime import RuntimeFeatureContext
 from src.features.fusion import extract_fusion_measurements
 from src.features.body_evidence import measure_associated_body
+from src.inference.body_feature_scoring import load_artifact as load_body_scoring_artifact, apply_body_features
 from src.inference.decision_fusion import (
     DecisionFusionConfig, fingerprint, fuse_decision, load_calibration, load_decision_fusion_config,
     serializable_evidence,
@@ -694,7 +695,8 @@ class WeightedGradingEngine:
 
     def __init__(self, config: GradingConfig | None = None, *, body_width_config: BodyWidthConfig | None = None,
                  structural_config: StructuralFusionConfig | None = None,
-                 fusion_config: DecisionFusionConfig | None = None, fusion_calibration: Mapping | None = None) -> None:
+                 fusion_config: DecisionFusionConfig | None = None, fusion_calibration: Mapping | None = None,
+                 body_feature_enabled: bool | None = None, body_feature_artifact: Mapping | None = None) -> None:
         self.config = config or load_grading_config()
         self.body_width_config = body_width_config or load_body_width_config()
         self.structural_config = structural_config or load_structural_fusion_config()
@@ -703,6 +705,11 @@ class WeightedGradingEngine:
             (deepcopy(fusion_calibration), None) if fusion_calibration is not None else load_calibration(self.fusion_config)
         )
         self._fusion_calibration_sha256 = fingerprint(self.fusion_calibration) if self.fusion_calibration else None
+        self.body_feature_artifact,self.body_feature_sha256,self.body_feature_error=load_body_scoring_artifact()
+        if body_feature_artifact is not None:
+            self.body_feature_artifact=deepcopy(dict(body_feature_artifact));self.body_feature_sha256=fingerprint(body_feature_artifact)
+            self.body_feature_error=None
+        self.body_feature_enabled=(self.config.config_version=="4.2" and bool((self.body_feature_artifact or {}).get("enabled"))) if body_feature_enabled is None else bool(body_feature_enabled)
         self._tracks: dict[int, _TrackEvidence] = {}
         self.last_hsv_processing_seconds: float | None = None
         self.last_feature_timings: dict[str, object] = {}
@@ -710,6 +717,11 @@ class WeightedGradingEngine:
 
     def configuration_snapshot(self) -> dict[str, object]:
         return {**self.config.to_dict(), "body_width": self.body_width_config.to_dict(),
+                "experimental_body_features":{"enabled":self.body_feature_enabled,"artifact_sha256":self.body_feature_sha256,
+                    "artifact":deepcopy(self.body_feature_artifact) if self.body_feature_enabled else None,
+                    "parameters_sha256":fingerprint(self.body_feature_artifact) if self.body_feature_enabled and self.body_feature_artifact else None,
+                    "status":"experimental_annotation_trained" if self.body_feature_artifact else "unavailable",
+                    "accuracy_improvement_validated":False,"error":self.body_feature_error},
                 "structural_features": self.structural_config.to_dict(),
                 "decision_fusion": {**self.fusion_config.to_dict(),
                     "calibration_id": self.fusion_calibration.get("calibration_id") if self.fusion_calibration else None,
@@ -1185,6 +1197,60 @@ class WeightedGradingEngine:
             calibration_error=self.fusion_calibration_error,
         )
         intelligent_fusion["anatomical_policy"] = policy.to_dict()
+        prior_scoring=(intelligent_fusion["mode"]!="model2_only" or bool(geometric_support.get("contribution_applied"))
+                       or bool(structural_support.get("score_shift")) or bool(width.get("score_applied")))
+        decision,body_scoring=apply_body_features(decision,
+            replace(policy_input,part_scores=raw_scores,temporal_grade_stddev=max_winner_stddev),policy,
+            latest_quality.get("body_feature_evidence") if latest_feature_usable else {},self.body_feature_artifact,
+            fish_id=fish_id,frame_id=current_frame_id,enabled=self.body_feature_enabled,
+            prior_scoring_applied=prior_scoring,restricted_grades=eligibility["restricted_grades"],
+            anatomy=latest_quality.get("anatomical_verification"))
+        if self.body_feature_enabled and not prior_scoring:
+            configured_body=(self.body_feature_artifact or {}).get("body_feature_weights",{})
+            intelligent_fusion.update(
+                configured_weights={"model2":1-policy.body_weight*sum(configured_body.values()),
+                                    **{k:policy.body_weight*v for k,v in configured_body.items()}},
+                effective_weights=body_scoring["effective_whole_fish_weights"],
+                body_feature_scoring=body_scoring,accuracy_improvement_validated=False,
+                validation_reasons=body_scoring["exclusion_reasons"],
+                unallocated_supporting_weight=policy.body_weight*sum(configured_body.values()))
+            values=latest_quality.get("body_feature_evidence",{}).get("values",{})
+            for family,entry in body_scoring["features"].items():
+                keys=(self.body_feature_artifact or {}).get("families",{}).get(family,{}).get("keys",[])
+                intelligent_fusion["features"][family].update(
+                    eligible=entry["used_for_grading"],used_for_grading=entry["used_for_grading"],
+                    calibration_validated=False,extracted=bool(keys) and all(k in values for k in keys),
+                    assessment=max(entry["class_support"],key=entry["class_support"].get) if entry["class_support"] else "Excluded from score pool",
+                    leading_grades=[],reliability=None,measurement_reliability=None,calibration_reliability=None,
+                    effective_weight=entry["effective_whole_fish_weight"],class_support=entry["class_support"],
+                    weighted_class_contributions=entry["weighted_class_contributions"],
+                    class_support_delta=entry["class_score_change"],reasons=entry["reasons"],
+                    measurements={k:values.get(k) for k in keys})
+        if body_scoring["used_for_grading"]:
+            feature_pool = {g:sum(f["weighted_class_contributions"][g] for f in body_scoring["features"].values()) for g in GRADE_NAMES}
+            pool_total = sum(feature_pool.values())
+            feature_pool = {g:v/pool_total for g,v in feature_pool.items()}
+            part_results["Body"]["adjusted_grade_evidence"]=body_scoring["adjusted_body_scores"]
+            part_results["Body"]["contributions"]=dict(decision.contributions["Body"])
+            frame_quality["latest"]["body_feature_evidence"]["used_for_grading"]=True
+            frame_quality["latest"]["body_feature_evidence"]["scoring_status"]="experimental_annotation_trained"
+            intelligent_fusion.update(mode="experimental_body_features",decision_state="EXPERIMENTAL_BODY_FEATURES",
+                accuracy_improvement_validated=False,final_fused_prediction=decision.final_grade or "Ungraded",
+                per_class_combined_support=dict(decision.weighted_scores),changed_prediction=body_scoring["classification_changed"],
+                effective_weights=body_scoring["effective_whole_fish_weights"],
+                configured_weights={"model2":1-policy.body_weight*.30,**{k:policy.body_weight*v for k,v in self.body_feature_artifact["body_feature_weights"].items()}},
+                confidence_kind="experimental_weighted_detector_support_not_probability",decision_confidence=decision.final_support,
+                score_interpretation=body_scoring["interpretation"],review_required=decision.final_grade is None,
+                final_reason_codes=list(decision.reason_codes),body_feature_scoring=body_scoring,
+                feature_only_class_support=feature_pool,feature_only_prediction=max(feature_pool,key=feature_pool.get),
+                feature_only_leading_grades=[g for g,v in feature_pool.items() if v==max(feature_pool.values())],
+                combined_leading_grades=[g for g,v in decision.weighted_scores.items() if v==decision.top_support],
+                validation_reasons=["Experimental annotation-trained Body scoring; held-out whole-fish accuracy improvement is unvalidated"],
+                allocated_weights=body_scoring["effective_whole_fish_weights"],
+                per_source_class_contributions={"model2":body_scoring["model2_remaining_contributions"],
+                    **{k:v["weighted_class_contributions"] for k,v in body_scoring["features"].items()}},
+                contribution_target_grade=decision.top_grade,
+                unallocated_supporting_weight=max(0.,.30*decision.effective_weights["Body"]-sum(v["effective_whole_fish_weight"] for v in body_scoring["features"].values())))
         if intelligent_fusion["mode"] == "calibrated_fusion":
             # A new 70/30 decision replaces score transfers; applying both would
             # count the same size or crack evidence twice. Eligibility survives.
@@ -1198,6 +1264,7 @@ class WeightedGradingEngine:
             structural_support["contribution_reason"] = ("reviewed_eligibility_constraint" if eligibility["rule_applied"]
                                                          else "replaced_by_calibrated_70_30_fusion")
         fusion = feature_fusion_report(model2_decision, geometric_support, structural_support, eligibility, decision)
+        fusion["experimental_body_features"]=body_scoring
         fusion["decision_fusion"] = intelligent_fusion
         fusion["contributions_applied"] += [name for name, value in intelligent_fusion["features"].items() if value["used_for_grading"]]
         anatomy = deepcopy(latest_quality.get("anatomical_verification", {}))
@@ -1205,6 +1272,7 @@ class WeightedGradingEngine:
         decision = apply_anatomical_gate(quality_decision, anatomy)
         fusion["anatomical_verification"] = anatomy
         fusion.update(final_grade=decision.final_grade or "Ungraded", final_support=decision.final_support)
+        body_scoring.update(final_grade=decision.final_grade or "Ungraded",classification_changed=decision.final_grade!=model2_decision.final_grade)
         if decision is not quality_decision:
             intelligent_fusion.update(
                 quality_prediction_before_anatomical_verification=quality_decision.final_grade or "Ungraded",
@@ -1254,6 +1322,10 @@ class WeightedGradingEngine:
                 f"The final eligible grade is {final_grade}; its existing support and margin gates remain satisfied."
                 if final_grade is not None else
                 "No remaining eligible grade satisfies the configured support and margin gates; expert review is required.")
+        if body_scoring["used_for_grading"] and decision is quality_decision:
+            reason_text=(f"Experimental annotation-trained Body features contributed to {decision.final_grade or 'Ungraded'}; "
+                         f"original Model 2 result was {model2_decision.final_grade or 'Ungraded'}. "
+                         "Head/Tail evidence and anatomy gates are preserved. Support scores are not calibrated accuracy probabilities.")
         if decision is quality_decision and (intelligent_fusion["mode"] == "calibrated_fusion" or intelligent_fusion["head_integrity"]["confirmed_missing_head"]):
             reason_text = (f"{intelligent_fusion['decision_state'].replace('_', ' ').title()}: "
                            f"Model 2-only {intelligent_fusion['model_only_prediction']}; "
@@ -1338,7 +1410,9 @@ class WeightedGradingEngine:
                              "applied_score_shift": structural_support.get("score_shift", 0.),
                              "eligibility": dict(eligibility)},) if structural_support.get("used_for_grading") else ())
                         + (({"source": "calibrated_decision_fusion", "effective_weights": intelligent_fusion["effective_weights"]},)
-                           if intelligent_fusion["mode"] == "calibrated_fusion" else ()),
+                           if intelligent_fusion["mode"] == "calibrated_fusion" else ())
+                        + (({"source":"experimental_annotation_body_features","effective_weights":body_scoring["effective_whole_fish_weights"],
+                             "accuracy_improvement_validated":False},) if body_scoring["used_for_grading"] else ()),
             override=override,
             color=colors,
             supporting_image_measurements=supporting,

@@ -1,0 +1,100 @@
+instance_id,body_truth,pooled_body_prediction
+train_239_2567,Class A,Class A
+train_239_2571,Class A,Class A
+train_299_3217,Class A,Class A
+train_299_3218,Class A,Class A
+train_846_8943,Class A,Class A
+train_846_8944,Class A,Class A
+train_274_2957,Class A,Class A
+train_274_2958,Class A,Class A
+train_508_5537,Class A,Class A
+train_547_5959,Class B,Class C
+train_547_5967,Class B,Class A
+train_547_5969,Class B,Class C
+train_547_5973,Class B,Class C
+train_182_1945,Class B,Class B
+train_182_1947,Class B,Class A
+train_857_9053,Class C,Class C
+train_857_9054,Class C,Class C
+train_857_9055,Class C,Class C
+train_857_9056,Class C,Rejected
+train_857_9058,Class C,Class C
+train_411_4468,Class C,Class C
+train_411_4469,Class C,Class C
+train_411_4470,Class C,Class C
+train_411_4472,Class C,Class C
+valid_1_14,Class A,Class A
+valid_1_16,Class A,Class A
+valid_0_2,Class C,Class C
+valid_0_6,Class C,Class C
+valid_0_7,Class C,Rejected
+valid_11_137,Class C,Rejected
+valid_11_138,Class C,Class C
+valid_11_141,Class C,Class C
+valid_22_273,Class C,Class C
+valid_5_63,Class C,Rejected
+valid_5_67,Class C,Rejected
+valid_28_346,Class C,Class B
+valid_28_352,Class C,Class C
+valid_6_76,Class C,Class A
+valid_12_143,Class C,Class C
+valid_3_40,Class C,Class A
+valid_15_183,Class C,Class C
+valid_24_291,Class C,Class C
+valid_19_235,Rejected,Rejected
+valid_19_236,Rejected,Rejected
+valid_19_237,Rejected,Class C
+valid_19_239,Rejected,Rejected
+valid_18_218,Rejected,Rejected
+valid_18_223,Rejected,Rejected
+valid_18_225,Rejected,Rejected
+valid_23_282,Rejected,Rejected
+valid_4_54,Rejected,Rejected
+valid_4_60,Rejected,Rejected
+valid_4_61,Rejected,Rejected
+valid_7_88,Rejected,Rejected
+valid_7_89,Rejected,Rejected
+valid_7_93,Rejected,Rejected
+valid_9_111,Rejected,Rejected
+valid_8_98,Rejected,Rejected
+valid_21_260,Rejected,Rejected
+valid_21_263,Rejected,Rejected
+valid_26_324,Rejected,Rejected
+valid_14_171,Rejected,Rejected
+valid_14_175,Rejected,Rejected
+valid_14_176,Rejected,Rejected
+valid_14_178,Rejected,Rejected
+valid_31_389,Rejected,Rejected
+valid_31_390,Rejected,Rejected
+valid_31_392,Rejected,Rejected
+valid_31_395,Rejected,Rejected
+valid_31_398,Rejected,Rejected
+valid_16_189,Rejected,Rejected
+valid_16_190,Rejected,Rejected
+valid_16_193,Rejected,Rejected
+valid_16_195,Rejected,Rejected
+valid_20_240,Rejected,Class C
+valid_20_243,Rejected,Rejected
+valid_20_247,Rejected,Rejected
+valid_20_248,Rejected,Rejected
+valid_20_252,Rejected,Rejected
+valid_2_28,Rejected,Class B
+valid_17_200,Rejected,Rejected
+valid_17_201,Rejected,Rejected
+valid_17_203,Rejected,Rejected
+valid_17_208,Rejected,Rejected
+valid_17_211,Rejected,Rejected
+valid_17_213,Rejected,Rejected
+valid_17_215,Rejected,Class C
+valid_10_116,Rejected,Rejected
+valid_10_118,Rejected,Rejected
+valid_10_130,Rejected,Rejected
+valid_30_377,Rejected,Rejected
+valid_30_378,Rejected,Rejected
+valid_30_386,Rejected,Rejected
+valid_30_388,Rejected,Rejected
+valid_27_330,Rejected,Rejected
+valid_27_336,Rejected,Rejected
+valid_27_341,Rejected,Rejected
+valid_25_312,Rejected,Rejected
+valid_25_313,Rejected,Rejected

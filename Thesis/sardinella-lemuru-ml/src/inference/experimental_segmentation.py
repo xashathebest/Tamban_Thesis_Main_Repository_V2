@@ -1,4 +1,8 @@
-"""Frame-owned MobileSAM candidates; production grading remains independent."""
+"""Frame-owned MobileSAM candidates with explicit unvalidated-mask provenance.
+
+The optional experimental Body scorer may use engineering-checked candidates;
+this does not validate the masks for calibrated fusion or defect claims.
+"""
 from __future__ import annotations
 
 import hashlib

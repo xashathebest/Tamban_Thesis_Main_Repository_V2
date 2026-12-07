@@ -1,0 +1,377 @@
+{
+  "families": [
+    {
+      "family": "size",
+      "grouped_training": {
+        "n": 555,
+        "accuracy": 0.46306306306306305,
+        "balanced_accuracy": 0.4044475695982779,
+        "macro_f1": 0.39326559135167416,
+        "confusion_matrix": [
+          [
+            76,
+            5,
+            58,
+            9
+          ],
+          [
+            37,
+            21,
+            34,
+            31
+          ],
+          [
+            29,
+            3,
+            17,
+            6
+          ],
+          [
+            17,
+            49,
+            20,
+            143
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.48484848484848486,
+        "balanced_accuracy": 0.31196172248803833,
+        "macro_f1": 0.3159954004450219,
+        "confusion_matrix": [
+          [
+            4,
+            4,
+            3,
+            0
+          ],
+          [
+            1,
+            0,
+            4,
+            1
+          ],
+          [
+            13,
+            3,
+            5,
+            4
+          ],
+          [
+            5,
+            11,
+            2,
+            39
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "probabilities_calibrated": false
+    },
+    {
+      "family": "color",
+      "grouped_training": {
+        "n": 555,
+        "accuracy": 0.8216216216216217,
+        "balanced_accuracy": 0.783200877026098,
+        "macro_f1": 0.7638789767351435,
+        "confusion_matrix": [
+          [
+            142,
+            6,
+            0,
+            0
+          ],
+          [
+            12,
+            81,
+            26,
+            4
+          ],
+          [
+            1,
+            12,
+            36,
+            6
+          ],
+          [
+            2,
+            5,
+            25,
+            197
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.8080808080808081,
+        "balanced_accuracy": 0.6853508771929825,
+        "macro_f1": 0.6627577339081764,
+        "confusion_matrix": [
+          [
+            11,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            3,
+            0
+          ],
+          [
+            2,
+            1,
+            17,
+            5
+          ],
+          [
+            0,
+            1,
+            5,
+            51
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "probabilities_calibrated": false
+    },
+    {
+      "family": "texture",
+      "grouped_training": {
+        "n": 555,
+        "accuracy": 0.7279279279279279,
+        "balanced_accuracy": 0.6591118464294521,
+        "macro_f1": 0.6517222346647225,
+        "confusion_matrix": [
+          [
+            126,
+            16,
+            4,
+            2
+          ],
+          [
+            14,
+            71,
+            32,
+            6
+          ],
+          [
+            5,
+            20,
+            22,
+            8
+          ],
+          [
+            6,
+            19,
+            19,
+            185
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.7676767676767676,
+        "balanced_accuracy": 0.6270095693779905,
+        "macro_f1": 0.5870897120897121,
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            4,
+            0
+          ],
+          [
+            5,
+            5,
+            13,
+            2
+          ],
+          [
+            3,
+            1,
+            1,
+            52
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "probabilities_calibrated": false
+    },
+    {
+      "family": "cracks",
+      "grouped_training": {
+        "n": 555,
+        "accuracy": 0.4720720720720721,
+        "balanced_accuracy": 0.43126917802202713,
+        "macro_f1": 0.4213405502206456,
+        "confusion_matrix": [
+          [
+            75,
+            27,
+            24,
+            22
+          ],
+          [
+            24,
+            37,
+            39,
+            23
+          ],
+          [
+            14,
+            9,
+            19,
+            13
+          ],
+          [
+            33,
+            30,
+            35,
+            131
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "development_validation": {
+        "n": 99,
+        "accuracy": 0.5656565656565656,
+        "balanced_accuracy": 0.45769537480063793,
+        "macro_f1": 0.4035332617477118,
+        "confusion_matrix": [
+          [
+            8,
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            4,
+            0
+          ],
+          [
+            11,
+            3,
+            5,
+            6
+          ],
+          [
+            5,
+            4,
+            6,
+            42
+          ]
+        ],
+        "classes": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "probabilities_calibrated": false
+    }
+  ],
+  "feature_pool_validation": {
+    "n": 99,
+    "accuracy": 0.8282828282828283,
+    "balanced_accuracy": 0.6941228070175438,
+    "macro_f1": 0.6746121330360461,
+    "confusion_matrix": [
+      [
+        11,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        3,
+        0
+      ],
+      [
+        2,
+        1,
+        17,
+        5
+      ],
+      [
+        0,
+        1,
+        3,
+        53
+      ]
+    ],
+    "classes": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "body_weights": {
+    "size": 0.0,
+    "color": 0.22398577735537084,
+    "texture": 0.07601422264462915,
+    "cracks": 0.0
+  },
+  "train_n": 555,
+  "validation_n": 99,
+  "all_validation_n": 187,
+  "measurement_coverage": 0.5294117647058824,
+  "whole_fish_accuracy": null,
+  "incremental_model2_benefit": null,
+  "accuracy_improvement_validated": false,
+  "selection_partition": "calibration_reference only",
+  "test_images_opened": false
+}

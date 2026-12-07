@@ -1331,6 +1331,7 @@ function decisionFusionState(fusion) {
   if (fusion.decision_state === "ANATOMY_REJECTED") return {label: "Rejected: confirmed missing anatomy", style: "critical"};
   if (fusion.decision_state === "ANATOMY_UNCERTAIN") return {label: "Anatomy UNCERTAIN; review required", style: "minor"};
   if (fusion.decision_state === "CRITICAL_ANATOMICAL_DISAGREEMENT") return {label: "Critical anatomical disagreement", style: "critical"};
+  if (fusion.mode === "experimental_body_features") return {label: "Experimental Body feature scoring active", style: "minor"};
   if (!fusion.agreement_validated) return {label: fusion.mode === "legacy_reviewed_rules" ? "Existing reviewed rules" : "Model 2-only fallback", style: "unavailable"};
   return ({AGREEMENT: {label: "Agreement", style: "agreement"}, MINOR_DISAGREEMENT: {label: "Minor disagreement", style: "minor"}, MAJOR_DISAGREEMENT: {label: "Major disagreement", style: "major"}})[fusion.decision_state] || {label: "Evidence unavailable", style: "unavailable"};
 }
@@ -1343,7 +1344,7 @@ function decisionFusionSummaryRows(event) {
   return [
     ["Original Model 2-only grade", fusion.model_only_prediction || "Not recorded"],
     ["Original Model 2 support", scoreText(fusion.model_only_support ?? fusion.model_only_verdict?.final_support)],
-    ["Model 2 calibrated leading grades", modelLeaders.length > 1 ? `Tied: ${modelLeaders.join(" / ")}` : modelLeaders[0] || "Unavailable; calibrated leaders not recorded"],
+    [fusion.mode === "experimental_body_features" ? "Model 2 leading grade (uncalibrated)" : "Model 2 calibrated leading grades", fusion.mode === "experimental_body_features" ? fusion.model_only_prediction : modelLeaders.length > 1 ? `Tied: ${modelLeaders.join(" / ")}` : modelLeaders[0] || "Unavailable; calibrated leaders not recorded"],
     ["Original score uncertainty", (fusion.baseline_score_review_reasons || []).map(reason => ({UG_LOW_GRADE_SUPPORT: "Insufficient grade support", UG_LOW_MARGIN: "Close class tie"})[reason] || reason).join("; ") || "None recorded"],
     ["Score uncertainty resolved by features", fusion.resolved_score_review_reasons?.length ? "Yes; combined confidence and class margin passed" : "None resolved"],
     ["Model 2 configured / effective weight", `${scoreText(fusion.configured_weights?.model2)} / ${scoreText(fusion.effective_weights?.model2)}`],
@@ -1382,14 +1383,14 @@ function decisionFusionFeatureRows(event) {
     }
     return [label, feature.eligible ? assessment || "Available" : "Ineligible; diagnostic only", scoreText(feature.reliability),
       scoreText(fusion.configured_weights?.[key]), scoreText(fusion.effective_weights?.[key]),
-      contribution, (feature.reasons || []).join("; ") || "Validated reference and measurement checks passed"];
+      contribution, (feature.reasons || []).join("; ") || (fusion.mode === "experimental_body_features" ? "Experimental annotation-trained score; accuracy improvement unvalidated" : "Validated reference and measurement checks passed")];
   });
 }
 function decisionFusionClassRows(event) {
   const fusion = decisionFusionEvidence(event); if (!fusion) return [];
   const points = value => typeof value === "number" && Number.isFinite(value) ? (value * 100).toFixed(2) : "Not recorded";
   return ["Class A", "Class B", "Class C", "Rejected"].map(grade => [grade,
-    fusion.model2_class_probabilities ? points(fusion.model2_class_probabilities[grade]) : "Not calibrated",
+    fusion.mode === "experimental_body_features" ? points(fusion.body_feature_scoring?.model_only_scores?.[grade]) : fusion.model2_class_probabilities ? points(fusion.model2_class_probabilities[grade]) : "Not calibrated",
     ...["size", "cracks", "color", "texture"].map(family => {
       const feature = fusion.features?.[family];
       if (!feature?.used_for_grading) return "No contribution";
@@ -1437,7 +1438,7 @@ function bodyFeatureEvidenceRows(event) {
     ["Texture entropy / homogeneity", `${number(values["texture.glcm_entropy"])} / ${number(values["texture.glcm_homogeneity"])}`],
     ["Enclosed opening proposals", `${openings.candidate_count ?? "Unavailable"}; ${openings.status || "Unavailable"}`],
     ["Confirmed belly defects", "Not established; proposals require localized review"],
-    ["Grade contribution", body.used_for_grading ? "See recorded fusion evidence" : "Excluded: Body feature calibration is not validated"],
+    ["Grade contribution", body.used_for_grading ? "Contributing experimental points; see class contribution table" : "Excluded; see feature scoring eligibility reasons"],
   ];
 }
 function appendBodyFeaturePanel(container, event) {
@@ -1484,10 +1485,12 @@ function appendDecisionFusionPanel(container, event) {
   appendResultTable(panel, ["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Score contribution", "Exact eligibility reasons"], decisionFusionFeatureRows(event));
   appendResultTable(panel, ["Feature", "Extraction", "Calibration", "Decision use", "Measured values", "Feature class support", "Actual weighted contributions"], decisionFusionMeasurementRows(event));
   appendBodyFeaturePanel(panel, event);
-  appendResultTable(panel, ["Class", "Model 2 calibrated support", "Size change", "Cracks change", "Color change", "Texture change", "Feature-only support", "Combined support"], decisionFusionClassRows(event));
+  appendResultTable(panel, ["Class", fusion.mode === "experimental_body_features" ? "Model 2 raw support" : "Model 2 calibrated support", "Size change", "Cracks change", "Color change", "Texture change", "Feature-only support", "Combined support"], decisionFusionClassRows(event));
   panel.append(Object.assign(document.createElement("p"), {className: "muted", textContent: fusion.mode === "calibrated_fusion"
     ? "Values are support points out of 100. Add each feature change to calibrated Model 2 support to obtain combined support. Combined support must also pass the recorded acceptance checks."
-    : "No calibrated supporting features contributed. Combined support retains the recorded Model 2 or reviewed-policy scores."}));
+    : fusion.mode === "experimental_body_features"
+      ? "Annotation-trained color/texture support changes Body scores before Head/Body/Tail grading. Points and changes are shown above. These experimental scores are not calibrated whole-fish probabilities; improved accuracy is not yet established."
+      : "No calibrated supporting features contributed. Combined support retains the recorded Model 2 or reviewed-policy scores."}));
   panel.append(Object.assign(document.createElement("p"), {className: "muted", textContent: `${fusion.score_interpretation || ""} ${fusion.evidence_note || "Agreement measures consistency; it does not prove correctness."}`}));
   container.append(panel);
 }
@@ -1655,7 +1658,7 @@ function appendResultCard(parent, event) {
       if (typeof latestFeatureRows === "function") appendResultTable(section, ["Fish feature", "Recorded result"], latestFeatureRows(event).map(row => row.slice(0, 2)));
       appendResultTable(section, ["Region", "Status", "Bounding box", ...measurementColumns.map(([, label]) => label)], measurementRows(event));
       appendResultTable(section, ["Texture / mask evidence", "Recorded value"], textureEvidenceRows(event));
-      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Color measurements are diagnostic only; rectangular ROIs can include background. Brightness uses HSV value (brightness proxy). Mask availability is recorded above. Physical dimensions require applied, validated calibration. Yellow and highlight values are not validated defect or shininess detection."}));
+      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "These regional color summaries are diagnostic; rectangular ROIs can include background. The grading explanation separately identifies any active Body-mask feature points. Brightness uses HSV value. Yellow and highlight values are not validated defect detection. Physical dimensions require applied, validated calibration."}));
     }, expanded);
     lazyResultSection(body, "D. Final Grading Explanation", `${key}:D`, (section) => {
       appendDecisionFusionPanel(section, event);

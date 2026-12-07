@@ -1,0 +1,345 @@
+{
+  "schema_version": "experimental_body_feature_scoring_v1",
+  "artifact_id": "body_annotations_20261207_v1",
+  "enabled": true,
+  "target": "independent_body_grade",
+  "classes": [
+    "Class A",
+    "Class B",
+    "Class C",
+    "Rejected"
+  ],
+  "extractor_version": "owned_body_measurements_v2",
+  "mask_backend": "mobilesam_experimental",
+  "deployment_status": "experimental_user_requested",
+  "accuracy_improvement_validated": false,
+  "body_feature_weights": {
+    "size": 0.0,
+    "color": 0.22398577735537084,
+    "texture": 0.07601422264462915,
+    "cracks": 0.0
+  },
+  "families": {
+    "size": {
+      "keys": [
+        "body_median_width_to_extent",
+        "body_p90_width_to_extent",
+        "body_area_to_extent_squared",
+        "body_central_to_shoulders_ratio",
+        "body_positive_bulge_area_fraction",
+        "body_side_straightness_residual"
+      ],
+      "mean": [
+        0.34590123548903445,
+        0.3825226244261399,
+        0.2826139329987027,
+        1.2701935760118006,
+        0.15211417243581016,
+        0.07008407165555909
+      ],
+      "scale": [
+        0.09046540541347742,
+        0.09259566567589668,
+        0.07114200427397095,
+        0.258344005646713,
+        0.09894153553178467,
+        0.05194831705136214
+      ],
+      "coefficients": [
+        [
+          0.03832471010203142,
+          -0.38522278405941124,
+          0.4672034077108237,
+          1.253954454588312,
+          0.09771062365281537,
+          -1.2778632219344863
+        ],
+        [
+          0.5284405739244173,
+          -0.39799920822919704,
+          -0.014446930387274825,
+          -1.5915553861259637,
+          0.8648811271808163,
+          0.687904529191778
+        ],
+        [
+          -0.06873198266463897,
+          0.44479302814434085,
+          -0.2737720091117439,
+          0.927108144908023,
+          -0.2994843603490087,
+          -1.0418245909173003
+        ],
+        [
+          -0.49803330136180407,
+          0.3384289641442715,
+          -0.17898446821180347,
+          -0.5895072133703677,
+          -0.66310739048462,
+          1.6317832836600126
+        ]
+      ],
+      "intercept": [
+        -0.29242791526490697,
+        0.24619067268281275,
+        -0.09389377422133742,
+        0.1401310168034487
+      ],
+      "minimum": [
+        0.14681671162892,
+        0.2279101241530989,
+        0.1530291459217906,
+        0.5902831614320169,
+        0.0008861830073875,
+        0.0073546119491786
+      ],
+      "maximum": [
+        0.7942186181852422,
+        0.848020741065209,
+        0.6646968208173808,
+        3.200783931947856,
+        0.5886927923519526,
+        0.4332467270959338
+      ]
+    },
+    "color": {
+      "keys": [
+        "color.mean_value",
+        "color.specular_ratio_proxy",
+        "color.yellow_ratio_proxy",
+        "color.brown_ratio_proxy",
+        "color.mean_saturation"
+      ],
+      "mean": [
+        0.6302463379312429,
+        0.07760349063677428,
+        0.2540288310146376,
+        0.07743696885379768,
+        0.25633872342694913
+      ],
+      "scale": [
+        0.09319281375272229,
+        0.0889140695452731,
+        0.18010336901313764,
+        0.08050614188121616,
+        0.12736829137654684
+      ],
+      "coefficients": [
+        [
+          -2.0984095275609844,
+          -2.6724668831740166,
+          -1.1837520555289254,
+          -2.1933526149820812,
+          -3.232776382249532
+        ],
+        [
+          -0.06972435972041685,
+          -0.21309945424770665,
+          -1.1073057307111398,
+          0.9296745261024567,
+          0.16791176083541934
+        ],
+        [
+          0.6462102042355312,
+          0.8343324594869149,
+          1.0480472383976094,
+          0.11303418058964873,
+          0.4397344069441705
+        ],
+        [
+          1.5219236830458733,
+          2.0512338779348083,
+          1.2430105478424562,
+          1.1506439082899718,
+          2.6251302144699418
+        ]
+      ],
+      "intercept": [
+        -4.6236677569409785,
+        1.4557304984761499,
+        2.23272741376735,
+        0.9352098446975028
+      ],
+      "minimum": [
+        0.1707163267316976,
+        0.0,
+        0.0,
+        0.0,
+        0.0609950137747905
+      ],
+      "maximum": [
+        0.8527239697490276,
+        0.3810865191146881,
+        0.9148936170212766,
+        0.5711974110032363,
+        0.7111271136181649
+      ]
+    },
+    "texture": {
+      "keys": [
+        "texture.glcm_entropy",
+        "texture.glcm_homogeneity",
+        "texture.glcm_contrast",
+        "texture.lbp_nonuniform_ratio",
+        "texture.mean_gradient_proxy"
+      ],
+      "mean": [
+        6.476402335811425,
+        0.4901537096658564,
+        5.848661617433943,
+        0.3518685725357265,
+        0.0908177734203329
+      ],
+      "scale": [
+        0.45408120081817777,
+        0.07223720840688459,
+        2.963311503392548,
+        0.04957256008389613,
+        0.022700369856186516
+      ],
+      "coefficients": [
+        [
+          1.9951237149132337,
+          1.3875214354021723,
+          -2.075907626203698,
+          -0.7510051697143688,
+          -1.2575470114192622
+        ],
+        [
+          0.38190480151155426,
+          -0.9510676253163632,
+          -2.2723578207816897,
+          -0.19417578979631422,
+          1.2951445080824517
+        ],
+        [
+          -0.9312930179065361,
+          -1.25003761264983,
+          0.032549838686813284,
+          -0.7456591448201998,
+          0.6159266274139219
+        ],
+        [
+          -1.4457354985182571,
+          0.8135838025640173,
+          4.315715608298573,
+          1.690840104330879,
+          -0.6535241240771132
+        ]
+      ],
+      "intercept": [
+        -1.4320117214702959,
+        0.2762286030390536,
+        0.8197284089667427,
+        0.3360547094644892
+      ],
+      "minimum": [
+        4.198896142873436,
+        0.310602373121572,
+        0.7522166383918569,
+        0.1562883059573425,
+        0.0373547973794281
+      ],
+      "maximum": [
+        7.5767740727220865,
+        0.7394020880728581,
+        18.965974984425166,
+        0.4507713884992987,
+        0.1716116405556992
+      ]
+    },
+    "cracks": {
+      "keys": [
+        "dark.dark_fraction",
+        "dark.largest_dark_component_fraction",
+        "dark.mean_dark_to_body_contrast",
+        "dark.dark_light_mean_separation"
+      ],
+      "mean": [
+        0.35695651132301803,
+        0.2536486581152343,
+        0.251526850959438,
+        0.38836727093094203
+      ],
+      "scale": [
+        0.0832547675019506,
+        0.10203061760522837,
+        0.06486607184639871,
+        0.0714237913642005
+      ],
+      "coefficients": [
+        [
+          -0.41040112733718614,
+          1.0232365933836025,
+          0.4127319135465968,
+          -0.8498099681192954
+        ],
+        [
+          0.3802924287353229,
+          -0.18586063125902125,
+          -0.5928160926516479,
+          0.4845948908942897
+        ],
+        [
+          -0.015757838389674646,
+          -0.3765016423145359,
+          -0.04724569266171529,
+          -0.3796419337680196
+        ],
+        [
+          0.04586653699153323,
+          -0.46087431981004945,
+          0.22732987176676117,
+          0.7448570109930375
+        ]
+      ],
+      "intercept": [
+        -0.11195059811887269,
+        0.07052267993302705,
+        0.03661051058393488,
+        0.004817407601940525
+      ],
+      "minimum": [
+        0.1375724855028994,
+        0.0425914817036592,
+        0.055396694514886,
+        0.1670294274009444
+      ],
+      "maximum": [
+        0.6683417085427136,
+        0.6633165829145728,
+        0.5109109156311746,
+        0.6413772058188512
+      ]
+    }
+  },
+  "texture_native_extent_range": [
+    40.766287116535445,
+    212.07377476217115
+  ],
+  "training_records": 555,
+  "training_capture_groups": 224,
+  "source_measurements_sha256": "bb547ac6e84121a3e5e067994de93226f70ea75def1091ddf5c702888db06a4d",
+  "source_admission_sha256": "334f1fc1f255eecccdd5ba554f79919e5b70d964b188463e181cd752ca3b3c46",
+  "training_only_weight_selection": {
+    "method": "nonnegative convex pool minimizing source-grouped OOF multiclass Brier; sum one; final Body budget 0.30",
+    "baseline_oof_brier": 0.4342814600897274,
+    "selected_oof_brier": 0.24688823962606124,
+    "baseline_relative_weights": {
+      "size": 0.5,
+      "color": 0.16666666666666666,
+      "texture": 0.16666666666666666,
+      "cracks": 0.16666666666666666
+    }
+  },
+  "limitations": [
+    "Experimental scoring explicitly requested by owner; no validated whole-fish accuracy improvement claim",
+    "Rejected and other grades are confounded with capture day in admitted training examples",
+    "Unreviewed MobileSAM masks and unknown physical specimen identities",
+    "Calibration uses annotation-prompted Body masks; runtime restricts whole-fish SAM masks to detected Body regions; this domain shift is unvalidated",
+    "Validation has been reused for development; held-out test images were not opened",
+    "Dark-region support is Body appearance evidence, not confirmed crack or belly-hole detection",
+    "Feature outputs redistribute observed Body evidence; Head and Tail remain Model 2-only",
+    "Correlated predictions are pooled with weights fitted jointly on grouped training errors; they are not multiplied as independent evidence"
+  ]
+}
