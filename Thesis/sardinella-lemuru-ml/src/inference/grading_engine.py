@@ -24,7 +24,9 @@ from src.features.texture import TextureSettings, extract_texture_features
 from src.features.runtime import RuntimeFeatureContext
 from src.features.fusion import extract_fusion_measurements
 from src.features.body_evidence import measure_associated_body
-from src.inference.body_feature_scoring import load_artifact as load_body_scoring_artifact, apply_body_features
+from src.inference.body_feature_scoring import (
+    load_artifact as load_body_scoring_artifact, apply_body_features, resolve_body_feature_observation,
+)
 from src.inference.decision_fusion import (
     DecisionFusionConfig, fingerprint, fuse_decision, load_calibration, load_decision_fusion_config,
     serializable_evidence,
@@ -1199,12 +1201,53 @@ class WeightedGradingEngine:
         intelligent_fusion["anatomical_policy"] = policy.to_dict()
         prior_scoring=(intelligent_fusion["mode"]!="model2_only" or bool(geometric_support.get("contribution_applied"))
                        or bool(structural_support.get("score_shift")) or bool(width.get("score_applied")))
+        body_measurements = latest_quality.get("body_feature_evidence") if latest_feature_usable else {}
+        body_measurement_frame_id = current_frame_id
+        # Adaptive sampling deliberately leaves stable frames without a mask.
+        # Retain an actual observation from this track's active window instead
+        # of erasing its feature points. Never project its pixels onto this frame.
+        sampling = latest_quality.get("adaptive_segmentation", {})
+        if (self.body_feature_enabled and latest_feature_usable and isinstance(body_measurements, Mapping)
+                and body_measurements.get("status") == "unavailable"
+                and isinstance(sampling, Mapping) and sampling.get("backend") == "geometry_only"
+                and sampling.get("last_reason") == "stable_geometry_waiting_for_refresh"):
+            for previous in reversed(evidence):
+                if previous.frame_id == current_frame_id:
+                    continue
+                previous_quality = previous.frame_quality
+                previous_measurements = previous_quality.get("body_feature_evidence", {})
+                previous_sampling = previous_quality.get("adaptive_segmentation", {})
+                if (previous_measurements.get("status") == "unavailable"
+                        and previous_sampling.get("backend") == "geometry_only"
+                        and previous_sampling.get("last_reason") == "stable_geometry_waiting_for_refresh"):
+                    continue
+                observation = {
+                    "schema_version": "body_feature_observation_v1", "fish_id": fish_id,
+                    "source_frame_id": previous.frame_id, "observation_frame_id": current_frame_id,
+                    "source_candidate_index": previous.candidate_index,
+                    "source_context": deepcopy(previous_quality.get("source_context", {})),
+                    "measurements": deepcopy(previous_measurements),
+                }
+                # Source use describes its earlier decision. This copy's
+                # contribution flag must describe the decision being made now.
+                observation["measurements"]["used_for_grading"] = False
+                observation["measurements"].pop("scoring_status", None)
+                body_measurements, body_measurement_frame_id = resolve_body_feature_observation(
+                    latest_quality, observation, fish_id=fish_id, frame_id=current_frame_id,
+                    candidate_frame_count=candidate_frame_count,
+                    temporal_evidence_limit=self.config.temporal_evidence_limit,
+                )
+                if body_measurement_frame_id != current_frame_id:
+                    frame_quality["body_feature_scoring_observation"] = observation
+                break
         decision,body_scoring=apply_body_features(decision,
             replace(policy_input,part_scores=raw_scores,temporal_grade_stddev=max_winner_stddev),policy,
-            latest_quality.get("body_feature_evidence") if latest_feature_usable else {},self.body_feature_artifact,
-            fish_id=fish_id,frame_id=current_frame_id,enabled=self.body_feature_enabled,
+            body_measurements,self.body_feature_artifact,
+            fish_id=fish_id,frame_id=body_measurement_frame_id,enabled=self.body_feature_enabled,
             prior_scoring_applied=prior_scoring,restricted_grades=eligibility["restricted_grades"],
             anatomy=latest_quality.get("anatomical_verification"))
+        body_scoring.update(observation_retained=body_measurement_frame_id != current_frame_id,
+                            observation_frame_id=current_frame_id)
         if self.body_feature_enabled and not prior_scoring:
             configured_body=(self.body_feature_artifact or {}).get("body_feature_weights",{})
             intelligent_fusion.update(
@@ -1214,7 +1257,7 @@ class WeightedGradingEngine:
                 body_feature_scoring=body_scoring,accuracy_improvement_validated=False,
                 validation_reasons=body_scoring["exclusion_reasons"],
                 unallocated_supporting_weight=policy.body_weight*sum(configured_body.values()))
-            values=latest_quality.get("body_feature_evidence",{}).get("values",{})
+            values=(body_measurements or {}).get("values",{})
             for family,entry in body_scoring["features"].items():
                 keys=(self.body_feature_artifact or {}).get("families",{}).get(family,{}).get("keys",[])
                 intelligent_fusion["features"][family].update(
@@ -1232,8 +1275,10 @@ class WeightedGradingEngine:
             feature_pool = {g:v/pool_total for g,v in feature_pool.items()}
             part_results["Body"]["adjusted_grade_evidence"]=body_scoring["adjusted_body_scores"]
             part_results["Body"]["contributions"]=dict(decision.contributions["Body"])
-            frame_quality["latest"]["body_feature_evidence"]["used_for_grading"]=True
-            frame_quality["latest"]["body_feature_evidence"]["scoring_status"]="experimental_annotation_trained"
+            scored_evidence = (frame_quality["body_feature_scoring_observation"]["measurements"]
+                               if body_scoring["observation_retained"] else frame_quality["latest"]["body_feature_evidence"])
+            scored_evidence["used_for_grading"]=True
+            scored_evidence["scoring_status"]="experimental_annotation_trained"
             intelligent_fusion.update(mode="experimental_body_features",decision_state="EXPERIMENTAL_BODY_FEATURES",
                 accuracy_improvement_validated=False,final_fused_prediction=decision.final_grade or "Ungraded",
                 per_class_combined_support=dict(decision.weighted_scores),changed_prediction=body_scoring["classification_changed"],
@@ -1532,6 +1577,20 @@ class WeightedGradingEngine:
             if best_frame is not None:
                 track.best_frame = dict(best_frame)
             track.candidate_frame_count += 1
+            sampling = quality_payload.get("adaptive_segmentation", {})
+            old_source = track.latest_frame_quality.get("source_context", {})
+            new_source = quality_payload.get("source_context", {})
+            stable_gap = (isinstance(sampling, Mapping) and sampling.get("backend") == "geometry_only"
+                          and sampling.get("last_reason") == "stable_geometry_waiting_for_refresh")
+            same_source = (isinstance(old_source, Mapping) and isinstance(new_source, Mapping)
+                           and old_source.get("source_id") == new_source.get("source_id"))
+            # A new sampling attempt or changed context ends earlier feature
+            # reuse even when that candidate fails the regional evidence gate
+            # and never enters usable_frames.
+            quality_payload["body_feature_sampling_epoch"] = (
+                track.latest_frame_quality.get("body_feature_sampling_epoch", 0)
+                if stable_gap and same_source else track.candidate_frame_count
+            )
             track.latest_frame_quality = quality_payload
             track.latest_body_width = width_payload
             track.latest_diagnostic_frame = frame

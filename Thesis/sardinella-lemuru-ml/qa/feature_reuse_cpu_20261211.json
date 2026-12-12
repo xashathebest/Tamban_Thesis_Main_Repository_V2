@@ -1,0 +1,571 @@
+{
+  "purpose": "CPU checkpoint operational smoke; existing reference image, not independent accuracy validation",
+  "device": "cpu",
+  "cases": [
+    {
+      "source_image": "Dried Fish Quality Grading.v7i.coco-segmentation\\test\\1000094989_jpg.rf.1d74954df700ee6583602358fb7c70ed.jpg",
+      "modes": [
+        {
+          "mode": "full_frame",
+          "fish_detected": 6,
+          "body_measurements": 0,
+          "feature_contributing_fish": 0,
+          "fish": [
+            {
+              "fish_id": 1,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 2,
+              "grade": "Class C",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 3,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 4,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ]
+            },
+            {
+              "fish_id": 5,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ]
+            },
+            {
+              "fish_id": 6,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            }
+          ]
+        },
+        {
+          "mode": "crop",
+          "fish_detected": 6,
+          "body_measurements": 0,
+          "feature_contributing_fish": 0,
+          "fish": [
+            {
+              "fish_id": 1,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 2,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 3,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 4,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 5,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            },
+            {
+              "fish_id": 6,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "replay": "matched"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_image": "Dried Fish Quality Grading.v7i.coco-segmentation\\train\\WIN_20260823_20_34_04_Pro_jpg.rf.71deabfd693232134eceeedcc8300171.jpg",
+      "purpose": "Existing calibration source with previously recorded feature contribution; operational check only",
+      "modes": [
+        {
+          "mode": "full_frame",
+          "fish_detected": 9,
+          "body_measurements": 1,
+          "feature_contributing_fish": 1,
+          "fish": [
+            {
+              "fish_id": 1,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_MISSING_PART_EVIDENCE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 2,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 3,
+              "grade": "Class B",
+              "body_status": "estimated_measurements",
+              "feature_points_used": true,
+              "exclusions": [],
+              "mask_status": "estimated_candidate",
+              "mask_reason": "Candidate mask; ownership validation is required.",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 4,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 5,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "candidate_contains_neighbor_anatomical_evidence; required_body_evidence_unavailable; required_head_evidence_unavailable"
+            },
+            {
+              "fish_id": 6,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_anatomical_ownership_ambiguous; required_body_evidence_unavailable; required_head_evidence_unavailable"
+            },
+            {
+              "fish_id": 7,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_anatomical_ownership_ambiguous; required_body_evidence_unavailable; required_head_evidence_unavailable"
+            },
+            {
+              "fish_id": 8,
+              "grade": "Class B",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "candidate_omits_detected_head_region; overlapping_mask_ownership_conflict",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 9,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_anatomical_ownership_ambiguous; required_body_evidence_unavailable; required_head_evidence_unavailable"
+            }
+          ]
+        },
+        {
+          "mode": "crop",
+          "fish_detected": 9,
+          "body_measurements": 0,
+          "feature_contributing_fish": 0,
+          "fish": [
+            {
+              "fish_id": 1,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 2,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 3,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 4,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 5,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "UG_INSUFFICIENT_COVERAGE",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "required_body_evidence_unavailable; required_head_evidence_unavailable"
+            },
+            {
+              "fish_id": 6,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 7,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "UG_MISSING_PART_EVIDENCE",
+                "UG_INSUFFICIENT_REGIONS",
+                "required_body_head_evidence_unavailable",
+                "body_measurement_identity_mismatch",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 8,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            },
+            {
+              "fish_id": 9,
+              "grade": "Ungraded",
+              "body_status": "unavailable",
+              "feature_points_used": false,
+              "exclusions": [
+                "UG_ASSOCIATION_AMBIGUOUS",
+                "body_measurements_unavailable",
+                "native_body_ownership_checks_unavailable",
+                "body_mask_fragmented_or_insufficient",
+                "essential_anatomy_not_confirmed"
+              ],
+              "mask_status": "unavailable",
+              "mask_reason": "overlapping_mask_ownership_conflict; required_body_evidence_unavailable; required_head_evidence_unavailable",
+              "replay": "matched"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

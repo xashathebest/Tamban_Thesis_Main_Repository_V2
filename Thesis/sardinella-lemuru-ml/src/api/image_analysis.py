@@ -637,9 +637,14 @@ class VideoUploadAnalyzer:
                         match = tracks[track_index]
                     match["hits"] += 1
                     source_to_track[fish["id"]] = track_index + 1
-                    if (
-                        match["fish"].get("quality") == "Ungraded" and fish.get("quality") != "Ungraded"
-                    ) or float(fish.get("detector_confidence") or 0) > float(match["fish"].get("detector_confidence") or 0):
+                    # Keep the best accepted observation for this video identity.
+                    # Model 1 confidence cannot replace a usable quality result
+                    # with a later frame that has no accepted grading evidence.
+                    selected_is_graded = match["fish"].get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
+                    current_is_graded = fish.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
+                    if (current_is_graded, float(fish.get("detector_confidence") or 0)) > (
+                        selected_is_graded, float(match["fish"].get("detector_confidence") or 0)
+                    ):
                         match["fish"] = dict(fish)
                         match["fish"]["id"] = track_index + 1
                         match["fish"]["source_detection_id"] = fish["id"]

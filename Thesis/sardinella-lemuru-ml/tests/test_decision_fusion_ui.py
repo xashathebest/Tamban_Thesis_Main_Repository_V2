@@ -14,7 +14,7 @@ def test_explanation_shows_fallback_conflicts_weights_and_anatomical_hold():
     source = (Path(__file__).resolve().parents[1] / "frontend/app.js").read_text(encoding="utf-8")
     names = ("anatomicalReviewHeld", "decisionFusionEvidence", "decisionFusionState", "decisionFusionSummaryRows",
              "decisionFusionFeatureRows", "decisionFusionClassRows", "decisionFusionMeasurementRows", "decisionFusionBadge",
-             "bodyFeatureEvidenceRows", "appendBodyFeaturePanel", "appendDecisionFusionPanel")
+             "bodyFeatureEvidence", "bodyFeatureEvidenceRows", "appendBodyFeaturePanel", "appendDecisionFusionPanel")
     functions = []
     for name in names:
         match = re.search(r"function " + name + r"\([^\n]*\)[ \t]*\{[\s\S]*?(?=\nfunction |\Z)", source)
@@ -114,6 +114,18 @@ assert.match(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Confirmed be
 assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Central median width \/ Body extent")[1], "0.3000");
 assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Central width / shoulder width")[1], "1.2000");
 assert.equal(bodyFeatureEvidenceRows(bodyEvent).find(row=>row[0]==="Dark pixel fraction (adaptive)")[1], "0.1500");
+const retainedBodyEvent = JSON.parse(JSON.stringify(bodyEvent));
+retainedBodyEvent.analysis.frame_quality.latest = {frame_id:3,body_feature_evidence:{status:"unavailable",metadata:{frame_id:3}}};
+retainedBodyEvent.analysis.frame_quality.body_feature_scoring_observation = {source_frame_id:1,observation_frame_id:3,
+  measurements:{...bodyEvent.analysis.frame_quality.latest.body_feature_evidence,used_for_grading:true,metadata:{frame_id:1}}};
+retainedBodyEvent.analysis.feature_fusion = {experimental_body_features:{observation_retained:true,measurement_frame_id:1,used_for_grading:true}};
+assert.equal(bodyFeatureEvidenceRows(retainedBodyEvent).find(row=>row[0]==="Central median width / Body extent")[1], "0.3000");
+assert.match(bodyFeatureEvidenceRows(retainedBodyEvent).find(row=>row[0]==="Grade contribution")[1], /Contributing/);
+assert.match(bodyFeatureEvidenceRows(retainedBodyEvent).find(row=>row[0]==="Observation frame")[1], /Recorded frame 1; retained.*frame 3/);
+retainedBodyEvent.analysis.feature_fusion.experimental_body_features.used_for_grading = false;
+assert.match(bodyFeatureEvidenceRows(retainedBodyEvent).find(row=>row[0]==="Grade contribution")[1], /Excluded/);
+retainedBodyEvent.analysis.frame_quality.body_feature_scoring_observation.observation_frame_id = 4;
+assert.equal(bodyFeatureEvidence(retainedBodyEvent).status,"unavailable");
 assert.deepEqual(bodyFeatureEvidenceRows({analysis:{}}), []);
 console.log("Fusion explanation logic passed");
 '''

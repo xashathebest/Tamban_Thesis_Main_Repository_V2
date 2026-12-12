@@ -11,6 +11,7 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+from collections.abc import Mapping
 
 import numpy as np
 
@@ -74,6 +75,60 @@ def predict_family(values,model):
     return probabilities,None
 
 
+def resolve_body_feature_observation(latest, observation, *, fish_id, frame_id,
+                                     candidate_frame_count, temporal_evidence_limit):
+    """Reuse an observed score input during a deliberately unsampled live frame.
+
+    Pixels and masks stay attached to their original frame. Only a same-fish
+    observation still inside the active temporal window may supply score input;
+    a failed segmentation, moved geometry or an operator-disabled backend cannot.
+    The same checks apply when replaying a saved decision.
+    """
+    current = latest.get("body_feature_evidence", {})
+    if not isinstance(observation, Mapping) or not isinstance(current, Mapping):
+        return current, frame_id
+    sampling = latest.get("adaptive_segmentation", {})
+    anatomy = latest.get("anatomical_verification", {})
+    source = latest.get("source_context", {})
+    previous_source = observation.get("source_context", {})
+    measurements = observation.get("measurements", {})
+    if not all(isinstance(item, Mapping) for item in
+               (sampling, anatomy, source, previous_source, measurements)):
+        return current, frame_id
+    metadata = measurements.get("metadata", {})
+    current_metadata = current.get("metadata", {})
+    primary = anatomy.get("primary", {})
+    if (not isinstance(metadata, Mapping) or not isinstance(current_metadata, Mapping)
+            or not isinstance(primary, Mapping)
+            or not all(isinstance(primary.get(part), Mapping) for part in ("Head", "Body"))):
+        return current, frame_id
+    index = observation.get("source_candidate_index")
+    sampling_epoch = latest.get("body_feature_sampling_epoch", 0)
+    source_frame_id = observation.get("source_frame_id")
+    valid_indices = (type(index) is int and type(candidate_frame_count) is int
+                     and 0 < index < candidate_frame_count
+                     and candidate_frame_count - index < temporal_evidence_limit
+                     and type(sampling_epoch) is int and 0 <= sampling_epoch <= index)
+    if (observation.get("schema_version") != "body_feature_observation_v1"
+            or observation.get("fish_id") != fish_id
+            or observation.get("observation_frame_id") != frame_id
+            or not isinstance(source_frame_id, (int, str)) or isinstance(source_frame_id, bool)
+            or source_frame_id == frame_id or not valid_indices
+            or metadata.get("fish_id") != fish_id or metadata.get("frame_id") != source_frame_id
+            or not source.get("source_id") or source.get("source_id") != previous_source.get("source_id")
+            or sampling.get("backend") != "geometry_only"
+            or sampling.get("last_reason") != "stable_geometry_waiting_for_refresh"
+            or current.get("status") != "unavailable" or current_metadata.get("backend") != "geometry_only"
+            or latest.get("usable", True) is not True or latest.get("model2_available", True) is not True
+            or latest.get("parent_usable", True) is not True
+            or any(latest.get(key) for key in ("association_ambiguous", "parent_uncertain", "evidence_identity_mismatch", "source_pixels_mismatch"))
+            or str(latest.get("association_status", "")).lower() in {"ambiguous", "association_ambiguous", "unassigned", "rejected"}
+            or anatomy.get("status") != "PRESENT"
+            or not all(primary[part].get("detected") is True for part in ("Head", "Body"))):
+        return current, frame_id
+    return measurements, source_frame_id
+
+
 def apply_body_features(baseline, policy_input, policy, measurements, artifact, *, fish_id, frame_id,
                         enabled=False, prior_scoring_applied=False, restricted_grades=(), anatomy=None):
     """Return verdict and exact point ledger. No missing/rejected gate is relaxed."""
@@ -84,7 +139,8 @@ def apply_body_features(baseline, policy_input, policy, measurements, artifact, 
         "final_grade":baseline.final_grade or "Ungraded","combined_scores":dict(baseline.weighted_scores),
         "classification_changed":False,"configured_body_weights":{"model2":.70,**configured},
         "effective_whole_fish_weights":{"model2":1.,**dict.fromkeys(FAMILY_KEYS,0.)},
-        "features":{},"exclusion_reasons":[],"interpretation":"Experimental Body support from existing part annotations; not calibrated whole-fish probabilities or verified crack detection."}
+        "features":{},"exclusion_reasons":[],"measurement_fish_id":fish_id,"measurement_frame_id":frame_id,
+        "observation_retained":False,"interpretation":"Experimental Body support from existing part annotations; not calibrated whole-fish probabilities or verified crack detection."}
     reasons=report["exclusion_reasons"]
     if not enabled:reasons.append("experimental_body_scoring_disabled")
     try:validate_artifact(artifact)

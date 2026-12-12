@@ -1489,6 +1489,33 @@ class CameraInspectionService:
         elif self.quality_model is not None and eligible:
             completed_ids: set[int] = set()
             try:
+                if isinstance(self.quality_model, YoloQualityModel) and self.quality_model.model is not None:
+                    # Both inference modes need every visible neighbor for
+                    # mask ownership, including finalized and untracked fish.
+                    tracked_ids = {int(item.track_id) for item in detections if item.track_id is not None}
+                    parents = []
+                    seen_ids: set[int] = set()
+                    transient_id = -1
+                    for item in detections:
+                        if item.track_id is None or int(item.track_id) in seen_ids:
+                            while transient_id in tracked_ids:
+                                transient_id -= 1
+                            parent_id = transient_id
+                            transient_id -= 1
+                        else:
+                            parent_id = int(item.track_id)
+                        seen_ids.add(parent_id)
+                        parents.append(ParentAnchor(parent_id, item.bbox, item.confidence))
+                    if self._sam_schedule is not None:
+                        chosen_backend = self._sam_schedule.choose(parents, self._frame_index)
+                        self._frame_mask_context = RuntimeMaskContext(frame, frame_id=self._frame_index, backend=chosen_backend)
+                        self._frame_mask_context.adaptive_segmentation = {
+                            **self._sam_schedule.diagnostics(), "backend": chosen_backend,
+                        }
+                    if self.quality_inference_mode == "crop":
+                        # Crop detections revalidate these same candidates
+                        # after Model 2 runs; this shares one frame embedding.
+                        self._frame_mask_context.prepare_instances(parents)
                 if isinstance(self.quality_model, YoloQualityModel) and self.quality_model.model is None:
                     # Keep the counted fish explicit: a missing local Model 2
                     # checkpoint is an abstention with UG_MODEL2_UNAVAILABLE,
@@ -1508,35 +1535,12 @@ class CameraInspectionService:
                         self._record_quality_observation(detection, result, bounds, crop.shape, fresh, frame=frame, crop=crop)
                         completed_ids.add(int(detection.track_id))
                 elif self.quality_model.model is not None and isinstance(self.quality_model, YoloQualityModel) and self.quality_inference_mode == "full_frame":
-                    # Ownership must consider every visible fish, even if it
-                    # is finalized, not scheduled, or temporarily untracked.
-                    # Untracked and duplicate-ID detections get frame-local IDs
-                    # and compete for ownership without being graded twice.
-                    tracked_ids = {int(item.track_id) for item in detections if item.track_id is not None}
-                    parents = []
-                    seen_ids: set[int] = set()
-                    transient_id = -1
-                    for item in detections:
-                        if item.track_id is None or int(item.track_id) in seen_ids:
-                            while transient_id in tracked_ids:
-                                transient_id -= 1
-                            parent_id = transient_id
-                            transient_id -= 1
-                        else:
-                            parent_id = int(item.track_id)
-                        seen_ids.add(parent_id)
-                        parents.append(ParentAnchor(parent_id, item.bbox, item.confidence))
-                    if self._sam_schedule is not None:
-                        chosen_backend = self._sam_schedule.choose(parents, self._frame_index)
-                        self._frame_mask_context = RuntimeMaskContext(frame, frame_id=self._frame_index, backend=chosen_backend)
                     full_frame_results = self.quality_model.predict_full_frame(
                         frame, parents, frame_id=self._frame_index,
                         grade_track_ids={int(item.track_id) for item in eligible},
                         source_context={"source_id": f"camera:{self.camera_index}"},
                         mask_context=self._frame_mask_context,
                     )
-                    if self._sam_schedule is not None:
-                        self._sam_schedule.record(self._frame_mask_context.diagnostics().get("segmentation_ms", 0.))
                     self._runtime_metrics.record_call("model2")
                     self._runtime_metrics.record_latency("model2_inference", self.quality_model.last_inference_seconds)
                     self._runtime_metrics.record_latency("association", self.quality_model.last_association_seconds)
@@ -1571,7 +1575,8 @@ class CameraInspectionService:
                                 detection_confidence=detection.confidence,
                                 parent_bbox=detection.bbox,
                                 frame_shape=frame.shape,
-                                frame_quality={"width_context": {
+                                frame_quality={"adaptive_segmentation": dict(getattr(self._frame_mask_context, "adaptive_segmentation", {})),
+                                    "width_context": {
                                     "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
                                     "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
                                     "source_context": {"source_id": f"camera:{self.camera_index}"},
@@ -1585,7 +1590,7 @@ class CameraInspectionService:
                                 result,
                                 analysis={
                                     **result.analysis,
-                                    "fish_mask": mask_metadata,
+                                    "fish_mask": result.analysis.get("fish_mask", mask_metadata),
                                 },
                             )
                             self._runtime_metrics.record_call("model2")
@@ -1609,6 +1614,11 @@ class CameraInspectionService:
                 self.state.set_segmenter("error", getattr(self.quality_model, "name", None), str(getattr(self.quality_model, "weights_path", None)), message)
                 affected = [item for item in eligible if int(item.track_id) not in completed_ids and not bool(existing_tracks.get(int(item.track_id), {}).get("counted"))]
                 self._record_model2_failures(frame, affected, message)
+            finally:
+                if self._sam_schedule is not None:
+                    # Record the shared frame's segmentation once in either
+                    # inference mode, including a failed optional decoder.
+                    self._sam_schedule.record(self._frame_mask_context.diagnostics().get("segmentation_ms", 0.))
         for detection in detections:
             overlay = self._latest_part_overlays.get(int(detection.track_id)) if detection.track_id is not None else None
             compatible = bool(overlay and overlay[0].parts)

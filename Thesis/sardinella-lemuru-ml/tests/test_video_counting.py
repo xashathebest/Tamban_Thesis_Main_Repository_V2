@@ -35,9 +35,10 @@ def analyze_sequence(monkeypatch, sequence, *, fps=10.0):
             rows = sequence[int(frame[0, 0, 0])]
             return {
                 "fish": [
-                    {"id": index, "bbox": list(box), "quality": grade,
+                    dict(row) if isinstance(row, dict) else
+                    {"id": index, "bbox": list(row[0]), "quality": row[1],
                      "detector_confidence": .9, "analysis": {}}
-                    for index, (box, grade) in enumerate(rows, 1)
+                    for index, row in enumerate(rows, 1)
                 ],
                 "annotated_image": "fixture",
             }
@@ -96,3 +97,65 @@ def test_continuous_observations_survive_a_sampling_interval_longer_than_timeout
 
     assert result["frames_processed"] == 90
     assert result["fish_detected"] == 1
+
+
+def observation(grade, confidence, frame_id, detection_id):
+    return {
+        "id": detection_id, "bbox": list(BOX), "quality": grade,
+        "detector_confidence": confidence,
+        "analysis": {
+            "inspection_source": {"frame_id": frame_id},
+            "body_feature_scoring": {"used_for_grading": grade != "Ungraded"},
+            "frame_quality": {"latest": {"body_feature_evidence": {"frame_id": frame_id}}},
+        },
+    }
+
+
+@pytest.mark.parametrize("grade", ["Class A", "Class B", "Class C", "Rejected"])
+def test_later_ungraded_frame_cannot_erase_accepted_video_evidence(monkeypatch, grade):
+    accepted = observation(grade, .8, "accepted-frame", 4)
+    unavailable = observation("Ungraded", .99, "missing-parts-frame", 8)
+
+    result = analyze_sequence(monkeypatch, [[accepted], [unavailable]])
+
+    selected = result["fish"][0]
+    assert result["fish_detected"] == 1
+    assert result["quality_counters"][grade] == 1
+    assert result["quality_counters"]["Ungraded"] == 0
+    assert selected["quality"] == grade
+    assert selected["detector_confidence"] == .8
+    assert selected["id"] == 1
+    assert selected["source_detection_id"] == 4
+    assert selected["analysis"]["inspection_source"] == {
+        "type": "uploaded_video", "frame_id": "accepted-frame",
+        "video_track_id": 1, "source_detection_id": 4,
+    }
+    assert selected["analysis"]["body_feature_scoring"]["used_for_grading"] is True
+    assert selected["analysis"]["frame_quality"]["latest"]["body_feature_evidence"]["frame_id"] == "accepted-frame"
+
+
+def test_lower_detector_confidence_accepted_frame_recovers_video_grade(monkeypatch):
+    result = analyze_sequence(monkeypatch, [
+        [observation("Ungraded", .99, "missing-frame", 4)],
+        [observation("Class B", .7, "recovered-frame", 8)],
+    ])
+
+    selected = result["fish"][0]
+    assert selected["quality"] == "Class B"
+    assert selected["source_detection_id"] == 8
+    assert selected["analysis"]["inspection_source"]["frame_id"] == "recovered-frame"
+    assert result["quality_counters"]["Class B"] == 1
+
+
+@pytest.mark.parametrize("grade", ["Class A", "Ungraded"])
+def test_video_confidence_selection_still_applies_to_equally_usable_observations(monkeypatch, grade):
+    result = analyze_sequence(monkeypatch, [
+        [observation(grade, .7, "first-frame", 4)],
+        [observation(grade, .9, "better-detection-frame", 8)],
+    ])
+
+    selected = result["fish"][0]
+    assert selected["quality"] == grade
+    assert selected["detector_confidence"] == .9
+    assert selected["source_detection_id"] == 8
+    assert selected["analysis"]["inspection_source"]["frame_id"] == "better-detection-frame"

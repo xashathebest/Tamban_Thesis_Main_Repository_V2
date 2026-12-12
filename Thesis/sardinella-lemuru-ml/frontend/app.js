@@ -1416,13 +1416,26 @@ function decisionFusionBadge(event) {
   const state = !anatomyState && anatomicalReviewHeld(event) ? {label: "Critical anatomical disagreement", style: "critical"} : decisionFusionState(fusion);
   return Object.assign(document.createElement("span"), {className: `fusion-state fusion-state-${state.style}`, textContent: state.label});
 }
+function bodyFeatureEvidence(event) {
+  const quality = event?.analysis?.frame_quality;
+  const scoring = event?.analysis?.feature_fusion?.experimental_body_features;
+  const observed = quality?.body_feature_scoring_observation;
+  return scoring?.observation_retained && observed?.source_frame_id === scoring.measurement_frame_id
+    && observed?.observation_frame_id === quality?.latest?.frame_id
+    ? observed.measurements : quality?.latest?.body_feature_evidence;
+}
 function bodyFeatureEvidenceRows(event) {
-  const body = event?.analysis?.frame_quality?.latest?.body_feature_evidence;
+  const body = bodyFeatureEvidence(event);
   if (!body) return [];
   const values = body.values || {}, openings = body.belly_openings || {};
+  const scoring = event?.analysis?.feature_fusion?.experimental_body_features;
+  const contributing = scoring ? scoring.used_for_grading === true : body.used_for_grading;
   const number = value => typeof value === "number" && Number.isFinite(value) ? value.toFixed(4) : "Unavailable";
   return [
     ["Body extraction", `${body.status || "Unavailable"}; ${body.reason || ""}`],
+    ["Observation frame", body === event?.analysis?.frame_quality?.body_feature_scoring_observation?.measurements
+      ? `Recorded frame ${body.metadata?.frame_id ?? "unknown"}; retained during stable sampling gap at frame ${event.analysis.frame_quality.latest.frame_id}`
+      : String(body.metadata?.frame_id ?? "Not recorded")],
     ["Body region", body.metadata?.body_region_source || "Not recorded"],
     ["Maximum width / Body extent", number(values.body_max_width_to_extent)],
     ["Central median width / Body extent", number(values.body_median_width_to_extent)],
@@ -1438,11 +1451,11 @@ function bodyFeatureEvidenceRows(event) {
     ["Texture entropy / homogeneity", `${number(values["texture.glcm_entropy"])} / ${number(values["texture.glcm_homogeneity"])}`],
     ["Enclosed opening proposals", `${openings.candidate_count ?? "Unavailable"}; ${openings.status || "Unavailable"}`],
     ["Confirmed belly defects", "Not established; proposals require localized review"],
-    ["Grade contribution", body.used_for_grading ? "Contributing experimental points; see class contribution table" : "Excluded; see feature scoring eligibility reasons"],
+    ["Grade contribution", contributing ? "Contributing experimental points; see class contribution table" : "Excluded; see feature scoring eligibility reasons"],
   ];
 }
 function appendBodyFeaturePanel(container, event) {
-  const body = event?.analysis?.frame_quality?.latest?.body_feature_evidence;
+  const body = bodyFeatureEvidence(event);
   if (!body) return;
   const details = document.createElement("details");
   details.append(Object.assign(document.createElement("summary"), {textContent: "Body size, belly openings, color and texture"}));
@@ -1658,7 +1671,7 @@ function appendResultCard(parent, event) {
       if (typeof latestFeatureRows === "function") appendResultTable(section, ["Fish feature", "Recorded result"], latestFeatureRows(event).map(row => row.slice(0, 2)));
       appendResultTable(section, ["Region", "Status", "Bounding box", ...measurementColumns.map(([, label]) => label)], measurementRows(event));
       appendResultTable(section, ["Texture / mask evidence", "Recorded value"], textureEvidenceRows(event));
-      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "These regional color summaries are diagnostic; rectangular ROIs can include background. The grading explanation separately identifies any active Body-mask feature points. Brightness uses HSV value. Yellow and highlight values are not validated defect detection. Physical dimensions require applied, validated calibration."}));
+      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "These regional color summaries are diagnostic; rectangular ROIs can include background. The grading explanation separately identifies any active Body-mask feature points. Brightness uses HSV value (brightness proxy). Yellow and highlight values are not validated defect or shininess detection. Physical dimensions require applied, validated calibration."}));
     }, expanded);
     lazyResultSection(body, "D. Final Grading Explanation", `${key}:D`, (section) => {
       appendDecisionFusionPanel(section, event);

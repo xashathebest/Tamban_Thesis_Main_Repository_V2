@@ -619,6 +619,7 @@ class YoloQualityModel:
         context_crop_bounds = None
         context_crop_matches = False
         source_crop_matches = False
+        crop_ownership_update_failed = False
         if (
             bounds is not None and measurement_frame is not None
             and all(float(value).is_integer() for value in bounds)
@@ -633,7 +634,48 @@ class YoloQualityModel:
                                     and mask_context.is_for_frame(measurement_frame)
                                     and mask_context.frame_id == frame_id
                                     and not isinstance(mask_context.frame_id, (bool, float)))
-        if feature_mask is None and context_crop_matches:
+        if context_crop_matches:
+            adaptive = getattr(mask_context, "adaptive_segmentation", None)
+            if isinstance(adaptive, Mapping):
+                quality_payload["adaptive_segmentation"] = deepcopy(dict(adaptive))
+        if context_crop_matches and inference_metadata.get("mode") != "full_frame" and model2_available:
+            provider = getattr(mask_context, "_experimental", None)
+            parents = list(provider.parents) if provider is not None else []
+            parent = next((item for item in parents if item.track_id == track_id), None)
+            parent_matches = (parent is not None and parent_bbox is not None
+                              and np.allclose(parent.bbox, parent_bbox, rtol=0, atol=1e-9))
+            reliable_crop = (parent_matches and not width_context.get("overlapping")
+                             and not any(other.track_id != track_id and boxes_overlap(parent.bbox, other.bbox)
+                                         for other in parents)
+                             and not association.get("ambiguous")
+                             and not quality_payload.get("association_ambiguous")
+                             and quality_payload.get("parent_usable") is not False
+                             and not quality_payload.get("parent_uncertain")
+                             and quality_payload.get("usable", True))
+            if reliable_crop:
+                # Crop inference runs after the frame's SAM proposals. Feed its
+                # newly detected anatomy back into the same ownership checks;
+                # otherwise the initial no-parts result permanently withholds
+                # even a usable mask. Preserve every neighboring parent and
+                # earlier crop's native-coordinate observations. prepare_instances
+                # reuses the existing SAM generation when pixels/prompts agree.
+                combined_parts = list(provider.parts)
+                for part in width_parts:
+                    if part not in combined_parts:
+                        combined_parts.append(part)
+                try:
+                    mask_context.prepare_instances(parents, combined_parts,
+                        trusted_parts=provider.trusted_parts,
+                        reviewed_instances=provider.reviewed_instances)
+                    feature_mask, feature_mask_metadata = mask_context.get(track_id, context_crop_bounds)
+                except Exception as error:
+                    LOGGER.warning("Fish %s crop ownership update failed: %s", track_id, error)
+                    crop_ownership_update_failed = True
+                    feature_mask, feature_mask_metadata = None, {
+                        "status": "unavailable", "reason": "Crop anatomical ownership processing failed.",
+                        "error_type": type(error).__name__, "parent_isolation_reliable": False,
+                    }
+        if feature_mask is None and context_crop_matches and not crop_ownership_update_failed:
             try:
                 if inference_metadata.get("mode") == "full_frame" and parent_bbox is not None and not width_context.get("overlapping"):
                     # Full-frame mode previously had no texture mask. Derive

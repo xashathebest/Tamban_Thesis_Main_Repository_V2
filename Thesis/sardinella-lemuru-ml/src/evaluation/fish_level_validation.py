@@ -773,17 +773,25 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
         structural_fusion = feature_fusion_report(anatomical_decision, geometric_support or {}, structural, eligibility, decision)
     body_scoring = None
     if rules.experimental_body_features and rules.experimental_body_features.get("enabled"):
-        from src.inference.body_feature_scoring import apply_body_features
+        from src.inference.body_feature_scoring import apply_body_features, resolve_body_feature_observation
         latest = _as_mapping(frame_quality.get("latest")) or {}
+        fish_id = payload.get("track_id", payload.get("id", payload.get("fish_id")))
+        body_measurements, body_frame_id = resolve_body_feature_observation(
+            latest, frame_quality.get("body_feature_scoring_observation"),
+            fish_id=fish_id, frame_id=latest.get("frame_id"),
+            candidate_frame_count=frame_quality.get("candidate_frame_count", 1),
+            temporal_evidence_limit=rules.temporal_evidence_limit,
+        )
         decision, body_scoring = apply_body_features(
             decision, policy_input, rules.to_policy(),
-            latest.get("body_feature_evidence") if latest.get("usable", True) else {},
+            body_measurements if latest.get("usable", True) else {},
             rules.experimental_body_features["artifact"], enabled=True,
-            fish_id=payload.get("track_id", payload.get("id", payload.get("fish_id"))),
-            frame_id=latest.get("frame_id"), anatomy=latest.get("anatomical_verification"),
+            fish_id=fish_id, frame_id=body_frame_id, anatomy=latest.get("anatomical_verification"),
             restricted_grades=eligibility["restricted_grades"],
             prior_scoring_applied=bool((geometric_support or {}).get("contribution_applied")
                                       or structural.get("score_shift") or (width_replay or {}).get("score_applied")))
+        body_scoring.update(observation_retained=body_frame_id != latest.get("frame_id"),
+                            observation_frame_id=latest.get("frame_id"))
     anatomy_replay = None
     if isinstance(analysis.get("anatomical_verification"), Mapping) and analysis["anatomical_verification"].get("version") == "1":
         from src.inference.anatomical_verification import verify_anatomy, apply_anatomical_gate
