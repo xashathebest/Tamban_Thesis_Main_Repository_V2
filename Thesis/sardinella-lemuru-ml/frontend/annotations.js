@@ -328,13 +328,13 @@
     if (currentAnnotation()) renderAnnotations();
     updateEditControls();
   }
-  async function openImage(id) {
+  async function openImage(id, {refresh = false} = {}) {
     if (state.image && !await leaveImage(false)) return false;
     const opening = ++state.opening;
     state.loadingImage = true; updateWorkspaceHeader();
     notice(""); $("library-state").textContent = "Opening image…";
     try {
-      const prefetched = state.prefetched?.get(id);
+      const prefetched = refresh ? null : state.prefetched?.get(id);
       const queuedVersion = state.reviewQueue?.find(r => r.image_id === id)?.version;
       const image = prefetched && prefetched.version === queuedVersion ? prefetched : await getJSON(`/images/${encodeURIComponent(id)}`);
       state.prefetched?.delete(id);
@@ -895,7 +895,7 @@
     if ($("redo-edit")) $("redo-edit").addEventListener("click", () => restoreEdit("redo"));
     $("reject-image").addEventListener("click", () => { if (window.confirm("Mark this image rejected? Its image, annotations, and previous saved versions will be retained.")) void setReview("rejected", "rejected"); });
     $("run-ai").addEventListener("click", () => void runAI());
-    $("reload-image").addEventListener("click", () => { if (!state.image || !window.confirm("Reload the server's saved version? Download the recovery draft first if you need to keep unsaved edits.")) return; const id = state.image.image_id; state.dirty = false; state.conflict = false; state.saveError = null; void openImage(id); });
+    $("reload-image").addEventListener("click", () => { if (!state.image || !window.confirm("Reload the server's saved version? Download the recovery draft first if you need to keep unsaved edits.")) return; const id = state.image.image_id; state.dirty = false; state.conflict = false; state.saveError = null; void openImage(id, {refresh: true}); });
     $("restore-draft").addEventListener("click", () => { if (!state.draft || !state.image || state.readOnly || state.historyLoading || state.draft.image_id !== state.image.image_id || state.draft.base_version !== state.image.version) return; Object.assign(state.image, {annotations: copy(state.draft.annotations), status: state.draft.status, review_status: state.draft.review_status}); $("draft-recovery").classList.add("hidden"); state.selectedAnnotation = null; populateCategories(); changed({review: false}); renderAnnotations(); renderViewer(); });
     $("discard-draft").addEventListener("click", () => { removeDraft(state.image.image_id); state.draft = null; $("draft-recovery").classList.add("hidden"); }); $("download-draft").addEventListener("click", () => downloadDraft(state.draft)); $("download-unsaved").addEventListener("click", () => downloadDraft());
     $("history-select").addEventListener("change", () => void showHistory($("history-select").value));

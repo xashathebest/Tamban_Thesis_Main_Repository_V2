@@ -257,7 +257,7 @@ def export_event():
 
 def test_csv_xlsx_append_complete_association_and_raw_evidence_without_changing_grade():
     fish = export_event(); before = deepcopy(fish)
-    assert DEFAULT_EXPORT_FIELDS[-4:] == FIELDS
+    assert tuple(field for field in DEFAULT_EXPORT_FIELDS if field in FIELDS) == FIELDS
     row = inspection_row(fish)
     assert row["grade"] == "Class B" and row["class_b_weighted_score"] == 80.
     expected = [fish["analysis"]["quality_inference"]["association"],

@@ -56,7 +56,7 @@ class MobileSamSettings:
     @classmethod
     def from_environment(cls):
         return cls(checkpoint=Path(os.getenv("MOBILESAM_CHECKPOINT", str(cls.checkpoint))),
-                   device=os.getenv("MOBILESAM_DEVICE", "cpu").strip().lower(),
+                   device=os.getenv("MOBILESAM_DEVICE", "auto").strip().lower(),
                    minimum_free_gpu_mb=int(os.getenv("MOBILESAM_MIN_FREE_GPU_MB", "1024")),
                    gpu_budget_mb=int(os.getenv("MOBILESAM_GPU_BUDGET_MB", "1024")),
                    max_prompts_per_frame=int(os.getenv("MOBILESAM_MAX_PROMPTS", "32")))
@@ -121,7 +121,7 @@ class _UltralyticsEngine:
                 raise RuntimeError("Installed SAM predictor invalidated the shared embedding; this API version is not supported.")
             if not results or results[0].masks is None or len(results[0].masks.data) != 1:
                 return None, None
-            mask = results[0].masks.data[0].detach().cpu().numpy().astype(bool, copy=True)
+            mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy().copy()
             score = float(results[0].boxes.conf[0].detach().cpu())
             return mask, score
         finally:

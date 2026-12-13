@@ -265,7 +265,7 @@ def apply_anatomical_gate(decision, report):
                        override={"source": "secondary_anatomical_verification", "reason": report["rejection_reason"],
                                  "regions": absent, "quality_scores_unchanged": True,
                                  "confidence_kind": "independent_anatomical_evidence_not_quality_support"})
-    if report.get("status") == "UNCERTAIN":
+    if report.get("status") == "UNCERTAIN" and decision.final_grade != "Rejected":
         reasons = tuple(code for code in decision.reason_codes if code.startswith("UG_"))
         return replace(decision, final_grade=None, final_support=None,
                        reason_codes=tuple(dict.fromkeys((*reasons, "UG_ANATOMY_UNCERTAIN"))), override=None)

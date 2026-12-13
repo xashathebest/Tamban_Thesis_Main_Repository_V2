@@ -28,6 +28,30 @@ def event(track_id, timestamp, grade="Class A", score=.8, region="Body"):
             "verdict_status": "NEEDS_REVIEW", "part_results": {region: {"present": True}}}}
 
 
+def test_history_session_counts_and_saved_analytics_evidence(system):
+    app, database, _, current = system
+    empty = database.create_session({})
+    sample = event(1, "2026-10-01T10:00:00+00:00", "Class B")
+    sample["processing_time_ms"] = 48.0
+    sample["analysis"]["inspection_evidence"] = {"utilization": {
+        "model2": {"applied": True}, "size": {"calculated": True, "applied": False},
+    }}
+    database.upsert_event(current, sample)
+    database.upsert_event(current, event(2, "2026-10-01T10:01:00+00:00", "Ungraded"))
+    assert "fish_count" not in app.get_sessions()["items"][0]
+    assert {item["session_id"]: item["fish_count"] for item in app.get_sessions(include_fish_counts=True)["items"]} == {
+        current: 2, empty: 0,
+    }
+    analytics = app.get_analytics(range_name="all")
+    assert analytics["grade_distribution"]["Class B"] == 1
+    assert analytics["throughput"][0]["grade"] == "Class B"
+    assert analytics["throughput"][0]["processing_ms"] == 48.0
+    assert analytics["throughput"][1]["processing_ms"] is None
+    assert analytics["feature_utilization"]["recorded_fish"] == 1
+    assert analytics["feature_utilization"]["applied"]["model2"] == 1
+    assert analytics["feature_utilization"]["applied"]["size"] == 0
+
+
 def test_pages_filters_and_session_boundaries_without_full_history(system, monkeypatch):
     app, database, sessions, current = system
     for number in range(1, 7):

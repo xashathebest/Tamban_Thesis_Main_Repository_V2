@@ -60,7 +60,8 @@ def _predict(model, crop, **extras):
     )
 
 
-def test_new_pixel_measurements_leave_grade_support_and_part_weights_unchanged():
+def test_measurement_only_mode_leaves_grade_support_and_part_weights_unchanged(monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     crop, mask = _ellipse()
     parts = [
         _part(0, (90, 44, 170, 96), .9),

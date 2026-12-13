@@ -1325,6 +1325,10 @@ class CameraInspectionService:
             serialized_parts.append(serialized)
         # Durable live events use frame coordinates, while the renderer keeps
         # the original crop-local PartDetection objects below.
+        if getattr(detection, "model1_rejected", False):
+            from src.inference.inspection_policy import apply_model1_rejection
+            analysis = apply_model1_rejection(analysis, confidence=detection.confidence)
+            summary = replace(summary, quality="Rejected", quality_confidence=None)
         summarized = replace(summary, parts=tuple(serialized_parts), analysis=analysis)
         self._track_grades[detection.track_id] = summarized
         self._last_segmented_frame[detection.track_id] = self._frame_index

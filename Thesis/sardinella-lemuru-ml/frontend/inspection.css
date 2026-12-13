@@ -1,0 +1,7 @@
+.pixel-inspection { margin-block: 12px; }
+.pixel-inspection-canvas { display: block; width: 100%; max-height: 680px; object-fit: contain; background: rgba(8,18,29,.8); border: 1px solid rgba(160,205,230,.2); border-radius: 14px; margin-block: 14px; }
+.inspection-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 12px; border: 1px solid rgba(160,205,230,.15); border-radius: 12px; background: rgba(160,205,230,.035); }
+.inspection-controls label { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.inspection-controls input[type=range] { max-width: 145px; }
+.inspection-controls output { min-width: 2.5em; font-variant-numeric: tabular-nums; }
+.inspection-controls button:disabled { opacity: .45; cursor: not-allowed; }

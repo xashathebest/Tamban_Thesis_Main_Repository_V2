@@ -1,0 +1,71 @@
+         63576812 function calls (53213695 primitive calls) in 34.206 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1355 to 65 due to restriction <65>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       10    0.005    0.000   17.686    1.769 yolo_quality_model.py:503(_grade_parts)
+8150256/1404783    7.897    0.000   15.430    0.000 copy.py:118(deepcopy)
+30437/318    0.209    0.000   13.527    0.043 copy.py:217(_deepcopy_dict)
+1639266/4640    2.622    0.000   13.346    0.003 copy.py:191(_deepcopy_list)
+       10    0.024    0.002    8.569    0.857 inspection_runtime.py:148(inspect_model_observation)
+       10    0.000    0.000    6.652    0.665 frame_diagnostics.py:62(parent_damage)
+       10    0.023    0.002    6.652    0.665 frame_diagnostics.py:14(_parent_damage)
+       10    0.000    0.000    6.629    0.663 preprocessing.py:478(cached_feature)
+       30    0.042    0.001    5.635    0.188 surface_evidence.py:38(measure_owned_surface)
+       10    0.051    0.005    5.379    0.538 inspection_runtime.py:93(measure_inspection)
+        1    0.000    0.000    4.808    4.808 image_analysis.py:49(complete_inspection_payload)
+        1    0.000    0.000    4.808    4.808 inspection_results.py:313(normalize_inspection_results)
+       10    0.015    0.002    4.808    0.481 inspection_results.py:176(normalize_inspection_result)
+       10    0.013    0.001    4.543    0.454 grading_engine.py:1472(evaluate)
+       10    0.001    0.000    4.489    0.449 grading_engine.py:749(_frame_evidence)
+       23    0.002    0.000    4.428    0.193 grading_engine.py:589(_measurement_payload)
+       23    0.066    0.003    4.426    0.192 runtime.py:54(color_summary)
+      128    4.403    0.034    4.404    0.034 experimental_segmentation.py:124(is_current)
+        1    0.007    0.007    3.719    3.719 segmentation_preview.py:214(generate_mask_preview)
+       10    0.001    0.000    3.263    0.326 segmentation_preview.py:110(_preview_analysis)
+       10    0.562    0.056    3.109    0.311 masked_damage.py:58(analyze_masked_damage)
+962662/46    0.885    0.000    2.314    0.050 preprocessing.py:208(_freeze)
+       10    0.009    0.001    2.292    0.229 inspection_policy.py:21(apply_inspection_policy)
+ 16327930    1.977    0.000    1.977    0.000 {method 'get' of 'dict' objects}
+962662/46    0.873    0.000    1.963    0.043 preprocessing.py:222(_read)
+       10    0.000    0.000    1.959    0.196 frame_diagnostics.py:19(calculate)
+       10    1.696    0.170    1.697    0.170 color.py:122(rgb_to_lab)
+       30    0.750    0.025    1.585    0.053 color.py:181(color_summary_from_maps)
+    21884    1.417    0.000    1.417    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+       30    0.060    0.002    1.209    0.040 experimental_segmentation.py:227(report)
+      896    0.066    0.000    1.157    0.001 fish_surface.py:84(_geometry)
+       10    0.440    0.044    1.154    0.115 color.py:95(rgb_to_hsv)
+ 11490077    0.987    0.000    0.987    0.000 {built-in method builtins.id}
+      896    0.212    0.000    0.929    0.001 fish_surface.py:63(_thin)
+  1669723    0.577    0.000    0.904    0.000 copy.py:231(_keep_alive)
+       20    0.002    0.000    0.868    0.043 preprocessing.py:159(segmentation_report)
+       10    0.011    0.001    0.762    0.076 scoped_geometry.py:115(measure_visible_geometry)
+      985    0.399    0.000    0.760    0.001 fish_surface.py:16(pixel_runs)
+        7    0.002    0.000    0.747    0.107 inspection_runtime.py:27(put)
+       14    0.197    0.014    0.742    0.053 scoped_geometry.py:21(_profile)
+       10    0.000    0.000    0.732    0.073 preprocessing.py:255(get)
+  7638654    0.728    0.000    0.728    0.000 {method 'append' of 'list' objects}
+     3838    0.027    0.000    0.698    0.000 _function_base_impl.py:3828(_ureduce)
+       20    0.000    0.000    0.688    0.034 experimental_segmentation.py:211(body_mask)
+       20    0.001    0.000    0.684    0.034 experimental_segmentation.py:130(get)
+    15231    0.375    0.000    0.661    0.000 {built-in method builtins.sum}
+7310740/7299784    0.630    0.000    0.640    0.000 {built-in method builtins.isinstance}
+     3735    0.005    0.000    0.562    0.000 _function_base_impl.py:3915(median)
+     1992    0.002    0.000    0.558    0.000 {method 'max' of 'numpy.ndarray' objects}
+     1992    0.001    0.000    0.556    0.000 _methods.py:39(_amax)
+     3735    0.027    0.000    0.533    0.000 _function_base_impl.py:4004(_median)
+      3/1    0.000    0.000    0.511    0.511 threading.py:1058(_bootstrap_inner)
+      3/1    0.000    0.000    0.511    0.511 threading.py:1001(run)
+        1    0.000    0.000    0.511    0.511 events.py:26(_post)
+    14709    0.481    0.000    0.481    0.000 {method 'astype' of 'numpy.ndarray' objects}
+       35    0.090    0.003    0.478    0.014 masked_damage.py:48(_normalized_blur)
+     2149    0.002    0.000    0.440    0.000 {method 'min' of 'numpy.ndarray' objects}
+     2149    0.001    0.000    0.439    0.000 _methods.py:43(_amin)
+  6478663    0.437    0.000    0.437    0.000 copy.py:172(_deepcopy_atomic)
+     3735    0.004    0.000    0.412    0.000 fromnumeric.py:732(partition)
+     3838    0.402    0.000    0.402    0.000 {method 'partition' of 'numpy.ndarray' objects}
+       30    0.357    0.012    0.394    0.013 color.py:171(_circular_hue_mean)
+       10    0.040    0.004    0.383    0.038 oiliness.py:36(measure_oiliness)
+       70    0.358    0.005    0.358    0.005 {GaussianBlur}
+       10    0.000    0.000    0.345    0.035 preprocessing.py:162(trusted_body_mask)

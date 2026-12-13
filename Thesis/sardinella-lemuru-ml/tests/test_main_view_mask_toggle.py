@@ -96,6 +96,25 @@ console.log(JSON.stringify({ids:uploadMaskPreview.data.fish.map(f=>f.id),entries
     assert actual["networkCalls"] == 0
 
 
+def test_completed_preview_reuses_scoped_geometry_only_for_matching_source_and_owner():
+    actual = node(MAIN + r'''
+const fixture=JSON.parse(fs.readFileSync(0,"utf8"));
+const geometry={...fixture.source,parent_track_id:1,calculated:true,partial:true,
+ values:{length_px:170,max_width_px:40},visualization:{centerline:[[30,60],[200,75]],width_axis:[[110,55],[110,95]]}};
+const analysis={segmentation_preview:fixture,fish:[{id:1,analysis:{inspection_evidence:{geometry}}}]};
+uploadMaskPreview.data=fixture;uploadMaskPreview.analysis=analysis;
+uploadMaskPreview.file=selectedUpload;uploadMaskPreview.analysisFile=selectedUpload;
+const frame=maskPreviewSource(fixture);
+const matched=measurementOverlayEvidence(maskPreviewEntries(fixture)[0],frame);
+const unrelated=maskPreviewEntries(JSON.parse(JSON.stringify(fixture)))[0];
+geometry.parent_track_id=2;
+const wrongOwner=measurementOverlayEvidence(maskPreviewEntries(fixture)[0],frame);
+console.log(JSON.stringify({status:matched.status,lines:matched.lines.length,unrelated:!!unrelated.analysis.inspection_evidence,
+ wrongOwner:wrongOwner.lines.length,networkCalls}));
+''', payload())
+    assert actual == {"status": "Partial", "lines": 2, "unrelated": False, "wrongOwner": 0, "networkCalls": 0}
+
+
 def test_canvas_is_inside_original_main_view_and_all_control_ids_are_retained():
     class Structure(HTMLParser):
         def __init__(self):super().__init__();self.stack=[];self.ancestors={}

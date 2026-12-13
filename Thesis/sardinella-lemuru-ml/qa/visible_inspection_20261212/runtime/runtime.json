@@ -1,0 +1,1358 @@
+[
+  {
+    "repeat": 0,
+    "latency_ms": 45312.829400005285,
+    "fish_count": 10,
+    "model1_id": "fish_parent_detector",
+    "model2_id": "yolo26m_partdet",
+    "requested_device": "auto",
+    "performance": {
+      "total_processing_ms": 45239.835,
+      "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+      "scope": "whole_original_frame",
+      "mask_context": {
+        "scope": "one_original_frame",
+        "frame_id": "operational-qa-0",
+        "segmentation_calls": 0,
+        "cache_misses": 0,
+        "grabcut_executions": 0,
+        "cache_hits": 0,
+        "cache_entries": 10,
+        "segmentation_ms": 1437.36,
+        "lookup_ms": 809.709,
+        "feature_calls": 10,
+        "feature_cache_hits": 0,
+        "feature_ms": 2273.73,
+        "projection_calls": 0,
+        "projection_fallbacks": 0,
+        "projection_ms": 0.0,
+        "segmentation_backend": "mobilesam_experimental",
+        "experimental_segmentation": {
+          "backend": "mobilesam_experimental",
+          "experimental": true,
+          "embedding_calls": 1,
+          "prompt_calls": 10,
+          "segmentation_ms": 1437.36,
+          "used_for_grading": false,
+          "validation_status": "Not validated",
+          "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+          "embedding_ms": 151.874,
+          "actual_encoder_forward_calls": 1,
+          "prompt_ms": 292.742,
+          "prompt_cache_hits": 0,
+          "cpu_fallbacks": 0,
+          "prompt_requests": 10,
+          "decoder_attempts": 10,
+          "cached_mask_bytes": 82944000,
+          "lock_wait_ms": 0.001,
+          "model_load_ms": 670.145,
+          "device": "cuda:0",
+          "gpu_memory": {
+            "status": "available",
+            "allocated_bytes": 359075328,
+            "reserved_bytes": 700448768,
+            "peak_allocated_bytes": 581467136,
+            "scope": "this_process_allocator; peak is process-lifetime and includes other loaded models"
+          },
+          "scope": "shared image embedding plus sequential candidate prompts; child timings are not per-fish totals",
+          "candidate_count": 10,
+          "engineering_checks_passed": 0,
+          "applied_to_grading": false
+        },
+        "segmentation_stage_ms": {},
+        "native_pixels_processed": 0,
+        "working_pixels_processed": 0,
+        "downsized_calls": 0,
+        "generation_failures": 0,
+        "segmentation_rejections": 0,
+        "settings_fallbacks": 0,
+        "segmentation_settings": {
+          "maximum_dimension": 640,
+          "maximum_pixels": 200000,
+          "configuration_warnings": []
+        }
+      },
+      "segmentation_processing_ms": 1437.36,
+      "foreground_grabcut_ms": null,
+      "mask_preprocessing_ms": null,
+      "mask_cache_lookup_ms": 809.709,
+      "segmentation_backend": "mobilesam_experimental",
+      "segmentation_stage_ms": {},
+      "segmentation_child_timings_complete": false,
+      "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+      "color_processing_ms": 5702.484,
+      "texture_processing_ms": 0.063,
+      "feature_processing_ms": 5705.437,
+      "grading_engine_ms": 6107.25,
+      "grading_policy_ms": 401.812,
+      "geometry_processing_ms": 369.776,
+      "structural_damage_ms": 7156.709,
+      "model2_inference_ms": 365.256,
+      "annotation_rendering_ms": 42.165,
+      "jpeg_encoding_ms": 25.097,
+      "gpu_memory": {
+        "status": "available",
+        "scope": "this_process_allocator",
+        "device": "cuda:0",
+        "allocated_bytes": 342298112,
+        "reserved_bytes": 700448768,
+        "peak_allocated_bytes": 581467136,
+        "peak_scope": "process_lifetime; not reset per inspection",
+        "note": "Excludes other processes and is not total GPU utilization."
+      },
+      "timing_relationships": {
+        "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+        "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+        "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+        "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+        "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+        "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+        "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+        "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+      },
+      "compute_report": {
+        "requested_device": "auto",
+        "device": "cuda:0",
+        "backend": "cuda",
+        "cuda_available": true,
+        "cuda_version": "12.6",
+        "device_name": "NVIDIA GeForce RTX 2050",
+        "fp16_requested": "auto",
+        "fp16_enabled": false,
+        "fallback_reason": null,
+        "precision_status": "FP32; FP16 numerical validation pending",
+        "fp16_reason": "FP32; FP16 numerical validation pending"
+      }
+    },
+    "utilization": {
+      "model2": {
+        "calculated": 10,
+        "partial": 0,
+        "eligible": 2,
+        "applied": 2,
+        "excluded": 8,
+        "unavailable": 0
+      },
+      "size": {
+        "calculated": 6,
+        "partial": 6,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 6,
+        "unavailable": 4
+      },
+      "crack": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 7,
+        "unavailable": 3
+      },
+      "color": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 7,
+        "applied": 2,
+        "excluded": 5,
+        "unavailable": 3
+      },
+      "texture": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 7,
+        "unavailable": 3
+      },
+      "mobilesam": {
+        "calculated": 10,
+        "partial": 0,
+        "eligible": 6,
+        "applied": 1,
+        "excluded": 9,
+        "unavailable": 0
+      }
+    },
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 1,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2394.895263671875,
+              571.60498046875,
+              3714.03466796875,
+              2142.663330078125
+            ],
+            "original_bbox_global": [
+              2394.895263671875,
+              571.60498046875,
+              3714.03466796875,
+              2142.663330078125
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 131.347
+          }
+        }
+      },
+      {
+        "id": 2,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 2,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              25.603408813476562,
+              0.0,
+              889.732666015625,
+              1614.599609375
+            ],
+            "original_bbox_global": [
+              25.603408813476562,
+              0.0,
+              889.732666015625,
+              1614.599609375
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 17.326
+          }
+        }
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 3,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1162.11083984375,
+              27.580184936523438,
+              2111.898193359375,
+              1124.16796875
+            ],
+            "original_bbox_global": [
+              1162.11083984375,
+              27.580184936523438,
+              2111.898193359375,
+              1124.16796875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 19.812
+          }
+        }
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 4,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              509.2175598144531,
+              603.7708129882812,
+              1602.406982421875,
+              2160.0
+            ],
+            "original_bbox_global": [
+              509.2175598144531,
+              603.7708129882812,
+              1602.406982421875,
+              2160.0
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 18.939
+          }
+        }
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 5,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2031.974853515625,
+              474.7828674316406,
+              2467.21044921875,
+              2160.0
+            ],
+            "original_bbox_global": [
+              2031.974853515625,
+              474.7828674316406,
+              2467.21044921875,
+              2160.0
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 18.874
+          }
+        }
+      },
+      {
+        "id": 6,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 6,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1171.4552001953125,
+              391.663818359375,
+              1732.342529296875,
+              2133.84326171875
+            ],
+            "original_bbox_global": [
+              1171.4552001953125,
+              391.663818359375,
+              1732.342529296875,
+              2133.84326171875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 17.016
+          }
+        }
+      },
+      {
+        "id": 7,
+        "grade": "Class B",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 7,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2050.12939453125,
+              0.0,
+              2535.43994140625,
+              807.8326416015625
+            ],
+            "original_bbox_global": [
+              2050.12939453125,
+              0.0,
+              2535.43994140625,
+              807.8326416015625
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 16.704
+          }
+        }
+      },
+      {
+        "id": 8,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 8,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              407.2966003417969,
+              0.0,
+              1204.852783203125,
+              1244.3797607421875
+            ],
+            "original_bbox_global": [
+              407.2966003417969,
+              0.0,
+              1204.852783203125,
+              1244.3797607421875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 19.036
+          }
+        }
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 9,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2313.91357421875,
+              0.0,
+              2960.040283203125,
+              592.7515258789062
+            ],
+            "original_bbox_global": [
+              2313.91357421875,
+              0.0,
+              2960.040283203125,
+              592.7515258789062
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 18.061
+          }
+        }
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-0:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 10,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1616.662841796875,
+              1173.19677734375,
+              2070.448974609375,
+              2140.74072265625
+            ],
+            "original_bbox_global": [
+              1616.662841796875,
+              1173.19677734375,
+              2070.448974609375,
+              2140.74072265625
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 151.874,
+            "prompt_ms": 15.627
+          }
+        }
+      }
+    ]
+  },
+  {
+    "repeat": 1,
+    "latency_ms": 34377.74969999737,
+    "fish_count": 10,
+    "model1_id": "fish_parent_detector",
+    "model2_id": "yolo26m_partdet",
+    "requested_device": "auto",
+    "performance": {
+      "total_processing_ms": 34272.618,
+      "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+      "scope": "whole_original_frame",
+      "mask_context": {
+        "scope": "one_original_frame",
+        "frame_id": "operational-qa-1",
+        "segmentation_calls": 0,
+        "cache_misses": 0,
+        "grabcut_executions": 0,
+        "cache_hits": 0,
+        "cache_entries": 10,
+        "segmentation_ms": 385.296,
+        "lookup_ms": 731.666,
+        "feature_calls": 10,
+        "feature_cache_hits": 0,
+        "feature_ms": 1959.356,
+        "projection_calls": 0,
+        "projection_fallbacks": 0,
+        "projection_ms": 0.0,
+        "segmentation_backend": "mobilesam_experimental",
+        "experimental_segmentation": {
+          "backend": "mobilesam_experimental",
+          "experimental": true,
+          "embedding_calls": 1,
+          "prompt_calls": 10,
+          "segmentation_ms": 385.296,
+          "used_for_grading": false,
+          "validation_status": "Not validated",
+          "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+          "embedding_ms": 101.391,
+          "actual_encoder_forward_calls": 1,
+          "prompt_ms": 153.083,
+          "prompt_cache_hits": 0,
+          "cpu_fallbacks": 0,
+          "prompt_requests": 10,
+          "decoder_attempts": 10,
+          "cached_mask_bytes": 82944000,
+          "lock_wait_ms": 0.004,
+          "model_load_ms": 670.145,
+          "device": "cuda:0",
+          "gpu_memory": {
+            "status": "available",
+            "allocated_bytes": 360123904,
+            "reserved_bytes": 702545920,
+            "peak_allocated_bytes": 589762048,
+            "scope": "this_process_allocator; peak is process-lifetime and includes other loaded models"
+          },
+          "scope": "shared image embedding plus sequential candidate prompts; child timings are not per-fish totals",
+          "candidate_count": 10,
+          "engineering_checks_passed": 0,
+          "applied_to_grading": false
+        },
+        "segmentation_stage_ms": {},
+        "native_pixels_processed": 0,
+        "working_pixels_processed": 0,
+        "downsized_calls": 0,
+        "generation_failures": 0,
+        "segmentation_rejections": 0,
+        "settings_fallbacks": 0,
+        "segmentation_settings": {
+          "maximum_dimension": 640,
+          "maximum_pixels": 200000,
+          "configuration_warnings": []
+        }
+      },
+      "segmentation_processing_ms": 385.296,
+      "foreground_grabcut_ms": null,
+      "mask_preprocessing_ms": null,
+      "mask_cache_lookup_ms": 731.666,
+      "segmentation_backend": "mobilesam_experimental",
+      "segmentation_stage_ms": {},
+      "segmentation_child_timings_complete": false,
+      "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+      "color_processing_ms": 4486.074,
+      "texture_processing_ms": 0.046,
+      "feature_processing_ms": 4487.885,
+      "grading_engine_ms": 4863.799,
+      "grading_policy_ms": 375.915,
+      "geometry_processing_ms": 346.737,
+      "structural_damage_ms": 6653.14,
+      "model2_inference_ms": 36.504,
+      "annotation_rendering_ms": 27.478,
+      "jpeg_encoding_ms": 18.229,
+      "gpu_memory": {
+        "status": "available",
+        "scope": "this_process_allocator",
+        "device": "cuda:0",
+        "allocated_bytes": 342298112,
+        "reserved_bytes": 702545920,
+        "peak_allocated_bytes": 589762048,
+        "peak_scope": "process_lifetime; not reset per inspection",
+        "note": "Excludes other processes and is not total GPU utilization."
+      },
+      "timing_relationships": {
+        "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+        "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+        "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+        "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+        "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+        "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+        "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+        "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+      },
+      "compute_report": {
+        "requested_device": "auto",
+        "device": "cuda:0",
+        "backend": "cuda",
+        "cuda_available": true,
+        "cuda_version": "12.6",
+        "device_name": "NVIDIA GeForce RTX 2050",
+        "fp16_requested": "auto",
+        "fp16_enabled": false,
+        "fallback_reason": null,
+        "precision_status": "FP32; FP16 numerical validation pending",
+        "fp16_reason": "FP32; FP16 numerical validation pending"
+      }
+    },
+    "utilization": {
+      "model2": {
+        "calculated": 10,
+        "partial": 0,
+        "eligible": 2,
+        "applied": 2,
+        "excluded": 8,
+        "unavailable": 0
+      },
+      "size": {
+        "calculated": 6,
+        "partial": 6,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 6,
+        "unavailable": 4
+      },
+      "crack": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 7,
+        "unavailable": 3
+      },
+      "color": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 7,
+        "applied": 2,
+        "excluded": 5,
+        "unavailable": 3
+      },
+      "texture": {
+        "calculated": 7,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 7,
+        "unavailable": 3
+      },
+      "mobilesam": {
+        "calculated": 10,
+        "partial": 0,
+        "eligible": 6,
+        "applied": 1,
+        "excluded": 9,
+        "unavailable": 0
+      }
+    },
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 1,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2394.895263671875,
+              571.60498046875,
+              3714.03466796875,
+              2142.663330078125
+            ],
+            "original_bbox_global": [
+              2394.895263671875,
+              571.60498046875,
+              3714.03466796875,
+              2142.663330078125
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 32.097
+          }
+        }
+      },
+      {
+        "id": 2,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 2,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              25.603408813476562,
+              0.0,
+              889.732666015625,
+              1614.599609375
+            ],
+            "original_bbox_global": [
+              25.603408813476562,
+              0.0,
+              889.732666015625,
+              1614.599609375
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.494
+          }
+        }
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 3,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1162.11083984375,
+              27.580184936523438,
+              2111.898193359375,
+              1124.16796875
+            ],
+            "original_bbox_global": [
+              1162.11083984375,
+              27.580184936523438,
+              2111.898193359375,
+              1124.16796875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.128
+          }
+        }
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 4,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              509.2175598144531,
+              603.7708129882812,
+              1602.406982421875,
+              2160.0
+            ],
+            "original_bbox_global": [
+              509.2175598144531,
+              603.7708129882812,
+              1602.406982421875,
+              2160.0
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.185
+          }
+        }
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 5,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2031.974853515625,
+              474.7828674316406,
+              2467.21044921875,
+              2160.0
+            ],
+            "original_bbox_global": [
+              2031.974853515625,
+              474.7828674316406,
+              2467.21044921875,
+              2160.0
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.141
+          }
+        }
+      },
+      {
+        "id": 6,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 6,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1171.4552001953125,
+              391.663818359375,
+              1732.342529296875,
+              2133.84326171875
+            ],
+            "original_bbox_global": [
+              1171.4552001953125,
+              391.663818359375,
+              1732.342529296875,
+              2133.84326171875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.292
+          }
+        }
+      },
+      {
+        "id": 7,
+        "grade": "Class B",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 7,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2050.12939453125,
+              0.0,
+              2535.43994140625,
+              807.8326416015625
+            ],
+            "original_bbox_global": [
+              2050.12939453125,
+              0.0,
+              2535.43994140625,
+              807.8326416015625
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 14.717
+          }
+        }
+      },
+      {
+        "id": 8,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 8,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              407.2966003417969,
+              0.0,
+              1204.852783203125,
+              1244.3797607421875
+            ],
+            "original_bbox_global": [
+              407.2966003417969,
+              0.0,
+              1204.852783203125,
+              1244.3797607421875
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.725
+          }
+        }
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 9,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              2313.91357421875,
+              0.0,
+              2960.040283203125,
+              592.7515258789062
+            ],
+            "original_bbox_global": [
+              2313.91357421875,
+              0.0,
+              2960.040283203125,
+              592.7515258789062
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": true,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 13.342
+          }
+        }
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "scope": "partial_visible_fish",
+        "inspection_error": null,
+        "segmentation": {
+          "status": "candidate",
+          "provenance": {
+            "backend": "mobilesam_experimental",
+            "source": "mobilesam_box_prompt_candidate",
+            "frame_key": "operational-qa-1:e39ccc33e90b38d646ad34828e2eb41b",
+            "frame_pixels_digest": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_id": 10,
+            "coordinate_space": "original_frame",
+            "mask_shape": [
+              2160,
+              3840
+            ],
+            "device": "cuda:0",
+            "precision": "FP32",
+            "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+            "ownership_validated": false,
+            "measurement_validated": false,
+            "approved_for_grading": false,
+            "mask_score_kind": "SAM predicted mask quality; not fish ownership probability",
+            "fallback_reason": null,
+            "prompt_bbox_global": [
+              1616.662841796875,
+              1173.19677734375,
+              2070.448974609375,
+              2140.74072265625
+            ],
+            "original_bbox_global": [
+              1616.662841796875,
+              1173.19677734375,
+              2070.448974609375,
+              2140.74072265625
+            ],
+            "prompt_clipped": false,
+            "detection_version": "e39ccc33e90b38d646ad34828e2eb41b",
+            "parent_touches_frame_boundary": false,
+            "point_prompt_count": 0,
+            "point_prompt_source": "none; no validated anatomical points supplied"
+          },
+          "timings": {
+            "embedding_ms": 101.391,
+            "prompt_ms": 12.96
+          }
+        }
+      }
+    ]
+  }
+]

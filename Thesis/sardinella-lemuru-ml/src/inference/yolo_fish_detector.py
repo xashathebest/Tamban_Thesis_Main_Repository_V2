@@ -67,6 +67,8 @@ class FishDetection:
 
     bbox: tuple[float, float, float, float]
     confidence: float
+    source_class_name: str | None = None
+    rejected_evidence: bool = False
 
 
 def _iou(first: tuple[float, float, float, float], second: tuple[float, float, float, float]) -> float:
@@ -231,8 +233,9 @@ def validate_yolo_fish_detector_class_mapping(class_names: dict[int, str] | list
     """
 
     labels = _ordered_names(class_names)
-    if len(labels) != 1 or not labels[0].strip():
-        raise ValueError(f"Model 1 must expose exactly one non-empty whole-fish class, got {list(labels)!r}.")
+    explicit_rejection = len(labels) == 2 and {v.strip().lower() for v in labels} == {"fish", "rejected"}
+    if not explicit_rejection and (len(labels) != 1 or not labels[0].strip()):
+        raise ValueError(f"Model 1 requires one whole-fish class or explicit Fish/Rejected classes, got {list(labels)!r}.")
     return labels
 
 
@@ -397,7 +400,7 @@ class YoloFishDetector:
         return True
 
     @staticmethod
-    def _raw_detections(result: Any, width: int, height: int, threshold: float) -> list[FishDetection]:
+    def _raw_detections(result: Any, width: int, height: int, threshold: float, class_names=()) -> list[FishDetection]:
         boxes = getattr(result, "boxes", None)
         if boxes is None:
             return []
@@ -406,7 +409,9 @@ class YoloFishDetector:
             try:
                 class_id = float(box.cls.item())
                 confidence = float(box.conf.item())
-                if class_id != FISH_CLASS_ID or not np.isfinite(confidence) or not 0.0 <= confidence <= 1.0 or confidence < threshold:
+                explicit = len(class_names) == 2 and {v.lower().strip() for v in class_names} == {"fish", "rejected"}
+                valid_class = class_id.is_integer() and 0 <= class_id < 2 if explicit else class_id == FISH_CLASS_ID
+                if not valid_class or not np.isfinite(confidence) or not 0.0 <= confidence <= 1.0 or confidence < threshold:
                     continue
                 xyxy = np.asarray(box.xyxy[0].tolist(), dtype=float).reshape(-1)
                 if xyxy.size != 4:
@@ -415,7 +420,8 @@ class YoloFishDetector:
             except (AttributeError, IndexError, TypeError, ValueError, OverflowError):
                 continue
             if bounded is not None:
-                values.append(FishDetection(bounded, confidence))
+                label = class_names[int(class_id)] if class_names else None
+                values.append(FishDetection(bounded, confidence, label, explicit and label.lower().strip() == "rejected"))
         return values
 
     def detect(self, frame_bgr: Any) -> list[FishDetection]:
@@ -446,7 +452,7 @@ class YoloFishDetector:
                     options["half"] = True
                 results = self.model.predict(**options)
                 self.last_inference_seconds = timed_elapsed(started, str(self.device))
-            return self._raw_detections(results[0], width, height, threshold) if results else []
+            return self._raw_detections(results[0], width, height, threshold, self.class_names) if results else []
         except YoloFishDetectorInferenceError:
             raise
         except Exception as exc:
@@ -558,7 +564,8 @@ class YoloFishDetector:
         matched = assignments(tracks, current_track_ids)
         detections = [
             Detection(FISH_CLASS_ID, FISH_CLASS_NAME, source.confidence, source.bbox,
-                      matched.get(index))
+                      matched.get(index), model1_rejected=source.rejected_evidence,
+                      model1_source_class=source.source_class_name)
             for index, source in enumerate(raw)
             if source.confidence >= self.confidence_threshold
         ]

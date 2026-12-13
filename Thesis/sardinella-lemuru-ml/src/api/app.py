@@ -745,6 +745,8 @@ app.include_router(annotation_library_router)
 app.include_router(annotation_workspace_router)
 app.include_router(annotation_review_router)
 app.include_router(lan_security.router)
+from src.api.inspection_preview import router as inspection_preview_router
+app.include_router(inspection_preview_router)
 
 
 @app.middleware("http")
@@ -808,6 +810,8 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
     observed_region_counts = _RunningValues()
     model2_observation_counts = _RunningValues()
     feature_counts = _feature_counters([])
+    utilization = dict.fromkeys(("model2", "size", "crack", "color", "texture", "mobilesam"), 0)
+    utilization_records = 0
     ungraded_reasons: dict[str, int] = {}
     event_count = 0
     automatic_count = 0
@@ -833,6 +837,7 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
         part_quality, color_trend, hue_values = saved["part_quality"], saved["color_trend"], saved["hue_values"]
         coverage_values, observed_region_counts, model2_observation_counts = saved["coverage_values"], saved["observed_region_counts"], saved["model2_observation_counts"]
         feature_counts, event_count = saved["feature_counts"], saved["event_count"]
+        utilization, utilization_records = saved.get("utilization", utilization), saved.get("utilization_records", 0)
         ungraded_reasons = saved["ungraded_reasons"]
         automatic_count, needs_review_count, manual_review_count = saved["automatic_count"], saved["needs_review_count"], saved["manual_review_count"]
         review_queue_count = saved["review_queue_count"]
@@ -846,7 +851,6 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
             quality = event_analysis.get("final_grade") if isinstance(event_analysis, dict) else None
         quality_bucket = quality if quality in quality_counters else "Ungraded"
         quality_counters[quality_bucket] += 1
-        throughput.append({"timestamp": event.get("timestamp"), "total": event_count})
         if event.get("quality_confidence") is not None:
             confidence = float(event["quality_confidence"]) * 100
             grade_confidences.append(confidence)
@@ -855,6 +859,10 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
             detection_confidences.append(float(event["final_confidence"]) * 100)
         if event.get("processing_time_ms") is not None:
             processing_times.append(float(event["processing_time_ms"]))
+        throughput.append({
+            "timestamp": event.get("timestamp"), "total": event_count, "grade": quality_bucket,
+            "processing_ms": event.get("processing_time_ms"),
+        })
         analysis = event.get("analysis")
         conveyor_timing = analysis.get("conveyor_timing") if isinstance(analysis, dict) and isinstance(analysis.get("conveyor_timing"), dict) else {}
         latency_ms = conveyor_timing.get("first_detection_to_decision_ms") if isinstance(conveyor_timing, dict) else None
@@ -881,6 +889,13 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
         update_feature_counters(feature_counts, event)
         colors = analysis.get("color") if isinstance(analysis, dict) and isinstance(analysis.get("color"), dict) else {}
         if isinstance(analysis, dict):
+            inspection = analysis.get("inspection_evidence")
+            usage = inspection.get("utilization") if isinstance(inspection, dict) else None
+            if isinstance(usage, dict) and usage:
+                utilization_records += 1
+                for feature in utilization:
+                    entry = usage.get(feature)
+                    utilization[feature] += int(isinstance(entry, dict) and entry.get("applied") is True)
             status = "NEEDS_REVIEW" if requires_human_review(analysis) else analysis.get("verdict_status")
             automatic_count += int(status == "AUTO_GRADED")
             needs_review_count += int(status == "NEEDS_REVIEW")
@@ -949,6 +964,7 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
         "accuracy_available": False,
         "manual_reviewed_basis": "operator_reviewed_outcomes",
         "feature_counts": feature_counts,
+        "feature_utilization": {"applied": utilization, "recorded_fish": utilization_records},
         "throughput": list(throughput),
         "confidence_over_time": list(confidence_over_time),
         "trend_points_limit": _ANALYTICS_TREND_LIMIT,
@@ -987,7 +1003,7 @@ def _analytics(events, snapshot: dict[str, object], *, chronological_input: bool
     saved = {name: value for name, value in locals().items() if name in {
         "quality_counters", "throughput", "confidence_over_time", "grade_confidences", "detection_confidences",
         "processing_times", "decision_latency_values", "deadline_status_counts", "part_quality", "color_trend", "hue_values", "coverage_values", "observed_region_counts",
-        "model2_observation_counts", "feature_counts", "ungraded_reasons", "event_count", "automatic_count", "needs_review_count",
+        "model2_observation_counts", "feature_counts", "utilization", "utilization_records", "ungraded_reasons", "event_count", "automatic_count", "needs_review_count",
         "manual_review_count", "review_queue_count", "body_only_count", "two_region_count", "complete_region_count", "final_supports",
         "best_supports", "performance_values",
     }}
@@ -1639,13 +1655,13 @@ def get_history(
 
 
 @app.get("/api/sessions")
-def get_sessions(limit: int = 100) -> dict[str, object]:
+def get_sessions(limit: int = 100, include_fish_counts: bool = False) -> dict[str, object]:
     """Expose durable session snapshots for history and export selectors."""
 
     if not 1 <= limit <= 1000:
         raise HTTPException(status_code=422, detail="limit must be between 1 and 1000.")
     return {
-        "items": inspection_database.sessions(limit=limit),
+        "items": inspection_database.sessions(limit=limit, include_fish_counts=include_fish_counts),
         "current_session_id": inspection_sessions.session_id,
         "active": inspection_sessions.active,
     }

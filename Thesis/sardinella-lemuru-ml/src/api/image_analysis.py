@@ -441,6 +441,12 @@ class StillImageAnalyzer:
                     "clipped": bounded[0] <= 0 or bounded[1] <= 0 or bounded[2] >= frame.shape[1] or bounded[3] >= frame.shape[0],
                 },
             )
+            if getattr(detection, "rejected_evidence", False):
+                from src.inference.inspection_policy import apply_model1_rejection
+                from dataclasses import replace
+                analysis = apply_model1_rejection(getattr(quality_result, "analysis", {}) or {}, confidence=detection.confidence)
+                quality_result = (replace(quality_result, quality="Rejected", quality_confidence=None, analysis=analysis)
+                                  if quality_result is not None else FishQualityObservation(index, "Rejected", None, (), {}, analysis))
             fish = _UploadFish(index, bounded, detection.confidence, quality_result, crop_bounds, damage_result, damage_bounds,
                                round((perf_counter() - damage_started) * 1000, 3))
             results.append(fish)

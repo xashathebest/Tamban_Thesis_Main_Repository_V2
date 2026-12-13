@@ -181,6 +181,8 @@ def normalize_inspection_result(
     result = deepcopy(dict(event))
     analysis = _mapping(result.get("analysis"))
     result["analysis"] = analysis
+    from src.inference.inspection_evidence import sync_inspection_evidence
+    sync_inspection_evidence(analysis)
     timestamp = resolve_inspection_timestamp(result, source_metadata)
     if timestamp:
         result["timestamp"] = timestamp

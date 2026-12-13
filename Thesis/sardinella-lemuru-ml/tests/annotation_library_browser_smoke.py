@@ -290,19 +290,21 @@ def main():
             assert len(payload["images"]) == 1
             assert len(payload["images"][0]["annotations"]) == 4
             assert all(a["segmentation"] and a["class_name"] for a in payload["images"][0]["annotations"])
-            page.locator("#review-button").click(); saved()
-            page.wait_for_function("!document.getElementById('approve-button').disabled")
-            page.locator("#approve-button").click()
-            page.wait_for_function("document.getElementById('image-status').textContent==='Approved'")
+            def approve():
+                with page.expect_response(lambda response: response.url.endswith(f"/images/{image_id}/verify")) as pending:
+                    page.locator("#approve-button").click()
+                assert pending.value.ok, pending.value.text()
+                page.wait_for_function("document.getElementById('approve-button').textContent==='Approve & Next'")
+
+            approve()
             assert get_image()["status"] == "approved"
+            page.locator('[data-view="completed"]').click()
+            open_current()
             page.locator("#needs-correction").click(); saved()
             assert get_image()["review_status"] == "needs_correction"
             assert get_image()["status"] != "approved"
-            page.locator("#review-button").click(); saved()
-            page.wait_for_function("!document.getElementById('approve-button').disabled")
-            page.locator("#approve-button").click()
-            page.wait_for_function("document.getElementById('image-status').textContent==='Approved'")
-            page.locator("#back-library").click()
+            approve()
+            page.locator('[data-view="dashboard"]').click()
             page.wait_for_selector(".image-card")
             page.locator(f'[data-select="{image_id}"]').check()
             page.locator(f'[data-select="{second_id}"]').check()

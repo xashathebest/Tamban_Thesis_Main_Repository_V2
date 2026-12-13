@@ -836,6 +836,17 @@ class YoloQualityModel:
             supplied_records = quality_payload.get("anatomical_evidence", [])
             quality_payload["anatomical_evidence"] = (list(supplied_records) if isinstance(supplied_records, (list, tuple)) else []) + records
             quality_payload["anatomical_catalog"] = catalog_status
+        inspection = None
+        from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
+        if os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() != "measure_only":
+            try:
+                inspection = inspect_model_observation(crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
+                    mask_context=mask_context, track_id=track_id, frame_id=frame_id, bounds=bounds, frame_shape=frame_shape,
+                    profile="conveyor" if stabilize else "image")
+                if not self._grading_engine.fusion_calibration and inspection["color"]["calculated"]:
+                    quality_payload["scoped_pixel_diagnostics"] = {"color":inspection["color"]["values"],"texture":inspection["texture"]["values"]}
+            except Exception as error:
+                LOGGER.warning("Visible pixel extraction deferred after %s", error)
         verdict: FishVerdict = self._grading_engine.evaluate(
             track_id, crop, list(parts), stabilize=stabilize, frame_id=frame_id,
             frame_quality=quality_payload, best_frame=best_frame, model2_available=model2_available,
@@ -987,6 +998,30 @@ class YoloQualityModel:
                     for item in unassigned
                     if isinstance(item, (PartDetection, Mapping))
                 ]
+        # One authoritative visible-pixel result is shared by static images,
+        # tracked observations, persistence, previews and feature telemetry.
+        from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
+        from src.inference.inspection_policy import apply_inspection_policy, load_size_references
+        try:
+            inspection = inspection or inspect_model_observation(
+                crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
+                mask_context=mask_context, track_id=track_id, frame_id=frame_id,
+                bounds=bounds, frame_shape=frame_shape, profile="conveyor" if stabilize else "image")
+            if stabilize:
+                if not hasattr(self, "_inspection_measurements"):
+                    self._inspection_measurements = TrackMeasurements()
+                inspection = self._inspection_measurements.observe(track_id, inspection)
+            inspection["policy_enabled"] = bool(self._grading_engine.config.image_diagnostics_enabled and self._grading_engine.fusion_config.enabled)
+            analysis["inspection_evidence"] = inspection
+            analysis = apply_inspection_policy(analysis, size_references=load_size_references())
+            # Keep all downstream grade consumers aligned with this decision.
+            final_grade = analysis.get("final_grade")
+            votes = dict(analysis.get("weighted_scores") or votes)
+            return FishQualityObservation(track_id, None if final_grade == "Ungraded" else final_grade,
+                                          analysis.get("final_support"), tuple(parts), votes, analysis)
+        except Exception as error:
+            LOGGER.warning("Fish %s visible inspection failed: %s", track_id, error, exc_info=True)
+            analysis["inspection_evidence_error"] = {"type": type(error).__name__, "reason": str(error)}
         return FishQualityObservation(track_id, verdict.final_grade, verdict.final_score, tuple(parts), votes, analysis)
 
     @_locked_model_operation
@@ -1358,6 +1393,8 @@ class YoloQualityModel:
     def finalize_track(self, track_id: int) -> dict[str, object] | None:
         """Freeze representative-frame metadata when a fish crosses the line."""
 
+        if hasattr(self, "_inspection_measurements"):
+            self._inspection_measurements.finalize(track_id)
         existing = self._finalized_best_frames.get(track_id)
         if existing is not None:
             return dict(existing)
@@ -1375,6 +1412,8 @@ class YoloQualityModel:
 
     @_locked_model_operation
     def reset_tracks(self) -> None:
+        if hasattr(self, "_inspection_measurements"):
+            self._inspection_measurements.tracks.clear()
         self._grading_engine.reset()
         self._best_frame_selector.reset()
         self._best_crop_data.clear()
@@ -1384,6 +1423,8 @@ class YoloQualityModel:
     def discard_tracks(self, track_ids: set[int]) -> None:
         """Discard only affected transient evidence after a failed inference."""
         for track_id in track_ids:
+            if hasattr(self, "_inspection_measurements"):
+                self._inspection_measurements.tracks.pop(track_id, None)
             self._grading_engine._tracks.pop(track_id, None)
             self._best_frame_selector._best_by_track.pop(track_id, None)
             self._best_crop_data.pop(track_id, None)
@@ -1391,6 +1432,8 @@ class YoloQualityModel:
 
     @_locked_model_operation
     def prune_tracks(self, active_track_ids: set[int]) -> None:
+        if hasattr(self, "_inspection_measurements"):
+            self._inspection_measurements.tracks = {k:v for k,v in self._inspection_measurements.tracks.items() if k in active_track_ids}
         self._grading_engine.discard_except(active_track_ids)
         self._best_frame_selector.discard_except(active_track_ids)
         self._best_crop_data = {track_id: value for track_id, value in self._best_crop_data.items() if track_id in active_track_ids}

@@ -38,6 +38,7 @@ def setup(monkeypatch):
 
 
 def test_run_analysis_automatically_embeds_masks_once_and_preserves_grades(setup, monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     frame, service, grabcut = setup
     app = importlib.import_module("src.api.app")
     count = []

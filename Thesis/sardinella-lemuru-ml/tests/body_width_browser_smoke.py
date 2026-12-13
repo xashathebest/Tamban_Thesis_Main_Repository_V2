@@ -104,12 +104,13 @@ def main() -> None:
                   elements.resultsSource.querySelector('option[value="upload"]').disabled = false;
                   selectResultsSource('upload'); toggleUpload(true); elements.uploadResults.classList.remove('hidden'); mountResultsDashboard(true);
                   const output = {deduplicated: resultsEvents.length === 2, oneWorkspace: document.querySelectorAll('#results-groups').length === 1,
-                    lazyGroups: elements.resultsGroups.querySelectorAll('.result-fish-card').length === 0,
+                    lazyDetails: elements.resultsGroups.querySelectorAll('.result-fish-card').length === 0,
                     noExternalMeasurements: !document.querySelector('#upload-fish-measurements, #upload-fish-evidence'),
-                    summaryCounts: elements.resultsCounts.querySelector('.all strong')?.textContent === '2' && elements.resultsCounts.querySelector('.class-a strong')?.textContent === '1' && elements.resultsCounts.querySelector('.ungraded strong')?.textContent === '1' && (!elements.resultsCounts.querySelector('.graded strong') || elements.resultsCounts.querySelector('.graded strong').textContent === '1')};
-                  const group = elements.resultsGroups.querySelector('[data-grade="Class A"]'); group.open=true; await delay();
-                  const card = group.querySelector('.result-fish-card'); output.collapsedCard = !card.open && !card.querySelector('table'); card.open=true; await delay();
-                  output.sixLazySections = card.querySelectorAll('.result-evidence-section').length === 6 && !card.querySelector('table');
+                    summaryCounts: [['All','2'],['Class A','1'],['Ungraded','1']].every(([grade,count]) => elements.resultsCounts.querySelector('[data-results-filter="'+grade+'"] strong')?.textContent === count)};
+                  elements.resultsGroups.querySelector('[data-result-action="details:7"]').click(); await delay();
+                  const card = elements.resultsGroups.querySelector('.result-expanded-row .result-fish-card');
+                  output.selectedCard = card.open && card.dataset.inspectionFishId === '7' && !!elements.resultsGroups.querySelector('tr.is-result-selected[data-inspection-fish-id="7"]');
+                  output.sixLazySections = card.querySelectorAll('.result-fish-details > .result-evidence-section').length === 6 && !card.querySelector('.result-evidence-section table');
                   const widthSection = card.querySelectorAll('.result-evidence-section')[1]; widthSection.open=true; await delay();
                   output.width = ['200 x 50 px','110 x 40 px','0.2','Reliable proxy','Not calibrated','No:'].every(value => widthSection.textContent.includes(value));
                   output.silhouetteMeasurements = ['Measured fish length (px)','Maximum body width (px)','Relative body width ratio','Reliable pixel geometry','Not validated for anatomical measurement or width grading',String(sample.analysis.fish_geometry.fish_length_px),String(sample.analysis.fish_geometry.max_body_width_px)].every(value => widthSection.textContent.includes(value));
@@ -118,19 +119,18 @@ def main() -> None:
                   output.allMeasurements = ['Brown proxy','Dark-area proxy','Discoloration proxy','Highlight proxy','0.15','0.25','0.3','Not Detected'].every(value => colorSection.textContent.includes(value));
                   output.unavailableTextureExplanation = colorSection.textContent.includes('Unavailable:') && !colorSection.textContent.includes('No fish mask or calibrated');
                   const explanationSection = card.querySelectorAll('.result-evidence-section')[3]; explanationSection.open=true; await delay();
-                  const rawDisclosure = explanationSection.querySelector('details');
+                  const rawDisclosure = [...explanationSection.querySelectorAll('details')].find(item => item.firstElementChild.textContent === 'Model, source and threshold configuration');
                   output.rawJsonDeferred = !!rawDisclosure && !rawDisclosure.querySelector('pre');
                   rawDisclosure.open=true; await delay();
                   output.rawJsonOnDemand = JSON.parse(rawDisclosure.querySelector('pre').textContent).track_id === 7;
-                  const damageSection = card.querySelectorAll('.result-evidence-section')[4]; damageSection.open=true; await delay();
-                  output.noFalseDamageValidation = damageSection.textContent.includes('No reliable evidence') && damageSection.textContent.includes('Not validated for crack classification');
-                  const speedSection = card.querySelectorAll('.result-evidence-section')[5]; speedSection.open=true; await delay();
+                  output.noFalseDamageValidation = widthSection.textContent.includes('No reliable evidence') && widthSection.textContent.includes('Not validated for crack classification');
+                  const speedSection = card.querySelectorAll('.result-fish-details > .result-evidence-section')[4]; speedSection.open=true; await delay();
                   output.unavailableComputeExplanation = speedSection.textContent.includes('Unavailable: inspection compute report was not recorded');
                   renderResultsDashboard([{...sample,track_id:99}], {source:'live'});
                   output.sourceIsolation = resultsSource === 'upload' && resultsEvents.length === 2 && !resultsEvents.some(event => event.track_id === 99);
                   const changed = {...sample, quality:'Class C',analysis:{...sample.analysis,final_grade:'Class C',final_score:0.54,geometric_support:{original_grade:'Class B',original_support:0.54,width_changed_classification:true,class_c_points:8,applied_score_shift:0.08}}};
                   renderResultsDashboard([changed,missing], {source:'upload',scope:'photo:smoke',complete:true});
-                  output.regrouped = resultsEvents.length === 2 && !elements.resultsGroups.querySelector('[data-grade="Class A"]') && elements.resultsGroups.querySelector('[data-grade="Class C"]')?.textContent.includes('1');
+                  output.gradeUpdated = resultsEvents.length === 2 && elements.resultsGroups.querySelector('tr[data-inspection-fish-id="7"] .operator-grade-chip')?.textContent === 'Class C';
                   const cleared = {...missing,id:7,track_id:7};
                   renderResultsDashboard([cleared,missing], {source:'upload',scope:'photo:smoke',complete:true});
                   const updated = resultsEvents.find(event => event.track_id === 7);
@@ -138,11 +138,11 @@ def main() -> None:
                   const fallback = Object.fromEntries(bodyWidthRows({bbox:[0,0,200,50],parts:sample.parts}));
                   output.pixelFallback = fallback['Whole-fish bounding box'] === '200 x 50 px' && fallback['Body bounding box'] === '110 x 40 px' && fallback['Relative width proxy'] === 'Unavailable';
                   resultsFilter='Rejected'; renderResultsDashboard(null,{renderOnly:true});
-                  output.emptyFilter = elements.resultsGroups.querySelector('[data-grade="Rejected"]')?.textContent.includes('0') && elements.resultsGroups.textContent.includes('No fish match');
+                  output.emptyFilter = !elements.resultsGroups.querySelector('tbody tr') && elements.resultsGroups.textContent.includes('No fish match');
                   resultsFilter='All'; renderResultsDashboard([sample,missing],{source:'upload',scope:'photo:smoke',complete:true});
-                  const before = resultsEvents; toggleUpload(false);
-                  output.singleMount = !elements.uploadWorkspace.contains(elements.resultsDashboard) && document.querySelectorAll('#recent-inspections').length === 1 && resultsEvents === before;
                   const report = resultReportHtml();
+                  toggleUpload(false);
+                  output.singleMount = !elements.uploadWorkspace.contains(elements.resultsDashboard) && document.querySelectorAll('#recent-inspections').length === 1 && resultsSource === 'live';
                   output.completeReport = ['A. Grading Evidence','B. Body Width and Geometric Analysis','C. Image Features and Measurements','D. Final Grading Explanation','E. Structural Damage Evidence','F. Processing and Hardware','calibration_validated','Class distribution','specular_ratio_proxy'].every(value => report.includes(value)) && !report.includes('Complete structured evidence');
                   output.noInferenceOnExpansion = performance.getEntriesByType('resource').filter(item => item.name.includes('/api/analyze-image')).length === 0;
                   return output;
@@ -160,16 +160,15 @@ def main() -> None:
                   const repaired = await normalizeInspectionFish(input.fish, input.metadata);
                   resultsSource='upload'; resultsFilter='All';
                   renderResultsDashboard(repaired,{source:'upload',scope:'actual-seven-csv',complete:true,metadata:input.metadata});
-                  for (const group of elements.resultsGroups.querySelectorAll('.result-grade-group')) group.open=true;
                   await new Promise(resolve => setTimeout(resolve,50));
-                  return {count:resultsEvents.length,cards:elements.resultsGroups.querySelectorAll('.result-fish-card').length,
+                  return {count:resultsEvents.length,rows:elements.resultsGroups.querySelectorAll('.operator-results-table tbody tr[data-inspection-fish-id]').length,
                     groups:sessionGradeBuckets.map(grade => resultsEvents.filter(fish => resultGrade(fish)===grade).length),
                     dates:resultsEvents.every(fish => recordedResultTimestamp(fish)===input.metadata.analyzed_at),
                     proxies:[1,2,3,5].map(id => Number(resultsEvents.find(fish => fish.id===id).analysis.body_width.relative_width_proxy.toFixed(3))),
                     uncalibrated:resultsEvents.every(fish => fish.analysis.body_width.score_status==='Not calibrated' && fish.analysis.geometric_support.applied_score_shift===0),
                     silhouettesWithheld:resultsEvents.every(fish => fish.analysis.fish_geometry.fish_length_px===null && fish.analysis.fish_geometry.max_body_width_px===null && fish.analysis.fish_geometry.measurement_validated===false && fish.analysis.fish_geometry.used_for_grading===false)};
                 })()""")
-                assert seven == {"count": 7, "cards": 7, "groups": [0, 2, 0, 0, 5], "dates": True,
+                assert seven == {"count": 7, "rows": 7, "groups": [0, 2, 0, 0, 5], "dates": True,
                                  "proxies": [.386, .481, .265, .302], "uncalibrated": True, "silhouettesWithheld": True}, seven
                 report = evaluate("resultReportHtml()")
                 frame = call("Page.getFrameTree")["frameTree"]["frame"]["id"]
@@ -181,7 +180,7 @@ def main() -> None:
                 output = os.getenv("TAMBAN_WIDTH_CSV_PDF_OUTPUT")
                 if output:
                     Path(output).write_bytes(pdf)
-                print(f"Silhouette measurements, uncalibrated cm gate, all seven CSV records, API normalization, grouped cards, recorded dates, mobile layout and {pages}-page PDF passed in headless Chrome")
+                print(f"Silhouette measurements, uncalibrated cm gate, all seven CSV records, API normalization, compact result rows, recorded dates, mobile layout and {pages}-page PDF passed in headless Chrome")
         finally:
             if browser is not None:
                 browser.terminate()

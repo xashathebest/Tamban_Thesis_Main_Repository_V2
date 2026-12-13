@@ -19,7 +19,8 @@ def test_model_selector_is_labeled_and_exposes_live_status() -> None:
     for model_id in ("yolo26m_partdet", "effnetv2m_retinanet", "fasterrcnn_r50fpn_v2"):
         assert f'"{model_id}"' in script
     assert "Current active model:" not in script
-    assert "model.name || model.display_name" in script
+    assert "model.display_name || model.name" in script
+    assert "model.architecture" in script
 
 
 def test_model_selector_uses_registry_and_safe_switch_endpoint() -> None:

@@ -1,8 +1,4 @@
-"""Structural contracts for the shared, lazy per-fish results workspace.
-
-Actual grouping, updates, mobile layout and exports are exercised by
-body_width_browser_smoke.py using real headless Chrome.
-"""
+"""Structural contracts for the shared, lazy per-fish results workspace."""
 
 from pathlib import Path
 
@@ -23,14 +19,17 @@ def test_upload_and_live_results_share_one_workspace_without_external_measuremen
     assert "resultsHomeAnchor.after(elements.resultsDashboard)" in script
 
 
-def test_each_lazy_fish_card_contains_the_four_required_evidence_sections():
+def test_compact_results_defer_technical_evidence_and_batch_rows():
     script = (ROOT / "frontend/app.js").read_text(encoding="utf-8")
+    table = (ROOT / "frontend/operator-results.js").read_text(encoding="utf-8")
     for section in ("A. Grading Evidence", "B. Body Width and Geometric Analysis",
                     "C. Image Features and Measurements", "D. Final Grading Explanation"):
         assert section in script
     assert 'details.className = "result-fish-card"' in script
     assert "if (!details.open || built) return" in script
-    assert "Math.min(rendered + 50, groupRows.length)" in script
+    assert "visible.slice(0, resultsPageSize)" in table
+    assert "if (expanded)" in table
+    assert "appendResultCard(cell, event)" in table
 
 
 def test_reports_use_structured_evidence_instead_of_expanded_dom():

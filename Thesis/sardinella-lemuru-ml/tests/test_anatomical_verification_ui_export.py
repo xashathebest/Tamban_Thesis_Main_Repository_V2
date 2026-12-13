@@ -306,5 +306,8 @@ console.log(JSON.stringify({labels: container.children.length, input: container.
     for name in ("renderLatest", "appendResultCard", "renderFishZoomDetails"):
         code = source.split(f"function {name}(", 1)[1].split("\nfunction ", 1)[0]
         assert "appendAnatomicalVerificationPanel" in code
-    history = source.split("function renderHistoryRows(", 1)[1].split("\nfunction ", 1)[0]
-    assert "anatomicalVerificationRows(event)" in history
+    history_ui = (ROOT / "frontend/history-analytics.js").read_text(encoding="utf-8")
+    history = history_ui.split("function renderHistoryRows(", 1)[1].split("\nfunction ", 1)[0]
+    assert "openHistoryAnalysis(event)" in history
+    inspector = source.split("function openHistoryAnalysis(", 1)[1].split("\nfunction ", 1)[0]
+    assert "appendResultCard(content" in inspector

@@ -1,0 +1,98 @@
+"""Single serialized measurement/utilization contract for all inspection consumers."""
+from __future__ import annotations
+
+from copy import deepcopy
+import math
+
+WEIGHTS = {"model2": .70, "size": .15, "crack": .05, "color": .05, "texture": .05}
+GRADES = ("Class A", "Class B", "Class C", "Rejected")
+
+
+def finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def feature_status(*, calculated=False, partial=False, eligible=False, applied=False, reason=None,
+                   policy_weight=0., effective_weight=0., measurements=None, contributions=None):
+    applied = bool(calculated and eligible and applied)
+    return {"calculated": bool(calculated), "partial": bool(calculated and partial),
+        "eligible": bool(calculated and eligible), "applied": applied,
+        "excluded": bool(calculated and not applied), "unavailable": not bool(calculated),
+        "status": "applied" if applied else "partial" if calculated and partial else "excluded" if calculated else "unavailable",
+        "reason": reason, "policy_weight": policy_weight, "effective_weight": effective_weight if applied else 0.,
+        "measurements": measurements or {}, "actual_weighted_contribution": contributions if applied else dict.fromkeys(GRADES, 0.)}
+
+
+def sync_inspection_evidence(analysis):
+    """Project producer and decision facts, never infer use from a nonzero value."""
+    inspection = analysis.get("inspection_evidence") or {}
+    if not inspection:
+        # Historical scoped results take precedence over legacy whole-fish failure.
+        scope = analysis.get("scoped_body_geometry") or {}
+        if scope.get("raw_measurements"):
+            overlay = deepcopy(scope.get("geometry_overlay") or {})
+            raw = scope["raw_measurements"]
+            length = raw.get("body_region_length_px", raw.get("visible_torso_length_px"))
+            width = raw.get("body_region_max_width_px", raw.get("visible_torso_width_p85_px"))
+            offset = overlay.get("offset_to_frame", [0, 0])
+            for key in ("centerline", "width_axis"):
+                if overlay.get(key):
+                    overlay[key] = [[p[0]+offset[0], p[1]+offset[1]] for p in overlay[key]]
+            overlay["coordinate_space"] = "original_frame"
+            geometry = {"calculated": finite(length), "partial": scope.get("complete_anatomical_extent") is not True,
+                "measurement_scope": scope.get("measurement_scope"), "measurement_protocol": scope.get("measurement_method"),
+                "values": {**raw, "visible_body_length_px":length, "length_px":length, "max_width_px":width,
+                    "height_to_width_ratio": length/width if finite(length) and finite(width) and width>0 else None,
+                    "width_to_height_ratio": width/length if finite(length) and finite(width) and length>0 else None},
+                "visualization": overlay, "measurement_reliability": .8 if scope.get("measurement_reliable") else .4,
+                "label": "Complete anatomical body measurements available" if scope.get("complete_anatomical_extent") else "Partial body measurements available",
+                "limitations": ["Complete whole-fish dimensions are not established by this Body measurement."]}
+            inspection = {"schema_version":"inspection_evidence_v1", "geometry":geometry, "historical_projection":True}
+        else:
+            return analysis
+    geometry = inspection.get("geometry") or {}
+    fusion = analysis.get("supporting_feature_fusion") or {}
+    components = fusion.get("components") or {}
+    usage = {}
+    for name, weight in WEIGHTS.items():
+        entry = components.get(name) or {}
+        producer = geometry if name == "size" else inspection.get(name) or {}
+        prior=inspection.get("positive_damage_observation") or {}
+        if name == "crack" and entry.get("evidence_frame_id") is not None and prior.get("crack",{}).get("frame_id") == entry["evidence_frame_id"]:
+            producer=prior["crack"]
+        calculated = producer.get("calculated", entry.get("calculated", bool(entry.get("raw_measurements"))))
+        if name == "model2":
+            calculated = bool(analysis.get("weighted_scores") or entry.get("class_evidence"))
+        usage[name] = feature_status(calculated=calculated, partial=producer.get("partial", False),
+            eligible=entry.get("eligible", False), applied=entry.get("used_in_final_decision", False),
+            reason=entry.get("exclusion_reason") or producer.get("reason"), policy_weight=weight,
+            effective_weight=entry.get("applied_weight", 0.),
+            measurements=producer.get("values", producer.get("raw_measurements", entry.get("raw_measurements", {}))),
+            contributions=entry.get("actual_weighted_contribution", {}))
+        usage[name]["evidence_frame_id"] = producer.get("frame_id")
+        if name != "model2":
+            producer.update(eligible=usage[name]["eligible"],applied=usage[name]["applied"],used_for_grading=usage[name]["applied"],
+                            grading_exclusion_reason=usage[name]["reason"])
+    segmentation = analysis.get("segmentation") or {}
+    usage["mobilesam"] = feature_status(calculated=(bool(segmentation) and segmentation.get("status") not in {"error", "unavailable"}) or
+        inspection.get("source",{}).get("mask_backend") == "mobilesam_experimental",
+        eligible=geometry.get("calculated", False), applied=any(v["applied"] for k,v in usage.items() if k != "model2"),
+        reason="Mask support only; no independent grade weight.")
+    geometry.update(eligible=usage["size"]["eligible"], applied=usage["size"]["applied"],
+                    used_for_grading=usage["size"]["applied"], grading_exclusion_reason=usage["size"]["reason"])
+    inspection.update(schema_version="inspection_evidence_v1", geometry=geometry, utilization=usage,
+                      final_grade=analysis.get("final_grade", "Ungraded"), grading_mode=fusion.get("mode", inspection.get("grading_mode", "historical")))
+    analysis["inspection_evidence"] = inspection
+    return analysis
+
+
+def utilization_totals(events):
+    totals = {name:dict.fromkeys(("calculated", "partial", "eligible", "applied", "excluded", "unavailable"),0)
+              for name in (*WEIGHTS, "mobilesam")}
+    for event in events:
+        usage = event.get("analysis", {}).get("inspection_evidence", {}).get("utilization", {})
+        for name, totals_for_feature in totals.items():
+            entry = usage.get(name, {"unavailable":True})
+            for key in totals_for_feature:
+                totals_for_feature[key] += int(bool(entry.get(key)))
+    return totals

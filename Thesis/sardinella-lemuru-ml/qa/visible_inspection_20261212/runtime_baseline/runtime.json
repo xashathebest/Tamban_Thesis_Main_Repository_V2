@@ -1,0 +1,502 @@
+[
+  {
+    "repeat": 0,
+    "latency_ms": 26290.209399994637,
+    "fish_count": 10,
+    "model1_id": "fish_parent_detector",
+    "model2_id": "yolo26m_partdet",
+    "requested_device": "auto",
+    "profiler_enabled": false,
+    "baseline_quality_and_surface_from_git_head": true,
+    "performance": {
+      "total_processing_ms": 26285.644,
+      "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+      "scope": "whole_original_frame",
+      "mask_context": {
+        "scope": "one_original_frame",
+        "frame_id": "operational-qa-0",
+        "segmentation_calls": 0,
+        "cache_misses": 0,
+        "grabcut_executions": 0,
+        "cache_hits": 0,
+        "cache_entries": 0,
+        "segmentation_ms": 0.0,
+        "lookup_ms": 0.0,
+        "feature_calls": 10,
+        "feature_cache_hits": 0,
+        "feature_ms": 12.782,
+        "projection_calls": 0,
+        "projection_fallbacks": 0,
+        "projection_ms": 0.0,
+        "segmentation_backend": "mobilesam_experimental",
+        "experimental_segmentation": {
+          "backend": "mobilesam_experimental",
+          "experimental": true,
+          "embedding_calls": 0,
+          "prompt_calls": 0,
+          "segmentation_ms": 0.0,
+          "used_for_grading": false,
+          "validation_status": "Not validated",
+          "candidate_count": 0,
+          "engineering_checks_passed": 0,
+          "applied_to_grading": false
+        },
+        "segmentation_stage_ms": {},
+        "native_pixels_processed": 0,
+        "working_pixels_processed": 0,
+        "downsized_calls": 0,
+        "generation_failures": 0,
+        "segmentation_rejections": 0,
+        "settings_fallbacks": 0,
+        "segmentation_settings": {
+          "maximum_dimension": 640,
+          "maximum_pixels": 200000,
+          "configuration_warnings": []
+        }
+      },
+      "segmentation_processing_ms": 0.0,
+      "foreground_grabcut_ms": null,
+      "mask_preprocessing_ms": null,
+      "mask_cache_lookup_ms": 0.0,
+      "segmentation_backend": "mobilesam_experimental",
+      "segmentation_stage_ms": {},
+      "segmentation_child_timings_complete": false,
+      "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+      "color_processing_ms": 5136.962,
+      "texture_processing_ms": 0.03,
+      "feature_processing_ms": 5137.791,
+      "grading_engine_ms": 5180.092,
+      "grading_policy_ms": 42.299,
+      "geometry_processing_ms": 16880.212,
+      "structural_damage_ms": 74.507,
+      "model2_inference_ms": 670.375,
+      "annotation_rendering_ms": 11.884,
+      "jpeg_encoding_ms": 21.105,
+      "gpu_memory": {
+        "status": "available",
+        "scope": "this_process_allocator",
+        "device": "cuda:0",
+        "allocated_bytes": 286554624,
+        "reserved_bytes": 595591168,
+        "peak_allocated_bytes": 400302080,
+        "peak_scope": "process_lifetime; not reset per inspection",
+        "note": "Excludes other processes and is not total GPU utilization."
+      },
+      "timing_relationships": {
+        "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+        "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+        "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+        "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+        "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+        "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+        "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+        "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+      },
+      "compute_report": {
+        "requested_device": "auto",
+        "device": "cuda:0",
+        "backend": "cuda",
+        "cuda_available": true,
+        "cuda_version": "12.6",
+        "device_name": "NVIDIA GeForce RTX 2050",
+        "fp16_requested": "auto",
+        "fp16_enabled": false,
+        "fallback_reason": null,
+        "precision_status": "FP32; FP16 numerical validation pending",
+        "fp16_reason": "FP32; FP16 numerical validation pending"
+      }
+    },
+    "utilization": {
+      "model2": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "size": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "crack": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "color": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "texture": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "mobilesam": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      }
+    },
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 6,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 7,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 8,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      }
+    ]
+  },
+  {
+    "repeat": 1,
+    "latency_ms": 22316.632100002607,
+    "fish_count": 10,
+    "model1_id": "fish_parent_detector",
+    "model2_id": "yolo26m_partdet",
+    "requested_device": "auto",
+    "profiler_enabled": false,
+    "baseline_quality_and_surface_from_git_head": true,
+    "performance": {
+      "total_processing_ms": 22312.045,
+      "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+      "scope": "whole_original_frame",
+      "mask_context": {
+        "scope": "one_original_frame",
+        "frame_id": "operational-qa-1",
+        "segmentation_calls": 0,
+        "cache_misses": 0,
+        "grabcut_executions": 0,
+        "cache_hits": 0,
+        "cache_entries": 0,
+        "segmentation_ms": 0.0,
+        "lookup_ms": 0.0,
+        "feature_calls": 10,
+        "feature_cache_hits": 0,
+        "feature_ms": 13.631,
+        "projection_calls": 0,
+        "projection_fallbacks": 0,
+        "projection_ms": 0.0,
+        "segmentation_backend": "mobilesam_experimental",
+        "experimental_segmentation": {
+          "backend": "mobilesam_experimental",
+          "experimental": true,
+          "embedding_calls": 0,
+          "prompt_calls": 0,
+          "segmentation_ms": 0.0,
+          "used_for_grading": false,
+          "validation_status": "Not validated",
+          "candidate_count": 0,
+          "engineering_checks_passed": 0,
+          "applied_to_grading": false
+        },
+        "segmentation_stage_ms": {},
+        "native_pixels_processed": 0,
+        "working_pixels_processed": 0,
+        "downsized_calls": 0,
+        "generation_failures": 0,
+        "segmentation_rejections": 0,
+        "settings_fallbacks": 0,
+        "segmentation_settings": {
+          "maximum_dimension": 640,
+          "maximum_pixels": 200000,
+          "configuration_warnings": []
+        }
+      },
+      "segmentation_processing_ms": 0.0,
+      "foreground_grabcut_ms": null,
+      "mask_preprocessing_ms": null,
+      "mask_cache_lookup_ms": 0.0,
+      "segmentation_backend": "mobilesam_experimental",
+      "segmentation_stage_ms": {},
+      "segmentation_child_timings_complete": false,
+      "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+      "color_processing_ms": 5045.21,
+      "texture_processing_ms": 0.031,
+      "feature_processing_ms": 5046.029,
+      "grading_engine_ms": 5088.703,
+      "grading_policy_ms": 42.671,
+      "geometry_processing_ms": 16206.192,
+      "structural_damage_ms": 72.916,
+      "model2_inference_ms": 397.452,
+      "annotation_rendering_ms": 8.557,
+      "jpeg_encoding_ms": 25.955,
+      "gpu_memory": {
+        "status": "available",
+        "scope": "this_process_allocator",
+        "device": "cuda:0",
+        "allocated_bytes": 286554624,
+        "reserved_bytes": 595591168,
+        "peak_allocated_bytes": 400302080,
+        "peak_scope": "process_lifetime; not reset per inspection",
+        "note": "Excludes other processes and is not total GPU utilization."
+      },
+      "timing_relationships": {
+        "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+        "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+        "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+        "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+        "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+        "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+        "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+        "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+      },
+      "compute_report": {
+        "requested_device": "auto",
+        "device": "cuda:0",
+        "backend": "cuda",
+        "cuda_available": true,
+        "cuda_version": "12.6",
+        "device_name": "NVIDIA GeForce RTX 2050",
+        "fp16_requested": "auto",
+        "fp16_enabled": false,
+        "fallback_reason": null,
+        "precision_status": "FP32; FP16 numerical validation pending",
+        "fp16_reason": "FP32; FP16 numerical validation pending"
+      }
+    },
+    "utilization": {
+      "model2": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "size": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "crack": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "color": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "texture": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      },
+      "mobilesam": {
+        "calculated": 0,
+        "partial": 0,
+        "eligible": 0,
+        "applied": 0,
+        "excluded": 0,
+        "unavailable": 10
+      }
+    },
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 2,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 4,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 6,
+        "grade": "Class C",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 7,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 8,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 9,
+        "grade": "Class B",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "scope": null,
+        "inspection_error": null,
+        "segmentation": {
+          "status": "unavailable"
+        }
+      }
+    ]
+  }
+]

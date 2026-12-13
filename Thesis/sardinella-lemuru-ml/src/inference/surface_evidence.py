@@ -35,7 +35,7 @@ def unavailable_surface_measurements(*, reason, parent_id, frame_id, crop_bounds
     return measurements
 
 
-def measure_owned_surface(provider, parent_id):
+def measure_owned_surface(provider, parent_id, *, include_damage=True):
     """Use the full native mask extent, including pixels beyond the prompt box.
 
     Shared pixels and pixels potentially owned by an unsegmented neighbor are
@@ -43,7 +43,7 @@ def measure_owned_surface(provider, parent_id):
     """
     current = provider.is_current()
     cache = getattr(provider, "_surface_results", {})
-    if current and parent_id in cache:
+    if current and parent_id in cache and not (include_damage and cache[parent_id].get("surface_damage", {}).get("status") == "deferred"):
         return deepcopy(cache[parent_id])
     frame = provider.frame
     candidate = provider.candidates.get(parent_id, {})
@@ -54,8 +54,8 @@ def measure_owned_surface(provider, parent_id):
     if reviewed_ok:
         native = reviewed["whole_mask"]
     valid = (current and isinstance(native, np.ndarray) and native.shape == frame.shape[:2]
-             and native.dtype.kind in "buif" and np.isfinite(native).all()
-             and np.isin(native, (0, 1, 255)).all() and native.any())
+             and native.dtype.kind in "buif" and (native.dtype == np.bool_ or
+                 (np.isfinite(native).all() and ((native == 0) | (native == 1) | (native == 255)).all())) and native.any())
     reasons = report.get("reasons", [])
     # A plausible elongated SAM silhouette is not enough to identify a fish.
     # In particular, letterbox padding can pass the axis-ratio and mask-score
@@ -90,7 +90,8 @@ def measure_owned_surface(provider, parent_id):
             if other_review and provider.reviewed_ownership.get(neighbor.track_id, {}).get("engineering_checks_passed"):
                 other = other_review["whole_mask"]
             if (isinstance(other, np.ndarray) and other.shape == native.shape
-                    and other.dtype.kind in "bui" and np.isin(other, (0, 1, 255)).all() and other.any()):
+                    and other.dtype.kind in "bui" and (other.dtype == np.bool_ or
+                         ((other == 0) | (other == 1) | (other == 255)).all()) and other.any()):
                 shared = complete & other[y:y+h, x:x+w].astype(bool)
             else:
                 # A failed neighboring mask supplies no reliable negative pixels.
@@ -134,7 +135,8 @@ def measure_owned_surface(provider, parent_id):
             reason="oiliness_diagnostics_failed", parent_id=parent_id, frame_id=provider.frame_id,
             crop_bounds=bounds, frame_shape=frame.shape, error_type=type(error).__name__)["oiliness"]
     try:
-        damage = analyze_owned_surface(rgb, owned, metadata=metadata, ambiguous_mask=ambiguous)
+        damage = (analyze_owned_surface(rgb, owned, metadata=metadata, ambiguous_mask=ambiguous) if include_damage else
+                  {"status": "deferred", "locations": [], "candidates": [], "used_for_grading": False})
     except Exception as error:
         # Optional crack processing must not discard a valid brightness value
         # or turn a processing failure into a negative defect measurement.
@@ -154,7 +156,7 @@ def measure_owned_surface(provider, parent_id):
     oiliness.update(provenance)
     damage.update(provenance)
     brightness["owned_mask"] = {"encoding": "row_runs", "shape": [h, w], "runs": pixel_runs(owned)}
-    if owned.any():
+    if owned.any() and include_damage:
         value = np.where(owned, rgb.max(axis=2), 0).astype(np.uint8)
         rgba = np.dstack((value, value, value, owned.astype(np.uint8) * 255))
         ok, encoded = cv2.imencode(".png", rgba)

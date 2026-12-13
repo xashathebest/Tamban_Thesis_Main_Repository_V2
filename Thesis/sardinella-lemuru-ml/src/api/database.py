@@ -573,15 +573,25 @@ class InspectionDatabase:
             changes.append((old_reviewed, new_reviewed, needs_review))
         return changes
 
-    def sessions(self, *, limit: int = 100) -> list[dict[str, object]]:
+    def sessions(self, *, limit: int = 100, include_fish_counts: bool = False) -> list[dict[str, object]]:
         """Return recent session metadata for session-aware history selectors."""
 
         bounded = max(1, min(int(limit), 1000))
         with self._lock, self._connection() as connection:
-            rows = connection.execute(
-                "SELECT * FROM inspection_sessions ORDER BY started_at DESC LIMIT ?", (bounded,)
-            ).fetchall()
-        return [self._session_from_row(row) for row in rows]
+            if include_fish_counts:
+                rows = connection.execute(
+                    "SELECT s.*, (SELECT COUNT(*) FROM fish_inspections AS f WHERE f.session_id = s.session_id) AS fish_count "
+                    "FROM inspection_sessions AS s ORDER BY s.started_at DESC LIMIT ?", (bounded,)
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM inspection_sessions ORDER BY started_at DESC LIMIT ?", (bounded,)
+                ).fetchall()
+        return [
+            {**self._session_from_row(row), "fish_count": int(row["fish_count"])} if include_fish_counts
+            else self._session_from_row(row)
+            for row in rows
+        ]
 
     @staticmethod
     def _session_from_row(row: sqlite3.Row) -> dict[str, object]:

@@ -760,7 +760,12 @@ class WeightedGradingEngine:
         scores, presence, strongest = calculate_part_scores(parts)
         color_seconds = texture_seconds = 0.0
         feature_context = None
-        if self.config.image_diagnostics_enabled:
+        shared = (frame_quality or {}).get("scoped_pixel_diagnostics")
+        if shared and self.config.image_diagnostics_enabled:
+            colors = {region:{"status":"unavailable","source":"See scoped owned-pixel measurements; rectangular anatomical diagnostics superseded.","grade_adjustment":0.} for region in PART_NAMES}
+            colors["Whole Fish"] = {"status":"measured","source":"Visible exclusively owned fish surface", "scope":"visible_owned_surface",
+                                    "grade_adjustment":0.,**shared["color"],"texture":{"status":"measured","values":shared["texture"],"mask_metadata":dict(texture_mask_metadata or {})}}
+        elif self.config.image_diagnostics_enabled:
             color_started = perf_counter()
             try:
                 feature_context = RuntimeFeatureContext(crop_bgr[..., ::-1])

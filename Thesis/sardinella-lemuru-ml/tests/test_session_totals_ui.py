@@ -31,7 +31,7 @@ def test_session_totals_show_one_exclusive_bucket_per_counted_fish() -> None:
             {"id": 6, "quality": "Unexpected grade"},
             {"id": 7, "quality": "Class B", "manual_grade": "Class A"},
             {"id": 8},
-        ], "expected": [8, 2, 1, 1, 1, 3]},
+        ], "expected": [8, 1, 2, 1, 1, 3]},
     ]
     script = r'''
 const fs = require("fs"); const vm = require("vm");
@@ -44,18 +44,26 @@ function include(name) {
   const next = source.slice(start + 1).search(/\n(?:async )?function /);
   vm.runInThisContext(source.slice(start, next < 0 ? source.length : start + 1 + next));
 }
-for (const name of ["analysisFor", "eventValue", "aiFinalGrade", "manualGrade", "resultGrade", "renderResultsDashboard", "renderKpis"]) include(name);
+for (const name of ["analysisFor", "eventValue", "aiFinalGrade", "anatomicalReviewHeld", "automaticResultGrade", "renderKpis"]) include(name);
+vm.runInThisContext(fs.readFileSync("frontend/operator-results.js", "utf8"));
 class Element {
-  constructor(tag = "div") { this.tag = tag; this.children = []; this.dataset = {}; this.attributes = {}; this.classList = {toggle() {}}; }
+  constructor(tag = "div") {
+    this.tag = tag; this.children = []; this.dataset = {}; this.attributes = {};
+    this.style = {setProperty() {}};
+    this.classes = new Set();
+    this.classList = {toggle: (name, active) => active ? this.classes.add(name) : this.classes.delete(name)};
+  }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
   setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name]; }
   addEventListener() {}
   querySelector() { return null; }
   get childElementCount() { return this.children.length; }
+  get lastElementChild() { return this.children.at(-1); }
 }
 global.document = {createElement: tag => new Element(tag)};
-global.rememberResultsDisclosures = () => {};
+global.gradeColors = {};
 global.formatPercent = value => `${Number(value).toFixed(1)}%`;
 global.kpiCards = new Map(); global.secondaryKpiCards = new Map();
 global.$ = () => new Element();
@@ -63,16 +71,12 @@ global.kpiCard = () => {};
 let primaryCards = [];
 global.reconcileCards = (container, cache, cards) => { if (cache === kpiCards) primaryCards = cards; };
 const results = cases.map(({rows}) => {
-  global.resultsSource = "live"; global.resultsFilter = "All"; global.recentHistoryKey = null;
-  global.resultsRenderedFilter = null; global.renderedResultsSource = null; global.resultsEvents = [];
-  global.resultDatasets = {live: {rows, scope: "fixture", metadata: {source_name: "Fixture"}}};
-  global.resultDisclosureStates = new Map();
-  global.elements = {resultsCounts: new Element(), resultsGroups: new Element(), resultsSource: new Element(), resultsSummary: new Element(), kpiGrid: new Element(), threshold: new Element()};
-  renderResultsDashboard(null, {renderOnly: true});
+  global.resultsFilter = "All";
+  global.elements = {resultsCounts: new Element(), kpiGrid: new Element(), threshold: new Element()};
+  renderGradeSummary(rows);
   const cards = elements.resultsCounts.children.map(card => ({category: card.dataset.resultsFilter, label: card.children[0].textContent, count: Number(card.children[1].textContent)}));
-  const groups = elements.resultsGroups.children.filter(group => group.tag === "details").map(group => ({category: group.dataset.grade, count: Number(group.children[0].children[1].textContent)}));
   renderKpis({counters: {total: rows.length}, quality_counters: {"Unexpected grade": 1000, "Graded fish": 1000}, detection_confidence_threshold: .5});
-  return {cards, groups, primaryCards};
+  return {cards, hidden: elements.resultsCounts.classes.has("hidden"), primaryCards};
 });
 console.log(JSON.stringify(results));
 '''
@@ -82,9 +86,7 @@ console.log(JSON.stringify(results));
         counts = [card["count"] for card in actual["cards"]]
         assert counts == case["expected"]
         assert sum(counts[1:]) == counts[0] == len(case["rows"])
-        assert {group["category"]: group["count"] for group in actual["groups"]} == {
-            card["category"]: card["count"] for card in actual["cards"][1:] if card["count"]
-        }
+        assert actual["hidden"] is not bool(case["rows"])
         assert actual["primaryCards"][0][:2] == ["Fish detected", len(case["rows"])]
         assert all(card[0] not in {"Graded fish", "Unexpected grade"} for card in actual["primaryCards"])
 

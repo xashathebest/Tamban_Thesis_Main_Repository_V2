@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123d3a">
-  <title>Annotation Library · Sardinella</title>
+  <meta name="theme-color" content="#f4f6f5">
+  <title>Dataset Annotation · TAMBAN</title>
   <link rel="stylesheet" href="/assets/annotations.css?v=library-1">
+  <link rel="stylesheet" href="/assets/design-tokens.css?v=1">
+  <link rel="stylesheet" href="/assets/annotation-workspace.css?v=1">
   <script src="/assets/verified-annotations.js?v=1" defer></script>
-  <script src="/assets/annotations.js?v=fish-masks-4" defer></script>
+  <script src="/assets/annotations.js?v=operator-workspace-1" defer></script>
   <link rel="stylesheet" href="/assets/annotations-training.css?v=1">
   <script src="/assets/annotations-training.js?v=1" defer></script>
 </head>
@@ -15,8 +17,8 @@
   <a class="skip-link" href="#main">Skip to workspace</a>
   <div class="app-layout">
     <aside class="navigation" aria-label="Annotation navigation">
-      <a class="brand" href="/annotations"><span class="brand-mark" aria-hidden="true">S</span><span>Sardinella<small>Annotation library</small></span></a>
-      <p class="nav-caption">WORKSPACE</p>
+      <a class="brand" href="/annotations"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s4-7 10-7c4 0 7 7 7 7s-3 7-7 7C7 19 3 12 3 12Zm0 0-2-4v8l2-4m9-7-2 5m2 9-2-5"></path><circle cx="16" cy="11" r=".8"></circle></svg></span><span>TAMBAN<small>Dataset Annotation</small></span></a>
+      <p class="nav-caption">Workspace</p>
       <nav id="navigation">
         <button type="button" data-view="dashboard" class="nav-item active" aria-current="page"><span aria-hidden="true">▦</span>Dashboard</button>
         <button type="button" data-view="annotate" class="nav-item"><span aria-hidden="true">✎</span>Annotate</button>
@@ -24,7 +26,7 @@
         <button type="button" data-view="dataset" class="nav-item"><span aria-hidden="true">▤</span>Dataset</button>
         <button type="button" data-view="export" class="nav-item"><span aria-hidden="true">↓</span>Export</button>
       </nav>
-      <div class="nav-footer"><span class="connection-dot" aria-hidden="true"></span>Persistent local library<p>Your images, masks, and review history.</p><a href="/">← Return to inspection</a></div>
+      <div class="nav-footer"><a href="/">← Return to inspection</a></div>
     </aside>
     <main id="main" tabindex="-1">
       <header class="page-header"><div><p class="eyebrow">DATASET WORKSPACE</p><h1 id="page-title">Annotation dashboard</h1><p id="page-description">Review your progress and pick up where you left off.</p></div><div class="header-actions"><span id="library-state" class="muted">Connecting…</span><button type="button" id="refresh-button" class="button secondary">Refresh</button></div></header>

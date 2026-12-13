@@ -219,13 +219,6 @@ summary::marker { color: var(--ocean-500); }
 .secondary-kpi-grid { margin-top: 6px; }
 .secondary-kpi-grid .kpi-card { min-height: 100px; background: transparent; border-top-width: 1px; }
 .secondary-kpi-grid .kpi-card strong { font-size: 20px; }
-.feature-section { padding: 16px 0; border-width: 1px 0; border-radius: 0; background: transparent; }
-.feature-counter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.feature-counter { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); }
-.feature-counter > span { color: var(--text-secondary); font-size: 12px; }
-.feature-counter strong { color: var(--ocean-700); font-size: 23px; font-variant-numeric: tabular-nums; }
-.feature-counter small { color: var(--text-muted); font-size: 10px; overflow-wrap: anywhere; }
-.feature-counter.unavailable strong { color: var(--text-muted); font-size: 13px; }
 .upload-workspace { padding: 14px; }
 .upload-modal { position: fixed; inset: 12px; z-index: 11; width: auto; max-width: 1120px; height: fit-content; max-height: calc(100dvh - 24px); margin: auto; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-primary); background: var(--surface); box-shadow: var(--shadow-panel); }
 .upload-modal.open { animation: upload-modal-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
@@ -485,31 +478,11 @@ summary::marker { color: var(--ocean-500); }
 
 /* History records become labelled cards; desktop tables retain every field. */
 .recent-section, .history-workspace { padding: 16px; }
-.results-dashboard { padding: 16px; }
 .results-source-label { display: grid; gap: 4px; max-width: 360px; color: var(--text-muted); font-size: 12px; margin-top: 12px; }
-.results-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 14px 0; }
-.results-count-card { display: grid; gap: 4px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-secondary); text-align: left; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
-.results-count-card:not(:disabled) { cursor: pointer; }
-.results-count-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ocean-500); box-shadow: 0 5px 14px rgb(7 29 43 / 9%); }
-.results-count-card:focus-visible { outline: 3px solid var(--ocean-500); outline-offset: 2px; }
-.results-count-card.active { border: 2px solid var(--ocean-700); padding: 11px; box-shadow: 0 0 0 2px rgb(19 124 158 / 12%); }
-.results-count-card.all { background: #eaf4ff; }
-.results-count-card.graded { background: var(--surface-muted); }
-.results-count-card.class-a { background: #e5f7e9; }
-.results-count-card.class-b { background: #fff6d8; }
-.results-count-card.class-c { background: #ffe9d6; }
-.results-count-card.rejected { background: #fde8e8; }
-.results-count-card.ungraded { background: #f0eaff; }
-.results-count-card small { color: var(--text-secondary); font-size: 11px; font-weight: 650; }
-.results-count-card strong { color: var(--text-primary); font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .upload-results > .results-dashboard { grid-column: 1 / -1; min-width: 0; }
 .results-export-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .results-summary { margin-bottom: 12px; color: var(--text-muted); font-size: 12px; }
 .results-groups { display: grid; gap: 10px; }
-.result-grade-group { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
-.result-grade-group > summary { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; color: var(--ocean-700); font-weight: 750; cursor: pointer; }
-.result-grade-group > summary b { min-width: 24px; padding: 3px 7px; border-radius: 999px; background: var(--surface-muted); text-align: center; }
-.result-fish-cards { display: grid; gap: 8px; padding: 0 10px 10px; }
 .result-fish-card { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-muted); }
 .result-fish-card > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; padding: 10px 12px; cursor: pointer; }
 .result-fish-card > summary b { color: var(--ocean-700); }
@@ -677,7 +650,6 @@ html, body { overflow-x: hidden; }
   .live-session-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .secondary-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .analytics-grid, .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .feature-counter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .history-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .upload-picker { grid-template-columns: auto minmax(0, 1fr) auto; }
   .upload-controls { display: flex; grid-column: auto; gap: 8px; align-items: center; margin-top: 0; }
@@ -766,7 +738,6 @@ html, body { overflow-x: hidden; }
   .camera-actions .machine-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .video-stage { aspect-ratio: 16 / 9; }
   .analytics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .feature-counter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kpi-card { padding: 16px; }
   .kpi-card small { min-height: 0; }
 }
@@ -800,9 +771,6 @@ html, body { overflow-x: hidden; }
   .camera-actions { padding-inline: 10px; }
   .camera-actions .machine-controls { grid-template-columns: 1fr; }
   .camera-overlay-controls { grid-template-columns: 1fr 1fr; gap: 4px 10px; }
-  .results-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .results-count-card { min-width: 0; padding: 10px 8px; }
-  .results-count-card small { overflow-wrap: anywhere; }
   .upload-picker { grid-template-columns: 1fr; gap: 10px; padding: 14px; }
   .upload-picker-icon { justify-self: start; }
   .upload-controls { grid-column: auto; display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 0; }

@@ -372,6 +372,17 @@ EXPORT_FIELDS.update({
     "anatomical_inference_provenance": "Anatomical Inference and Clipping Provenance (JSON)",
     "model2_raw_detection_diagnostics": "Raw Model 2 Detection Diagnostics (JSON)",
 })
+EXPORT_FIELDS.update({
+    "inspection_evidence": "Authoritative inspection evidence (JSON)",
+    "feature_utilization": "Calculated / partial / eligible / applied features (JSON)",
+    "visible_measurement_scope": "Visible measurement scope",
+    "visible_fish_length_px": "Visible fish length (px)",
+    "visible_body_length_px": "Visible Body length (px)",
+    "visible_max_body_width_px": "Maximum visible Body width (px)",
+    "visible_hw_ratio": "Visible H/W ratio",
+    "visible_wh_ratio": "Visible W/H ratio",
+    "suspected_damage_coverage": "Suspected structural damage coverage (%)",
+})
 DEFAULT_EXPORT_FIELDS = tuple(EXPORT_FIELDS)
 
 
@@ -978,6 +989,18 @@ def inspection_row(
             f"{prefix}_anatomical_evidence": _json(records),
         })
     row.update(surface_export_record(event))
+    inspection = analysis.get("inspection_evidence") or {}
+    visible = inspection.get("geometry") or {}
+    values = visible.get("values") or {}
+    row.update(inspection_evidence=_json(inspection) if inspection else "",
+        feature_utilization=_json(inspection.get("utilization", {})) if inspection else "",
+        visible_measurement_scope=visible.get("measurement_scope", "unavailable"),
+        visible_fish_length_px=_number(values.get("visible_fish_length_px")),
+        visible_body_length_px=_number(values.get("visible_body_length_px")),
+        visible_max_body_width_px=_number(values.get("max_width_px")),
+        visible_hw_ratio=_number(values.get("height_to_width_ratio")),
+        visible_wh_ratio=_number(values.get("width_to_height_ratio")),
+        suspected_damage_coverage=_number(inspection.get("crack", {}).get("dark_damage_coverage_percent")))
     return row
 
 

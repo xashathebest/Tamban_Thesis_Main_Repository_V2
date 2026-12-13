@@ -54,6 +54,8 @@ class Detection:
     bbox: tuple[float, float, float, float]
     track_id: int | None = None
     confirmation: DetectionConfirmation | None = field(default=None, compare=False, repr=False)
+    model1_rejected: bool = field(default=False, compare=False)
+    model1_source_class: str | None = field(default=None, compare=False)
 
     @property
     def center(self) -> tuple[float, float]:
@@ -67,6 +69,10 @@ class Detection:
         payload = asdict(self)
         if self.confirmation is None:
             payload.pop("confirmation")
+        if not self.model1_rejected:
+            payload.pop("model1_rejected")
+        if self.model1_source_class is None:
+            payload.pop("model1_source_class")
         payload["bbox"] = list(self.bbox)
         payload["confidence_percent"] = round(self.confidence * 100, 1)
         payload["decision"] = self.decision

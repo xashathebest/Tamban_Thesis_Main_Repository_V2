@@ -207,6 +207,9 @@ class RuntimeMaskContext:
 
     @staticmethod
     def _freeze(value: Any) -> Any:
+        from src.features.pixel_records import FrozenSequence
+        if isinstance(value, FrozenSequence):
+            return value
         if isinstance(value, np.ndarray):
             frozen = value.copy()
             frozen.setflags(write=False)
@@ -221,6 +224,9 @@ class RuntimeMaskContext:
 
     @staticmethod
     def _read(value: Any) -> Any:
+        from src.features.pixel_records import FrozenSequence
+        if isinstance(value, FrozenSequence):
+            return value
         if isinstance(value, np.ndarray):
             # A view cannot re-enable writing while its cached base is frozen.
             view = value.view()
