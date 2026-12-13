@@ -2339,8 +2339,8 @@ def _prune_video_jobs_locked() -> None:
         if now - finished >= VIDEO_JOB_TTL_SECONDS:
             video_jobs.pop(job_id, None)
         else:
-            terminal.append((finished, job_id))
-    for _, job_id in sorted(terminal)[:max(0, len(terminal) - VIDEO_JOB_MAX_COMPLETED)]:
+            terminal.append((finished, job.get("_completion_order",0), job_id))
+    for _, _, job_id in sorted(terminal)[:max(0, len(terminal) - VIDEO_JOB_MAX_COMPLETED)]:
         video_jobs.pop(job_id, None)
 
 
@@ -2354,6 +2354,7 @@ def _finish_video_job(job_id: str, result: dict[str, object]) -> None:
                 "updated_at": now.isoformat(), "finished_at": now.isoformat(),
                 "expires_at": datetime.fromtimestamp(now.timestamp() + VIDEO_JOB_TTL_SECONDS, tz=now.tzinfo).isoformat(),
                 "_finished_monotonic": monotonic(),
+                "_completion_order": max((item.get("_completion_order",0) for item in video_jobs.values()),default=0)+1,
             })
         _prune_video_jobs_locked()
 

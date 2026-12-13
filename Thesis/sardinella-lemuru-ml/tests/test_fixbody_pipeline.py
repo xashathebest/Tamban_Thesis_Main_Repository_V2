@@ -19,7 +19,8 @@ def analyzer(mode="full_frame"):
     return StillImageAnalyzer(detector, quality(mode))
 
 
-def test_shared_fullframe_texture_has_provenance_without_changing_weighted_grade():
+def test_shared_fullframe_texture_has_provenance_without_changing_weighted_grade(monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     result = analyzer().analyze(scene("clean"))
     fish = result["fish"][0]
     assert fish["analysis"]["weighted_scores"] == {"Class A": .59, "Class B": .24, "Class C": 0., "Rejected": 0.}

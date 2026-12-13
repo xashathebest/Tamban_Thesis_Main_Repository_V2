@@ -1,0 +1,55 @@
+{
+  "schema": "visible_inspection_ablation_v1",
+  "accuracy_claim_available": false,
+  "held_out_grade_counts": {},
+  "missing_grades": [
+    "Class A",
+    "Class B",
+    "Class C",
+    "Rejected"
+  ],
+  "excluded": {
+    "missing_independent_review_or_specimen_identity": 10
+  },
+  "results": {
+    "model2_only": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    },
+    "all": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    },
+    "without_size": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    },
+    "without_crack": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    },
+    "without_color": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    },
+    "without_texture": {
+      "count": 0,
+      "accuracy": null,
+      "automatic_coverage": null,
+      "confusion": {}
+    }
+  },
+  "manual_corrections_counted_as_automatic_success": false,
+  "policy_status": "experimental_unvalidated",
+  "limitation": "Requires independent specimen IDs and verified fish-level labels; ablation does not validate crack localization."
+}

@@ -232,7 +232,8 @@ def _parts(offset=(0, 0)):
     ]
 
 
-def test_new_texture_mask_preserves_existing_hsv_and_weighted_decisions(mask_calls):
+def test_new_texture_mask_preserves_existing_hsv_and_weighted_decisions(mask_calls, monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     frame = _frame()
     parent = (40, 40, 280, 140)
     crop, bounds = crop_fish(frame, parent)
@@ -265,7 +266,8 @@ def test_new_texture_mask_preserves_existing_hsv_and_weighted_decisions(mask_cal
     json.dumps(measured.analysis, allow_nan=False)
 
 
-def test_full_frame_texture_gets_correct_parent_mask_and_separate_geometry_roi(mask_calls):
+def test_full_frame_texture_gets_correct_parent_mask_and_separate_geometry_roi(mask_calls, monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     frame = _frame()
     context = RuntimeMaskContext(frame, frame_id="full-frame")
     model = _quality(_parts((40, 40)), mode="full_frame")

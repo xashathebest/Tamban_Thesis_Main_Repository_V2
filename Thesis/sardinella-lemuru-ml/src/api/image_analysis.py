@@ -648,8 +648,11 @@ class VideoUploadAnalyzer:
                     # with a later frame that has no accepted grading evidence.
                     selected_is_graded = match["fish"].get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
                     current_is_graded = fish.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
-                    if (current_is_graded, float(fish.get("detector_confidence") or 0)) > (
-                        selected_is_graded, float(match["fish"].get("detector_confidence") or 0)
+                    from src.inference.inspection_runtime import TrackMeasurements
+                    current_geometry=TrackMeasurements.rank(fish.get("analysis",{}).get("inspection_evidence",{}))
+                    selected_geometry=TrackMeasurements.rank(match["fish"].get("analysis",{}).get("inspection_evidence",{}))
+                    if (fish.get("quality")=="Rejected", current_is_graded, current_geometry, float(fish.get("detector_confidence") or 0)) > (
+                        match["fish"].get("quality")=="Rejected", selected_is_graded, selected_geometry, float(match["fish"].get("detector_confidence") or 0)
                     ):
                         match["fish"] = dict(fish)
                         match["fish"]["id"] = track_index + 1

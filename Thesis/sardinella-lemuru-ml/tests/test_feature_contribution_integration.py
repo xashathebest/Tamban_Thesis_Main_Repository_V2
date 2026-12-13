@@ -17,6 +17,8 @@ from test_sam_features_runtime import catalog
 
 @pytest.fixture
 def native_case(tmp_path, monkeypatch):
+    # These controls exercise the independently calibrated legacy policy.
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     frame = np.random.default_rng(8).integers(30, 220, (120, 640, 3), dtype=np.uint8)
     row, path, save, _ = catalog(tmp_path, frame)
     validation = {key: deepcopy(row[key]) for key in (

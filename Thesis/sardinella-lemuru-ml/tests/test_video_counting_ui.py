@@ -19,6 +19,7 @@ vm.runInThisContext(source.slice(start, end));
 global.sessionGradeBuckets = [];
 global.resultsSource = "upload";
 global.resultsFilter = "All";
+global.resultGrade = event => event.quality || "Ungraded";
 global.resultDatasets = {upload: {metadata: {source_name: "video.mp4", counting: {
   scope: "sampled_video_detections", note: "Estimated fish count <sampled>; fish between frames can be missed."
 }}}};

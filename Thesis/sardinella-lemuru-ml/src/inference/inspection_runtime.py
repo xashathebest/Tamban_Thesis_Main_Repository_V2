@@ -115,6 +115,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
     color={"calculated":False, "values":{}, "reason":"No owned pixels."}
     texture={"calculated":False,"values":{},"reason":"No intact owned texture pixels."}
     color_start=perf_counter()
+    color_ms=texture_ms=0.
     if owned.any():
         settings=ColorSettings()
         rgb_float=image_rgb.astype(np.float32)/255.
@@ -127,6 +128,8 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
         color={"calculated":True,"values":values,"measurement_reliability":.8 if specular.sum()/owned.sum()<.25 else .4,
                "calibration_validated":False,"scope":"visible_owned_surface", "color_protocol":"opencv_float32_hsv_lab_v1", "reason":"HSV coverage; dark luminance does not also count as yellowing.",
                "masks":{name:{"encoding":"row_runs","shape":list(owned.shape),"runs":FrozenSequence(pixel_runs(mask))} for name,mask in (("yellow",yellow),("brown",brown),("dark",dark),("specular",specular))}}
+        color_ms=(perf_counter()-color_start)*1000
+        texture_start=perf_counter()
         # Remove candidate pixels and their immediate neighborhoods from texture.
         damage_mask=damage.get("overlay_mask",np.zeros_like(owned)).astype(bool)
         intact=owned & ~(cv2.dilate(damage_mask.astype(np.uint8),np.ones((3,3),np.uint8))>0)
@@ -143,6 +146,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
             texture={"calculated":True,"values":texture_values,"scope":"owned_surface_excluding_suspected_damage",
                      "analysis_scale":scale,"scale_protocol":"bounded_768_image_512_conveyor_v1", "calibration_validated":False,
                      "measurement_reliability":.75,"reason":"GLCM, LBP and gradients; damage excluded to limit duplicate evidence."}
+        texture_ms=(perf_counter()-texture_start)*1000
     for record in (geometry,damage,color,texture):
         record.update({k:metadata[k] for k in ("frame_id","parent_track_id","frame_width_px","frame_height_px","crop_bounds") if k in metadata})
     geometry["visualization"]={**geometry.get("visualization",{}),**{k:metadata[k] for k in ("frame_id","parent_track_id","frame_width_px","frame_height_px") if k in metadata}}
@@ -150,7 +154,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
     serial_damage["coordinate_space"]="crop_local_native_pixels"
     result={"schema_version":"inspection_evidence_v1","execution_profile":profile,"source":metadata,
         "geometry":geometry,"crack":serial_damage,"color":color,"texture":texture,
-        "performance":{"geometry_ms":geometry_ms,"damage_ms":damage_ms,"color_texture_ms":(perf_counter()-color_start)*1000,
+        "performance":{"geometry_ms":geometry_ms,"damage_ms":damage_ms,"color_ms":color_ms,"texture_ms":texture_ms,"color_texture_ms":(perf_counter()-color_start)*1000,
                        "total_ms":(perf_counter()-started)*1000,"models_rerun":False}}
     if cache and owned.any():
         result["preview_token"]=PREVIEWS.put(image_rgb,owned,body,head,{**metadata,"geometry":geometry,"color":color})

@@ -10,7 +10,7 @@ import logging
 import os
 from pathlib import Path
 from threading import Event, Lock, RLock, Thread, Thread as FinalizerThread, current_thread
-from time import monotonic
+from time import monotonic, perf_counter
 from typing import Any, Mapping
 
 import numpy as np
@@ -934,13 +934,13 @@ class CameraInspectionService:
                 # With Model 2, rendering never schedules foreground work on
                 # interval/finalized frames or reuses another frame's evidence.
                 _, damage_bounds = crop_fish(frame, detection.bbox, padding=0)
-                standalone_started = monotonic()
+                standalone_started = perf_counter()
                 damage = parent_damage(
                     frame, damage_bounds, parent_id,
                     mask_context=self._diagnostic_masks(frame), frame_id=self._frame_index,
                     parent_context=self._damage_flags(frame, detection, detections),
                 )
-                self._frame_standalone_damage_seconds += monotonic() - standalone_started
+                self._frame_standalone_damage_seconds += perf_counter() - standalone_started
             elif cached is not None:
                 damage, damage_bounds = cached
             else:
@@ -1686,14 +1686,14 @@ class CameraInspectionService:
                     # Representative crop saving is optional; never lose a
                     # count or AI result because it failed after finalization.
                     self.state.set_segmenter("error", self.quality_model.name, str(self.quality_model.weights_path), f"Best-frame finalization failed: {exc}")
-        overlay_started = monotonic()
+        overlay_started = perf_counter()
         # Preserve the last real Model 2 boxes for each still-active track
         # between scheduled Model 2 frames. Previously ``fresh`` made boxes
         # vanish for the interval gap even when the UI control was enabled.
         visible_ids = {int(item.track_id) for item in detections if item.track_id is not None}
         overlays = [(observation, bounds) for track_id, (observation, bounds, _frame_id) in self._latest_part_overlays.items() if track_id in visible_ids]
         annotated = self._annotate_quality(self._annotate(frame, detections, cv2), overlays, cv2)
-        annotation_seconds = monotonic() - overlay_started
+        annotation_seconds = perf_counter() - overlay_started
         final_seconds = monotonic() - processing_started
         self._last_frame_performance = self._frame_timing_snapshot(final_seconds * 1000)
         self._last_frame_performance.update(

@@ -89,6 +89,9 @@ def requires_human_review(analysis):
     """Head-integrity review holds remain independent of the saved AI grade."""
     if not isinstance(analysis, Mapping):
         return False
+    if (analysis.get("final_grade") == "Rejected" and analysis.get("verdict_status") == "AUTO_GRADED"
+            and any(str(code).startswith("RJ_") for code in analysis.get("reason_codes",[]))):
+        return False
     anatomy = analysis.get("anatomical_verification", {})
     if isinstance(anatomy, Mapping):
         if anatomy.get("status") == "MISSING" and anatomy.get("automatic_rejection") is True:
