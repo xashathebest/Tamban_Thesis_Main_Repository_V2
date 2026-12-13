@@ -1,0 +1,10 @@
+measure,status,reason
+Independent test,N/A,Fish/specimen independence and complete historical training memberships unverified
+Background true negatives / accuracy,N/A,No natural finite background true-negative denominator
+"Inference-only, preprocessing and postprocessing time",N/A,"Recorded wall time combines decoding, inference and mask RLE"
+GPU latency and end-to-end conveyor FPS,N/A,"No target-device, camera-to-display paired replay"
+CPU/GPU utilization and peak RAM/VRAM,N/A,Not measured under a controlled protocol
+Training loss history for both Mask R-CNN models,N/A,Not retained in provided best checkpoints
+Training duration comparison,N/A,Comparable complete durations not retained
+"Condition-specific overlap, lighting, orientation performance",N/A,Independent condition-specific ground-truth strata not supplied
+Mask boundary expert agreement,N/A,No independently adjudicated boundary annotations

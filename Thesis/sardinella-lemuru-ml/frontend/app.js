@@ -23,6 +23,7 @@ const elements = {
   decision: $("decision"), resultFish: $("result-fish"), resultLabel: $("result-label"), confidence: $("confidence"), confidenceBar: $("confidence-bar"), resultProcessing: $("result-processing"), resultTime: $("result-time"), latestFeatures: $("latest-feature-list"), classificationPolicy: $("classification-policy"),
   latestVerdictDetails: $("latest-verdict-details"), latestVerdictStatus: $("latest-verdict-status"), latestVerdictReason: $("latest-verdict-reason"), latestDetectionConfidence: $("latest-detection-confidence"), latestModel2Evidence: $("latest-model2-evidence"), latestCoverage: $("latest-coverage"), latestEffectiveWeights: $("latest-effective-weights"),
   uploadMode: $("upload-mode-button"), closeUpload: $("close-upload-button"), uploadWorkspace: $("upload-workspace"), uploadInput: $("upload-input"), selectUpload: $("select-upload-button"), uploadFileName: $("upload-file-name"), analyze: $("analyze-button"), uploadStatus: $("upload-status"), uploadProgress: $("upload-analysis-progress"), uploadImage: $("upload-result-image"), uploadVideo: $("upload-result-video"), uploadResults: $("upload-results"), uploadMediaStage: $("upload-media-stage"), uploadFishTargets: $("upload-fish-targets"),
+  uploadDropZone: $("upload-drop-zone"), removeUpload: $("remove-upload-button"), uploadFileDetails: $("upload-file-details"), uploadViewerEmpty: $("upload-viewer-empty"),
   segmentationOptions: $("upload-segmentation-options"), segmentationExperiment: $("upload-mobilesam"), segmentationNote: $("upload-segmentation-note"), inspectMasks: $("inspect-upload-masks"),
   maskPreview: $("upload-mask-preview"), maskPreviewCanvas: $("upload-mask-canvas"), maskPreviewStatus: $("upload-mask-status"), maskPreviewShow: $("upload-mask-show"), maskPreviewModel1: $("upload-mask-model1"), maskPreviewModel2: $("upload-mask-model2"), maskPreviewOpacity: $("upload-mask-opacity"), maskPreviewOpacityValue: $("upload-mask-opacity-value"), maskPreviewFish: $("upload-mask-fish"), maskPreviewZoom: $("upload-mask-zoom"), maskPreviewCancel: $("upload-mask-cancel"), maskPreviewLegend: $("upload-mask-legend"),
   maskPreviewBoxes: $("upload-display-boxes"), maskPreviewMasks: $("upload-display-masks"), maskPreviewCracks: $("upload-mask-cracks"), maskPreviewMeasurements: $("upload-mask-measurements"), maskPreviewEvidence: $("upload-mask-evidence"), maskPreviewCrackDetails: $("upload-crack-details"),
@@ -32,6 +33,7 @@ const elements = {
   liveDisplayBoxes: $("live-display-boxes"), liveDisplayMasks: $("live-display-masks"),
   fishZoomModal: $("fish-zoom-modal"), fishZoomClose: $("fish-zoom-close"), fishZoomViewport: $("fish-zoom-viewport"), fishZoomCanvas: $("fish-zoom-canvas"), fishZoomTitle: $("fish-zoom-title"), fishZoomSubtitle: $("fish-zoom-subtitle"), fishZoomLevel: $("fish-zoom-level"), fishZoomDetails: $("fish-zoom-details"), fishZoomChoices: $("fish-zoom-choices"), fishZoomIn: $("fish-zoom-in"), fishZoomOut: $("fish-zoom-out"), fishZoomReset: $("fish-zoom-reset"), fishZoomOriginal: $("fish-zoom-original"), fishZoomAnnotations: $("fish-zoom-annotations"), fishZoomModel1: $("fish-zoom-model1"), fishZoomModel2: $("fish-zoom-model2"), fishZoomMask: $("fish-zoom-mask"), fishZoomCracks: $("fish-zoom-cracks"),
   fishZoomMeasurements: $("fish-zoom-measurements"),
+  maskPreviewBrightness: $("upload-mask-brightness"), fishZoomBrightness: $("fish-zoom-brightness"),
   kpiGrid: $("kpi-grid"), featureCounterGrid: $("feature-counter-grid"), threshold: $("threshold"), openConfidence: $("open-confidence-button"),
   gradeChartEmpty: $("grade-chart-empty"), gradeChart: $("grade-chart"), gradeDonut: $("grade-donut"), gradeTotal: $("grade-total"), gradeLegend: $("grade-legend"),
   featureChartEmpty: $("feature-chart-empty"), featureChart: $("feature-chart"), throughputChartEmpty: $("throughput-chart-empty"), throughputChart: $("throughput-chart"), throughputLine: $("throughput-line"), throughputCaption: $("throughput-caption"),
@@ -42,6 +44,7 @@ const elements = {
   exportButton: $("export-button"), sidebarExport: $("sidebar-export"), exportModal: $("export-modal"), exportForm: $("export-form"), closeExport: $("close-export-button"), cancelExport: $("cancel-export-button"), dateRange: $("date-range"), exportSessionRange: $("export-session-range"), exportSession: $("export-session"), exportSessionStatus: $("export-session-status"), exportStartDate: $("export-start-date"), exportEndDate: $("export-end-date"),
   settingsButton: $("settings-button"), sidebarSettings: $("sidebar-settings"), settingsDrawer: $("settings-drawer"), closeSettings: $("close-settings-button"), scrim: $("scrim"),
   cameraCalibrationDrawer: $("camera-calibration-drawer"), closeCameraCalibration: $("close-camera-calibration-button"),
+  openCameraControls: $("open-camera-controls"), exposureMode: $("camera-exposure-mode"), exposureEv: $("camera-exposure-ev"), exposureValue: $("camera-exposure-value"), exposureReset: $("camera-exposure-reset"), exposureSource: $("camera-exposure-source"), exposureStatus: $("camera-exposure-status"),
   cameraDeviceName: $("camera-device-name"), cameraConnection: $("camera-connection"), cameraLockBadge: $("camera-lock-badge"), cameraCaptureResolution: $("camera-capture-resolution"), cameraProcessingResolution: $("camera-processing-resolution"), cameraHardwareFps: $("camera-hardware-fps"), cameraBackend: $("camera-backend"), cameraProfileName: $("camera-profile-name"), cameraLockState: $("camera-lock-state"),
   calibrationMode: $("calibration-mode-toggle"), cameraControlNote: $("camera-control-note"), cameraControlList: $("camera-control-list"), imageStatistics: $("image-statistics-section"), statFrameBrightness: $("stat-frame-brightness"), statFishBrightness: $("stat-fish-brightness"), statBackgroundBrightness: $("stat-background-brightness"), statContrast: $("stat-contrast"), cameraConditionWarning: $("camera-condition-warning"),
   cameraReset: $("camera-reset-button"), cameraLoadProfile: $("camera-load-profile-button"), cameraSaveProfile: $("camera-save-profile-button"), cameraLock: $("camera-lock-button"), cameraCalibrationMessage: $("camera-calibration-message"),
@@ -57,7 +60,7 @@ const elements = {
 };
 
 const overlayControls = {
-  part_overlays: [$("toggle-part-overlays"), $("settings-part-overlays")], damage_overlays: [$("toggle-damage-overlays")], fish_ids: [$("toggle-fish-ids"), $("settings-fish-ids")],
+  part_overlays: [$("toggle-part-overlays"), $("settings-part-overlays")], damage_overlays: [$("toggle-damage-overlays")], fish_measurements: [$("toggle-measurement-overlays")], fish_brightness: [$("toggle-fish-brightness")], fish_ids: [$("toggle-fish-ids"), $("settings-fish-ids")],
   grades: [$("toggle-grades"), $("settings-grades")], confidence: [$("toggle-confidence"), $("settings-confidence")],
   features: [$("toggle-features"), $("settings-features")], outlines: [$("toggle-outlines"), $("settings-outlines")],
   model2_raw_boxes: [$("debug-model2-raw")], model2_associated_boxes: [$("debug-model2-associated")],
@@ -65,15 +68,15 @@ const overlayControls = {
 };
 const viewMeta = {
   live: ["Live Inspection", "Real-time Sardinella Lemuru quality inspection"],
+  capture: ["Camera Capture", "Raw research photos, session provenance and local backup"],
+  annotation: ["Dataset Annotation", "Local proposals, anatomical review and verified training exports"],
   history: ["Inspection History", "Fish inspection records by session"],
+  analytics: ["Analytics", "Saved inspection activity, grading evidence and processing performance"],
   review: ["Review Queue", "Ungraded fish that need an operator decision"],
   model: ["Model", "Local inference availability and operator-safe configuration"],
 };
 const theme = getComputedStyle(document.documentElement);
-const gradeColors = Object.fromEntries(
-  [["Class A", "--success"], ["Class B", "--warning"], ["Class C", "--coral"], ["Rejected", "--danger"], ["Ungraded", "--neutral"]]
-    .map(([name, token]) => [name, theme.getPropertyValue(token).trim()])
-);
+const gradeColors = Object.freeze({"Class A": "#087664", "Class B": "#175cba", "Class C": "#b54d0a", "Rejected": "#b52e40", "Ungraded": "#546c7a"});
 // The backend treats these as an exclusive partition of every counted fish.
 const sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"];
 
@@ -97,6 +100,10 @@ let uploadFrameTimer = null;
 let uploadAnnotatedSource = null;
 const uploadMaskPreview = {data: null, image: null, file: null, version: 0, controller: null, inFlight: false, timer: null, startedAt: 0, analysisToken: null, analysisFile: null, mainMedia: null, selectedCrack: null};
 const fishZoom = { image: null, detection: null, detections: [], source: "", crop: null, scale: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0, previousFocus: null, frameId: null, nativeWidth: null, nativeHeight: null };
+const viewerTransforms = {live: {x: 0, y: 0}, upload: {x: 0, y: 0}};
+const viewerFishFocus = {live: null, upload: null};
+const viewerFocusContexts = {live: null, upload: null};
+let lastTouchFishZoom = -Infinity;
 let fishZoomRequestVersion = 0;
 let exportInFlight = false;
 let exportSessionsLoading = false;
@@ -113,6 +120,8 @@ let decisionTimingChart = null;
 let statusRequestInFlight = false;
 let statusController = null;
 let cameraCalibrationStatus = null;
+let exposureTimer = null, exposurePending = null, exposureRequestInFlight = false;
+let exposureRefreshInFlight = false, exposureLastRefresh = 0, exposureRevision = 0;
 let controlRequestInFlight = false;
 let controlRevision = 0;
 let previewImageLoadTimes = [];
@@ -151,9 +160,10 @@ const secondaryKpiCards = new Map();
 const featureCards = new Map();
 const PREVIEW_IMAGE_LOAD_WINDOW_MS = 5000;
 const PREVIEW_IMAGE_LOAD_SAMPLE_LIMIT = 300;
-// These are the three Model 2 checkpoints selected for the operator comparison.
+// Existing detectors and the separately grouped V3 segmentation checkpoints.
 // Display names, compatibility, and availability always come from the model registry.
-const MODEL2_SELECTOR_IDS = ["yolo26m_partdet", "fasterrcnn_r50fpn_v2", "effnetv2m_retinanet"];
+const MODEL2_SELECTOR_IDS = ["yolo26m_partdet", "fasterrcnn_r50fpn_v2", "effnetv2m_retinanet", "yolo26_v3_seg", "resnet50_maskrcnn_v3", "efficientnet_maskrcnn_v3"];
+const MODEL2_V3_IDS = new Set(["yolo26_v3_seg", "resnet50_maskrcnn_v3", "efficientnet_maskrcnn_v3"]);
 // Match the shipped Model 2 operating point before the first status refresh.
 elements.qualitySlider.value = "25";
 elements.settingsQualityThreshold.textContent = "25%";
@@ -211,7 +221,13 @@ function fishZoomBox(value) {
   return right > left && bottom > top ? [left, top, right, bottom] : null;
 }
 function fishZoomId(fish) { return fish?.track_id ?? fish?.id ?? fish?.fish_id ?? "?"; }
-function fishZoomGrade(fish) { return fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded"; }
+function fishZoomGrade(fish) {
+  if (typeof aiFinalGrade === "function") return aiFinalGrade(fish);
+  const analysis = fish?.analysis || fish?.quality_analysis || {}, fusion = analysis.feature_fusion;
+  const grade = fusion?.schema_version === "feature_fusion_v1" ? fusion.final_grade
+    : [fish?.ai_final_grade, analysis.ai_final_grade, fish?.final_grade, analysis.final_grade, fish?.quality, analysis.quality, fish?.final_class, fish?.grade].find(value => value != null && value !== "");
+  return ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(grade) ? grade : "Ungraded";
+}
 function fishZoomConfidence(fish) { return fish?.quality_confidence ?? fish?.final_confidence ?? fish?.detector_confidence ?? fish?.current_confidence; }
 function fishZoomMedia(kind) {
   if (kind === "live") return elements.video;
@@ -227,7 +243,9 @@ function fishZoomGeometry(media, stage, nativeSource = null) {
   const leftInset = inset("borderLeftWidth") + inset("paddingLeft"), topInset = inset("borderTopWidth") + inset("paddingTop");
   const contentWidth = mediaRect.width - leftInset - inset("borderRightWidth") - inset("paddingRight");
   const contentHeight = mediaRect.height - topInset - inset("borderBottomWidth") - inset("paddingBottom");
-  const scale = Math.min(contentWidth / width, contentHeight / height);
+  // Hit targets use the same contain/cover scale as the annotated media,
+  // including its zoom and translation.
+  const scale = (style.objectFit === "cover" ? Math.max : Math.min)(contentWidth / width, contentHeight / height);
   return scale > 0 ? {width, height, scale, left: mediaRect.left - stageRect.left + leftInset + (contentWidth - width * scale) / 2, top: mediaRect.top - stageRect.top + topInset + (contentHeight - height * scale) / 2} : null;
 }
 function fishZoomPoint(event, media, stage, nativeSource = null) {
@@ -250,27 +268,47 @@ function renderFishClickTargets(kind, detections) {
   const targetLayer = kind === "live" ? elements.liveFishTargets : elements.uploadFishTargets;
   const media = fishZoomMedia(kind);
   if (!stage || !targetLayer || !media) return;
-  targetLayer.replaceChildren();
-  if (kind === "upload" && (media.classList?.contains("hidden") || (elements.maskPreviewViewport && !elements.maskPreviewViewport.classList.contains("hidden")))) return;
+  if (kind === "upload" && (media.classList?.contains("hidden") || (elements.maskPreviewViewport && !elements.maskPreviewViewport.classList.contains("hidden")))) { targetLayer.replaceChildren(); return; }
   const nativeSource = kind === "upload" && uploadMaskPreview.file === selectedUpload ? maskPreviewSource(uploadMaskPreview.data) : null;
   const geometry = fishZoomGeometry(media, stage, nativeSource);
-  if (!geometry) return;
+  if (!geometry) { targetLayer.replaceChildren(); return; }
+  const previous = new Map(Array.from(targetLayer.children || []).map(target => [target.dataset.fishId, target]));
   detections.filter((fish) => fishZoomBox(fish?.bbox)).forEach((fish) => {
     const [left, top, right, bottom] = fishZoomBox(fish.bbox);
-    const target = document.createElement("button"); target.type = "button"; target.className = "fish-click-target";
+    const identity = String(fishZoomId(fish));
+    const reused = previous.get(identity);
+    const target = reused || document.createElement("button"); target.type = "button"; target.className = "fish-click-target";
+    previous.delete(identity); target.inspectionFish = fish;
     target.style.left = `${geometry.left + left * geometry.scale}px`; target.style.top = `${geometry.top + top * geometry.scale}px`;
     target.style.width = `${Math.max(18, (right - left) * geometry.scale)}px`; target.style.height = `${Math.max(18, (bottom - top) * geometry.scale)}px`;
-    target.dataset.fishId = String(fishZoomId(fish)); target.setAttribute("aria-label", `Inspect fish ${fishZoomId(fish)}`);
-    target.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (kind === "upload" && typeof openMaskPreviewFishZoom === "function" && uploadMaskPreview.file === selectedUpload) {
-        const entry = maskPreviewEntries(uploadMaskPreview.data).find(item => String(item.id) === String(fishZoomId(fish)));
-        if (entry && uploadMaskPreview.image) { void openMaskPreviewFishZoom(entry); return; }
-      }
-      void openFishZoom(kind, detections, fish);
-    });
-    targetLayer.append(target);
+    const grade = fishZoomGrade(fish), color = gradeColors[grade] || gradeColors.Ungraded;
+    target.dataset.fishId = String(fishZoomId(fish)); target.dataset.grade = grade;
+    target.dataset.label = `Fish #${fishZoomId(fish)} · ${grade}`;
+    target.style.borderColor = color; target.style.color = color;
+    target.setAttribute("aria-label", `Select ${target.dataset.label}`);
+    target.title = `${target.dataset.label}. Double-click, or press Shift+Enter or Z, to zoom this fish.`;
+    target.setAttribute("aria-pressed", String(targetLayer.dataset.selection === String(fishZoomId(fish))));
+    target.classList.toggle("is-selected", targetLayer.dataset.selection === String(fishZoomId(fish)));
+    if (!reused) {
+      target.addEventListener("click", (event) => {
+        event.stopPropagation();
+        selectInspectionFish(fishZoomId(target.inspectionFish), {revealCard: true, source: kind});
+      });
+      target.addEventListener("dblclick", event => {
+        event.preventDefault(); event.stopPropagation();
+        if (performance.now() - lastTouchFishZoom > 500) focusInspectionFish(kind, target.inspectionFish);
+      });
+      target.addEventListener("keydown", event => {
+        if (event.key.toLowerCase() === "z" || event.key === "Enter" && event.shiftKey) {
+          event.preventDefault(); event.stopPropagation(); focusInspectionFish(kind, target.inspectionFish);
+        }
+      });
+      targetLayer.append(target);
+    }
   });
+  for (const stale of previous.values()) stale.remove?.();
+  if (targetLayer.dataset.selection && !detections.some(fish => String(fishZoomId(fish)) === targetLayer.dataset.selection)) delete targetLayer.dataset.selection;
+  if (typeof syncFishZoomActions === "function") syncFishZoomActions();
 }
 function captureFishZoomFrame(media) {
   const width = media.naturalWidth || media.videoWidth; const height = media.naturalHeight || media.videoHeight;
@@ -364,7 +402,7 @@ function fishZoomDetailRows(fish) {
     : "Only assigned anatomical evidence is used.";
   const segmentation = analysis.segmentation;
   const maskRows = segmentation ? [["Candidate mask", `${segmentation.backend || "Unknown backend"}: ${String(segmentation.ownership_status || segmentation.status || "unavailable").replaceAll("_", " ")}`], ["Mask validation", "Experimental; not independently validated for fish ownership"]] : [];
-  return [["Fish ID", `#${fishZoomId(fish)}`], ["Final grade", fishZoomGrade(fish)], ["Confidence", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
+  return [["Fish ID", `#${fishZoomId(fish)}`], ["Original AI Grade", fishZoomGrade(fish)], ["Human-Verified Grade", globalThis.TambanFeatureMonitor?.gradeSources(fish).human_verified_grade || "Not reviewed"], ["Learning-Assisted Grade", globalThis.TambanFeatureMonitor?.gradeSources(fish).learning_assisted_grade || "Unavailable"], ["Original AI support", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
 }
 function renderFishZoomDetails(fish) {
   elements.fishZoomDetails.replaceChildren();
@@ -376,7 +414,8 @@ function renderFishZoomDetails(fish) {
     const geometry = measurementOverlayEvidence(entry, source), cracks = crackOverlayEvidence(entry, source);
     const number = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? String(Number(value.toFixed(3))) : "Unavailable";
     rows.push(["Geometry", geometry.status], ["Geometry reliability", geometry.reason]);
-    for (const [label, key] of [["Length (px)", "fish_length_px"], ["Maximum Body width (px)", "max_body_width_px"], ["Representative Body width (px)", "representative_body_width_px"], ["Body width / fish length", "relative_width_ratio"]]) {
+    const whole=Boolean(entry.analysis?.whole_fish_feature_measurements);
+    for (const [label, key] of whole?[["Length / height (px)","fish_length_px"],["Maximum silhouette width (px)","max_perpendicular_width_px"],["Median silhouette width (px)","median_perpendicular_width_px"],["Width / length","anatomical_width_to_length_ratio"]]:[["Length (px)", "fish_length_px"], ["Maximum Body width (px)", "max_body_width_px"], ["Representative Body width (px)", "representative_body_width_px"], ["Body width / fish length", "relative_width_ratio"]]) {
       const value = geometry.values?.[key], numeric = typeof value === "number" && Number.isFinite(value) && value > 0;
       const reliability = geometry.status === "Unavailable" ? "Estimated diagnostic; overlay unavailable" : geometry.status;
       rows.push([label, numeric ? `${number(value)} · ${reliability}` : "Unavailable"]);
@@ -396,51 +435,74 @@ function renderFishZoomDetails(fish) {
     const row = document.createElement("div"); row.className = "fish-zoom-detail-row";
     row.append(Object.assign(document.createElement("span"), {textContent: label}), Object.assign(document.createElement("strong"), {textContent: value})); elements.fishZoomDetails.append(row);
   });
+  globalThis.TambanLearning?.appendAction(elements.fishZoomDetails, fish, refreshUploadLearning);
+}
+function refreshUploadLearning() {
+  const data = resultDatasets.upload;
+  if (!data?.rows) return;
+  renderResultsDashboard(data.rows, {source: "upload", complete: true, metadata: data.metadata, scope: data.scope});
+  renderFishClickTargets("upload", data.rows);
+  if (uploadMaskPreview.data) renderMaskPreview();
+  if (fishZoom.detection && fishZoom.source === "upload") renderFishZoomDetails(fishZoom.detection);
 }
 function fishZoomRelativeBox(box, crop) { const value = fishZoomBox(box); return value && [value[0] - crop[0], value[1] - crop[1], value[2] - crop[0], value[3] - crop[1]]; }
 function drawFishZoomOverlay(context, fish, crop, width, height) {
+  const featureDisplay=globalThis.TambanViewerFeatures?.get(fishZoom.source || "upload");
+  if (featureDisplay?.original||elements.fishZoomCracks?.checked&&featureDisplay?.crackMode==='original') return;
+  const crackInspect=elements.fishZoomCracks?.checked&&['mask','candidates','compare'].includes(featureDisplay?.crackMode);
   const analysis = fishZoomAnalysis(fish); const mainBox = fishZoomRelativeBox(fish?.bbox, crop);
   const segmentation = analysis.segmentation || {};
   const experimental = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true;
   const candidate = experimental ? segmentationOverlayEvidence(fish, fishZoom.frameId, fishZoom.nativeWidth, fishZoom.nativeHeight) : null;
-  const annotations = elements.fishZoomAnnotations.checked && (!experimental || candidate.frame_matches);
-  if (annotations && elements.fishZoomModel1?.checked !== false && mainBox) { context.strokeStyle = "#c0ee96"; context.lineWidth = Math.max(2, width / 280); context.strokeRect(mainBox[0], mainBox[1], mainBox[2] - mainBox[0], mainBox[3] - mainBox[1]); }
+  const annotations = !crackInspect&&elements.fishZoomAnnotations.checked && (!experimental || candidate.frame_matches);
+  if (annotations && elements.fishZoomModel1?.checked !== false && mainBox) { context.strokeStyle = gradeColors[fishZoomGrade(fish)] || gradeColors.Ungraded; context.lineWidth = Math.max(2, width / 280); context.strokeRect(mainBox[0], mainBox[1], mainBox[2] - mainBox[0], mainBox[3] - mainBox[1]); }
   if (annotations && elements.fishZoomModel2?.checked !== false && Array.isArray(fish?.parts)) fish.parts.forEach((part) => {
     const box = fishZoomRelativeBox(part.bbox, crop); if (!box) return;
-    context.strokeStyle = gradeColors[part.grade || part.quality] || "#65c7e5"; context.lineWidth = Math.max(1, width / 420); context.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
+    context.strokeStyle = "#b4b4b4"; context.lineWidth = Math.max(1, width / 420); context.strokeRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
   });
   // Raw/unassigned detections remain in diagnostic evidence. They are not
   // this parent's anatomy and must not be painted into its normal viewer.
-  if (elements.fishZoomMask.checked) {
+  if (!crackInspect&&elements.fishZoomMask.checked) {
     if (experimental) {
-      const unreliable = /unreliable|ambiguous|conflict|reject|unavailable/i.test(String(segmentation.ownership_status || segmentation.status));
-      const color = fish._maskColor, opacity = typeof fishZoom.maskOpacity === "number" ? Math.max(0, Math.min(.8, fishZoom.maskOpacity)) : .22;
-      context.fillStyle = color || (unreliable ? "#ffb454" : "#65c7e5");
-      context.strokeStyle = color || (unreliable ? "#ffb454" : "#65c7e5"); context.lineWidth = Math.max(1, width / 420);
-      context.beginPath(); candidate.contours.forEach(polygon => { polygon.forEach((point, index) => { if (index) context.lineTo(point[0] - crop[0], point[1] - crop[1]); else context.moveTo(point[0] - crop[0], point[1] - crop[1]); }); context.closePath(); });
-      context.globalAlpha = opacity; context.fill("evenodd"); context.globalAlpha = 1; context.stroke();
-      context.strokeStyle = "#ff536b"; context.setLineDash([5, 3]);
-      (candidate.conflict_contours || []).forEach(polygon => { context.beginPath(); polygon.forEach((point, index) => { if (index) context.lineTo(point[0] - crop[0], point[1] - crop[1]); else context.moveTo(point[0] - crop[0], point[1] - crop[1]); }); context.closePath(); context.stroke(); }); context.setLineDash([]);
+      const entry=inspectionFishEvidenceEntry(fish,candidate.frame_matches), source={width:fishZoom.nativeWidth,height:fishZoom.nativeHeight,frameId:fishZoom.frameId};
+      const opacity=typeof fishZoom.maskOpacity==='number'?fishZoom.maskOpacity:.12;
+      context.save();context.translate(-crop[0],-crop[1]);
+      globalThis.TambanViewerFeatures?.wholeMask(context,entry,source,Math.max(1,width/420),elements.fishZoomMeasurements?.checked ? .06 : opacity,
+        !elements.fishZoomCracks?.checked&&!elements.fishZoomBrightness?.checked);
+      context.restore();
     } else {
       const mask = analysis.fish_mask?.polygon || analysis.fish_mask?.points || analysis.mask?.polygon || analysis.mask?.points;
       if (Array.isArray(mask) && mask.length > 2) {
-        context.fillStyle = "rgb(101 199 229 / 22%)"; context.beginPath(); mask.forEach((point, index) => { const x = Array.isArray(point) ? point[0] : point.x; const y = Array.isArray(point) ? point[1] : point.y; if (index) context.lineTo(x - crop[0], y - crop[1]); else context.moveTo(x - crop[0], y - crop[1]); }); context.closePath(); context.fill();
+        context.fillStyle = maskPreviewColor(fishZoomId(fish), fishZoomGrade(fish)); context.globalAlpha = .12; context.beginPath(); mask.forEach((point, index) => { const x = Array.isArray(point) ? point[0] : point.x; const y = Array.isArray(point) ? point[1] : point.y; if (index) context.lineTo(x - crop[0], y - crop[1]); else context.moveTo(x - crop[0], y - crop[1]); }); context.closePath(); context.fill(); context.globalAlpha = 1;
       }
     }
   }
   if (typeof inspectionFishEvidenceEntry === "function") {
-    const source = {width: fishZoom.nativeWidth, height: fishZoom.nativeHeight, frameId: fishZoom.frameId};
+    const source = {width: fishZoom.nativeWidth, height: fishZoom.nativeHeight, frameId: fishZoom.frameId,viewBounds:crop};
     const entry = inspectionFishEvidenceEntry(fish, !experimental || candidate.frame_matches);
     const line = Math.max(1, width / 420), font = Math.max(9, width / 38);
     // Both views draw the same original-frame evidence. The existing modal
     // transform handles image scaling/pan; only the native crop origin differs.
     context.save(); context.translate(-crop[0], -crop[1]);
-    if (elements.fishZoomMeasurements?.checked && typeof measurementOverlayEvidence === "function" && typeof drawInspectionMeasurements === "function") {
-      drawInspectionMeasurements(context, measurementOverlayEvidence(entry, source), source, line, font);
+    const display = globalThis.TambanViewerFeatures?.get(fishZoom.source || "upload");
+    if (display?.original) {context.restore();return;}
+    const inspection=crackInspect?globalThis.TambanViewerFeatures?.crackInspection(context,fishZoom.image,[entry],source,display):null;
+    context.save();if(inspection?.active)globalThis.TambanViewerFeatures?.clipCrackComparison(context,source,display);
+    const otherLayers=!inspection?.active||display?.crackMode!=='candidates';
+    if (otherLayers&&elements.fishZoomBrightness?.checked) globalThis.TambanViewerFeatures?.brightness(context, fishZoom.image, entry, source, display);
+    if (otherLayers&&display?.texture) globalThis.TambanViewerFeatures?.texture(context, entry, source, line);
+    if (otherLayers&&elements.fishZoomMeasurements?.checked && typeof measurementOverlayEvidence === "function" && typeof drawInspectionMeasurements === "function") {
+      const measured = measurementOverlayEvidence(entry, source);
+      drawInspectionMeasurements(context, measured, source, line, font, entry);
+      if (!measured.lines.length) globalThis.TambanViewerFeatures?.bodyMeasurements(context, entry, source, line, font);
+      globalThis.TambanViewerFeatures?.measurementLabels(context,measured,source,line,font,
+        fishZoom.detections.map(f=>inspectionFishEvidenceEntry(f)),[]);
     }
     if (elements.fishZoomCracks?.checked && typeof crackOverlayEvidence === "function" && typeof drawInspectionCracks === "function") {
-      drawInspectionCracks(context, crackOverlayEvidence(entry, source), line, font, fishZoom.selectedCrackId);
+      drawInspectionCracks(context, crackOverlayEvidence(entry, source), line, font, fishZoom.selectedCrackId, globalThis.TambanViewerFeatures?.get(fishZoom.source || "upload"));
     }
+    context.restore();
+    if(inspection?.active&&display?.crackMode==='compare'){context.fillStyle='rgba(240,248,255,.9)';context.fillRect(inspection.split-line/2,0,line,source.height);}
     context.restore();
   }
 }
@@ -458,9 +520,10 @@ function renderFishZoom() {
   context.imageSmoothingEnabled = true; context.imageSmoothingQuality = "high";
   const sourceScaleX = fishZoom.image.naturalWidth / (fishZoom.nativeWidth || fishZoom.image.naturalWidth);
   const sourceScaleY = fishZoom.image.naturalHeight / (fishZoom.nativeHeight || fishZoom.image.naturalHeight);
-  if (elements.fishZoomOriginal.checked) context.drawImage(fishZoom.image, left * sourceScaleX, top * sourceScaleY, cropWidth * sourceScaleX, cropHeight * sourceScaleY, x, y, drawWidth, drawHeight);
+  const display=globalThis.TambanViewerFeatures?.get(fishZoom.source||'upload');
+  if (elements.fishZoomOriginal.checked||display?.original||elements.fishZoomCracks?.checked&&['original','compare'].includes(display?.crackMode)) context.drawImage(fishZoom.image, left * sourceScaleX, top * sourceScaleY, cropWidth * sourceScaleX, cropHeight * sourceScaleY, x, y, drawWidth, drawHeight);
   else { context.fillStyle = "#172b29"; context.fillRect(x, y, drawWidth, drawHeight); }
-  context.save(); context.translate(x, y); context.scale(drawScale, drawScale); drawFishZoomOverlay(context, fishZoom.detection, fishZoom.crop, cropWidth, cropHeight); context.restore();
+  context.save(); context.translate(x, y); context.scale(drawScale, drawScale);context.beginPath();context.rect(0,0,cropWidth,cropHeight);context.clip(); drawFishZoomOverlay(context, fishZoom.detection, fishZoom.crop, cropWidth, cropHeight); context.restore();
   elements.fishZoomLevel.textContent = `${Math.round(fishZoom.scale * 100)}%`;
 }
 function selectFishZoom(fish) {
@@ -515,7 +578,7 @@ async function openFishZoom(kind, detections, selected, options = {}) {
     fishZoom.nativeWidth = cached ? cached.width : matchingPreview ? overlay.frame_width_px ?? overlay.frame_width ?? fishZoom.image.naturalWidth : fishZoom.image.naturalWidth;
     fishZoom.nativeHeight = cached ? cached.height : matchingPreview ? overlay.frame_height_px ?? overlay.frame_height ?? fishZoom.image.naturalHeight : fishZoom.image.naturalHeight;
     if (options.layers) {
-      for (const [key, control] of [["mask", elements.fishZoomMask], ["boxes", elements.fishZoomModel1], ["parts", elements.fishZoomModel2], ["measurements", elements.fishZoomMeasurements], ["cracks", elements.fishZoomCracks]]) if (control && typeof options.layers[key] === "boolean") control.checked = options.layers[key];
+      for (const [key, control] of [["mask", elements.fishZoomMask], ["boxes", elements.fishZoomModel1], ["parts", elements.fishZoomModel2], ["measurements", elements.fishZoomMeasurements], ["cracks", elements.fishZoomCracks], ["brightness", elements.fishZoomBrightness]]) if (control && typeof options.layers[key] === "boolean") control.checked = options.layers[key];
       if (elements.fishZoomAnnotations) elements.fishZoomAnnotations.checked = true;
       fishZoom.maskOpacity = options.layers.opacity;
     }
@@ -559,13 +622,20 @@ function attachStream() {
 elements.video.addEventListener("load", () => {
   if (!streamAttached) return;
   streamReady = true;
-  if (latestStatus?.inspection_status === "running") { recordBrowserPreviewImageLoad(); elements.placeholder.classList.add("hidden"); }
+  if (latestStatus?.inspection_status === "running") {
+    recordBrowserPreviewImageLoad();
+    // MJPEG load is not a per-frame signal. Backend acquisition freshness
+    // decides whether the viewer is active, even when a last image remains.
+    if (cameraPresentation(latestStatus).camera === "active") elements.placeholder.classList.add("hidden");
+  }
 });
 elements.video.addEventListener("error", () => {
   detachStream();
   elements.placeholder.classList.remove("hidden");
   elements.placeholderTitle.textContent = "Camera feed interrupted";
   elements.placeholderCopy.textContent = "Reconnecting to the inspection feed…";
+  elements.liveBadge.textContent = "VIEWER RECONNECTING";
+  elements.liveBadge.className = "live-badge warning";
 });
 
 function renderAlert(data) {
@@ -583,7 +653,7 @@ function renderAlert(data) {
     elements.alertDetails.textContent = data.message || "No diagnostic details supplied.";
   } else if (segmenterIssue) {
     elements.alertTitle.textContent = "Quality Model unavailable";
-    elements.alertCopy.textContent = "Fish detection can continue, but fish are recorded as Ungraded until Model 2 is available.";
+    elements.alertCopy.textContent = "Model 1 can still show candidates. Confirmation and grading need reliable fish evidence.";
     elements.alertDetails.textContent = data.segmenter_message || "No diagnostic details supplied.";
   } else if (inspectionIssue) {
     elements.alertTitle.textContent = "Inspection unavailable";
@@ -592,8 +662,27 @@ function renderAlert(data) {
   }
 }
 
+function cameraPresentation(data) {
+  const inspection = data.inspection_status;
+  const active = ["starting", "running", "stopping"].includes(inspection);
+  const frames = data.live_frame_status;
+  const camera = frames?.camera_state || (data.camera_status === "connecting" ? "loading" : data.camera_status === "connected" ? "active" : "disconnected");
+  const reportedAi = frames?.ai_state || (inspection === "running" ? "running" : active ? "waiting" : "stopped");
+  const ai = !active ? "stopped" : camera !== "active" ? "waiting" : reportedAi;
+  const rate = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+  const cameraLabel = camera === "active" ? "Preview active" : camera === "loading" ? "Loading" : camera === "stalled" ? "No recent frames" : data.camera_status === "error" ? "Error" : "Disconnected";
+  const aiFps = active && camera === "active" && ai === "running" ? rate(frames?.processing_fps ?? data.fps) : 0;
+  const captureFps = active && camera === "active" ? rate(frames?.capture_fps) : 0;
+  const badge = inspection === "errored" ? "CAMERA / AI ERROR" : inspection === "stopping" ? "STOPPING"
+    : camera === "stalled" ? "CAMERA STALLED" : inspection === "starting" ? "CONNECTING"
+    : inspection === "running" && camera === "active" ? ai === "paused" ? "PREVIEW" : ai === "running" ? "INSPECTING" : "AI WAITING" : "STOPPED";
+  const state = inspection === "errored" ? "error" : camera === "stalled" || (active && ai === "waiting") ? "attention" : active && camera === "active" ? "healthy" : active ? "starting" : "neutral";
+  return {active, camera, ai, cameraLabel, aiFps, captureFps, badge, state, resolution: frames?.capture_resolution || data.frame_size};
+}
+
 function renderCamera(data) {
   const inspection = data.inspection_status;
+  const presentation = cameraPresentation(data);
   elements.previewMode.classList.toggle("hidden", !data.raw_preview_available);
   if (!data.raw_preview_available && rawPreview) { rawPreview = false; detachStream(); }
   elements.previewMode.textContent = rawPreview ? "View processed feed" : "View raw preview";
@@ -608,7 +697,7 @@ function renderCamera(data) {
   setCompactStatus($("connection-pill"), "Server", "Online", "ready");
   $("part-preview-banner").classList.toggle("hidden", !preview);
   elements.shell.dataset.runtimeMode = data.runtime_mode || "whole_fish";
-  setCompactStatus(elements.cameraPill, "Camera", titleCase(data.camera_status), data.camera_status);
+  setCompactStatus(elements.cameraPill, "Camera", presentation.cameraLabel, presentation.camera === "active" ? "connected" : presentation.camera === "loading" ? "connecting" : presentation.camera === "stalled" ? "attention" : data.camera_status);
   const qualityStatus = data.model_info?.quality?.status || data.segmenter_status;
   const modelState = data.model_status !== "ready" ? data.model_status : qualityStatus;
   setCompactStatus(elements.modelPill, preview ? "Part model" : "M1 / M2", preview ? titleCase(data.model_status) : `${titleCase(data.model_status)} / ${titleCase(qualityStatus)}`, preview ? data.model_status : modelState);
@@ -616,12 +705,11 @@ function renderCamera(data) {
   const deviceKey = String(device).trim().toLowerCase();
   const recognizedDevice = deviceKey === "cpu" || deviceKey === "cuda" || /^\d+$/.test(deviceKey) || /^cuda:\d+$/.test(deviceKey);
   setCompactStatus(elements.devicePill, "Device", String(device).toUpperCase(), recognizedDevice ? "healthy" : "neutral");
-  elements.inspectionState.className = `inspection-state ${stateClass(inspection)}`;
-  elements.inspectionState.classList.toggle("hidden", inspection === "stopped");
-  elements.inspectionState.replaceChildren(document.createElement("i"), document.createTextNode(titleCase(inspection)));
-  elements.liveBadge.className = `live-badge ${stateClass(inspection)}`;
-  elements.liveBadge.textContent = inspection === "running" ? "LIVE" : inspection === "starting" ? "STARTING" : inspection === "stopping" ? "STOPPING" : "OFFLINE";
-  elements.start.disabled = controlRequestInFlight || inspection === "stopping" || data.model_status !== "ready";
+  elements.inspectionState.className = `inspection-state ${stateClass(presentation.state)}`;
+  elements.inspectionState.replaceChildren(document.createElement("i"), document.createTextNode(presentation.ai === "paused" ? "Preview active · AI paused" : presentation.ai === "running" ? "Inspection processing" : running ? "Inspection waiting for frames" : "Inspection stopped"));
+  elements.liveBadge.className = `live-badge ${stateClass(presentation.state)}`;
+  elements.liveBadge.textContent = inspection === "running" && !streamReady && presentation.camera === "active" ? "CONNECTING VIEWER" : presentation.badge;
+  elements.start.disabled = controlRequestInFlight || inspection === "stopping" || (!running && data.model_status !== "ready");
   elements.start.textContent = running ? "Stop inspection" : "Start inspection";
   elements.start.classList.toggle("danger", running);
   elements.start.classList.toggle("primary", !running);
@@ -629,19 +717,20 @@ function renderCamera(data) {
   elements.emptyStart.textContent = running ? "Stop inspection" : "Start inspection";
   elements.emptyStart.classList.toggle("danger", running);
   elements.emptyStart.classList.toggle("primary", !running);
-  elements.webcam.disabled = controlRequestInFlight || data.model_status !== "ready";
-  elements.webcam.textContent = running ? "Webcam active" : "Use webcam";
-  elements.webcam.setAttribute("aria-pressed", String(running));
+  elements.webcam.disabled = controlRequestInFlight || running || data.model_status !== "ready";
+  elements.webcam.textContent = presentation.camera === "active" ? "Camera connected" : presentation.camera === "loading" ? "Connecting camera" : "Use webcam";
+  elements.webcam.setAttribute("aria-pressed", String(presentation.camera === "active"));
   // Keep the main control in the action row as a single start/stop toggle.
   elements.start.classList.remove("hidden");
-  elements.emptyStart.classList.toggle("hidden", running);
+  elements.emptyStart.classList.add("hidden");
   elements.reset.disabled = controlRequestInFlight || ["starting", "stopping"].includes(inspection);
   updateUploadControls();
   if (running) attachStream();
   else if (streamAttached) detachStream();
-  elements.placeholder.classList.toggle("hidden", inspection === "running" && streamReady);
-  elements.placeholderTitle.classList.toggle("hidden", inspection === "stopped");
-  elements.placeholderCopy.classList.toggle("hidden", inspection === "stopped");
+  const viewerReady = inspection === "running" && streamReady && presentation.camera === "active";
+  elements.placeholder.classList.toggle("hidden", viewerReady);
+  elements.placeholderTitle.classList.remove("hidden");
+  elements.placeholderCopy.classList.remove("hidden");
   if (inspection === "starting") {
     elements.placeholderTitle.textContent = "Starting inspection";
     elements.placeholderCopy.textContent = "Opening the local camera and preparing inference.";
@@ -651,18 +740,22 @@ function renderCamera(data) {
   } else if (inspection === "errored") {
     elements.placeholderTitle.textContent = "Inspection needs attention";
     elements.placeholderCopy.textContent = data.message || "Check the status message, then start inspection again.";
+  } else if (presentation.camera === "stalled") {
+    elements.placeholderTitle.textContent = "Camera has stopped returning frames";
+    elements.placeholderCopy.textContent = "Stop inspection, check the camera connection and device selection, then start again. Camera controls show device diagnostics.";
   } else if (inspection === "running" && !streamReady) {
     elements.placeholderTitle.textContent = "Connecting to inspection camera…";
     elements.placeholderCopy.textContent = rawPreview ? "Waiting for the first raw camera frame." : "Waiting for the first processed camera frame.";
   } else {
-    elements.placeholderTitle.textContent = "";
+    elements.placeholderTitle.textContent = "Ready for inspection";
     elements.placeholderCopy.textContent = data.model_status === "ready"
       ? "Start inspection to connect the camera and view live evidence."
       : "The local model is unavailable. See the status message above.";
   }
-  const fps = Number(data.fps || 0);
-  elements.feedFps.textContent = `AI processing: ${fps.toFixed(1)} FPS`;
-  const frameSize = data.frame_size;
+  const fps = presentation.aiFps;
+  elements.feedFps.textContent = `Camera: ${data.live_frame_status ? presentation.captureFps.toFixed(1) : "—"} FPS · AI: ${fps.toFixed(1)} FPS`;
+  elements.feedFps.title = "Camera FPS counts acquired frames; AI FPS counts successfully processed frames in the last second. Browser MJPEG load events do not measure camera FPS.";
+  const frameSize = presentation.resolution;
   elements.feedResolution.textContent = Array.isArray(frameSize) ? `${frameSize[0]} × ${frameSize[1]}` : "—";
   elements.settingsResolution.textContent = elements.feedResolution.textContent;
   elements.settingsFps.textContent = `${fps.toFixed(1)} FPS`;
@@ -686,15 +779,27 @@ function eventValue(event, ...keys) {
 }
 function model1Confidence(event) { const model1 = analysisFor(event).model1_detection; return model1 && typeof model1 === "object" && model1.confidence != null ? model1.confidence : eventValue(event, "model1_detection_confidence", "detection_confidence", "final_confidence", "confidence_percent"); }
 function weightedFinalSupport(event) {
+  if (event?.analysis?.verdict_source === "Independent Anatomical Rejection"
+      || event?.analysis?.verdict_reason_code === "UG_ANATOMICAL_REJECTION_PENDING") return null;
   const fusion = event?.analysis?.feature_fusion;
-  if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return typeof fusion.final_support === "number" && Number.isFinite(fusion.final_support) ? fusion.final_support : null;
+  const lock = event?.analysis?.grade_lock;
+  const direct = event?.analysis?.verdict_source === "Model 1 Direct Rejection";
+  if (!direct && fusion?.schema_version === "feature_fusion_v1" && (!lock?.locked || lock.grade === fusion.final_grade)
+      && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return typeof fusion.final_support === "number" && Number.isFinite(fusion.final_support) ? fusion.final_support : null;
+  if (direct || lock?.locked) return event?.analysis?.final_score ?? event?.quality_confidence;
   return eventValue(event, "final_score", "provisional_score", "best_evidence_score", "quality_confidence");
 }
-function model2BestEvidence(event) { return { grade: eventValue(event, "best_evidence_class", "provisional_grade", "quality"), score: eventValue(event, "best_evidence_score", "provisional_score", "quality_confidence") }; }
+function model2BestEvidence(event) {
+  if (event?.analysis?.verdict_source === "Model 1 Direct Rejection") return { grade: null, score: null };
+  return { grade: eventValue(event, "best_evidence_class", "provisional_grade", "quality"), score: eventValue(event, "best_evidence_score", "provisional_score", "quality_confidence") };
+}
 function aiFinalGrade(event) {
-  const fusion = event?.analysis?.feature_fusion;
-  if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return fusion.final_grade;
-  return String(eventValue(event, "ai_final_grade", "final_grade", "quality") || "Ungraded");
+  const analysis = event?.analysis || event?.quality_analysis || {}, fusion = analysis.feature_fusion;
+  const lock = analysis.grade_lock;
+  if (lock?.locked === true && ["Class A", "Class B", "Class C", "Rejected"].includes(lock.grade)) return lock.grade;
+  const grade = fusion?.schema_version === "feature_fusion_v1" ? fusion.final_grade
+    : [event?.ai_final_grade, analysis.ai_final_grade, event?.final_grade, analysis.final_grade, event?.quality, analysis.quality, event?.final_class, event?.grade].find(value => value != null && value !== "");
+  return ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(grade) ? grade : "Ungraded";
 }
 function manualGrade(event) { return eventValue(event, "manual_grade"); }
 function verdictStatus(event) { return String(eventValue(event, "verdict_status") || "NOT_AVAILABLE").toUpperCase(); }
@@ -755,15 +860,19 @@ function latestFeatureRows(event) {
     if (!part.present) return [region, partStatus(part), "unmeasured"];
     return [region, `${part.grade || "Unknown"} · ${scoreText(part.grade_confidence)}`, "detected"];
   });
-  const wholeFishColor = analysisFor(event).color?.["Whole Fish"];
-  const brightness = wholeFishColor?.mean_value;
+  const analysis = analysisFor(event), primary = analysis.whole_fish_feature_measurements;
+  const wholeFishColor = analysis.color?.["Whole Fish"];
+  const brightness = primary ? primary.features?.color?.measurement_reliable === true
+    ? primary.features.color.raw_measurements?.mean_value : null : wholeFishColor?.mean_value;
   rows.push(["Brightness", brightness == null ? "Not measured" : `${scoreText(brightness)} (HSV value)`, brightness == null ? "unmeasured" : "detected"]);
   const damageEvidence = surfaceDamageEvidence(event);
   rows.push(["Cracks", damageEvidence.state, damageEvidence.suspected || damageEvidence.validated ? "detected" : "unmeasured"]);
   return rows;
 }
 function surfaceDamageEvidence(event) {
-  const damage = event?.analysis?.surface_damage || {};
+  const analysis = event?.analysis || {};
+  const damage = analysis.whole_fish_feature_measurements ? analysis.whole_fish_surface_damage || {}
+    : analysis.body_surface_damage || analysis.surface_damage || {};
   const finite = (value) => typeof value === "number" && Number.isFinite(value);
   const bounds = damage.crop_bounds;
   const validBounds = bounds == null || (Array.isArray(bounds) && bounds.length === 4 && bounds.every(finite) && bounds[0] >= 0 && bounds[1] >= 0 && bounds[2] > bounds[0] && bounds[3] > bounds[1]);
@@ -915,6 +1024,11 @@ function bodyWidthRows(event) {
   ] : [];
   const physicalRows = physicalApplied && typeof fishGeometry.fish_length_cm === "number" && Number.isFinite(fishGeometry.fish_length_cm) && typeof fishGeometry.max_body_width_cm === "number" && Number.isFinite(fishGeometry.max_body_width_cm)
     ? [["Physical length (cm)", numberText(fishGeometry.fish_length_cm)], ["Physical maximum body width (cm)", numberText(fishGeometry.max_body_width_cm)]] : [];
+  const anatomy = event?.analysis?.anatomical_measurements || {};
+  const integrity = event?.analysis?.head_integrity || {};
+  const anatomyMeasured = anatomy.status === "measured";
+  const anatomyNumber = (value) => anatomyMeasured && typeof value === "number" && Number.isFinite(value) ? numberText(value) : "Unavailable";
+  const integrityEvidence = Array.isArray(integrity.evidence) ? integrity.evidence.map((item) => String(item).replaceAll("_", " ")).join("; ") : "";
   return [
     ["Measured fish length (px)", geometryNumber(fishGeometry.fish_length_px)],
     ["Maximum body width (px)", geometryNumber(fishGeometry.max_body_width_px)],
@@ -931,6 +1045,24 @@ function bodyWidthRows(event) {
     ["Physical calibration", samEstimated ? "Not applied: experimental mask ownership and anatomical boundary are not validated" : estimated ? "Not applied: sampled foreground boundary is not validated" : [physical.status || "Not calibrated", physical.reason ? String(physical.reason).replaceAll("_", " ") : ""].filter(Boolean).join(": ")],
     ...physicalRows,
     ["Silhouette measurement used for grading", !estimated && fishGeometry.used_for_grading === true ? "Yes" : "No"],
+    ["Anatomical length (px, MobileSAM)", anatomyNumber(anatomy.anatomical_length_px)],
+    ["Maximum Body width (px, MobileSAM)", anatomyNumber(anatomy.max_body_width_px)],
+    ["Width-to-length ratio", anatomyNumber(anatomy.width_to_length_ratio)],
+    ["Head-to-Body size ratio", anatomy.head_to_body_size_ratio == null ? "Unavailable" : anatomyNumber(anatomy.head_to_body_size_ratio)],
+    ["Measurement orientation (degrees)", anatomyNumber(anatomy.orientation_degrees)],
+    ["Head integrity", integrity.classification ? String(integrity.classification).replaceAll("_", " ") : "Not assessed"],
+    ["Head-integrity grade effect", integrity.grade_effect ? String(integrity.grade_effect).replaceAll("_", " ") : "Not assessed"],
+    ["Head-integrity mask eligible", integrity.mask_eligibility?.eligible === true ? "Yes" : integrity.mask_eligibility ? "No" : "Not assessed"],
+    ["Head-integrity severed end", integrity.cut_end_confirmed === true ? "Confirmed" : integrity.classification ? "Not confirmed" : "Not assessed"],
+    ["Head-integrity cut character", integrity.cut_character ? String(integrity.cut_character).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity geometry decision", integrity.geometry_decision ? String(integrity.geometry_decision).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity near-end width ratios", Array.isArray(integrity.end_geometry) ? integrity.end_geometry.map((end) => `${String(end.axis || "").replaceAll("_", " ")}: ${Object.entries(end.near_end_width_ratios || {}).map(([name, value]) => `${name} ${value}`).join(", ")}`).join("; ") : "Not measured"],
+    ["Head-integrity width profile", Array.isArray(integrity.width_profile_ratio) ? integrity.width_profile_ratio.join(", ") : "Not measured"],
+    ["Head-integrity orientation reliable", integrity.orientation_reliable === true ? "Yes" : integrity.classification ? "No" : "Not assessed"],
+    ["Head-integrity posterior source", integrity.posterior_source ? String(integrity.posterior_source).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity ownership reliable", integrity.reliable_ownership === true ? "Yes" : integrity.classification ? "No" : "Not assessed"],
+    ["Head-integrity withheld reasons", Array.isArray(integrity.withheld_reasons) && integrity.withheld_reasons.length ? integrity.withheld_reasons.map((item) => String(item).replaceAll("_", " ")).join("; ") : "None recorded"],
+    ["Head-integrity evidence", integrityEvidence || integrity.summary || "No head-integrity evidence recorded"],
     ["Whole-fish bounding box", dimensions(width.whole_fish_width_px ?? wholeBox?.width, width.whole_fish_height_px ?? wholeBox?.height)],
     ["Body bounding box", dimensions(width.body_width_px ?? bodyBox?.width, width.body_height_px ?? bodyBox?.height)],
     ["Bounding-box interpretation", "Axis-aligned approximations; separate from silhouette length and perpendicular body width"],
@@ -958,7 +1090,7 @@ function renderLatest(data) {
   const verdictClass = aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
   elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`; elements.decision.textContent = hasEvent ? (liveTrack ? "LIVE FISH" : readableVerdictStatus(status).toUpperCase()) : "WAITING";
   elements.latestFeatures.replaceChildren(Object.assign(document.createElement("p"), {className: "muted", textContent: "Complete evidence and measurements appear once in the grouped fish results below."}));
-  $("result-panel").style.setProperty("--grade-color", gradeColors[manual || aiGrade] || gradeColors.Ungraded);
+  $("result-panel").style.setProperty("--grade-color", gradeColors[aiGrade] || gradeColors.Ungraded);
   if (data.runtime_mode === "part_preview") {
     elements.resultEmpty.classList.remove("hidden");
     elements.resultActive.classList.add("hidden");
@@ -974,13 +1106,15 @@ function renderLatest(data) {
   elements.resultEmptyTitle.textContent = "Ready for the next fish";
   elements.resultEmptyCopy.textContent = "The current track and its quality evidence will appear here.";
   if (!hasEvent) { elements.classificationPolicy.textContent = "Model 1 detection, Model 2 evidence, and final weighted support are reported separately."; return; }
-  elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`; elements.resultLabel.textContent = manual ? `Manual: ${manual}` : aiGrade; const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span"); if (verdictLabel) verdictLabel.textContent = liveTrack ? "LIVE VERDICT" : "FINAL VERDICT";
+  elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`; elements.resultLabel.textContent = aiGrade; const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span"); if (verdictLabel) verdictLabel.textContent = liveTrack ? "LIVE AI VERDICT" : "FINAL AI VERDICT";
   elements.confidence.textContent = scoreText(support); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(support) || 0) * 100))}%`;
-  const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = "Weighted final support";
+  const source = globalThis.TambanFeatureMonitor?.gradeSources(event)?.verdict_source;
+  const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = source === "Model 1 Direct Rejection" ? "Model 1 temporal confidence" : "Weighted final support";
   elements.resultProcessing.textContent = formatMs(event.processing_time_ms); elements.resultTime.textContent = liveTrack ? "Live track" : formatTime(event.timestamp);
   elements.latestVerdictStatus.textContent = manual ? "Manual final grade recorded" : readableVerdictStatus(status); elements.latestVerdictReason.textContent = reason.text || (needsReview(event) ? "The AI did not meet the configured final-verdict acceptance rules." : "No structured verdict reason was supplied.");
   elements.latestDetectionConfidence.textContent = scoreText(model1Confidence(event)); elements.latestModel2Evidence.textContent = `${evidence.grade || "-"} ${scoreText(evidence.score)}`; elements.latestCoverage.textContent = `${coverageText(event)} (${observedRegions(event).join(" / ") || "no regions"})`; elements.latestEffectiveWeights.textContent = effectiveWeightText(event);
   elements.classificationPolicy.textContent = manual ? `Manual final grade: ${manual}. Original AI verdict remains ${aiGrade}; Model 1 detection and Model 2 evidence are retained separately.` : needsReview(event) ? "This is not a Rejected fish. The AI does not have enough reliable evidence for an automatic final grade." : "Model 1 detection, Model 2 evidence, and final weighted support are separate measurements.";
+  if (source) elements.classificationPolicy.textContent = manual ? `Manual final grade: ${manual}. Original AI verdict source: ${source}` : source;
 }
 
 function kpiCard(label, value, note, emphasis = false, cache = kpiCards) {
@@ -1020,9 +1154,12 @@ function renderKpis(data) {
   const counters = data.counters || {}; const grades = data.quality_counters || {}; const total = Number(counters.total || 0);
   const processingTiming = data.runtime_diagnostics?.timings?.total_processing;
   const latency = processingTiming?.mean ?? data.analytics?.average_processing_time_ms;
+  for (const [id, value] of [["live-stat-total", data.counters?.total], ["live-stat-a", grades["Class A"]], ["live-stat-b", grades["Class B"]], ["live-stat-c", grades["Class C"]], ["live-stat-rejected", grades.Rejected], ["live-stat-ungraded", grades.Ungraded]]) {
+    const target = $(id); if (target) target.textContent = value == null ? "—" : String(value);
+  }
   const cards = [
     ["Fish detected", total, "Since reset", true],
-    ["Processing FPS", `${Number(data.fps || 0).toFixed(1)}`, "AI-processed frames per second"],
+    ["Processing FPS", `${cameraPresentation(data).aiFps.toFixed(1)}`, "Successfully AI-processed frames in the last second"],
     ["Latency", latency == null ? "Not measured" : `${Number(latency).toFixed(0)} ms`, "Average frame processing time"],
     ["Detection threshold", formatPercent(Number(data.detection_confidence_threshold) * 100), "Model 1 confidence"],
   ];
@@ -1179,7 +1316,7 @@ function labelHistoryRows(body) {
   });
 }
 function resultGrade(event) {
-  const grade = manualGrade(event) || aiFinalGrade(event);
+  const grade = aiFinalGrade(event);
   return sessionGradeBuckets.includes(grade) ? grade : "Ungraded";
 }
 function resultValue(value) {
@@ -1193,7 +1330,29 @@ function resultEvidenceRows(event) {
   const weights = analysis.effective_weights || analysis.weighted_weights || {};
   const parts = Array.isArray(event?.parts) ? event.parts : [];
   const geometry = analysis.geometric_support || {};
+  const source = globalThis.TambanFeatureMonitor?.gradeSources(event)?.verdict_source;
+  if (source === "Model 1 Direct Rejection") {
+    const evidence = analysis.model1_direct_rejection || {};
+    return [
+      ["Final verdict source", source],
+      ["Lowest Model 1 confidence across qualifying observations", scoreText(evidence.minimum_confidence)],
+      ["Qualifying observations", evidence.observations ?? "Not recorded"],
+      ["Model 1 Rejected threshold", scoreText(evidence.threshold)],
+    ];
+  }
+  if (source === "Independent Anatomical Rejection" || analysis.verdict_reason_code === "UG_ANATOMICAL_REJECTION_PENDING") {
+    const head = analysis.head_integrity || {};
+    const temporal = analysis.anatomical_rejection_temporal || {};
+    return [
+      ["Final verdict source", source || "Awaiting independent anatomical confirmation"],
+      ["Anatomical evidence", head.summary || "Recorded geometry"],
+      ["Independent live observations", temporal.independent_frames?.length ?? "Still image"],
+      ["Weighted class support", "Anatomical decision"],
+    ];
+  }
   return [
+    ["Final verdict source", source || "No final verdict"],
+    ["Model 1 prediction", detection.predicted_label || event?.final_class || "Not recorded"],
     ["Model 1 detection", scoreText(detection.confidence ?? event?.final_confidence)],
     ...["Body", "Head", "Tail"].map((region) => {
       const part = analysis.part_results?.[region];
@@ -1203,6 +1362,8 @@ function resultEvidenceRows(event) {
     ["Original weighted classification", geometry.original_grade || "Not recorded"],
     ["Original weighted support", scoreText(geometry.original_support)],
     ["Final combined support", scoreText(weightedFinalSupport(event))],
+    ["Grade margin", scoreText(analysis.grade_margin)],
+    ["Anatomical association", String(analysis.quality_inference?.association?.status || "Not recorded").replaceAll("_", " ")],
     ["Ungraded reason", resultGrade(event) === "Ungraded" ? (verdictReason(event).text || analysis.verdict_reason_text || "Evidence was missing or unreliable.") : "—"],
   ];
 }
@@ -1234,16 +1395,50 @@ function finalExplanationRows(event) {
   const reason = verdictReason(event);
   return [
     ["Original weighted grade", fusion.primary_anatomical?.grade || fusion.original_grade || geometry.original_grade || "Not recorded"],
-    ["Geometric support", typeof geometry.class_c_points === "number" ? `${resultValue(geometry.class_c_points)} / 10 points` : width.score_status || "Unavailable"],
+    ...(event?.analysis?.supporting_feature_fusion ? supportingFeatureRows(event) : []),
+    ...(!analysis.supporting_feature_fusion ? [["Geometric support", typeof geometry.class_c_points === "number" ? `${resultValue(geometry.class_c_points)} / 10 points` : width.score_status || "Unavailable"],
     ["Geometric contribution", String(geometry.contribution_reason || width.contribution_reason || "Not recorded").replaceAll("_", " ")],
-    ["Structural contribution", structuralValidated && structural.used_for_grading === true ? `${structural.severity || "Reviewed damage"}: ${String(structural.contribution_reason || "Validated policy applied").replaceAll("_", " ")}` : String(structural.contribution_reason || "No validated structural grading contribution").replaceAll("_", " ")],
+    ...(fusion.development_support ? [["Development feature contribution", `${Number(fusion.development_support.total_score_shift || 0).toFixed(4)} normalized support; ${String(fusion.development_support.reason || "unavailable").replaceAll("_", " ")}. Provisional thresholds; calibration pending.`]] : []),
+    ...(fusion.development_support ? Object.entries(fusion.development_support.features || {}).map(([name, feature]) => [
+      `Provisional ${name} contribution`, `${Number(feature.applied_shift || 0).toFixed(4)} normalized support; ${String(feature.reason || "unavailable").replaceAll("_", " ")}`]) : []),
+    ["Structural contribution", structuralValidated && structural.used_for_grading === true ? `${structural.severity || "Reviewed damage"}: ${String(structural.contribution_reason || "Validated policy applied").replaceAll("_", " ")}` : String(structural.contribution_reason || "No validated structural grading contribution").replaceAll("_", " ")]] : []),
     ["Class A eligibility", structuralValidated && eligibility.rule_applied === true && eligibility.class_a_eligible === false ? `Restricted: ${eligibility.reason || "Validated structural eligibility rule"}` : "No validated structural eligibility restriction recorded"],
     ["Final combined AI grade", aiFinalGrade(event)],
-    ["Width changed classification", geometry.width_changed_classification === true ? "Yes" : geometry.width_changed_classification === false ? "No" : "Not recorded"],
+    ["Width changed classification", analysis.supporting_feature_fusion ? analysis.supporting_feature_fusion.components?.size?.actual_influence?.changed_classification ? "Yes" : "No" : geometry.width_changed_classification === true ? "Yes" : geometry.width_changed_classification === false ? "No" : "Not recorded"],
     ...(manualGrade(event) ? [["Operator-reviewed final grade", manualGrade(event)]] : []),
     ["Decision reason", reason.text || (analysis.explanation || []).join(" ") || "Model 2 evidence and configured acceptance safeguards determine the final grade."],
+    ["Head integrity", analysis.head_integrity?.summary || "No head-integrity assessment recorded"],
     ...(aiFinalGrade(event) === "Ungraded" ? [["Next step", "Review the reason above and acquire a clear view with reliable Model 2 Body evidence; geometric support cannot bypass missing evidence."]] : []),
   ];
+}
+function supportingFeatureRows(event) {
+  const report = event?.analysis?.supporting_feature_fusion;
+  if (!report) return [];
+  const number = value => typeof value === "number" && Number.isFinite(value) ? Number(value.toFixed(5)) : "Unavailable";
+  const vector = values => Object.entries(values || {}).map(([key, value]) => `${key}: ${number(value)}`).join("; ");
+  const rows = [["Overall grading policy", "Model 2 70%; size 15%; surface damage 5%; HSV 5%; texture 5%. Unavailable components excluded; valid weights renormalized."],
+    ["Overall decision", String(report.reason || "Unavailable").replaceAll("_", " ")]];
+  for (const [name, component] of Object.entries(report.components || {})) {
+    const label = {model2: "Model 2", size: "Size / anatomy", crack: "Surface damage", color: "HSV color", texture: "Texture"}[name] || name;
+    const raw = Object.entries(component.raw_measurements || {}).map(([key, value]) => `${key.replaceAll("_", " ")}: ${value && typeof value === "object" ? JSON.stringify(value) : number(value)}`).join("; ");
+    rows.push([`${label} measurements`, raw || "Unavailable"],
+      [`${label} reliability`, `${component.measurement_reliable ? "Measurement checks passed" : "Unreliable/unavailable"}; ${String(component.reason || "Unavailable").replaceAll("_", " ")}`],
+      [`${label} weight`, `${number(component.configured_weight * 100)}% configured; ${number(component.effective_weight * 100)}% effective${report.contribution_applied ? "" : "; weighted mixture not applied"}`],
+      [`${label} class evidence`, vector(component.class_evidence)],
+      [`${label} weighted class evidence`, vector(report.contribution_applied ? component.weighted_contribution : Object.fromEntries(Object.keys(component.weighted_contribution || {}).map(grade => [grade, 0])))]);
+    rows.push([`${label} applied mixture weight`, `${number(report.contribution_applied ? component.effective_weight * 100 : 0)}%`]);
+    if (component.measurement_scope) rows.push([`${label} measurement scope`, component.measurement_scope.replaceAll("_", " ")]);
+    if (component.calibration_basis) {
+      const validation = component.calibration_validation || {};
+      rows.push([`${label} calibration`, `${component.calibration_validated ? "Passed" : "Failed"}; ${component.calibration_basis.replaceAll("_", " ")}; label scope: ${String(component.label_scope || "Unavailable").replaceAll("_", " ")}`],
+        [`${label} validation evidence`, `Brier ${number(validation.balanced_brier)}; prior ${number(validation.prior_balanced_brier)}; source-group improvement 90% interval: ${(validation.source_group_bootstrap_improvement_90_interval || []).map(number).join(" to ")}`],
+        [`${label} class reference ranges`, JSON.stringify(component.class_reference_ranges || {})]);
+    }
+    if (name !== "model2") rows.push([`${label} actual influence`, component.actual_influence?.used
+      ? `Without this feature: ${component.actual_influence.grade_without_feature}; final-class support change ${number(component.actual_influence.final_class_support_delta)}; changed class: ${component.actual_influence.changed_classification ? "Yes" : "No"}`
+      : `Excluded or decision protected: ${String(component.reason || report.reason || "Unavailable").replaceAll("_", " ")}`]);
+  }
+  return rows;
 }
 function geometryStructuralRows(event) {
   const analysis = event.analysis || {}, geometry = analysis.fish_geometry || {}, width = analysis.body_width || {};
@@ -1252,10 +1447,17 @@ function geometryStructuralRows(event) {
   const values = measured ? geometry : geometry.candidate_measurements || {};
   const numeric = value => typeof value === "number" && Number.isFinite(value) ? String(Number(value.toFixed(4))) : "Unavailable";
   const read = key => `${numeric(values[key])}${typeof values[key] === "number" && !measured ? " (estimate; unvalidated)" : ""}`;
+  const anatomy = analysis.anatomical_measurements || {};
+  const integrity = analysis.head_integrity || {};
+  const anatomyMeasured = anatomy.status === "measured";
+  const anatomyNumber = value => anatomyMeasured ? numeric(value) : "Unavailable";
+  const integrityEvidence = Array.isArray(integrity.evidence) ? integrity.evidence.map((item) => String(item).replaceAll("_", " ")).join("; ") : "";
   return [
     ["Anatomical length (px)", read("fish_length_px")], ["Maximum Body width (px)", read("max_body_width_px")],
     ["Representative central Body width (px)", read("representative_body_width_px")],
     ["Body width / fish length", read("relative_width_ratio")],
+    ["Anatomical height / width (centerline length / Body width)", read("anatomical_height_to_width_ratio")],
+    ["Color support contribution", analysis.supporting_feature_fusion?.components?.color?.reason || analysis.feature_fusion?.color?.contribution_reason || "Not calibrated"],
     ["Body width / Body length", read("body_width_to_length_ratio")],
     ["Whole-fish oriented length / width", read("whole_fish_length_to_width_ratio")],
     ["Body profile width variability (CV)", read("body_width_profile_cv")],
@@ -1265,6 +1467,24 @@ function geometryStructuralRows(event) {
     ["Measurement reliability", `${geometry.reliability || "Unavailable"}${Array.isArray(geometry.reasons) && geometry.reasons.length ? `: ${geometry.reasons.join("; ").replaceAll("_", " ")}` : ""}`],
     ["Body-region validation", geometry.body_region_validated === true && !estimated ? "Reviewed Body support recorded" : "Body anatomy not independently validated"],
     ["Units", "Pixels and dimensionless image ratios; centimeters require validated physical calibration"],
+    ["Anatomical length (px, MobileSAM)", anatomyNumber(anatomy.anatomical_length_px)],
+    ["Maximum Body width (px, MobileSAM)", anatomyNumber(anatomy.max_body_width_px)],
+    ["Width-to-length ratio", anatomyNumber(anatomy.width_to_length_ratio)],
+    ["Head-to-Body size ratio", anatomy.head_to_body_size_ratio == null ? "Unavailable" : anatomyNumber(anatomy.head_to_body_size_ratio)],
+    ["Measurement orientation (degrees)", anatomyNumber(anatomy.orientation_degrees)],
+    ["Head integrity", integrity.classification ? String(integrity.classification).replaceAll("_", " ") : "Not assessed"],
+    ["Head-integrity grade effect", integrity.grade_effect ? String(integrity.grade_effect).replaceAll("_", " ") : "Not assessed"],
+    ["Head-integrity mask eligible", integrity.mask_eligibility?.eligible === true ? "Yes" : integrity.mask_eligibility ? "No" : "Not assessed"],
+    ["Head-integrity severed end", integrity.cut_end_confirmed === true ? "Confirmed" : integrity.classification ? "Not confirmed" : "Not assessed"],
+    ["Head-integrity cut character", integrity.cut_character ? String(integrity.cut_character).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity geometry decision", integrity.geometry_decision ? String(integrity.geometry_decision).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity near-end width ratios", Array.isArray(integrity.end_geometry) ? integrity.end_geometry.map((end) => `${String(end.axis || "").replaceAll("_", " ")}: ${Object.entries(end.near_end_width_ratios || {}).map(([name, value]) => `${name} ${value}`).join(", ")}`).join("; ") : "Not measured"],
+    ["Head-integrity width profile", Array.isArray(integrity.width_profile_ratio) ? integrity.width_profile_ratio.join(", ") : "Not measured"],
+    ["Head-integrity orientation reliable", integrity.orientation_reliable === true ? "Yes" : integrity.classification ? "No" : "Not assessed"],
+    ["Head-integrity posterior source", integrity.posterior_source ? String(integrity.posterior_source).replaceAll("_", " ") : "Not established"],
+    ["Head-integrity ownership reliable", integrity.reliable_ownership === true ? "Yes" : integrity.classification ? "No" : "Not assessed"],
+    ["Head-integrity withheld reasons", Array.isArray(integrity.withheld_reasons) && integrity.withheld_reasons.length ? integrity.withheld_reasons.map((item) => String(item).replaceAll("_", " ")).join("; ") : "None recorded"],
+    ["Head-integrity evidence", integrityEvidence || integrity.summary || "No head-integrity evidence recorded"],
   ];
 }
 function appendResultTable(parent, headers, rows) {
@@ -1375,40 +1595,110 @@ function anatomicalAssociationRows(fish) {
   }
   return rows.length ? rows : [["No anatomical association diagnostics were recorded for this fish.", ...Array(12).fill("Not recorded")]];
 }
+function maskReliabilitySummary(fish) {
+  const analysis = fish?.analysis || fish?.quality_analysis || {}, segmentation = fish?.segmentation || analysis.segmentation || {};
+  const provenance = segmentation.validation_provenance;
+  const reviewed = Boolean(typeof provenance === "string" ? provenance.trim() : provenance && typeof provenance === "object" && Object.keys(provenance).length);
+  const reason = (Array.isArray(segmentation.reasons) ? segmentation.reasons.join("; ") : segmentation.reason || "").replaceAll("_", " ");
+  if (segmentation.ownership_validated === true && reviewed) return {status: "Validated", reason: reason || "Expert ownership validation and provenance recorded."};
+  if (segmentation.engineering_checks_passed === true && segmentation.ownership_status === "checks_passed_unvalidated") return {status: "Estimated", reason: reason || "Engineering checks passed; ownership is not independently validated."};
+  return {status: "Requires Review", reason: reason || "A reliable, validated mask was not recorded. This does not change the final grade."};
+}
+function inspectionResultOverlayEvidence(event, source) {
+  if (source !== "upload" || uploadMaskPreview.file !== selectedUpload || !uploadMaskPreview.data) return null;
+  const nativeSource = maskPreviewSource(uploadMaskPreview.data);
+  const entry = maskPreviewEntries(uploadMaskPreview.data).find(row => String(row.id) === String(fishZoomId(event)));
+  return entry && nativeSource ? {entry, source: nativeSource} : null;
+}
 function appendResultCard(parent, event) {
   const grade = resultGrade(event); const details = document.createElement("details"); details.className = "result-fish-card";
+  const cardSource = resultsSource;
+  details.dataset.grade = grade; details.style.borderLeftColor = gradeColors[grade] || gradeColors.Ungraded;
   const key = resultIdentity(event, resultDatasets[resultsSource].scope); const expanded = resultDisclosureStates.get(resultsSource) || new Set();
   details.dataset.fishKey = key; details.dataset.disclosureKey = `fish:${key}`;
   details.dataset.inspectionFishId = String(event.track_id ?? event.id ?? event.fish_id ?? "");
-  const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`;
-  const support = document.createElement("b"); support.textContent = `Final support: ${scoreText(weightedFinalSupport(event))}`;
-  const status = document.createElement("span"); status.textContent = grade; summary.append(title, status, support); details.append(summary);
+  const summary = document.createElement("summary"); const title = document.createElement("strong");
+  const gradeLabel = event.analysis?.grading_evidence_mode === "experimental_unvalidated" ? "Experimental AI Grade (unvalidated)" : "Original AI Grade";
+  title.textContent = `${event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`} · ${gradeLabel}: ${grade}`;
+  const support = document.createElement("b"); support.textContent = `AI support: ${scoreText(weightedFinalSupport(event))}`;
+  const provenance=globalThis.TambanFeatureMonitor?.gradeSources?.(event);
+  const sourceLabels=provenance?Object.assign(document.createElement('span'),{className:'result-grade-sources',textContent:`Human-Verified Grade: ${provenance.human_verified_grade||'Not reviewed'} · Learning-Assisted Grade: ${provenance.learning_assisted_grade||'Unavailable'}`}):null;
+  const matchingOverlay = inspectionResultOverlayEvidence(event, cardSource);
+  const mask = maskReliabilitySummary(matchingOverlay ? {...event, segmentation: matchingOverlay.entry.segmentation} : event);
+  const status = document.createElement("span"); status.className = "mask-reliability-indicator";
+  status.textContent = mask.status === "Validated" ? "✓ Mask" : "⚠ Mask";
+  status.title = `${mask.status}: ${mask.reason}`; status.setAttribute("aria-label", `Mask reliability: ${mask.status}. ${mask.reason}`);
+  summary.append(title, status, support); if(sourceLabels)summary.append(sourceLabels); details.append(summary);
   let built = false;
   const populate = () => {
     if (!details.open || built) return; built = true;
     const body = document.createElement("div"); body.className = "result-fish-details";
-    lazyResultSection(body, "A. Grading Evidence", `${key}:A`, (section) => {
+    const overview = document.createElement("section"); overview.className = "fish-result-overview";
+    overview.append(Object.assign(document.createElement("h4"), {textContent: "Overview"}));
+    appendResultTable(overview, ["Result", "Recorded value"], [
+      ["Original AI Grade", aiFinalGrade(event)], ["Original AI support", scoreText(weightedFinalSupport(event))],
+      ["Final verdict source", provenance?.verdict_source || "No final verdict"],
+      ["Human-Verified Grade", provenance?.human_verified_grade||'Not reviewed'],
+      ["Learning-Assisted Grade", provenance?.learning_assisted_grade||'Unavailable'],
+      ["Mask reliability", mask.status],
+      ...(manualGrade(event) ? [["Separate operator review", manualGrade(event)]] : []),
+      [grade === "Ungraded" ? "Ungraded reason" : "Decision", verdictReason(event).text || "No decision explanation recorded."],
+    ]);
+    const actions = document.createElement("div"); actions.className = "fish-result-actions";
+    const zoom = Object.assign(document.createElement("button"), {type: "button", className: "button quiet", textContent: "Zoom fish"});
+    zoom.addEventListener("click", () => {
+      const entry = cardSource === "upload" ? maskPreviewEntries(uploadMaskPreview.data).find(row => String(row.id) === details.dataset.inspectionFishId) : null;
+      if (entry && uploadMaskPreview.image) void openMaskPreviewFishZoom(entry);
+      else void openFishZoom(cardSource, resultDatasets[cardSource]?.rows || [event], event);
+    });
+    actions.append(zoom);
+    if (cardSource === "upload") globalThis.TambanLearning?.appendAction(actions, event, refreshUploadLearning);
+    overview.append(actions); body.append(overview);
+    if (globalThis.TambanFeatureMonitor) {
+      const monitor = document.createElement("section"); monitor.setAttribute("aria-label", "Per-fish feature diagnostics");
+      globalThis.TambanFeatureMonitor.renderFish(monitor, event, {expanded, disclosurePrefix: key, onInspect: (feature) => {
+        void openFishZoom(cardSource, resultDatasets[cardSource]?.rows || [event], event,
+          {layers: {mask: feature === "sam", measurements: feature === "size", cracks: feature === "crack"}});
+      }});
+      body.append(monitor);
+    }
+    lazyResultSection(body, "Model 1 / Model 2 Evidence", `${key}:A`, (section) => {
       appendResultTable(section, ["Evidence", "Recorded value"], resultEvidenceRows(event));
       const scores = event.analysis?.geometric_support?.original_scores || event.analysis?.weighted_scores || {};
       appendResultTable(section, ["Class", "Original weighted support (0–1)"], sessionGradeBuckets.filter((name) => name !== "Ungraded").map((name) => [name, scores[name]]));
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Detection confidence, part confidence, weighted support and geometric points describe different evidence; support is not measured accuracy."}));
     }, expanded);
-    lazyResultSection(body, "Geometry & Structural Evidence", `${key}:B`, (section) => {
+    lazyResultSection(body, "Geometry", `${key}:B`, (section) => {
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Unreliable measurements remain visible as diagnostics. Grade support is not measured accuracy; geometric support cannot bypass missing evidence."}));
-      section.append(Object.assign(document.createElement("h4"), {textContent: "Body geometry"}));
       appendResultTable(section, ["Measurement / evidence", "Value"], geometryStructuralRows(event));
-      section.append(Object.assign(document.createElement("h4"), {textContent: "Structural damage"}));
-      appendResultTable(section, ["Damage evidence", "Recorded value"], surfaceDamageRows(event));
-      section.append(Object.assign(document.createElement("h4"), {textContent: "Feature contributions and eligibility"}));
-      appendResultTable(section, ["Decision stage", "Recorded result"], finalExplanationRows(event));
-      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Unvalidated mask geometry and visual crack candidates cannot change the grade. Calibrated width support and verified structural rules retain their own source and explanation. A whole-fish silhouette does not independently validate Body anatomy."}));
+      const evidence = inspectionResultOverlayEvidence(event, cardSource);
+      if (evidence) appendResultTable(section, ["Source-matched geometry", "Value and reliability"], inspectionGeometryRows(evidence.entry, evidence.source));
     }, expanded);
-    lazyResultSection(body, "C. Image Features and Measurements", `${key}:C`, (section) => {
+    lazyResultSection(body, "Crack Detection", `${key}:cracks`, (section) => {
+      appendResultTable(section, ["Damage evidence", "Recorded value"], surfaceDamageRows(event));
+      const evidence = inspectionResultOverlayEvidence(event, cardSource);
+      if (evidence) {
+        const cracks = crackOverlayEvidence(evidence.entry, evidence.source);
+        for (const candidate of cracks.candidates) {
+          const inspect = Object.assign(document.createElement("button"), {type: "button", className: "button quiet crack-candidate-button", textContent: `Inspect candidate ${candidate.index + 1} · ${candidate.status} · ${candidate.severity}`});
+          inspect.addEventListener("click", () => { selectInspectionFish(evidence.entry.id, {source: "upload"}); showCrackCandidate(evidence.entry, candidate, evidence.source); });
+          section.append(inspect);
+        }
+      }
+      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "No reliable crack evidence does not establish absence of cracks. Only independently calibrated, reliable surface evidence can contribute; the feature monitor shows actual use."}));
+    }, expanded);
+    lazyResultSection(body, "Mask Reliability", `${key}:G`, (section) => {
+      appendResultTable(section, ["Mask evidence", "Recorded value"], [["Reliability", mask.status], ["Explanation", mask.reason], ...segmentationEvidenceRows(event)]);
+      const inspect = Object.assign(document.createElement("button"), {type: "button", className: "button quiet", textContent: "Highlight fish mask"});
+      inspect.addEventListener("click", () => { void setMainViewerMode("masks").then(() => selectInspectionFish(details.dataset.inspectionFishId, {source: "upload"})); });
+      inspect.disabled = cardSource !== "upload"; section.append(inspect);
+    }, expanded);
+    lazyResultSection(body, "Image Features and Measurements", `${key}:C`, (section) => {
       appendResultTable(section, ["Region", "Status", "Bounding box", ...measurementColumns.map(([, label]) => label)], measurementRows(event));
       appendResultTable(section, ["Texture / mask evidence", "Recorded value"], textureEvidenceRows(event));
-      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Color measurements are diagnostic only; rectangular ROIs can include background. Brightness uses HSV value (brightness proxy). Mask availability is recorded above. Physical dimensions require applied, validated calibration. Yellow and highlight values are not validated defect or shininess detection."}));
+      section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Primary features use exclusive whole-fish MobileSAM pixels. Body-window measurements remain supplementary. Rectangular ROI color is a legacy diagnostic and may include background. See Feature monitoring for the measurement method, calibration and actual grading use. Brightness uses HSV value (brightness proxy). Physical dimensions require validated calibration. Yellow and highlight values are not validated defect or shininess detection."}));
     }, expanded);
-    lazyResultSection(body, "D. Final Grading Explanation", `${key}:D`, (section) => {
+    lazyResultSection(body, "Grading Explanation", `${key}:D`, (section) => {
       appendResultTable(section, ["Decision stage", "Recorded result"], finalExplanationRows(event));
       const metadata = document.createElement("details"); const heading = document.createElement("summary"); heading.textContent = "Model, source and threshold configuration"; metadata.append(heading);
       metadata.addEventListener("toggle", () => {
@@ -1418,7 +1708,7 @@ function appendResultCard(parent, event) {
       section.append(metadata);
       if (event._inspection_source !== "upload" && event._inspection_source !== "history") appendManualReviewPanel(section, event);
     }, expanded);
-    lazyResultSection(body, "F. Processing and Hardware", `${key}:F`, (section) => {
+    lazyResultSection(body, "Technical diagnostics · Processing and Hardware", `${key}:F`, (section) => {
       appendResultTable(section, ["Processing diagnostic", "Recorded value"], inspectionPerformanceRows(event, resultDatasets[resultsSource].metadata));
     }, expanded);
     lazyResultSection(body, "Anatomical Association Debug View", `${key}:association`, (section) => {
@@ -1429,19 +1719,10 @@ function appendResultCard(parent, event) {
       inspect.addEventListener("click", () => { selectInspectionFish(event.track_id ?? event.id ?? event.fish_id); if (elements.maskPreviewAssociation) elements.maskPreviewAssociation.checked = true; renderMaskPreview(); });
       section.append(inspect);
     }, expanded);
-    if (event.analysis?.segmentation?.backend === "mobilesam_experimental" || event.analysis?.segmentation?.experimental === true) {
-      lazyResultSection(body, "Mask ownership and reliability", `${key}:G`, (section) => {
-        appendResultTable(section, ["Segmentation evidence", "Recorded value"], segmentationEvidenceRows(event));
-        const inspect = Object.assign(document.createElement("button"), {type: "button", className: "button quiet", textContent: "Highlight this fish"});
-        inspect.addEventListener("click", () => { void setMainViewerMode("masks").then(() => selectInspectionFish(event.track_id ?? event.id ?? event.fish_id)); });
-        inspect.disabled = event._inspection_source !== "upload" && resultsSource !== "upload";
-        section.append(inspect);
-      }, expanded);
-    }
     details.append(body);
   };
   summary.addEventListener("click", () => {
-    if (!details.open && resultsSource === "upload" && typeof selectInspectionFish === "function" && typeof uploadMaskPreview !== "undefined" && uploadMaskPreview.data) selectInspectionFish(details.dataset.inspectionFishId);
+    selectInspectionFish(details.dataset.inspectionFishId, {source: cardSource});
   });
   details.addEventListener("toggle", populate); details.open = expanded.has(`fish:${key}`); parent.append(details); populate(); return details;
 }
@@ -1456,6 +1737,9 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
   const dataset = resultDatasets[resultsSource]; const rows = dataset.rows; const key = JSON.stringify([resultsSource, dataset.scope, dataset.metadata, rows]);
   if (key === recentHistoryKey && resultsRenderedFilter === resultsFilter && elements.resultsGroups.childElementCount) return;
   rememberResultsDisclosures(); renderedResultsSource = resultsSource; recentHistoryKey = key; resultsEvents = rows;
+  if (resultsSource === "upload") globalThis.TambanViewerFeatures?.update("upload", rows);
+  globalThis.TambanFeatureMonitor?.renderOverview(document.getElementById("feature-monitor"), rows,
+    {source: dataset.metadata.source_name || (resultsSource === "upload" ? "Uploaded media" : "Live inspection"), processing: resultsSource === "upload" && uploadInFlight});
   resultsRenderedFilter = resultsFilter;
   const counts = Object.fromEntries(["All", ...sessionGradeBuckets].map((grade) => [grade, grade === "All" ? rows.length : rows.filter((event) => resultGrade(event) === grade).length]));
   elements.resultsCounts.replaceChildren();
@@ -1487,7 +1771,12 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
     elements.resultsCounts.append(item);
   });
   elements.resultsSource.value = resultsSource;
-  const visible = resultsFilter === "All" ? rows : rows.filter((event) => resultGrade(event) === resultsFilter); elements.resultsSummary.textContent = `${dataset.metadata.source_name || (resultsSource === "upload" ? "Uploaded photo" : "Live inspection session")} · ${visible.length} shown / ${rows.length} unique fish. Expand a class, then a fish, to inspect its evidence.`;
+  const visible = resultsFilter === "All" ? rows : rows.filter((event) => resultGrade(event) === resultsFilter);
+  const sourceName = dataset.metadata.source_name || (resultsSource === "upload" ? "Uploaded photo" : "Live inspection session");
+  elements.resultsSummary.textContent = resultsSource === "upload"
+    ? `${visible.length} shown / ${rows.length} fish · Counts and groups use Original AI Grade. Human reviews and accepted assistance are shown separately.`
+    : `${sourceName} · ${visible.length} shown / ${rows.length} unique fish. Expand a class, then a fish, to inspect its evidence.`;
+  elements.resultsSummary.title = sourceName;
   if (dataset.metadata.normalization_error) elements.resultsSummary.textContent += ` ${dataset.metadata.normalization_error}`;
   elements.resultsGroups.replaceChildren();
   const groups = resultsFilter === "All" ? sessionGradeBuckets : [resultsFilter];
@@ -1512,7 +1801,14 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
     };
     group.addEventListener("toggle", populate); group.open = expanded.has(`group:${grade}`) || resultsFilter !== "All"; elements.resultsGroups.append(group); populate();
   });
-  if (!visible.length) { const empty = document.createElement("p"); empty.className = "history-empty"; empty.textContent = "No fish match this classification yet."; elements.resultsGroups.append(empty); }
+  if (!visible.length) {
+    const empty = document.createElement("p"); empty.className = "history-empty";
+    empty.textContent = resultsSource === "upload" && !rows.length
+      ? dataset.metadata.analysis_mode === "part_preview" ? "Part preview complete. Individual fish grading is unavailable."
+        : "No fish detected. Replace the media or run analysis again."
+      : "No fish match this classification yet.";
+    elements.resultsGroups.append(empty);
+  }
 }
 function selectResultsSource(source) {
   if (!resultDatasets[source] || source === "upload" && !resultDatasets.upload.scope) return;
@@ -1521,8 +1817,15 @@ function selectResultsSource(source) {
   if (source === "live") void loadResultsDashboard();
 }
 function mountResultsDashboard(inUpload = false) {
-  if (inUpload) elements.uploadResults.append(elements.resultsDashboard);
+  if (inUpload) {
+    elements.uploadResults.append(elements.resultsDashboard);
+    const complete = Boolean(resultDatasets.upload?.scope);
+    // A completed zero-fish analysis still has results and usable exports.
+    document.getElementById("upload-results-placeholder")?.classList.toggle("hidden", complete);
+    elements.uploadResults.classList.toggle("hidden", !complete);
+  }
   else resultsHomeAnchor.after(elements.resultsDashboard);
+  if (typeof syncUploadWorkspaceLayout === "function") syncUploadWorkspaceLayout();
 }
 let resultsRequestInFlight = false;
 let loadedResultsRevision = null;
@@ -1638,12 +1941,21 @@ function resultExportRecord(event) {
   const points = geometry.class_c_points ?? width.class_c_supporting_points;
   const {damage, validated: damageValidated, suspected: damageSuspected, state: damageState} = surfaceDamageEvidence(event);
   const texture = analysis.supporting_image_measurements?.texture || {};
+  const overallEvidence = analysis.supporting_feature_fusion || {};
+  const overallApplied = overallEvidence.contribution_applied === true;
+  const originalModel2 = overallEvidence.original_model2_decision || {};
   const record = {
     "Fish ID": event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`,
     "Unique identity": resultIdentity(event, resultDatasets[resultsSource].scope),
     "Source": resultDatasets[resultsSource].metadata.source_name || resultsSource,
     "Timestamp": timestamp, "Original weighted grade": geometry.original_grade || "Not recorded",
     "Original weighted support (0-1)": geometry.original_support ?? "", "Final AI grade": aiFinalGrade(event),
+    "Original AI Grade": aiFinalGrade(event),
+    "Final Verdict Source": globalThis.TambanFeatureMonitor?.gradeSources(event)?.verdict_source || "",
+    "Human-Verified Grade": globalThis.TambanFeatureMonitor?.gradeSources?.(event).human_verified_grade || globalThis.TambanLearning?.verified(event) || "",
+    "Learning-Assisted Grade": globalThis.TambanFeatureMonitor?.gradeSources?.(event).learning_assisted_grade || "",
+    "Displayed grade source": "Original AI Grade",
+    "Learning observation ID": event.learning?.observation_id || "",
     "Final classification": resultGrade(event), "Final combined support (0-1)": weightedFinalSupport(event) ?? "",
     "Width changed classification": geometry.width_changed_classification ?? width.width_changed_classification ?? false,
     "Body width measurement status": width.measurement_status || "Unavailable",
@@ -1660,6 +1972,23 @@ function resultExportRecord(event) {
     "Measured fish length (px)": measuredNumber(fishGeometry.fish_length_px),
     "Maximum body width (px)": measuredNumber(fishGeometry.max_body_width_px),
     "Relative body width ratio (segmentation)": measuredNumber(fishGeometry.relative_width_ratio),
+    "Anatomical height-to-width ratio (centerline length / Body width)": measuredNumber(fishGeometry.anatomical_height_to_width_ratio),
+    "Estimated anatomical height-to-width ratio": estimated ? fishGeometry.candidate_measurements?.anatomical_height_to_width_ratio ?? "" : "",
+    "Estimated anatomical width-to-length ratio": estimated ? fishGeometry.candidate_measurements?.anatomical_width_to_length_ratio ?? "" : "",
+    "HSV uses fish-only pixels": analysis.color?.["Whole Fish"]?.foreground_only === true,
+    "HSV foreground scope": analysis.color?.["Whole Fish"]?.mask_scope || analysis.color?.["Whole Fish"]?.source || "Unavailable",
+    "Color support shift": analysis.feature_fusion?.color?.score_shift ?? "",
+    "Color support reason": analysis.feature_fusion?.color?.contribution_reason || "Not calibrated",
+    "Crack mask support": analysis.surface_damage?.mask_support_status || "Unavailable",
+    "Feature grading mode": analysis.feature_fusion?.development_support?.mode || "validated_only",
+    "Provisional feature support shift": analysis.feature_fusion?.development_support?.total_score_shift || 0,
+    "Provisional feature contributions": JSON.stringify(analysis.feature_fusion?.development_support || {}),
+    "Overall configured feature weights": JSON.stringify(analysis.supporting_feature_fusion?.configuration?.weights || {}),
+    "Overall effective feature weights": JSON.stringify(Object.fromEntries(Object.entries(analysis.supporting_feature_fusion?.components || {}).map(([key, value]) => [key, value.effective_weight]))),
+    "Overall weighted feature evidence": JSON.stringify(analysis.supporting_feature_fusion || {}),
+    "Overall weighted mixture applied": overallApplied,
+    "Overall applied feature weights": JSON.stringify(Object.fromEntries(Object.entries(overallEvidence.components || {}).map(([name, component]) => [name, name==='model2'&&originalModel2.used===true ? originalModel2.applied_weight : overallApplied ? component.applied_weight ?? component.effective_weight ?? 0 : 0]))),
+    "Overall actual weighted contributions": JSON.stringify(Object.fromEntries(Object.entries(overallEvidence.components || {}).map(([name, component]) => [name, name==='model2'&&originalModel2.used===true ? originalModel2.actual_weighted_contribution : Object.fromEntries(Object.entries(component.actual_weighted_contribution || component.weighted_contribution || {}).map(([grade, value]) => [grade, overallApplied ? value : 0]))]))),
     "Fish measurement status": fishGeometry.status || "unavailable",
     "Fish measurement reliability": fishGeometry.reliability || "Unavailable",
     "Fish measurement reliability reasons": Array.isArray(fishGeometry.reasons) ? fishGeometry.reasons.join("; ") : "No per-fish silhouette measurement recorded",
@@ -1667,6 +1996,21 @@ function resultExportRecord(event) {
     "Fish orientation (degrees)": measuredNumber(fishGeometry.orientation_degrees),
     "Measurement validation": !estimated && fishGeometry.measurement_validated === true ? "Validated" : "Not validated",
     "Silhouette measurement used for grading": !estimated && fishGeometry.used_for_grading === true,
+    "Anatomical length (px, MobileSAM)": analysis.anatomical_measurements?.status === "measured" ? analysis.anatomical_measurements.anatomical_length_px ?? "" : "",
+    "Maximum Body width (px, MobileSAM)": analysis.anatomical_measurements?.status === "measured" ? analysis.anatomical_measurements.max_body_width_px ?? "" : "",
+    "Width-to-length ratio (MobileSAM)": analysis.anatomical_measurements?.status === "measured" ? analysis.anatomical_measurements.width_to_length_ratio ?? "" : "",
+    "Head-to-Body size ratio (MobileSAM)": analysis.anatomical_measurements?.status === "measured" && analysis.anatomical_measurements.head_to_body_size_ratio != null ? analysis.anatomical_measurements.head_to_body_size_ratio : "",
+    "Head integrity classification": analysis.head_integrity?.classification || "",
+    "Head integrity mask eligible": analysis.head_integrity?.mask_eligibility?.eligible === true ? "Yes" : analysis.head_integrity ? "No" : "",
+    "Head integrity severed end": analysis.head_integrity?.cut_end_confirmed === true ? "Confirmed" : analysis.head_integrity ? "Not confirmed" : "",
+    "Head integrity cut character": analysis.head_integrity?.cut_character || "",
+    "Head integrity geometry decision": analysis.head_integrity?.geometry_decision || "",
+    "Head integrity orientation reliable": analysis.head_integrity?.orientation_reliable === true ? "Yes" : analysis.head_integrity ? "No" : "",
+    "Head integrity width profile": Array.isArray(analysis.head_integrity?.width_profile_ratio) ? analysis.head_integrity.width_profile_ratio.join(", ") : "",
+    "Head integrity posterior source": analysis.head_integrity?.posterior_source || "",
+    "Head integrity ownership reliable": analysis.head_integrity?.reliable_ownership === true ? "Yes" : analysis.head_integrity ? "No" : "",
+    "Head integrity withheld reasons": Array.isArray(analysis.head_integrity?.withheld_reasons) ? analysis.head_integrity.withheld_reasons.join("; ") : "",
+    "Head integrity evidence": Array.isArray(analysis.head_integrity?.evidence) ? analysis.head_integrity.evidence.join("; ") : analysis.head_integrity?.summary || "",
     "Physical length (cm)": physicalNumber(fishGeometry.fish_length_cm),
     "Physical maximum body width (cm)": physicalNumber(fishGeometry.max_body_width_cm),
     "Physical calibration status": samEstimated ? "Not applied: experimental mask ownership and anatomical boundary are not validated" : estimated ? "Not applied: sampled foreground boundary is not validated" : physical.status || "Not calibrated",
@@ -1695,11 +2039,11 @@ function resultExportRecord(event) {
   const fusion = analysis.feature_fusion || {}, structural = fusion.structural || {}, eligibility = fusion.eligibility || {};
   const structuralValidated = structural.status === "confirmed" && structural.severity_validated === true && structural.source_bound === true && Boolean(structural.validation_provenance && Object.keys(structural.validation_provenance).length);
   const structuralApplied = structuralValidated && structural.used_for_grading === true;
-  return {...record, ...flattenResultData(event, "record"),
+  return {...record, ...(globalThis.TambanFeatureMonitor?.exportColumns?.(event)||{}), ...flattenResultData(event, "record"),
     "Estimated fish length (px; sampled mask)": estimatedNumber(candidates.fish_length_px),
     "Estimated maximum body width (px; sampled mask)": estimatedNumber(candidates.max_body_width_px),
     "Estimated relative body width ratio": estimatedNumber(candidates.relative_width_ratio),
-    "Estimated geometry interpretation": samEstimated ? "Native-pixel estimate from an experimental MobileSAM candidate; fish ownership and anatomical boundaries are not validated. Excluded from centimeters and width grading." : estimated ? "Native-pixel estimate from a sampled CPU mask; not validated for anatomical measurement, centimeters, or width grading" : "",
+    "Estimated geometry interpretation": fusion.development_support?.features?.width?.applied_shift > 0 ? "Native-pixel estimate used for provisional development support only. Biological grading calibration is pending; excluded from centimeter measurement." : samEstimated ? "Native-pixel estimate from an experimental MobileSAM candidate; fish ownership and anatomical boundaries are not validated. Excluded from centimeters and width grading." : estimated ? "Native-pixel estimate from a sampled CPU mask; not validated for anatomical measurement, centimeters, or width grading" : "",
     "Geometry sampling and uncertainty": sampling.mode ? JSON.stringify(sampling) : "",
     "Shared Frame Stage Performance": JSON.stringify(analysis.frame_performance || {}),
     "Process GPU Memory": JSON.stringify(analysis.frame_performance?.gpu_memory || {}),
@@ -1762,6 +2106,57 @@ async function exportResultsCsv() {
   const lines = [headers.map(csvEscape).join(","), ...records.map((record) => headers.map((field) => csvEscape(record[field])).join(","))];
   const blob = new Blob([`\ufeff${lines.join("\r\n")}`], {type: "text/csv;charset=utf-8"}); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `fish-inspection-${resultsSource}-${resultsFilter.toLowerCase().replaceAll(" ", "-")}.csv`; link.click(); URL.revokeObjectURL(link.href);
 }
+let researchExportInFlight = false;
+async function exportResearchDataset(fromHistory = false) {
+  if (researchExportInFlight) return;
+  const status = $(fromHistory ? "export-feedback" : "results-research-status");
+  const buttons = [$("results-export-research"), $("export-research-button")].filter(Boolean);
+  let payload;
+  try {
+    if (fromHistory) {
+      const range = selectedExportRange();
+      if (range === "specific_session" && !elements.exportSession.value) throw new Error("Choose an inspection run.");
+      payload = {range: range === "specific_session" ? "current_session" : range,
+        start_date: elements.exportStartDate.value || null, end_date: elements.exportEndDate.value || null};
+      if (range === "specific_session") payload.session_id = elements.exportSession.value;
+    } else {
+      const rows = selectedResultEvents();
+      if (!rows.length) throw new Error("No fish are selected. Use the inspection export dialog for an empty session snapshot.");
+      const observationIds = rows.map(row => row.learning?.observation_id);
+      if (observationIds.every(Boolean)) payload = {observation_ids: [...new Set(observationIds)]};
+      else if (resultsSource === 'upload' && resultDatasets.upload.metadata.video_job_id) {
+        payload = {video_job_id: resultDatasets.upload.metadata.video_job_id, fish_ids: rows.map(row => row.id ?? row.track_id)};
+      }
+      else if (resultsSource === "live") {
+        const sessions = [...new Set(rows.map(row => row.session_id).filter(Boolean))];
+        if (sessions.length !== 1 || !rows.every(row => row.session_id === sessions[0] && Number.isInteger(row.track_id)))
+          throw new Error("Choose a saved inspection run in the export dialog to export these history records.");
+        payload = {session_id: sessions[0], track_ids: rows.map(row => row.track_id), range: "current_session"};
+      } else throw new Error("Retained source evidence is unavailable for these results. Analyze the original photo again to create saved observations, then export.");
+    }
+    researchExportInFlight = true;
+    buttons.forEach(button => { button.disabled = true; });
+    status.textContent = "Preparing research ZIP with source pixels, feature evidence and split audit…";
+    const response = await fetch("/api/export/research", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || `HTTP ${response.status}`);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "fish-research-dataset.zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "Research ZIP downloaded. Read manifest.json and provenance/split_audit.json before calibration; missing evidence is listed explicitly.";
+  } catch (error) {
+    status.textContent = `Research export unavailable: ${error instanceof Error ? error.message : String(error)}`;
+  } finally {
+    researchExportInFlight = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
 function resultReportHtml(rows = selectedResultEvents()) {
   const htmlEscape = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
   const table = (headers, values) => `<table><thead><tr>${headers.map((header) => `<th>${htmlEscape(header)}</th>`).join("")}</tr></thead><tbody>${values.map((row) => `<tr>${row.map((value) => `<td>${htmlEscape(value == null || value === "" ? "Not recorded" : value)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -1779,16 +2174,17 @@ function resultReportHtml(rows = selectedResultEvents()) {
     const gradingConfig = {...analysis.grading_config}; delete gradingConfig.body_width;
     const {damage, validated, state: damageState} = surfaceDamageEvidence(event); const texture = analysis.supporting_image_measurements?.texture || {};
     const damageRows = [["Evidence state", damageState], ["Validation", validated ? "Validated with recorded provenance" : "Not validated for crack classification"], ["Confidence interpretation", damage.confidence_kind || "Unvalidated heuristic; not a damage probability"], ["Explanation", damage.reason || "Structural damage evidence was not recorded for this observation."], ["Recorded structural evidence", JSON.stringify(damage)]];
+    const featureHtml = `<h4>Feature Measurements and Grading Contributions</h4><p>Configured policy: Model 2 70%, size 15%, crack candidates 5%, color 5%, texture 5%. Applied weights and contributions below are recorded evidence; unavailable or unvalidated features remain excluded. Surface candidates are not confirmed cracks. Raw values retain their recorded measurement scope and units.</p>${(globalThis.TambanFeatureMonitor?.exportRows?.(event)||[]).map(feature=>`<h4>${htmlEscape(feature.label)}</h4>${table(['Feature measurement / evidence','Recorded value'],Object.entries(feature.fields).map(([key,value])=>[key,key.endsWith('(JSON)')?JSON.stringify(JSON.parse(value),null,2):value]))}`).join('')}`;
     const article = `<article><h3>${htmlEscape(event.fish_label || `Fish #${event.track_id ?? event.id ?? "?"}`)} · ${htmlEscape(resultGrade(event))} · Final support ${htmlEscape(scoreText(weightedFinalSupport(event)))}</h3><h4>A. Grading Evidence</h4>${table(["Evidence", "Value"], resultEvidenceRows(event))}${table(["Class", "Original weighted support", "Final combined support"], scores)}${detections.length ? table(["Model 2 label", "Region", "Class", "Confidence (0–1)", "Original bbox (px)"], detections) : "<p>Model 2 detections: Not Detected</p>"}<h4>B. Body Width and Geometric Analysis</h4>${table(["Measurement", "Value"], bodyWidthRows(event))}<h4>C. Image Features and Measurements</h4>${measurements}${table(["Texture evidence", "Value"], [["Status", texture.status || "unavailable"], ["Unavailable reason", texture.missing_value_reason || (texture.status === "measured" ? "" : "Texture analysis was not recorded")], ["Recorded texture evidence", JSON.stringify(texture)]])}<h4>D. Final Grading Explanation</h4>${table(["Decision stage", "Result"], finalExplanationRows(event))}<h4>E. Structural Damage Evidence</h4>${table(["Damage evidence", "Value"], damageRows)}<h4>F. Processing and Hardware</h4><p>Fish-observation timings and shared frame costs have separate scopes. Grading can enclose color and texture work; do not sum nested stages or repeated frame totals. GPU memory is a recorded process observation, not this fish's allocation. CUDA model inference does not imply GPU GrabCut.</p>${jsonTable({fish_observation_performance: analysis.performance || {}, shared_frame_performance: analysis.frame_performance || {}, fish_mask: analysis.fish_mask || {}, mask_context_snapshot: analysis.mask_context || {}})}<h4>Model, source and threshold configuration</h4>${jsonTable({session_id: event.session_id || null, timestamp: recordedResultTimestamp(event, resultDatasets[resultsSource].metadata) || null, inspection_source: analysis.inspection_source || {}, traceability: analysis.traceability || {}, grading_config: gradingConfig, width_threshold_configuration: analysis.body_width?.threshold_configuration || {}})}</article>`;
     const segmentation = analysis.segmentation || {};
     const segmentationHtml = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true
       ? `<h4>G. Experimental Fish Mask</h4><p>Candidate masks and shadow ownership do not change the active verdict. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
-    return article.replace("</article>", `${segmentationHtml}</article>`);
+    return article.replace("</article>", `${featureHtml}${segmentationHtml}</article>`);
   }).join("")}</section>`).join("");
   const metadata = resultDatasets[resultsSource].metadata;
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
-  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p></header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 provides Body / Head / Tail classification evidence with original weights 50% / 30% / 20%. The recorded policy determines effective weights and acceptance safeguards. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(resultsFilter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p></header><h2>Original AI Grade distribution</h2>${table(["Original AI Grade", "Unique fish"], distribution)}<h2>Separate grade sources</h2>${table(["Fish", "Original AI Grade", "Human-Verified Grade", "Learning-Assisted Grade"], rows.map(event=>{const s=globalThis.TambanFeatureMonitor?.gradeSources?.(event)||{original_ai_grade:aiFinalGrade(event)};return [event.track_id??event.id,s.original_ai_grade,s.human_verified_grade||"Not reviewed",s.learning_assisted_grade||"Unavailable"];}))}<p>Manual corrections are separate reviewed labels, not successful automatic classifications. Accuracy requires independent evaluation.</p><h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 provides Body / Head / Tail classification evidence with original weights 50% / 30% / 20%. The recorded policy determines effective weights and acceptance safeguards. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Supporting size, surface-pattern, HSV and texture evidence can contribute only when the recorded source, measurement and calibration gates pass. The configured weights are Model 2 70%, size 15%, surface pattern 5%, HSV 5%, texture 5%; unavailable evidence is excluded and remaining weights are normalized. Suspected surface patterns are not confirmed cracks. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
 }
 async function exportResultsPdf() {
   const report = window.open("", "_blank"); if (!report) return;
@@ -1863,14 +2259,18 @@ function renderModelSelectorOptions(activeId = activeModel2Id()) {
     ? activeId
     : modelSelectorModels[0].id;
   selects.forEach((select) => {
+    const groups = [document.createElement("optgroup"), document.createElement("optgroup")];
+    groups[0].label = "Other Model 2 models";
+    groups[1].label = "V3 segmentation models";
     modelSelectorModels.forEach((model) => {
       const option = document.createElement("option");
       option.value = model.id;
       option.textContent = modelOptionLabel(model);
       option.disabled = !modelCanGrade(model);
       option.selected = model.id === selectedId;
-      select.append(option);
+      groups[MODEL2_V3_IDS.has(model.id) ? 1 : 0].append(option);
     });
+    groups.filter((group) => group.children.length).forEach((group) => select.append(group));
     select.value = selectedId;
   });
 }
@@ -1972,10 +2372,10 @@ function renderModel(data) {
   intro.querySelector("h2").textContent = preview ? "Research part-model status" : "Local two-model status";
   intro.querySelector("p:last-child").textContent = preview
     ? "The preview model shows raw part evidence. Whole-fish tracking, counting, and final grading are disabled."
-    : "Model 1 locates and tracks fish. Model 2 supplies head, body, and tail evidence for grading.";
+    : "Model 1 locates and tracks fish and can assign Rejected. Model 2 grades the remaining fish using head, body, and tail evidence.";
   elements.detectorModelName.closest(".model-card").querySelector(".eyebrow").textContent = preview ? "RESEARCH · PART MODEL" : "MODEL 1 · FISH DETECTION";
   const detector = data.model_info?.detector || {}; const segmenter = data.model_info?.quality || {}; const diagnostic = segmenter.diagnostics || {};
-  elements.detectorModelName.textContent = detector.name || "Model 1 V2 — YOLO26s Fish Detector"; elements.detectorModelStatus.textContent = titleCase(detector.status); elements.detectorCheckpoint.textContent = detector.checkpoint || (detector.checkpoint_resolved ? "Resolved" : "Unresolved"); elements.detectorDevice.textContent = detector.device || "—"; elements.detectorThreshold.textContent = formatPercent(Number(detector.confidence_threshold) * 100);
+  elements.detectorModelName.textContent = detector.name || "Model 1 V3 — YOLO26s Fish Detector"; elements.detectorModelStatus.textContent = titleCase(detector.status); elements.detectorCheckpoint.textContent = detector.checkpoint || (detector.checkpoint_resolved ? "Resolved" : "Unresolved"); elements.detectorDevice.textContent = detector.device || "—"; elements.detectorThreshold.textContent = formatPercent(Number(detector.confidence_threshold) * 100);
   syncModelSelector(data);
   elements.segmenterModelName.textContent = segmenter.name || "Quality Model"; elements.segmenterModelStatus.textContent = titleCase(segmenter.status); elements.segmenterCheckpoint.textContent = segmenter.checkpoint_resolved ? "Resolved" : "Unresolved"; elements.segmenterDevice.textContent = segmenter.device || "—"; elements.segmenterInference.textContent = diagnostic.last_inference_ms == null ? "No measurement" : `${diagnostic.last_inference_ms} ms`;
 }
@@ -2000,6 +2400,8 @@ function renderRuntimeDiagnostics(data) {
       : "Clean runtime counters remain active. Debug capture changes candidate collection and saves research artifacts; leave it off for baseline measurements.";
   elements.runtimeDiagnosticsValues.replaceChildren(
     diagnosticsRow("Camera", measured(data.camera_status)),
+    diagnosticsRow("Candidates awaiting confirmation", measured(diagnostics.fish_verification?.current_candidates)),
+    diagnosticsRow("Suppressed transient detections", measured(diagnostics.fish_verification?.suppressed_transient_detections)),
     diagnosticsRow("Model 1 / device", `${measured(data.model_info?.detector?.name)} / ${measured(data.model_info?.detector?.device)}`),
     diagnosticsRow("Model 2 / device", `${measured(data.model_info?.quality?.name)} / ${measured(data.model_info?.quality?.device)}`),
     diagnosticsRow("CUDA / FP16", data.device_report ? `${data.device_report.pytorch_cuda_available ? "available" : "CPU fallback: PyTorch reports no CUDA device"} / ${data.device_report.model1_compute?.fp16_enabled || data.device_report.model2_compute?.fp16_enabled ? "enabled" : "off"}` : "Unavailable: hardware probe was not recorded"),
@@ -2082,6 +2484,17 @@ function renderGradingSettings(data) {
 }
 
 function syncSettings(data) {
+  const support = data.supporting_features || data.grading_rules?.supporting_features;
+  const modeControl = $("feature-fusion-mode"), profileControl = $("feature-measurement-profile");
+  if (support && modeControl && profileControl) {
+    modeControl.value = support.mode;
+    profileControl.value = support.measurement_profile;
+    const locked = Boolean(data.policy_settings_locked) || ["starting", "running", "stopping"].includes(data.inspection_status);
+    modeControl.disabled = profileControl.disabled = locked;
+    $("feature-mode-status").textContent = support.mode === "experimental"
+      ? "Active: experimental, unvalidated scoring. Check per-fish applied weights and exclusions."
+      : `Active: ${support.mode}. Validated feature families: ${Object.entries(support.calibration_approved || {}).filter(([, ok]) => ok).map(([name]) => name).join(", ") || "none"}.`;
+  }
   const threshold = Math.round(Number(data.detection_confidence_threshold || 0) * 100);
   elements.slider.value = String(threshold); elements.settingsThreshold.textContent = `${threshold}%`;
   const qualityThreshold = Math.round(Number(data.quality_confidence_threshold || 0) * 100);
@@ -2104,35 +2517,33 @@ function syncSettings(data) {
 
 function render(data) {
   const renderStarted = performance.now(); latestStatus = data; defaultConfidence = Number(data.default_confidence_threshold ?? defaultConfidence); defaultQualityConfidence = Number(data.default_quality_confidence_threshold ?? defaultQualityConfidence);
+  window.TambanAnalytics?.onStatus?.(data);
   const alertKey = JSON.stringify([data.model_status, data.segmenter_status, data.inspection_status, data.runtime_mode, data.message, data.segmenter_message, data.upload_analysis_available]);
   if (alertKey !== alertRenderKey) { renderAlert(data); alertRenderKey = alertKey; }
   const previewImageLoadFps = browserPreviewImageLoadFps();
-  const cameraKey = JSON.stringify([data.inspection_status, data.camera_status, data.model_status, data.segmenter_status, data.runtime_mode, data.model_info?.quality?.status, data.model_info?.detector?.device, data.fps, data.frame_size, data.message, data.raw_preview_available, data.upload_analysis_available, Boolean(selectedUpload), uploadInFlight, streamReady, streamAttached, previewImageLoadFps == null ? null : previewImageLoadFps.toFixed(1), controlRequestInFlight]);
+  const cameraKey = JSON.stringify([data.inspection_status, data.camera_status, data.live_frame_status, data.model_status, data.segmenter_status, data.runtime_mode, data.model_info?.quality?.status, data.model_info?.detector?.device, data.fps, data.frame_size, data.message, data.raw_preview_available, data.upload_analysis_available, Boolean(selectedUpload), uploadInFlight, streamReady, streamAttached, previewImageLoadFps == null ? null : previewImageLoadFps.toFixed(1), controlRequestInFlight]);
   if (cameraKey !== cameraRenderKey) { renderCamera(data); cameraRenderKey = cameraKey; }
   if (selectedView === "live") {
     renderLatest(data); renderKpis(data); renderFeatureCounters(data); renderResultsDashboard([...(data.active_tracks || []).filter((track) => track.finalized_state !== "counted"), ...(data.recent_history || [])], {metadata: {source_name: "Live inspection session", model_info: data.model_info, session_id: data.durable_session?.session_id}});
+    globalThis.TambanViewerFeatures?.update("live", data.active_tracks || [], {cracks: data.display_settings?.damage_overlays === true,
+      measurements: data.display_settings?.fish_measurements === true, brightness: data.display_settings?.fish_brightness === true,
+      texture: data.display_settings?.fish_texture === true});
     Object.entries(overlayControls).forEach(([name, controls]) => controls.forEach((control) => { if (control) control.checked = Boolean(data.display_settings?.[name]); }));
     if (elements.liveDisplayMasks) elements.liveDisplayMasks.checked = data.display_settings?.fish_masks === true;
     if (elements.liveDisplayBoxes) elements.liveDisplayBoxes.checked = data.display_settings?.fish_masks !== true;
-    if ($("analytics-disclosure").open && data.analytics !== renderedAnalytics) {
-      renderAnalytics(data.analytics); renderedAnalytics = data.analytics;
-    }
     if ($("advanced-diagnostics").open) renderRuntimeDiagnostics(data);
   }
   if (selectedView === "model") renderModel(data);
   if (activePanel === elements.settingsDrawer) syncSettings(data);
+  if (activePanel === elements.cameraCalibrationDrawer && performance.now() - exposureLastRefresh > 2000) void refreshCameraExposure();
   if (data.runtime_diagnostics?.enabled) fetch("/api/debug/frontend-metrics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ render_ms: performance.now() - renderStarted }) }).catch(() => {});
   const reviewCount = Number(data.review_queue_count || 0);
   $("review-count").textContent = String(reviewCount);
   $("review-count").classList.toggle("hidden", reviewCount === 0);
   if (data.runtime_mode === "part_preview") {
     if (resultsSource === "live") elements.resultsSummary.textContent = "Fish counting is disabled in part preview.";
-    $("analytics-disclosure").classList.add("hidden");
-    $("analytics-section").classList.add("hidden");
     elements.featureCounterGrid.closest(".feature-section").classList.add("hidden");
   } else {
-    $("analytics-disclosure").classList.remove("hidden");
-    $("analytics-section").classList.remove("hidden");
     elements.featureCounterGrid.closest(".feature-section").classList.remove("hidden");
   }
   const dataRevision = analyticsVersion(data);
@@ -2147,6 +2558,9 @@ function renderBackendUnavailable() {
   setCompactStatus(elements.modelPill, "Models", "Unknown", "neutral");
   elements.liveBadge.textContent = "CONNECTION LOST";
   elements.liveBadge.className = "live-badge error";
+  elements.feedFps.textContent = "Camera: — FPS · AI: — FPS";
+  elements.inspectionState.textContent = "Inspection status unavailable";
+  elements.webcam.disabled = true;
   detachStream();
   elements.placeholder.classList.remove("hidden");
   elements.placeholderTitle.textContent = "Waiting for the local server";
@@ -2253,13 +2667,19 @@ async function postSettings(payload) {
   catch (error) { elements.alert.classList.remove("hidden"); elements.alertTitle.textContent = "Settings not applied"; elements.alertCopy.textContent = "The active configuration could not be updated."; elements.alertDetails.textContent = error instanceof Error ? error.message : "Unknown settings error."; }
 }
 
+$("feature-fusion-mode")?.addEventListener("change", (event) => postSettings({feature_fusion_mode: event.target.value}));
+$("feature-measurement-profile")?.addEventListener("change", (event) => postSettings({feature_measurement_profile: event.target.value}));
+
 function showView(view) {
+  if (window.TambanAnnotation?.canNavigate(view) === false) return;
+  if (window.TambanCapture?.canNavigate(view) === false) return;
   if (!viewMeta[view]) return;
   if (selectedView !== view) {
     historyController?.abort(); reviewController?.abort();
     historyRequestVersion++; reviewRequestVersion++; historyRequestKey = null; reviewRequestKey = null;
   }
   selectedView = view;
+  elements.shell.dataset.view = view;
   Object.keys(viewMeta).forEach((name) => $("view-" + name).classList.toggle("hidden", name !== view));
   const [title, subtitle] = viewMeta[view]; elements.pageTitle.textContent = title; elements.pageSubtitle.textContent = subtitle;
   document.querySelectorAll(".nav-item[data-view]").forEach((button) => {
@@ -2270,6 +2690,9 @@ function showView(view) {
   if (view === "history") { loadHistorySessions(); loadHistory(true); }
   if (view === "review") loadReviewQueue(true);
   if (view === "model") void loadModelSelector();
+  window.TambanSessions?.onView(view);
+  window.TambanCapture?.onView(view);
+  window.TambanAnnotation?.onView(view);
   if (latestStatus) render(latestStatus);
   window.scrollTo({ top: 0, behavior: motionPreference() });
 }
@@ -2280,6 +2703,7 @@ function updateScrim() {
   elements.scrim.classList.toggle("hidden", !anyOpen);
   elements.shell.inert = anyOpen && !uploadOpen;
   document.body.classList.toggle("panel-open", anyOpen);
+  document.documentElement.classList.toggle("panel-open", anyOpen);
 }
 function openPanel(panel) {
   if (!activePanel) panelTrigger = document.activeElement;
@@ -2308,7 +2732,11 @@ function closePanel(panel) {
   updateScrim();
   if (panel === elements.uploadWorkspace) {
     mountResultsDashboard(false);
-    resetUploadWorkspace();
+    // Completed files and evidence stay cached until Replace or Remove.
+    if (resultsSource === "upload") { resultsSource = "live"; resultsFilter = "All"; recentHistoryKey = null; renderResultsDashboard(null, {renderOnly: true}); }
+    if (document.fullscreenElement && panel.contains(document.fullscreenElement)) void document.exitFullscreen();
+    elements.uploadMediaStage.classList.remove("viewer-fullscreen-fallback");
+    document.body.classList.remove("viewer-fullscreen-open");
     elements.uploadMode.setAttribute("aria-expanded", "false");
     elements.uploadMode.textContent = "Analyze Media";
   }
@@ -2318,23 +2746,116 @@ function openSettings() { if (latestStatus) syncSettings(latestStatus); openPane
 function closeSettings() { closePanel(elements.settingsDrawer); }
 function openExport() { syncExportRangeControls(); if (!exportSessionsLoading) void loadExportSessions(); openPanel(elements.exportModal); }
 function closeExport() { closePanel(elements.exportModal); }
-function openCameraCalibration() { openPanel(elements.cameraCalibrationDrawer); loadCameraCalibration(); }
+async function openCameraCalibration() {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  document.querySelector(".viewer-fullscreen-fallback")?.classList.remove("viewer-fullscreen-fallback");
+  syncViewerFullscreen();
+  openPanel(elements.cameraCalibrationDrawer); loadCameraCalibration();
+}
 function closeCameraCalibration() { closePanel(elements.cameraCalibrationDrawer); }
 document.addEventListener("keydown", (event) => {
-  if (!activePanel) return;
-  if (event.key === "Escape") { event.preventDefault(); closePanel(activePanel); return; }
+  const fullscreen = document.fullscreenElement || document.querySelector(".viewer-fullscreen-fallback, .ax-chart-fullscreen-fallback");
+  const focusPanel = fullscreen || activePanel;
+  if (!focusPanel) return;
+  if (event.key === "Escape") {
+    // Exit the viewer before closing its media analysis dialog.
+    if (fullscreen) return;
+    event.preventDefault(); closePanel(activePanel); return;
+  }
   if (event.key !== "Tab") return;
-  const focusable = [...activePanel.querySelectorAll('button, input, select, summary, a[href], [tabindex="0"]')]
+  const focusable = [...focusPanel.querySelectorAll('button, input, select, summary, a[href], [tabindex="0"]')]
     .filter((control) => !control.disabled && control.getClientRects().length && !control.closest("[inert]"));
   const first = focusable[0], last = focusable.at(-1);
-  if (!first) { event.preventDefault(); activePanel.focus(); }
-  else if (event.shiftKey && (document.activeElement === first || !activePanel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-  else if (!event.shiftKey && (document.activeElement === last || !activePanel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+  if (!first) { event.preventDefault(); focusPanel.focus(); }
+  else if (event.shiftKey && (document.activeElement === first || !focusPanel.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (document.activeElement === last || !focusPanel.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
 });
 
 function cameraNumber(value) { return value == null || Number.isNaN(Number(value)) ? "-" : String(Number(value)); }
 function setCameraCalibrationMessage(message, error = false) { elements.cameraCalibrationMessage.textContent = message; elements.cameraCalibrationMessage.classList.toggle("error", error); }
 function cameraEditable(status) { return Boolean(status?.available && status?.calibration_mode && !status?.locked); }
+function exposureEvText(value) {
+  const ev = Number(value);
+  return `${ev >= 0 ? "+" : ""}${ev.toFixed(1)} EV`;
+}
+function setExposureMessage(message, error = false) {
+  elements.exposureStatus.textContent = message;
+  elements.exposureStatus.classList.toggle("error", error);
+}
+function renderCameraExposure(status) {
+  const exposure = status?.exposure || {};
+  const available = Boolean(status?.available && exposure.available !== false);
+  const busy = exposureRequestInFlight || exposurePending !== null || exposureTimer !== null;
+  if (!busy) {
+    elements.exposureMode.value = exposure.mode === "manual" ? "manual" : "auto";
+    const ev = finiteNumber(exposure.ev) ?? 0;
+    elements.exposureEv.value = String(ev);
+    elements.exposureValue.textContent = exposureEvText(ev);
+  }
+  elements.exposureMode.disabled = !available;
+  elements.exposureEv.disabled = !available || elements.exposureMode.value !== "manual";
+  elements.exposureReset.disabled = !available;
+  elements.exposureSource.textContent = !available ? "Start inspection to adjust"
+    : exposure.source === "native" ? "Native camera exposure"
+    : exposure.source === "software" ? "Preview adjustment"
+    : "Automatic / default";
+  if (!busy) {
+    const summary = exposure.source === "software" ? "Preview adjusted; original frames are used for grading."
+      : exposure.source === "native" ? "Native exposure applied in Calibration Mode."
+      : "Default preview exposure.";
+    setExposureMessage(available ? [summary, exposure.reason].filter(Boolean).join(" ") : "Start inspection to adjust exposure.");
+  }
+}
+async function refreshCameraExposure() {
+  if (exposureRefreshInFlight || exposureRequestInFlight || exposurePending !== null || exposureTimer !== null) return;
+  exposureRefreshInFlight = true;
+  exposureLastRefresh = performance.now();
+  const revision = exposureRevision;
+  try {
+    const response = await fetch("/api/camera/settings");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Exposure settings unavailable.");
+    if (revision === exposureRevision && !exposureRequestInFlight) {
+      cameraCalibrationStatus = data;
+      renderCameraExposure(data);
+    }
+  } catch (error) {
+    if (revision === exposureRevision) setExposureMessage(error instanceof Error ? error.message : "Exposure settings unavailable.", true);
+  } finally { exposureRefreshInFlight = false; }
+}
+function queueCameraExposure(payload, debounce = false) {
+  exposureRevision += 1;
+  exposurePending = payload;
+  clearTimeout(exposureTimer);
+  exposureTimer = null;
+  setExposureMessage("Applying exposure…");
+  if (debounce) exposureTimer = setTimeout(() => { exposureTimer = null; void sendCameraExposure(); }, 140);
+  else void sendCameraExposure();
+}
+async function sendCameraExposure() {
+  if (exposureRequestInFlight || exposureTimer !== null || exposurePending === null) return;
+  const payload = exposurePending;
+  exposurePending = null;
+  exposureRequestInFlight = true;
+  let errorMessage = null;
+  try {
+    const response = await fetch("/api/camera/exposure", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const data = await response.json();
+    if (response.ok && (data.camera || data.exposure)) renderCameraCalibration(data.camera || {...cameraCalibrationStatus, exposure: data.exposure});
+    if (!response.ok || data.success === false) throw new Error(data.detail || data.exposure?.reason || "Exposure adjustment was not accepted.");
+  } catch (error) {
+    errorMessage = error instanceof Error ? error.message : "Exposure adjustment failed.";
+  } finally {
+    exposureRequestInFlight = false;
+    exposureLastRefresh = performance.now();
+    if (exposurePending !== null) {
+      if (exposureTimer === null) void sendCameraExposure();
+    } else if (exposureTimer === null) {
+      renderCameraExposure(cameraCalibrationStatus);
+      if (errorMessage) setExposureMessage(errorMessage, true);
+    }
+  }
+}
 function fillCameraField(input, value) { if (input && !input.value.trim() && value != null) input.value = String(value); }
 function researchInstallationPayload() {
   return {
@@ -2391,6 +2912,8 @@ function renderCameraControls(status) {
 
 function renderCameraCalibration(status) {
   cameraCalibrationStatus = status;
+  exposureLastRefresh = performance.now();
+  renderCameraExposure(status);
   const camera = status?.camera || {};
   const available = Boolean(status?.available);
   const locked = Boolean(status?.locked);
@@ -2441,8 +2964,11 @@ function renderCameraCalibration(status) {
 }
 
 async function loadCameraCalibration() {
+  const revision = exposureRevision;
+  exposureLastRefresh = performance.now();
   try {
     const response = await fetch("/api/camera/settings"); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Camera settings unavailable.");
+    if (revision !== exposureRevision) data.exposure = cameraCalibrationStatus?.exposure;
     renderCameraCalibration(data);
   } catch (error) { setCameraCalibrationMessage(error instanceof Error ? error.message : "Camera settings unavailable.", true); }
   void loadCameraDevices();
@@ -2672,7 +3198,14 @@ function setLiveVisualizationMode(mode) {
   postSettings({display_settings: {outlines: !masks, fish_masks: masks}});
 }
 function uploadAnalysisAvailable() { return Boolean(latestStatus?.upload_analysis_available); }
-function maskPreviewColor(index) { return `hsl(${Math.round((index * 137.508 + 165) % 360)} 78% 53%)`; }
+function maskPreviewColor(identity, grade = "Ungraded") {
+  const base = gradeColors[grade] || gradeColors.Ungraded;
+  const index = Number.isFinite(Number(identity)) ? Math.abs(Math.trunc(Number(identity)))
+    : [...String(identity)].reduce((total, char, offset) => total + char.charCodeAt(0) * (offset + 1), 0);
+  const tint = (index * .61803398875 % 1) * .24;
+  // Lightness differences identify neighbors without changing grade hue.
+  return `#${[1, 3, 5].map(offset => Math.round(parseInt(base.slice(offset, offset + 2), 16) * (1 - tint) + 255 * tint).toString(16).padStart(2, "0")).join("")}`;
+}
 function maskPreviewSource(data) {
   const source = data?.source || {};
   const width = source.frame_width_px, height = source.frame_height_px;
@@ -2711,11 +3244,22 @@ function maskPreviewEntries(data) {
       && (!part.association_status || part.association_status === "ASSIGNED")) : [];
     const review = segmentation.ownership_status !== "checks_passed_unvalidated" || segmentation.engineering_checks_passed !== true;
     const reasons = Array.isArray(segmentation.reasons) ? segmentation.reasons.filter(value => typeof value === "string" && value).join("; ") : "";
+    const recorded = typeof resultDatasets !== "undefined" && typeof uploadMaskPreview !== "undefined"
+      && uploadMaskPreview.data === data && uploadMaskPreview.file === selectedUpload
+      ? resultDatasets.upload?.rows?.find(row => String(row.track_id ?? row.id ?? row.fish_id) === String(id)) : null;
+    const graded = recorded || fish, gradeAnalysis = graded.analysis || graded.quality_analysis || {}, fusion = gradeAnalysis.feature_fusion;
+    const lock = gradeAnalysis.grade_lock;
+    const gradeValue = lock?.locked === true && ["Class A", "Class B", "Class C", "Rejected"].includes(lock.grade) ? lock.grade
+      : fusion?.schema_version === "feature_fusion_v1" ? fusion.final_grade
+      : [graded.ai_final_grade, gradeAnalysis.ai_final_grade, graded.final_grade, gradeAnalysis.final_grade, graded.quality, gradeAnalysis.quality, graded.final_class, graded.grade].find(value => value != null && value !== "");
+    const humanGrade = globalThis.TambanLearning?.verified(graded);
+    const grade = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(gradeValue) ? gradeValue : "Ungraded";
+    const colors = typeof gradeColors !== "undefined" ? gradeColors : {"Class A": "#087664", "Class B": "#175cba", "Class C": "#b54d0a", "Rejected": "#b52e40", "Ungraded": "#546c7a"};
     return [{id, sourceParentId, sourceIdNamespace: sourceNamespace,
       associationIdMap: mappingComplete ? identityMap : null,
       sourceIdentityVerified,
-      bbox: fish.bbox, parts, analysis: fish.analysis || {}, segmentation, contours: overlay.contours, conflictContours: overlay.conflict_contours || [],
-      review, reason: reasons || overlay.reason, color: maskPreviewColor(index), frameMatches: overlay.frame_matches}];
+      bbox: fish.bbox, parts, analysis: {...recorded?.analysis, ...fish.analysis}, segmentation, contours: overlay.contours, conflictContours: overlay.conflict_contours || [],
+      learning: graded.learning, humanVerified: Boolean(humanGrade), grade, gradeColor: colors[grade], review, reason: reasons || overlay.reason, color: maskPreviewColor(id, grade), frameMatches: overlay.frame_matches}];
   });
 }
 function inspectionFishEvidenceEntry(fish, frameMatches = true) {
@@ -2735,6 +3279,35 @@ function inspectionEvidenceScope(record, entry, source) {
   return "";
 }
 function measurementOverlayEvidence(entry, source) {
+  const whole = entry.analysis?.whole_fish_feature_measurements;
+  if (whole) {
+    const size = whole.features?.size || {}, geometry = entry.analysis?.whole_fish_geometry_overlay;
+    const unavailable = reason => ({status:'Unavailable', lines:[], values:size.raw_measurements||{}, geometry:geometry||{}, reason});
+    const availability=globalThis.TambanViewerFeatures?.measurementAvailability({id:entry.id,analysis:entry.analysis});
+    if(availability&&!availability.available){const result=unavailable(availability.message);
+      if(globalThis.TambanViewerFeatures?.sizeIssues(size.raw_measurements,size.measurement_method,geometry).length)result.values={};
+      return result;}
+    if (!geometry || !globalThis.TambanViewerFeatures?.evidence(geometry,entry,source)) return unavailable(String(size.measurement_reason||'Source-matched whole-fish endpoints unavailable').replaceAll('_',' '));
+    const supported = points => Array.isArray(points)&&points.length>=2&&points.length<=4096&&points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=0&&p[1]>=0&&p[0]<source.width&&p[1]<source.height);
+    if (!size.measurement_reliable || !supported(geometry.centerline) || !supported(geometry.width_axis)) return unavailable(String(size.measurement_reason||'Whole-fish anatomical dimensions unavailable').replaceAll('_',' '));
+    return {status:'Estimated', reason:'Complete native silhouette: endpoint-to-endpoint centerline and maximum perpendicular width.',
+      geometry, values:size.raw_measurements, lines:[
+        {key:'length',points:geometry.centerline,value:geometry.length_px,label:'Whole fish length',status:'Estimated'},
+        {key:'maximum',points:geometry.width_axis,value:geometry.width_px,label:'Maximum fish width',status:'Estimated'}]};
+  }
+  const body = entry.analysis?.body_geometry_overlay;
+  const bodySize = entry.analysis?.body_feature_measurements?.features?.size;
+  if (body && globalThis.TambanViewerFeatures?.evidence(body, entry, source)) {
+    const raw = entry.analysis?.body_feature_measurements?.features?.size || {};
+    const supported = p => Array.isArray(p)&&p.length>=2&&p.length<=4096&&p.every(v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&v[0]>=0&&v[1]>=0&&v[0]<source.width&&v[1]<source.height);
+    if (raw.measurement_reliable === true && supported(body.centerline) && supported(body.width_axis) && [body.length_px, body.width_px].every(v => Number.isFinite(v) && v > 0)) {
+      return {status: "Estimated", reason: "Smooth anatomical axis and perpendicular native Body boundaries; assigned Body observation window, not complete fish length.",
+        geometry: body, values: {...raw.raw_measurements, fish_length_px: body.length_px, max_body_width_px: body.width_px, relative_width_ratio: body.width_to_length_ratio},
+        lines: [{key:"length", points:body.centerline, value:body.length_px, label:"Body window length", status:"Estimated"},
+          {key:"maximum", points:body.width_axis, value:body.width_px, label:"Body width", status:"Estimated"}]};
+    }
+  }
+  if (String(bodySize?.measurement_method || '').startsWith('owned_body_')) return {status:"Unavailable", lines:[], values:bodySize.raw_measurements||{}, geometry:body||{}, reason:bodySize.measurement_reliable ? "Source-matched Body measurement endpoints were not recorded." : String(bodySize.measurement_reason||"Body profile cannot be resolved").replaceAll('_',' ')};
   const geometry = entry.analysis?.fish_geometry || {}, sampling = geometry.sampling || {};
   const estimated = sampling.estimated === true || geometry.status !== "measured";
   const visualization = estimated ? geometry.candidate_visualization || {} : geometry.visualization || {};
@@ -2768,10 +3341,16 @@ function measurementOverlayEvidence(entry, source) {
   return {status, reason: explanation || (status === "Validated" ? "Reviewed measurement and ownership evidence recorded." : "Computed silhouette geometry; anatomical accuracy has not been independently validated."), lines, values, geometry};
 }
 function crackOverlayEvidence(entry, source) {
-  const damage = entry.analysis?.surface_damage || {};
-  const unavailable = reason => ({candidates: [], reason, damage});
+  const whole = entry.analysis?.whole_fish_feature_measurements;
+  const damage = whole ? entry.analysis?.whole_fish_surface_damage || {} : entry.analysis?.body_surface_damage || entry.analysis?.surface_damage || {};
+  const unavailable = reason => ({candidates: [], calculated: false, reason, damage});
+  if(whole&&!entry.analysis?.whole_fish_surface_damage) return unavailable(String(whole.features?.crack?.measurement_reason||'Whole-fish surface evidence is unavailable').replaceAll('_',' '));
+  const bodyCrack=entry.analysis?.body_feature_measurements?.features?.crack;
+  if(!whole&&bodyCrack&&!entry.analysis?.body_surface_damage) return unavailable(String(bodyCrack.measurement_reason||'Body-owned surface evidence is unavailable').replaceAll('_',' '));
   const scope = inspectionEvidenceScope(damage, entry, source);
   if (scope) return unavailable(scope);
+  if (damage.status === "not_detected" && damage.feature_pixels_reliable === true && damage.coordinate_space === "original_frame")
+    return {candidates: [], calculated: true, reason: "No retained surface candidates in the recorded fish-owned surface.", damage};
   if (!["suspected", "validated"].includes(damage.status)) return unavailable(damage.reason || (Array.isArray(damage.reasons) ? damage.reasons.join("; ") : "") || "No reliable crack evidence was recorded.");
   const finite = value => typeof value === "number" && Number.isFinite(value);
   const bounds = damage.crop_bounds;
@@ -2789,35 +3368,31 @@ function crackOverlayEvidence(entry, source) {
     if (bbox[2] > source.width || bbox[3] > source.height || (cropValid && (bbox[0] < bounds[0] || bbox[1] < bounds[1] || bbox[2] > bounds[2] || bbox[3] > bounds[3]))) return [];
     const point = p => Array.isArray(p) && p.length === 2 && p.every(finite) && p[0] + offset[0] >= bbox[0] && p[1] + offset[1] >= bbox[1] && p[0] + offset[0] <= bbox[2] && p[1] + offset[1] <= bbox[3];
     const contours = (Array.isArray(location.contours) ? location.contours : []).slice(0, 64).filter(polygon => Array.isArray(polygon) && polygon.length >= 3 && polygon.length <= 4096 && polygon.every(point)).map(polygon => polygon.map(p => [p[0] + offset[0], p[1] + offset[1]]));
-    const severity = validated && location.severity_validated === true && ["minor", "moderate", "major"].includes(location.severity) ? location.severity : "Unassessed";
-    return [{id: `${entry.id}:${index}`, index, bbox, contours, location, status: validated ? "Validated" : "Estimated", severity,
+    const candidateValidated = validated && !['unvalidated','suspected','rejected'].includes(location.validation_status);
+    const severity = candidateValidated && location.severity_validated === true && ["minor", "moderate", "major"].includes(location.severity) ? location.severity : "Unassessed";
+    const runs = Array.isArray(location.support_runs) ? location.support_runs.map(([y,left,right]) => [y+offset[1],left+offset[0],right+offset[0]]) : null;
+    const reviewedRejection = location.validation_status === "rejected" && location.validation_provenance;
+    return [{id: `${entry.id}:${index}`, index, bbox, contours, support_runs:runs, location, status: reviewedRejection ? "Rejected" : candidateValidated ? "Validated" : "Suspected", severity,
       outline: contours.length ? "Detected support outline" : "Recorded candidate bounds", reason: damage.reason || damage.severity_reason || "Surface discontinuity candidate; cause requires review."}];
   });
-  return {candidates, reason: candidates.length ? "Recorded surface-discontinuity candidates; review does not establish a biological fracture." : "No source-matched native crack locations were recorded.", damage};
+  return {candidates, calculated: candidates.length > 0, reason: candidates.length ? "Recorded surface-discontinuity candidates; review does not establish a biological fracture." : "No source-matched native crack locations were recorded.", damage, entry, source};
 }
-function drawInspectionMeasurements(context, evidence, source, line, font) {
+function drawInspectionMeasurements(context, evidence, source, line, font, entry = null) {
   if (!evidence.lines.length) return;
-  const labels = evidence.lines.map(measurement => {
-    let label = `${measurement.label}: ${Number(measurement.value.toFixed(2))} px · ${evidence.status}`;
-    if (measurement.key === "length" && typeof evidence.values.relative_width_ratio === "number" && Number.isFinite(evidence.values.relative_width_ratio)) label += ` · W/L ${Number(evidence.values.relative_width_ratio.toFixed(4))}`;
-    return label;
-  });
-  context.save(); context.font = `600 ${font * .75}px system-ui`;
-  const textWidths = labels.map(label => context.measureText(label).width); context.restore();
-  const points = evidence.lines.flatMap(measurement => measurement.points);
-  const rowHeight = font + line * 4;
-  const labelX = Math.max(0, Math.min(source.width - Math.max(...textWidths) - line * 4, Math.max(...points.map(point => point[0])) + line * 3));
-  const labelY = Math.max(font, Math.min(source.height - (evidence.lines.length - 1) * rowHeight - line * 3, Math.max(...points.map(point => point[1])) + font));
+  context.save();
+  if(entry?.segmentation?.mask_overlay?.support_runs!=null&&!globalThis.TambanViewerFeatures?.clipFish(context,entry,source)){context.restore();return;}
+  if(entry?.analysis?.whole_fish_feature_measurements&&!globalThis.TambanViewerFeatures?.clipFeature(context,entry,source)){context.restore();return;}
   for (const [index, measurement] of evidence.lines.entries()) {
-    const colors = {length: "#d9ff88", maximum: "#65e6ff", representative: "#ffc6ff"};
-    context.save(); context.globalAlpha = 1; context.lineWidth = line * 1.3; context.strokeStyle = colors[measurement.key];
+    const colors = {length: "#39e8ff", maximum: "#ffe06c", representative: "#c4a0ff"};
+    context.save(); context.globalAlpha = 1; context.lineWidth = line*1.7; context.strokeStyle = colors[measurement.key];
     context.setLineDash(evidence.status === "Validated" ? [] : [line * 4, line * 2]);
-    context.beginPath(); measurement.points.forEach((point, index) => index ? context.lineTo(...point) : context.moveTo(...point)); context.stroke(); context.setLineDash([]);
-    context.font = `600 ${font * .75}px system-ui`;
-    const y = labelY + index * rowHeight;
-    context.fillStyle = "rgb(7 29 43 / 90%)"; context.fillRect(labelX, y - font * .8, textWidths[index] + line * 4, font + line * 2);
-    context.fillStyle = colors[measurement.key]; context.fillText(labels[index], labelX + line * 2, y); context.restore();
+    context.beginPath(); measurement.points.forEach((point, index) => index ? context.lineTo(...point) : context.moveTo(...point));
+    context.strokeStyle='#07131c';context.lineWidth=line*3;context.stroke();context.strokeStyle=colors[measurement.key];context.lineWidth=line*1.7;context.stroke();context.setLineDash([]);
+    context.fillStyle = colors[measurement.key];
+    for (const p of [measurement.points[0], measurement.points.at(-1)]) {context.beginPath();context.arc(...p,line*2,0,2*Math.PI);context.fill();}
+    context.restore();
   }
+  context.restore();
 }
 function crackCandidateAtPoint(candidates, x, y, tolerance = 0) {
   const contains = polygon => {
@@ -2833,15 +3408,27 @@ function crackCandidateAtPoint(candidates, x, y, tolerance = 0) {
   return candidates.filter(candidate => candidate.contours.length ? candidate.contours.some(contains) : x >= candidate.bbox[0] - tolerance && x <= candidate.bbox[2] + tolerance && y >= candidate.bbox[1] - tolerance && y <= candidate.bbox[3] + tolerance)
     .sort((a, b) => (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]) - (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]))[0] || null;
 }
-function drawInspectionCracks(context, evidence, line, font, selectedId = null) {
+function drawInspectionCracks(context, evidence, line, font, selectedId = null, display = null) {
+  display = display || globalThis.TambanViewerFeatures?.get("upload") || {};
   for (const candidate of evidence.candidates) {
-    const color = {minor: "#fde047", moderate: "#fb923c", major: "#ff536b"}[candidate.severity] || "#ffffff";
-    context.save(); context.globalAlpha = 1; context.strokeStyle = "#071d2b"; context.lineWidth = line * 3;
+    const masked = display.style === "mask" && candidate.contours.length;
+    const color = candidate.status === "Validated" ? "#ff2038" : candidate.status === "Rejected" ? "#94a3b8" : "#ff3048";
+    if(['mask','candidates','compare'].includes(display.crackMode)&&!candidate.contours.length)continue;
+    context.save(); context.globalAlpha = 1; context.strokeStyle = color; context.lineWidth = line*1.7;
+    if (evidence.entry?.segmentation?.mask_overlay?.support_runs != null && !globalThis.TambanViewerFeatures?.clipFish(context,evidence.entry,evidence.source)) {context.restore();continue;}
+    if ((evidence.entry?.analysis?.whole_fish_feature_measurements || evidence.entry?.analysis?.body_window_overlay) && !globalThis.TambanViewerFeatures?.clipFeature(context,evidence.entry,evidence.source)) {context.restore();continue;}
+    if (candidate.support_runs && globalThis.TambanViewerFeatures?.validRuns(candidate.support_runs,evidence.source)) {
+      globalThis.TambanViewerFeatures.supportPath(context,candidate,evidence.source);context.clip('evenodd');
+    }
+    if (masked) {
+      maskPreviewPolygons(context, candidate.contours); context.fillStyle = color;
+      context.globalAlpha = Math.max(.05, Math.min(.25, display.opacity ?? .12)); context.fill("evenodd"); context.globalAlpha = .9;
+    }
     const outline = () => { if (candidate.contours.length) { maskPreviewPolygons(context, candidate.contours); context.stroke(); } else { const [left, top, right, bottom] = candidate.bbox; context.strokeRect(left, top, right - left, bottom - top); } };
-    if (candidate.contours.length) outline(); context.strokeStyle = color; context.lineWidth = candidate.id === selectedId ? line * 1.8 : line;
+    context.strokeStyle = color;
+    context.lineWidth = candidate.id === selectedId ? line * 2.1 : line*1.7;
     context.setLineDash(candidate.status === "Validated" ? [] : [line * 2, line * 2]); outline(); context.setLineDash([]);
-    context.font = `600 ${font * .7}px system-ui`; context.fillStyle = color;
-    context.fillText(`Candidate ${candidate.index + 1} · ${candidate.severity === "Unassessed" ? "severity unassessed" : candidate.severity} · ${candidate.status}`, candidate.bbox[0] + line, Math.max(font, candidate.bbox[1] - line * 2)); context.restore();
+    context.restore();
   }
 }
 function inspectionEvidenceNumber(value, status, unit = "px") {
@@ -2861,6 +3448,7 @@ function showCrackCandidate(entry, candidate, source) {
     ["Estimated size", `${Number((right - left).toFixed(2))} × ${Number((bottom - top).toFixed(2))} px candidate bounds`],
     ["Straight-line support extent", inspectionEvidenceNumber(location.estimated_length_px, "Estimated")],
     ["Skeleton support extent", inspectionEvidenceNumber(location.skeleton_length_px, "Estimated")],
+    ["Evidence strength", typeof location.confidence === "number" ? `${Number((location.confidence*100).toFixed(1))}% heuristic; not a damage probability` : "Unavailable"],
     ["Severity", candidate.severity], ["Validation", candidate.status === "Validated" ? "Validated with recorded provenance" : "Estimated candidate; not validated as a crack"],
     ["Outline", candidate.outline], ["Interpretation", candidate.reason],
   ];
@@ -2884,13 +3472,13 @@ function overlayPreviewFeedback(entries, source) {
     const missing = evidence.filter(item => !item.result.lines.length).map(({entry, result}) => [entry.id, result.reason]);
     messages.push(count ? `Measurements: showing ${count} supported line${count === 1 ? "" : "s"} on ${shown} fish. Dashed lines are Estimated; solid lines are Validated.` : "Measurements unavailable: no supported measurement lines can be drawn for this selection.");
     if (missing.length) messages.push(summarize(missing));
-    if (evidence.some(({result}) => Object.keys(result.geometry).length && !result.geometry.candidate_visualization && !result.geometry.visualization)) messages.push("This result has no recorded measurement endpoints. After the updated backend is running, run analysis once to record them; checkbox changes never rerun models.");
+    if (evidence.some(({result}) => Object.keys(result.geometry).length && !result.geometry.centerline && !result.geometry.candidate_visualization && !result.geometry.visualization)) messages.push("This result has no recorded measurement endpoints. After the updated backend is running, run analysis once to record them; checkbox changes never rerun models.");
   }
   if (cracks) {
     const evidence = entries.map(entry => ({entry, result: crackOverlayEvidence(entry, source)}));
     const count = evidence.reduce((total, item) => total + item.result.candidates.length, 0);
-    const missing = evidence.filter(item => !item.result.candidates.length).map(({entry, result}) => [entry.id, result.reason]);
-    messages.push(count ? `Cracks: showing ${count} recorded candidate${count === 1 ? "" : "s"}. Click an outline to inspect its validation and severity.` : "Crack overlay unavailable: no reliable candidate locations were recorded for this selection.");
+    const missing = evidence.filter(item => !item.result.calculated).map(({entry, result}) => [entry.id, result.reason]);
+    messages.push(count ? `Cracks: showing ${count} recorded candidate${count === 1 ? "" : "s"}. Click an outline to inspect its validation and severity.` : evidence.some(item=>item.result.calculated) ? 'No retained crack candidates in the available fish observations.' : "Crack overlay unavailable: no reliable candidate locations were recorded for this selection.");
     if (missing.length) messages.push(summarize(missing));
     messages.push("No reliable crack evidence does not establish absence of cracks.");
   }
@@ -2905,37 +3493,32 @@ function renderMaskOverlayFeedback(entries, source) {
 function renderMaskInspectionEvidence(entries, source) {
   const container = elements.maskPreviewEvidence;
   if (!container) return;
-  const open = new Set([...container.querySelectorAll("details[open]")].map(item => item.dataset.fishId));
   container.replaceChildren();
-  for (const entry of entries) {
-    const geometry = measurementOverlayEvidence(entry, source), cracks = crackOverlayEvidence(entry, source), width = entry.analysis.body_width || {};
-    const details = document.createElement("details"); details.dataset.fishId = String(entry.id); details.open = entries.length === 1 || open.has(String(entry.id));
-    const summary = document.createElement("summary"); summary.textContent = `Fish #${entry.id} · Geometry: ${geometry.status} · ${cracks.candidates.length ? `${cracks.candidates.length} crack candidate(s)` : "Crack evidence: Unavailable"}`; details.append(summary);
-    const addSection = (title, rows) => { const section = document.createElement("section"), heading = document.createElement("h4"), list = document.createElement("dl"); heading.textContent = title; section.append(heading, list); rows.forEach(([label, value]) => { const row = document.createElement("div"); row.append(Object.assign(document.createElement("dt"), {textContent: label}), Object.assign(document.createElement("dd"), {textContent: value})); list.append(row); }); details.append(section); return section; };
+  container.classList.add("hidden");
+  // Geometry and crack evidence are rendered once inside each result card.
+  if (typeof resultsSource !== "undefined" && resultsSource === "upload" && uploadMaskPreview.resultEvidenceData !== uploadMaskPreview.data) {
+    uploadMaskPreview.resultEvidenceData = uploadMaskPreview.data;
+    recentHistoryKey = null;
+    renderResultsDashboard(null, {renderOnly: true});
+  }
+}
+function inspectionGeometryRows(entry, source) {
+    const geometry = measurementOverlayEvidence(entry, source), width = entry.analysis.body_width || {};
     const valueStatus = geometry.status === "Validated" ? "Validated" : "Estimated";
     const hasValue = Object.values(geometry.values).some(value => typeof value === "number" && Number.isFinite(value));
     const metric = (key, lineKey, unit = "px") => inspectionEvidenceNumber(geometry.values[key], geometry.lines.some(row => row.key === lineKey) ? valueStatus : "Estimated diagnostic; overlay unavailable", unit);
-    addSection("Geometry", [
+    const whole=Boolean(entry.analysis?.whole_fish_feature_measurements);
+    return [
       ["Length", metric("fish_length_px", "length")],
-      ["Maximum Body width", metric("max_body_width_px", "maximum")],
-      ["Representative Body width (central median)", metric("representative_body_width_px", "representative")],
-      ["Width / length", metric("relative_width_ratio", "maximum", "")],
+      [whole?"Maximum silhouette width":"Maximum Body width", metric(whole?"max_perpendicular_width_px":"max_body_width_px", "maximum")],
+      [whole?"Median silhouette width":"Representative Body width (central median)", metric(whole?"median_perpendicular_width_px":"representative_body_width_px", "representative")],
+      ["Width / length", metric(whole?"anatomical_width_to_length_ratio":"relative_width_ratio", "maximum", "")],
       ["Abnormal width", width.abnormality_status || width.width_abnormality || "Unavailable: normal reference not calibrated"],
       ["Overlay reliability", `${geometry.status}: ${geometry.reason}`],
       ["Value reliability", hasValue && geometry.status === "Unavailable" ? "Estimated numeric diagnostics only; placement or ownership is unreliable. No measurement lines are drawn." : geometry.status],
       ["Representative line", geometry.lines.some(row => row.key === "representative") ? "Closest measured central section; its width may differ from the central median." : "Unavailable: no supported section endpoints"],
-      ["Contributed to grading", geometry.geometry.used_for_grading === true || width.score_contributed === true ? "Yes; recorded geometry/width contribution" : "No recorded geometry/width contribution"],
-    ]);
-    const structural = entry.analysis.feature_fusion?.structural || {};
-    const structuralContribution = structural.used_for_grading === true && structural.status === "confirmed" && structural.severity_validated === true && structural.source_bound === true && Boolean(structural.validation_provenance && Object.keys(structural.validation_provenance).length);
-    const section = addSection("Structural Damage", [
-      ["Crack evidence", cracks.candidates.length ? `${cracks.candidates.length} source-matched candidate(s) · ${cracks.candidates.every(item => item.status === "Validated") ? "Validated" : "Estimated; review required"}` : `Unavailable: ${cracks.reason}`],
-      ["Interpretation", "No reliable crack evidence does not establish absence of cracks. Surface marks require review."],
-      ["Contributed to grading", structuralContribution ? `Yes: ${String(structural.contribution_reason || "reviewed structural rule").replaceAll("_", " ")}` : "No validated structural contribution recorded"],
-    ]);
-    for (const candidate of cracks.candidates) { const button = Object.assign(document.createElement("button"), {type: "button", className: "button quiet crack-candidate-button", textContent: `Inspect candidate ${candidate.index + 1} · ${candidate.status} · ${candidate.severity}`}); button.addEventListener("click", () => showCrackCandidate(entry, candidate, source)); section.append(button); }
-    container.append(details);
-  }
+      ["Contributed to grading", entry.analysis.feature_fusion?.development_support?.features?.width?.applied_shift > 0 ? "Yes; provisional development width support, calibration pending" : geometry.geometry.used_for_grading === true || width.score_contributed === true ? "Yes; recorded geometry/width contribution" : "No recorded geometry/width contribution"],
+    ];
 }
 function maskPreviewPolygons(context, polygons) {
   context.beginPath();
@@ -3015,22 +3598,26 @@ function renderMaskPreview() {
     return;
   }
   const canvas = elements.maskPreviewCanvas;
-  const pixelScale = Math.min(1, 2048 / Math.max(source.width, source.height));
+  const zoom = Math.max(1, Math.min(16, Number(elements.maskPreviewZoom?.value) || 1));
+  const pixelScale = Math.min(1, (zoom > 1 ? 4096 : 2048) / Math.max(source.width, source.height));
   canvas.width = Math.max(1, Math.round(source.width * pixelScale)); canvas.height = Math.max(1, Math.round(source.height * pixelScale));
-  canvas.style.width = `${Math.max(1, Math.min(3, Number(elements.maskPreviewZoom?.value) || 1)) * 100}%`;
+  const viewport = elements.maskPreviewViewport;
   const context = canvas.getContext("2d");
   context.setTransform(canvas.width / source.width, 0, 0, canvas.height / source.height, 0, 0);
   context.drawImage(image, 0, 0, source.width, source.height);
-  const opacity = Math.max(0, Math.min(.8, Number(elements.maskPreviewOpacity?.value ?? 40) / 100));
+  const opacity = Math.max(0, Math.min(.18, Number(elements.maskPreviewOpacity?.value ?? 18) / 100));
   if (elements.maskPreviewOpacityValue) elements.maskPreviewOpacityValue.textContent = `${Math.round(opacity * 100)}%`;
-  const selection = elements.maskPreviewFish?.value || "all";
-  const entries = maskPreviewEntries(data).filter(item => selection === "all" || String(item.id) === selection);
+  const display = globalThis.TambanViewerFeatures?.get("upload");
+  let selection = elements.maskPreviewFish?.value || "all";
+  const allEntries=maskPreviewEntries(data);
+  if(elements.maskPreviewCracks?.checked&&selection==='all'&&!display?.allChosen&&allEntries.length){selection=String(allEntries[0].id);if(elements.maskPreviewFish)elements.maskPreviewFish.value=selection;}
+  const entries = allEntries.filter(item => selection === "all" || String(item.id) === selection);
   const maskMode = elements.maskPreviewMasks ? elements.maskPreviewMasks.checked : true;
   const showMasks = maskMode && elements.maskPreviewShow?.checked !== false;
   const showBoxes = elements.maskPreviewBoxes?.checked === true || elements.maskPreviewModel1?.checked === true;
   if (elements.maskPreviewViewport && elements.uploadImage && elements.uploadVideo) {
     elements.uploadMediaStage?.classList.remove("hidden");
-    if (maskMode || elements.maskPreviewAssociation?.checked === true || elements.maskPreviewMeasurements?.checked === true || elements.maskPreviewCracks?.checked === true) {
+    if (maskMode || elements.maskPreviewAssociation?.checked === true || elements.maskPreviewMeasurements?.checked === true || elements.maskPreviewCracks?.checked === true || elements.maskPreviewBrightness?.checked === true || globalThis.TambanViewerFeatures?.get("upload").texture || globalThis.TambanViewerFeatures?.get("upload").original) {
       if (!uploadMaskPreview.mainMedia) uploadMaskPreview.mainMedia = elements.uploadImage.classList.contains("hidden") ? "video" : "image";
       elements.uploadImage.classList.add("hidden"); elements.uploadVideo.classList.add("hidden");
       elements.maskPreviewViewport.classList.remove("hidden"); elements.uploadFishTargets?.classList.add("hidden");
@@ -3041,41 +3628,94 @@ function renderMaskPreview() {
       if (typeof renderFishClickTargets === "function" && typeof resultDatasets !== "undefined") renderFishClickTargets("upload", resultDatasets.upload.rows);
     }
   }
-  const line = Math.max(1.5, source.width / 750), font = Math.max(12, source.width / 75);
+  // Measure after showing the viewport; hidden elements report zero size on
+  // the first switch to masks, particularly for tall source images.
+  if (viewport?.clientWidth > 0 && viewport?.clientHeight > 0) {
+    const fill = typeof viewerFitMode === "function" && viewerFitMode("upload") === "cover";
+    const scale = (fill ? Math.max : Math.min)(viewport.clientWidth / source.width, viewport.clientHeight / source.height) * zoom;
+    const width = source.width * scale, height = source.height * scale;
+    const pan = typeof viewerTransforms !== "undefined" ? viewerTransforms.upload : {x: 0, y: 0};
+    const maxX = Math.max(0, (width - viewport.clientWidth) / 2), maxY = Math.max(0, (height - viewport.clientHeight) / 2);
+    pan.x = Math.max(-maxX, Math.min(maxX, pan.x)); pan.y = Math.max(-maxY, Math.min(maxY, pan.y));
+    // Pixels and every annotation are rendered on one surface and transformed
+    // together. No independent overlay stretch or nested scrolling is needed.
+    canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
+    canvas.style.left = `${(viewport.clientWidth - width) / 2 + pan.x}px`;
+    canvas.style.top = `${(viewport.clientHeight - height) / 2 + pan.y}px`;
+    viewport.classList.toggle("is-zoomed", maxX > 0 || maxY > 0);
+  } else {
+    canvas.style.width = `${zoom * 100}%`; canvas.style.height = "auto";
+  }
+  if (display?.original) {globalThis.TambanViewerFeatures.report("upload","Original source pixels; zoom and pan retained.");return;}
+  const inspection=elements.maskPreviewCracks?.checked?globalThis.TambanViewerFeatures?.crackInspection(context,image,entries,source,display)||{active:false}:{active:false};
+  const originalCrackView=elements.maskPreviewCracks?.checked&&display?.crackMode==='original';
+  const otherLayers=!originalCrackView&&!(inspection.active&&display?.crackMode==='candidates');
+  context.save();if(inspection.active)globalThis.TambanViewerFeatures?.clipCrackComparison(context,source,display);
+  const line = Math.max(1, source.width / 1200), font = Math.max(12, source.width / 75);
+  const featureLayers = elements.maskPreviewCracks?.checked || elements.maskPreviewMeasurements?.checked || elements.maskPreviewBrightness?.checked || display?.texture;
+  let crackCount = 0, measurementCount = 0, brightnessCount = 0, crackCalculated = 0;
+  const crackUnavailable = [];
+  const labels=[],labelBoxes=[],measuredEntries=[];
   for (const entry of entries) {
-    context.save(); context.strokeStyle = entry.color; context.fillStyle = entry.color; context.lineWidth = line;
-    if (showMasks && entry.contours.length) {
-      maskPreviewPolygons(context, entry.contours);
-      context.globalAlpha = opacity; context.fill("evenodd"); context.globalAlpha = .95;
-      context.setLineDash(entry.review ? [line * 4, line * 3] : []); context.stroke(); context.setLineDash([]);
-      if (entry.conflictContours.length) { context.strokeStyle = "#ff4c68"; context.lineWidth = line * 2;
-        maskPreviewPolygons(context, entry.conflictContours); context.stroke(); context.strokeStyle = entry.color; }
+    context.save(); context.strokeStyle = entry.gradeColor; context.fillStyle = entry.color; context.lineWidth = line;
+    if (otherLayers&&!inspection.active&&showMasks && entry.contours.length) {
+      const drawn=globalThis.TambanViewerFeatures?.wholeMask(context,entry,source,line,featureLayers ? .06 : opacity,
+        !elements.maskPreviewCracks?.checked&&!elements.maskPreviewBrightness?.checked);
+      if(!drawn) { // Older evidence can show its silhouette, but cannot invent exclusive pixels.
+        maskPreviewPolygons(context,entry.contours);context.globalAlpha=.65;context.stroke();
+      }
     }
-    if (showBoxes) {
+    if (otherLayers&&!inspection.active&&showBoxes) {
       const [left, top, right, bottom] = entry.bbox;
       context.globalAlpha = .9; context.strokeRect(left, top, right - left, bottom - top);
     }
-    if (elements.maskPreviewModel2?.checked) for (const part of entry.parts) {
+    if (otherLayers&&!inspection.active&&elements.maskPreviewModel2?.checked) for (const part of entry.parts) {
       const [left, top, right, bottom] = part.bbox;
       context.globalAlpha = 1; context.strokeStyle = "#fff"; context.lineWidth = Math.max(1, line * .65);
       context.strokeRect(left, top, right - left, bottom - top);
-      context.font = `${font * .7}px system-ui`; context.fillStyle = "#fff";
-      context.fillText(`${part.region || part.part || "Part"} (assigned)`, left + line, Math.min(source.height - font, top + font));
     }
-    if (elements.maskPreviewMeasurements?.checked) drawInspectionMeasurements(context, measurementOverlayEvidence(entry, source), source, line, font);
-    if (elements.maskPreviewCracks?.checked) drawInspectionCracks(context, crackOverlayEvidence(entry, source), line, font, uploadMaskPreview.selectedCrack);
-    if (showMasks || showBoxes) {
-      const label = `Fish #${entry.id}${entry.contours.length ? entry.review ? " · review" : " · unvalidated" : " · mask unavailable"}`;
-      const x = entry.bbox[0], y = Math.max(font + line, entry.bbox[1]);
-      context.globalAlpha = 1; context.font = `600 ${font}px system-ui`;
-      context.fillStyle = "rgb(7 29 43 / 85%)"; context.fillRect(x, y - font, context.measureText(label).width + line * 4, font + line * 3);
-      context.fillStyle = entry.color; context.fillText(label, x + line * 2, y + line);
+    if (otherLayers&&elements.maskPreviewBrightness?.checked && globalThis.TambanViewerFeatures?.brightness(context, image, entry, source, display)) brightnessCount++;
+    if (otherLayers&&display?.texture) globalThis.TambanViewerFeatures?.texture(context, entry, source, line);
+    if (otherLayers&&elements.maskPreviewMeasurements?.checked) {
+      const measured = measurementOverlayEvidence(entry, source); drawInspectionMeasurements(context, measured, source, line, font, entry);
+      measuredEntries.push({entry,evidence:measured});
+      if (measured.lines.length || globalThis.TambanViewerFeatures?.bodyMeasurements(context, entry, source, line, font)) measurementCount++;
     }
+    if (elements.maskPreviewCracks?.checked) {
+      const cracks = crackOverlayEvidence(entry, source); crackCount += cracks.candidates.length;
+      if (cracks.calculated) crackCalculated++;
+      else crackUnavailable.push(`Fish #${entry.id}: ${cracks.reason}`);
+      if(!originalCrackView)drawInspectionCracks(context, cracks, line, font, uploadMaskPreview.selectedCrack);
+    }
+    // IDs, grade sources and part names live in the adjacent legend and cards.
+    // The native anatomy stays visible even when several fish share a boundary.
     context.restore();
   }
-  if (typeof renderAnatomicalAssociationDebug === "function") renderAnatomicalAssociationDebug(context, entries, source, selection, line, font);
+  if(otherLayers)for(const item of measuredEntries)labels.push(...(globalThis.TambanViewerFeatures?.measurementLabels(context,item.evidence,source,line,font,allEntries,labelBoxes)||[]));
+  uploadMaskPreview.measurementLabels=labels;
+  if (otherLayers&&!inspection.active&&typeof renderAnatomicalAssociationDebug === "function") renderAnatomicalAssociationDebug(context, entries, source, selection, line, font);
+  context.restore();
+  if(inspection.active&&display?.crackMode==='compare'){context.save();context.fillStyle='rgba(240,248,255,.9)';context.fillRect(inspection.split-line/2,0,line,source.height);context.restore();}
   if (typeof renderMaskInspectionEvidence === "function") renderMaskInspectionEvidence(entries, source);
   if (typeof renderMaskOverlayFeedback === "function") renderMaskOverlayFeedback(entries, source);
+  if (globalThis.TambanViewerFeatures) {
+    globalThis.TambanViewerFeatures.update("upload", resultDatasets.upload.rows, {selected: selection,
+      cracks: elements.maskPreviewCracks?.checked === true, measurements: elements.maskPreviewMeasurements?.checked === true, brightness: elements.maskPreviewBrightness?.checked === true});
+    const candidates = entries.flatMap(entry => crackOverlayEvidence(entry,source).candidates.map(candidate=>({entry,candidate})));
+    globalThis.TambanViewerFeatures.candidates("upload",candidates,({entry,candidate})=>showCrackCandidate(entry,candidate,source),uploadMaskPreview.selectedCrack);
+    const notes = [];
+    if(elements.maskPreviewCracks?.checked){notes.push(`View: ${display?.crackMode==='compare'?'Original left · crack overlay right; adjust Comparison split':display?.crackMode==='original'?'Original':display?.crackMode==='candidates'?'Crack candidates only':'Crack mask · selected fish in grayscale'}`);
+      if(inspection.reason)notes.push(inspection.reason);
+      if(inspection.active&&!inspection.supported)notes.push('Selected fish mask unavailable; background remains dimmed. Reanalyze for a source-matched individual mask.');}
+    if (elements.maskPreviewCracks?.checked) {
+      notes.push(`Cracks: ${crackCount} localized candidates${crackCount ? " (suspected)" : ""}; ${crackCalculated}/${entries.length} fish with source-matched evidence`);
+      if (crackCalculated && !crackCount) notes.push("No retained candidates in the available observations");
+      if (crackUnavailable.length) notes.push(`Unavailable — ${crackUnavailable.slice(0, 2).join("; ")}${crackUnavailable.length > 2 ? `; ${crackUnavailable.length - 2} more (select a fish for details)` : ""}`);
+    }
+    if (elements.maskPreviewMeasurements?.checked) notes.push(otherLayers?`Measurements: ${measurementCount} fish overlays`:'Measurement values remain in the side panel; lines are hidden in this crack view.');
+    if (elements.maskPreviewBrightness?.checked) notes.push(`Brightness: ${brightnessCount} fish-owned sample regions (HSV V)`);
+    globalThis.TambanViewerFeatures.report("upload", notes.join(" · "));
+  }
   if (uploadMaskPreview.selectedCrack && !entries.some(entry => crackOverlayEvidence(entry, source).candidates.some(candidate => candidate.id === uploadMaskPreview.selectedCrack))) {
     uploadMaskPreview.selectedCrack = null; elements.maskPreviewCrackDetails?.classList.add("hidden");
   }
@@ -3089,6 +3729,18 @@ function setMaskViewBusy(busy) {
   elements.uploadMediaStage?.setAttribute("aria-busy", String(busy));
   if (busy) elements.maskPreviewLoading?.classList.remove("hidden");
   else elements.maskPreviewLoading?.classList.add("hidden");
+  if (typeof syncUploadOverlayStatus === "function") syncUploadOverlayStatus();
+}
+function syncUploadOverlayStatus() {
+  const output = $("upload-overlay-summary-status");
+  if (!output) return;
+  const message = elements.maskPreviewStatus?.textContent?.trim() || "";
+  const busy = elements.maskPreview?.getAttribute("aria-busy") === "true";
+  output.textContent = busy ? "Preparing masks…" : /fail|error|timed out/i.test(message) ? "Check masks"
+    : /unavailable|no usable/i.test(message) ? "Masks unavailable" : /review|unvalidated/i.test(message) ? "Mask review" : "";
+  output.title = message;
+  output.classList.toggle("hidden", !output.textContent);
+  output.classList.toggle("is-busy", busy);
 }
 function restoreOriginalUploadView() {
   elements.maskPreviewViewport?.classList.add("hidden");
@@ -3211,21 +3863,33 @@ async function setMainViewerMode(mode) {
     }
   }
 }
-function selectInspectionFish(id, {revealCard = false} = {}) {
+function selectInspectionFish(id, {revealCard = false, source = "upload"} = {}) {
   const value = id == null ? "all" : String(id);
-  if (elements.maskPreviewFish?.value !== value) { uploadMaskPreview.selectedCrack = null; elements.maskPreviewCrackDetails?.classList.add("hidden"); }
-  if (elements.maskPreviewFish) elements.maskPreviewFish.value = value;
-  renderMaskPreview();
+  if (source === "upload") {
+    if (elements.maskPreviewFish?.value !== value) { uploadMaskPreview.selectedCrack = null; elements.maskPreviewCrackDetails?.classList.add("hidden"); }
+    if (elements.maskPreviewFish) elements.maskPreviewFish.value = value;
+    // Keep box hit-target nodes stable between the two clicks of a double-click.
+    if (!elements.maskPreviewViewport || !elements.maskPreviewViewport.classList.contains("hidden")) renderMaskPreview();
+  }
+  const targets = source === "upload" ? elements.uploadFishTargets : elements.liveFishTargets;
+  if (targets) {
+    targets.dataset.selection = value;
+    for (const target of targets.querySelectorAll?.("button[data-fish-id]") || []) {
+      const selected = value !== "all" && target.dataset.fishId === value;
+      target.classList.toggle("is-selected", selected); target.setAttribute("aria-pressed", String(selected));
+    }
+  }
+  if (typeof resultsSource !== "undefined" && resultsSource !== source && typeof selectResultsSource === "function") selectResultsSource(source);
   let cards = elements.resultsGroups?.querySelectorAll?.("details[data-inspection-fish-id]") || [];
   if (revealCard && value !== "all" && ![...cards].some(card => card.dataset.inspectionFishId === value)
-      && typeof resultsSource !== "undefined" && resultsSource === "upload" && typeof resultsFilter !== "undefined" && resultsFilter !== "All") {
+      && typeof resultsFilter !== "undefined" && resultsFilter !== "All") {
     resultsFilter = "All";
-    renderResultsDashboard([], {source: "upload", renderOnly: true});
+    renderResultsDashboard([], {source, renderOnly: true});
     cards = elements.resultsGroups?.querySelectorAll?.("details[data-inspection-fish-id]") || [];
   }
   if (revealCard && value !== "all" && ![...cards].some(card => card.dataset.inspectionFishId === value)
       && typeof resultDatasets !== "undefined") {
-    const event = (resultDatasets.upload?.rows || []).find(row => String(row.track_id ?? row.id ?? row.fish_id ?? "") === value);
+    const event = (resultDatasets[source]?.rows || []).find(row => String(row.track_id ?? row.id ?? row.fish_id ?? "") === value);
     if (event) {
       const grade = resultGrade(event);
       for (const group of elements.resultsGroups?.querySelectorAll?.("details.result-grade-group") || []) {
@@ -3237,8 +3901,14 @@ function selectInspectionFish(id, {revealCard = false} = {}) {
   for (const card of cards) {
     const selected = value !== "all" && card.dataset.inspectionFishId === value;
     card.classList.toggle("is-mask-selected", selected);
-    if (selected && revealCard) card.open = true;
+    card.setAttribute("aria-current", selected ? "true" : "false");
+    if (selected && revealCard) {
+      card.open = true;
+      const stackedViewer = source === "upload" && typeof window !== "undefined" && window.matchMedia?.("(max-width: 900px)").matches;
+      if (!stackedViewer && !document.fullscreenElement) card.scrollIntoView?.({block: "nearest", behavior: "smooth"});
+    }
   }
+  if (typeof syncFishZoomActions === "function") syncFishZoomActions();
 }
 async function openMaskPreviewFishZoom(entry) {
   const source = maskPreviewSource(uploadMaskPreview.data), image = uploadMaskPreview.image;
@@ -3259,16 +3929,17 @@ async function openMaskPreviewFishZoom(entry) {
   selectInspectionFish(entry.id, {revealCard: true});
   await openFishZoom("upload", snapshots, selected, {source: {image, frameId: source.frameId, width: source.width, height: source.height}, layers});
 }
-function selectMaskPreviewPoint(event) {
+function selectMaskPreviewPoint(event, {ignoreCracks = false} = {}) {
   const source = maskPreviewSource(uploadMaskPreview.data), canvas = elements.maskPreviewCanvas;
   if (!source || !canvas) return;
   const bounds = canvas.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const x = (event.clientX - bounds.left) * source.width / bounds.width;
   const y = (event.clientY - bounds.top) * source.height / bounds.height;
-  if (elements.maskPreviewCracks?.checked) {
+  if (!ignoreCracks && elements.maskPreviewCracks?.checked) {
     const selection = elements.maskPreviewFish?.value || "all";
     for (const entry of maskPreviewEntries(uploadMaskPreview.data).filter(item => selection === "all" || String(item.id) === selection)) {
+      if(entry.segmentation?.mask_overlay?.support_runs!=null&&!globalThis.TambanViewerFeatures?.containsFish(entry,source,x,y))continue;
       const candidate = crackCandidateAtPoint(crackOverlayEvidence(entry, source).candidates, x, y, 5 * source.width / bounds.width);
       if (candidate) { selectInspectionFish(entry.id, {revealCard: true}); showCrackCandidate(entry, candidate, source); return; }
     }
@@ -3281,20 +3952,28 @@ function selectMaskPreviewPoint(event) {
     }
     return inside;
   };
-  const selection = elements.maskPreviewFish?.value || "all";
   const masks = elements.maskPreviewMasks?.checked === true;
-  const entries = maskPreviewEntries(uploadMaskPreview.data).filter(entry => selection === "all" || String(entry.id) === selection);
-  let hits = masks ? entries.filter(entry => entry.contours.reduce((inside, polygon) => inside !== polygonContains(polygon), false)) : [];
+  // Highlighting one fish changes its overlays, but every visible fish in the
+  // source image remains selectable without first clearing that highlight.
+  const entries = maskPreviewEntries(uploadMaskPreview.data);
+  let hits = masks ? entries.filter(entry => entry.segmentation?.mask_overlay?.support_runs!=null
+    ? globalThis.TambanViewerFeatures?.containsFish(entry,source,x,y)
+    : entry.contours.reduce((inside, polygon) => inside !== polygonContains(polygon), false)) : [];
   if (!hits.length && (!masks || elements.maskPreviewBoxes?.checked || elements.maskPreviewModel1?.checked)) hits = entries.filter(entry => x >= entry.bbox[0] && x <= entry.bbox[2] && y >= entry.bbox[1] && y <= entry.bbox[3]);
-  hits.sort((a, b) => Math.hypot(x - (a.bbox[0] + a.bbox[2]) / 2, y - (a.bbox[1] + a.bbox[3]) / 2)
-    - Math.hypot(x - (b.bbox[0] + b.bbox[2]) / 2, y - (b.bbox[1] + b.bbox[3]) / 2));
-  if (hits.length) void openMaskPreviewFishZoom(hits[0]);
+  const selected = elements.maskPreviewFish?.value || "all";
+  hits.sort((a, b) => Number(String(b.id) === selected) - Number(String(a.id) === selected)
+    || Math.hypot(x - (a.bbox[0] + a.bbox[2]) / 2, y - (a.bbox[1] + a.bbox[3]) / 2)
+      - Math.hypot(x - (b.bbox[0] + b.bbox[2]) / 2, y - (b.bbox[1] + b.bbox[3]) / 2));
+  if (hits.length) selectInspectionFish(hits[0].id, {revealCard: true, source: "upload"});
+  return hits[0] || null;
 }
 function stopMaskPreviewTimer() {
   if (uploadMaskPreview.timer) clearInterval(uploadMaskPreview.timer);
   uploadMaskPreview.timer = null;
 }
 function clearMaskPreview() {
+  globalThis.TambanViewerFeatures?.update("upload", [], {selected: "all"});
+  globalThis.TambanViewerFeatures?.report("upload", "Analyze the current image to view source-matched feature evidence.");
   elements.maskPreviewOverlayStatus?.classList.add("hidden");
   if (elements.maskPreviewOverlayStatus) elements.maskPreviewOverlayStatus.textContent = "";
   uploadMaskPreview.selectedCrack = null;
@@ -3333,11 +4012,13 @@ function cancelMaskPreview() {
 function maskPreviewLegend(entries) {
   elements.maskPreviewLegend?.replaceChildren(); elements.maskPreviewFish?.replaceChildren(Object.assign(document.createElement("option"), {value: "all", textContent: "All fish"}));
   for (const entry of entries) {
-    const option = Object.assign(document.createElement("option"), {value: String(entry.id), textContent: `Fish #${entry.id}`}); elements.maskPreviewFish?.append(option);
+    const option = Object.assign(document.createElement("option"), {value: String(entry.id), textContent: `Fish #${entry.id} · ${entry.grade}`}); elements.maskPreviewFish?.append(option);
     const item = document.createElement("li"); item.dataset.review = String(entry.review);
     const swatch = document.createElement("span"); swatch.className = "mask-preview-swatch"; swatch.style.color = entry.color;
     const label = document.createElement("span");
-    label.textContent = `Fish #${entry.id}: ${!entry.contours.length ? "mask unavailable" : entry.review ? "ownership requires review" : "engineering checks passed; unvalidated"}. ${entry.reason.replaceAll("_", " ")}`;
+    const reliability = !entry.contours.length || entry.review ? "Requires Review" : "Estimated";
+    label.textContent = `Fish #${entry.id} · ${entry.grade} · Mask: ${reliability}`;
+    label.title = `${reliability}: ${entry.reason.replaceAll("_", " ")}`;
     item.append(swatch, label); elements.maskPreviewLegend?.append(item);
   }
 }
@@ -3404,6 +4085,31 @@ async function inspectUploadMasks({viewMode = null} = {}) {
     elements.maskPreview?.setAttribute("aria-busy", "false"); elements.maskPreviewCancel?.classList.add("hidden"); updateUploadControls();
   }
 }
+function uploadWorkspaceState() {
+  return {hasMedia: Boolean(selectedUpload), hasResults: Boolean(selectedUpload && resultDatasets.upload.scope), processing: Boolean(uploadInFlight)};
+}
+function syncUploadWorkspaceLayout() {
+  const state = uploadWorkspaceState();
+  for (const [name, active] of [["has-media", state.hasMedia], ["has-results", state.hasResults], ["is-processing", state.processing]]) {
+    elements.uploadWorkspace?.classList.toggle(name, active);
+  }
+  const layout = elements.uploadWorkspace?.querySelector?.(".upload-inspection-layout");
+  layout?.classList.toggle("has-upload-results", state.hasResults);
+  const results = $("upload-workspace-results"), splitter = $("upload-workspace-splitter");
+  for (const item of [results, splitter]) {
+    if (!item) continue;
+    item.inert = !state.hasResults;
+    item.setAttribute("aria-hidden", String(!state.hasResults));
+  }
+  if (splitter) splitter.tabIndex = state.hasResults ? 0 : -1;
+}
+function uploadFileSize(bytes) {
+  const size = Math.max(0, Number(bytes) || 0);
+  if (!Number.isFinite(size)) return "Size unavailable";
+  if (size < 1024) return `${Math.round(size)} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
 function updateUploadControls() {
   const canAnalyze = Boolean(selectedUpload && uploadAnalysisAvailable() && !uploadInFlight);
   elements.analyze.disabled = !canAnalyze;
@@ -3414,8 +4120,29 @@ function updateUploadControls() {
   elements.uploadWorkspace.setAttribute("aria-busy", String(uploadInFlight));
   elements.uploadProgress.classList.toggle("hidden", !uploadInFlight);
   elements.uploadProgress.setAttribute("aria-hidden", String(!uploadInFlight));
+  if (elements.uploadDropZone) elements.uploadDropZone.classList.toggle("is-selected", Boolean(selectedUpload));
+  if (elements.removeUpload) { elements.removeUpload.disabled = uploadInFlight; elements.removeUpload.classList.toggle("hidden", !selectedUpload); }
+  if (elements.uploadFileName) {
+    elements.uploadFileName.textContent = selectedUpload?.name || "";
+    elements.uploadFileName.title = selectedUpload?.name || "";
+  }
+  if (elements.uploadFileDetails) {
+    elements.uploadFileDetails.textContent = selectedUpload ? uploadFileSize(selectedUpload.size) : "";
+    elements.uploadFileDetails.title = selectedUpload ? `${selectedUpload.type || (isVideoUpload(selectedUpload) ? "Video" : "Image")} · ${selectedUpload.size} bytes` : "";
+  }
+  if (elements.uploadViewerEmpty) elements.uploadViewerEmpty.classList.toggle("hidden", Boolean(selectedUpload));
+  const thumbnail = $("upload-thumbnail");
+  if (thumbnail) {
+    const preview = uploadPreviewUrl || uploadAnnotatedSource;
+    const imagePreview = Boolean(selectedUpload && preview && (!isVideoUpload(selectedUpload) || (!uploadPreviewUrl && uploadAnnotatedSource)));
+    thumbnail.classList.toggle("hidden", !imagePreview && !(selectedUpload && isVideoUpload(selectedUpload) && thumbnail.dataset.file === selectedUpload.name));
+    if (imagePreview) { thumbnail.src = preview; thumbnail.alt = `Preview of ${selectedUpload.name}`; }
+    else if (!selectedUpload) { thumbnail.removeAttribute("src"); delete thumbnail.dataset.file; }
+  }
+  elements.selectUpload.textContent = selectedUpload ? "Replace media" : "Browse Files";
     if (elements.segmentationExperiment) elements.segmentationExperiment.disabled = uploadInFlight;
     if (elements.inspectMasks) elements.inspectMasks.disabled = uploadInFlight || !selectedUpload || isVideoUpload(selectedUpload) || (typeof uploadMaskPreview !== "undefined" && uploadMaskPreview.inFlight);
+  syncUploadWorkspaceLayout();
 }
 function stopUploadTimer() {
   if (uploadTimer) { clearInterval(uploadTimer); uploadTimer = null; }
@@ -3465,6 +4192,8 @@ function clearUploadAnalysisState() {
 }
 function isVideoUpload(file) { return Boolean(file && (file.type.startsWith("video/") || /\.(mp4|mov|webm)$/i.test(file.name))); }
 function revokeUploadPreview() {
+  const thumbnail = $("upload-thumbnail");
+  if (thumbnail) { thumbnail.removeAttribute("src"); thumbnail.classList.add("hidden"); delete thumbnail.dataset.file; }
   if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
   uploadPreviewUrl = null;
   elements.uploadImage.onerror = null;
@@ -3485,6 +4214,7 @@ function resetUploadWorkspace() {
   mountResultsDashboard(false);
   revokeUploadPreview();
   uploadAnnotatedSource = null;
+  if (typeof resetViewerTransform === "function") resetViewerTransform("upload");
   elements.uploadFishTargets.replaceChildren();
   elements.uploadImage.removeAttribute("src");
   elements.uploadImage.alt = "Selected or annotated fish photo";
@@ -3493,9 +4223,14 @@ function resetUploadWorkspace() {
   updateUploadControls();
 }
 function setUploadSelection(file) {
+  if (file && !/\.(jpe?g|png|webp|mp4|mov|webm)$/i.test(file.name || "")) {
+    elements.uploadStatus.textContent = "Unsupported media. Choose JPG, PNG, WebP, MP4, MOV or WebM.";
+    return;
+  }
   const selectionVersion = ++uploadSelectionVersion;
   clearUploadAnalysisState();
   selectedUpload = file || null;
+  if (typeof resetViewerTransform === "function") resetViewerTransform("upload");
   uploadAnnotatedSource = null;
   elements.uploadFishTargets.replaceChildren();
   elements.uploadResults.classList.add("hidden");
@@ -3536,10 +4271,11 @@ function toggleUpload(show) {
   elements.uploadMode.textContent = show ? "Close media analysis" : "Analyze Media";
   if (show) {
     openPanel(elements.uploadWorkspace);
+    if (resultDatasets.upload.scope) { selectResultsSource("upload"); mountResultsDashboard(true); elements.uploadResults.classList.remove("hidden"); }
+    requestAnimationFrame(refreshFishInspectionLayout);
     requestAnimationFrame(() => elements.selectUpload.focus({ preventScroll: true }));
   } else {
     closePanel(elements.uploadWorkspace);
-    resetUploadWorkspace();
     elements.uploadMode.focus({ preventScroll: true });
   }
 }
@@ -3547,8 +4283,7 @@ function toggleUpload(show) {
 document.querySelectorAll(".nav-item[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
 elements.model2Selector.addEventListener("change", () => { void selectModel2(); });
 elements.liveModelSelector?.addEventListener("change", () => { elements.model2Selector.value = elements.liveModelSelector.value; void selectModel2(); });
-document.querySelectorAll(".nav-item[data-anchor]").forEach((button) => button.addEventListener("click", () => { showView("live"); $("analytics-disclosure").open = true; setTimeout(() => { $(button.dataset.anchor).scrollIntoView({ behavior: motionPreference(), block: "start" }); document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === button)); }, 30); }));
-$("analytics-disclosure").addEventListener("toggle", () => { if (selectedView === "live" && $("analytics-disclosure").open && latestStatus) render(latestStatus); });
+document.querySelectorAll(".nav-item[data-anchor]").forEach(button => button.addEventListener("click", () => showView("analytics")));
 $("advanced-diagnostics").addEventListener("toggle", () => { if (selectedView === "live" && $("advanced-diagnostics").open && latestStatus) render(latestStatus); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -3574,11 +4309,17 @@ elements.uploadMode.addEventListener("click", () => toggleUpload(elements.upload
 elements.inspectMasks?.addEventListener("click", () => {
   void inspectUploadMasks();
 });
-for (const control of [elements.maskPreviewShow, elements.maskPreviewModel1, elements.maskPreviewModel2, elements.maskPreviewMeasurements, elements.maskPreviewCracks, elements.maskPreviewAssociation, elements.maskPreviewOpacity, elements.maskPreviewZoom]) control?.addEventListener("input", renderMaskPreview);
+for (const control of [elements.maskPreviewShow, elements.maskPreviewModel1, elements.maskPreviewModel2, elements.maskPreviewMeasurements, elements.maskPreviewCracks, elements.maskPreviewBrightness, elements.maskPreviewAssociation, elements.maskPreviewOpacity, elements.maskPreviewZoom]) control?.addEventListener("input", renderMaskPreview);
 elements.maskPreviewBoxes?.addEventListener("change", () => { if (elements.maskPreviewBoxes.checked) void setMainViewerMode("boxes"); });
 elements.maskPreviewMasks?.addEventListener("change", () => { if (elements.maskPreviewMasks.checked) void setMainViewerMode("masks"); });
-elements.maskPreviewFish?.addEventListener("input", () => selectInspectionFish(elements.maskPreviewFish.value, {revealCard: true}));
+elements.maskPreviewFish?.addEventListener("input", () => {const display=globalThis.TambanViewerFeatures?.get("upload");if(display)display.allChosen=elements.maskPreviewFish.value==='all';selectInspectionFish(elements.maskPreviewFish.value, {revealCard: true});});
 elements.maskPreviewCanvas?.addEventListener("click", selectMaskPreviewPoint);
+elements.maskPreviewCanvas?.addEventListener("dblclick", event => {
+  event.preventDefault(); event.stopPropagation();
+  if (performance.now() - lastTouchFishZoom <= 500) return;
+  const entry = selectMaskPreviewPoint(event, {ignoreCracks: true});
+  if (entry) focusInspectionFish("upload", entry);
+});
 elements.maskPreviewCancel?.addEventListener("click", cancelMaskPreview);
 elements.liveDisplayBoxes?.addEventListener("input", () => setLiveVisualizationMode("boxes"));
 elements.liveDisplayMasks?.addEventListener("input", () => setLiveVisualizationMode("masks"));
@@ -3598,12 +4339,310 @@ elements.segmentationOptions?.addEventListener("toggle", async () => {
 elements.closeUpload.addEventListener("click", () => toggleUpload(false));
 elements.selectUpload.addEventListener("click", () => { if (!uploadInFlight) elements.uploadInput.click(); });
 elements.uploadInput.addEventListener("change", () => setUploadSelection(elements.uploadInput.files?.[0] || null));
-elements.uploadImage.addEventListener("load", () => renderFishClickTargets("upload", resultDatasets.upload.rows));
-elements.video.addEventListener("load", () => renderFishClickTargets("live", Array.isArray(latestStatus?.active_tracks) ? latestStatus.active_tracks : []));
+elements.removeUpload?.addEventListener("click", () => { if (!uploadInFlight) resetUploadWorkspace(); });
+if (elements.uploadDropZone) {
+  elements.uploadDropZone.addEventListener("keydown", event => {
+    if (event.target === elements.uploadDropZone && ["Enter", " "].includes(event.key)) { event.preventDefault(); if (!uploadInFlight) elements.uploadInput.click(); }
+  });
+  for (const name of ["dragenter", "dragover"]) elements.uploadDropZone.addEventListener(name, event => {
+    event.preventDefault(); if (!uploadInFlight) elements.uploadDropZone.classList.add("is-dragging");
+  });
+  for (const name of ["dragleave", "drop"]) elements.uploadDropZone.addEventListener(name, event => {
+    event.preventDefault(); elements.uploadDropZone.classList.remove("is-dragging");
+    if (name === "drop" && !uploadInFlight) {
+      const files = event.dataTransfer?.files;
+      if (files?.length > 1) { elements.uploadStatus.textContent = "Select one image or video at a time."; return; }
+      if (files?.[0]) setUploadSelection(files[0]);
+    }
+  });
+}
+elements.uploadImage.addEventListener("load", () => applyViewerTransform("upload"));
+elements.uploadVideo.addEventListener("loadeddata", () => {
+  if (!selectedUpload || !isVideoUpload(selectedUpload) || elements.uploadVideo.getAttribute("src") !== uploadPreviewUrl) return;
+  const thumbnail = $("upload-thumbnail"), frame = captureFishZoomFrame(elements.uploadVideo);
+  if (thumbnail && frame) {
+    thumbnail.src = frame; thumbnail.alt = `First frame of ${selectedUpload.name}`;
+    thumbnail.dataset.file = selectedUpload.name; thumbnail.classList.remove("hidden");
+  }
+  applyViewerTransform("upload");
+});
+elements.video.addEventListener("load", () => applyViewerTransform("live"));
 function refreshFishInspectionLayout() {
-  renderFishClickTargets("upload", resultDatasets.upload.rows);
-  renderFishClickTargets("live", Array.isArray(latestStatus?.active_tracks) ? latestStatus.active_tracks : []);
+  reframeFocusedFish("upload"); reframeFocusedFish("live");
+  applyViewerTransform("upload");
+  applyViewerTransform("live");
   if (!elements.fishZoomModal.classList.contains("hidden")) renderFishZoom();
+}
+function fishFocusPlan(source, bbox, viewport) {
+  const box = fishZoomBox(bbox);
+  if (!box || ![source?.width, source?.height, viewport?.width, viewport?.height].every(value => typeof value === "number" && Number.isFinite(value) && value > 0)) return null;
+  const pad = Math.max(8, Math.max(box[2] - box[0], box[3] - box[1]) * .12);
+  const bounds = [Math.max(0, box[0] - pad), Math.max(0, box[1] - pad), Math.min(source.width, box[2] + pad), Math.min(source.height, box[3] + pad)];
+  if (bounds[2] <= bounds[0] || bounds[3] <= bounds[1]) return null;
+  const base = Math.min(viewport.width / source.width, viewport.height / source.height);
+  const zoom = Math.max(1, Math.min(16, Math.min(viewport.width / (bounds[2] - bounds[0]), viewport.height / (bounds[3] - bounds[1])) * .94 / base));
+  const scale = base * zoom;
+  const maxX = Math.max(0, (source.width * scale - viewport.width) / 2), maxY = Math.max(0, (source.height * scale - viewport.height) / 2);
+  const x = (source.width / 2 - (bounds[0] + bounds[2]) / 2) * scale;
+  const y = (source.height / 2 - (bounds[1] + bounds[3]) / 2) * scale;
+  return {zoom, x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)), bounds};
+}
+function viewerNativeSource(kind) {
+  if (kind === "upload" && uploadMaskPreview.file === selectedUpload) {
+    const source = maskPreviewSource(uploadMaskPreview.data);
+    if (source) return source;
+  }
+  const media = fishZoomMedia(kind);
+  const width = media.naturalWidth || media.videoWidth, height = media.naturalHeight || media.videoHeight;
+  return width && height ? {width, height} : null;
+}
+function viewerZoomControl(kind) { return kind === "live" ? $("live-viewer-zoom") : elements.maskPreviewZoom; }
+function setFishFocusZoom(kind, zoom, identity) {
+  const control = viewerZoomControl(kind);
+  if (!control) return;
+  let option = control.querySelector("option[data-fish-focus]");
+  if (!option) { option = document.createElement("option"); control.append(option); }
+  option.value = String(zoom); option.dataset.fishFocus = identity;
+  option.textContent = `${Math.round(zoom * 100)}% · Fish #${identity}`; control.value = option.value;
+}
+function reframeFocusedFish(kind) {
+  const context = viewerFocusContexts[kind], identity = viewerFishFocus[kind];
+  if (!context || !identity) return;
+  const stage = kind === "live" ? elements.liveMediaStage : elements.uploadMediaStage;
+  const inset = parseFloat(getComputedStyle(stage).getPropertyValue("--viewer-toolbar-inset")) || 0;
+  const viewport = {width: stage.clientWidth, height: stage.clientHeight - inset};
+  if (viewport.width <= 0 || viewport.height <= 0 || viewport.width === context.width && viewport.height === context.height) return;
+  const plan = fishFocusPlan(context.source, context.bbox, viewport);
+  if (!plan) return;
+  setFishFocusZoom(kind, plan.zoom, identity);
+  viewerTransforms[kind] = {x: plan.x, y: plan.y};
+  context.width = viewport.width; context.height = viewport.height;
+}
+function focusInspectionFish(kind, fish, {toggle = true} = {}) {
+  const identity = String(fishZoomId(fish)), source = viewerNativeSource(kind);
+  const stage = kind === "live" ? elements.liveMediaStage : elements.uploadMediaStage;
+  if (!source || !stage || !fishZoomBox(fish?.bbox)) return false;
+  if (toggle && viewerFishFocus[kind] === identity) { resetViewerTransform(kind); return true; }
+  let bbox = fish.bbox;
+  const entry = kind === "upload" ? maskPreviewEntries(uploadMaskPreview.data).find(item => String(item.id) === identity) : null;
+  // Native, source-matched contours may extend beyond the detector rectangle.
+  if (entry?.frameMatches && entry.sourceIdentityVerified !== false && entry.contours.length) {
+    bbox = [...bbox];
+    for (const polygon of entry.contours) for (const point of polygon) {
+      bbox[0] = Math.min(bbox[0], point[0]); bbox[1] = Math.min(bbox[1], point[1]);
+      bbox[2] = Math.max(bbox[2], point[0]); bbox[3] = Math.max(bbox[3], point[1]);
+    }
+  }
+  const inset = parseFloat(getComputedStyle(stage).getPropertyValue("--viewer-toolbar-inset")) || 0;
+  const plan = fishFocusPlan(source, bbox, {width: stage.clientWidth, height: stage.clientHeight - inset});
+  if (!plan) return false;
+  selectInspectionFish(identity, {revealCard: true, source: kind});
+  const fit = $(kind === "live" ? "live-viewer-fit-mode" : "upload-viewer-fit-mode");
+  if (fit) fit.value = "contain";
+  setFishFocusZoom(kind, plan.zoom, identity);
+  viewerFocusContexts[kind] = {source: {...source}, bbox: [...bbox], width: stage.clientWidth, height: stage.clientHeight - inset};
+  viewerTransforms[kind] = {x: plan.x, y: plan.y}; viewerFishFocus[kind] = identity;
+  applyViewerTransform(kind); syncFishZoomActions();
+  return true;
+}
+function syncFishZoomActions() {
+  for (const kind of ["live", "upload"]) {
+    const button = $(kind === "live" ? "live-zoom-fish-button" : "upload-zoom-fish-button");
+    const identity = kind === "live" ? elements.liveFishTargets?.dataset.selection : elements.maskPreviewFish?.value;
+    if (button) {
+      button.disabled = !identity || identity === "all";
+      button.setAttribute("aria-pressed", String(Boolean(identity && viewerFishFocus[kind] === String(identity))));
+      button.title = button.disabled ? "Select a fish to zoom" : viewerFishFocus[kind] === String(identity) ? "Return to Fit Image" : `Zoom Fish #${identity} (also double-click a fish)`;
+    }
+  }
+}
+function zoomSelectedInspectionFish(kind) {
+  const identity = kind === "live" ? elements.liveFishTargets.dataset.selection : elements.maskPreviewFish?.value;
+  const fish = kind === "live" ? (latestStatus?.active_tracks || []).find(row => String(fishZoomId(row)) === String(identity))
+    : maskPreviewEntries(uploadMaskPreview.data).find(row => String(row.id) === String(identity))
+      || resultDatasets.upload.rows.find(row => String(fishZoomId(row)) === String(identity));
+  if (fish) focusInspectionFish(kind, fish);
+}
+function viewerZoom(kind) {
+  return Math.max(1, Math.min(16, Number(kind === "live" ? $("live-viewer-zoom")?.value : elements.maskPreviewZoom?.value) || 1));
+}
+function viewerFitMode(kind) {
+  return $(kind === "live" ? "live-viewer-fit-mode" : "upload-viewer-fit-mode")?.value === "cover" ? "cover" : "contain";
+}
+function applyViewerTransform(kind) {
+  const stage = kind === "live" ? elements.liveMediaStage : elements.uploadMediaStage;
+  const media = kind === "live" ? elements.video : fishZoomMedia("upload");
+  if (!stage || !media || stage.clientWidth <= 0 || stage.clientHeight <= 0) return;
+  const zoom = viewerZoom(kind), pan = viewerTransforms[kind];
+  const source = kind === "upload" && uploadMaskPreview.file === selectedUpload ? maskPreviewSource(uploadMaskPreview.data) : null;
+  const width = source?.width || media.naturalWidth || media.videoWidth || stage.clientWidth;
+  const height = source?.height || media.naturalHeight || media.videoHeight || stage.clientHeight;
+  if (width > 0 && height > 0) stage.style.setProperty("--media-aspect", `${width} / ${height}`);
+  const mode = viewerFitMode(kind);
+  const toolbarInset = parseFloat(getComputedStyle(stage).getPropertyValue("--viewer-toolbar-inset")) || 0;
+  const viewHeight = Math.max(1, stage.clientHeight - toolbarInset);
+  const scale = (mode === "cover" ? Math.max : Math.min)(stage.clientWidth / width, viewHeight / height) * zoom;
+  const maxX = Math.max(0, (width * scale - stage.clientWidth) / 2), maxY = Math.max(0, (height * scale - viewHeight) / 2);
+  pan.x = Math.max(-maxX, Math.min(maxX, pan.x)); pan.y = Math.max(-maxY, Math.min(maxY, pan.y));
+  // Apply identical object fitting to original images, videos and annotated
+  // snapshots. The native-coordinate canvas uses these same dimensions.
+  for (const item of kind === "live" ? [media] : [elements.uploadImage, elements.uploadVideo]) {
+    item.style.objectFit = mode;
+    item.style.transformOrigin = "center";
+    item.style.transform = zoom > 1 || pan.x || pan.y ? `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` : "";
+  }
+  stage.dataset.fit = mode;
+  stage.classList.toggle("is-zoomed", maxX > 0 || maxY > 0);
+  renderFishClickTargets(kind, kind === "live" ? (latestStatus?.active_tracks || []) : resultDatasets.upload.rows);
+  if (kind === "upload" && uploadMaskPreview.data) renderMaskPreview();
+}
+function resetViewerTransform(kind) {
+  viewerTransforms[kind] = {x: 0, y: 0};
+  viewerFishFocus[kind] = null;
+  viewerFocusContexts[kind] = null;
+  const control = kind === "live" ? $("live-viewer-zoom") : elements.maskPreviewZoom;
+  if (control) control.value = "1";
+  for (const option of control?.querySelectorAll?.("option[data-fish-focus]") || []) option.remove();
+  const fit = $(kind === "live" ? "live-viewer-fit-mode" : "upload-viewer-fit-mode");
+  if (fit) fit.value = "contain";
+  const media = kind === "live" ? elements.video : fishZoomMedia("upload");
+  if (media) media.style.transform = "";
+  if (kind === "upload" && elements.maskPreviewViewport) { elements.maskPreviewViewport.scrollLeft = 0; elements.maskPreviewViewport.scrollTop = 0; }
+  applyViewerTransform(kind);
+  syncFishZoomActions();
+}
+function syncViewerFullscreen() {
+  const uploadFull = document.fullscreenElement === elements.uploadMediaStage || elements.uploadMediaStage.classList.contains("viewer-fullscreen-fallback");
+  const liveFull = document.fullscreenElement === elements.liveMediaStage || elements.liveMediaStage.classList.contains("viewer-fullscreen-fallback");
+  for (const [id, active] of [["upload-fullscreen-button", uploadFull], ["live-fullscreen-button", liveFull]]) {
+    const button = $(id);
+    if (button) {
+      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+      button.title = active ? "Exit fullscreen (Esc)" : "Enter fullscreen";
+      const path = active ? "M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5" : "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5";
+      button.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"></path></svg>`;
+    }
+  }
+  document.body.classList.toggle("viewer-fullscreen-open", uploadFull || liveFull);
+  requestAnimationFrame(refreshFishInspectionLayout);
+}
+async function toggleViewerFullscreen(panel) {
+  // Keep callers that previously passed a card/dialog compatible while always
+  // requesting browser fullscreen on the actual media surface.
+  if (panel === elements.uploadWorkspace || panel === $("upload-viewer-panel")) panel = elements.uploadMediaStage;
+  if (panel === $("live-viewer-panel")) panel = elements.liveMediaStage;
+  if (document.fullscreenElement === panel) await document.exitFullscreen();
+  else if (panel.classList.contains("viewer-fullscreen-fallback")) panel.classList.remove("viewer-fullscreen-fallback");
+  else {
+    try { if (!panel.requestFullscreen) throw new Error("Fullscreen unavailable"); await panel.requestFullscreen(); }
+    catch (_) { panel.classList.add("viewer-fullscreen-fallback"); panel.dataset.fullscreenMode = "expanded"; }
+  }
+  syncViewerFullscreen();
+}
+$("upload-fullscreen-button")?.addEventListener("click", () => void toggleViewerFullscreen(elements.uploadMediaStage));
+$("live-fullscreen-button")?.addEventListener("click", () => void toggleViewerFullscreen(elements.liveMediaStage));
+$("upload-fit-button")?.addEventListener("click", () => resetViewerTransform("upload"));
+$("live-fit-button")?.addEventListener("click", () => resetViewerTransform("live"));
+$("live-viewer-zoom")?.addEventListener("change", () => { viewerFishFocus.live = null; applyViewerTransform("live"); syncFishZoomActions(); });
+for (const kind of ["live", "upload"]) $(kind === "live" ? "live-zoom-fish-button" : "upload-zoom-fish-button")?.addEventListener("click", () => zoomSelectedInspectionFish(kind));
+for (const kind of ["live", "upload"]) $(kind === "live" ? "live-viewer-fit-mode" : "upload-viewer-fit-mode")?.addEventListener("change", () => {
+  viewerTransforms[kind] = {x: 0, y: 0}; applyViewerTransform(kind);
+});
+elements.maskPreviewZoom?.addEventListener("input", () => { viewerFishFocus.upload = null; applyViewerTransform("upload"); syncFishZoomActions(); });
+elements.maskPreviewZoom?.addEventListener("change", () => applyViewerTransform("upload"));
+function setInspectionSplit(percent) {
+  const separator = $("upload-workspace-splitter"), layout = separator?.parentElement;
+  if (!layout) return;
+  const width = layout.clientWidth;
+  const min = Math.max(40, width > 0 ? 320 / width * 100 : 40);
+  const max = Math.min(80, width > 0 ? (width - 240) / width * 100 : 80);
+  const value = Math.max(Math.min(min, max), Math.min(max, percent));
+  layout.style.setProperty("--viewer-share", `${value}%`);
+  separator.setAttribute("aria-valuemin", String(Math.round(Math.min(min, max))));
+  separator.setAttribute("aria-valuemax", String(Math.round(max)));
+  separator.setAttribute("aria-valuenow", String(Math.round(value)));
+  separator.setAttribute("aria-valuetext", `Viewer ${Math.round(value)} percent, results ${Math.round(100 - value)} percent`);
+  refreshFishInspectionLayout();
+}
+const workspaceSplitter = $("upload-workspace-splitter");
+workspaceSplitter?.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  event.preventDefault(); workspaceSplitter.focus(); workspaceSplitter.setPointerCapture(event.pointerId);
+});
+workspaceSplitter?.addEventListener("pointermove", event => {
+  if (!workspaceSplitter.hasPointerCapture(event.pointerId)) return;
+  const bounds = workspaceSplitter.parentElement.getBoundingClientRect();
+  setInspectionSplit((event.clientX - bounds.left) / bounds.width * 100);
+});
+for (const name of ["pointerup", "pointercancel"]) workspaceSplitter?.addEventListener(name, event => {
+  if (workspaceSplitter.hasPointerCapture(event.pointerId)) workspaceSplitter.releasePointerCapture(event.pointerId);
+});
+workspaceSplitter?.addEventListener("dblclick", () => setInspectionSplit(70));
+workspaceSplitter?.addEventListener("keydown", event => {
+  const value = Number(workspaceSplitter.getAttribute("aria-valuenow")) || 70;
+  const requested = {ArrowLeft: value - (event.shiftKey ? 10 : 2), ArrowRight: value + (event.shiftKey ? 10 : 2), Home: 40, End: 80}[event.key];
+  if (requested != null) { event.preventDefault(); setInspectionSplit(requested); }
+});
+
+document.addEventListener("fullscreenchange", syncViewerFullscreen);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (document.querySelector(".ax-chart-fullscreen-fallback")) return;
+  const viewer = document.fullscreenElement;
+  const fallback = document.querySelector(".viewer-fullscreen-fallback");
+  if (viewer || fallback) {
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (viewer) void document.exitFullscreen();
+    if (fallback) { fallback.classList.remove("viewer-fullscreen-fallback"); syncViewerFullscreen(); }
+  } else {
+    const advanced = elements.maskPreview?.querySelector(".viewer-secondary-controls[open]");
+    if (advanced) { event.preventDefault(); event.stopImmediatePropagation(); advanced.open = false; advanced.querySelector("summary")?.focus(); }
+  }
+}, true);
+document.addEventListener("pointerdown", event => {
+  const advanced = elements.maskPreview?.querySelector(".viewer-secondary-controls[open]");
+  if (advanced && !advanced.contains(event.target)) advanced.open = false;
+});
+if (typeof MutationObserver === "function") {
+  const overlayStatusObserver = new MutationObserver(syncUploadOverlayStatus);
+  if (elements.maskPreviewStatus) overlayStatusObserver.observe(elements.maskPreviewStatus, {childList: true, subtree: true, characterData: true});
+  if (elements.maskPreview) overlayStatusObserver.observe(elements.maskPreview, {attributes: true, attributeFilter: ["aria-busy"]});
+  const uploadStatusObserver = new MutationObserver(() => { elements.uploadStatus.title = elements.uploadStatus.textContent; });
+  uploadStatusObserver.observe(elements.uploadStatus, {childList: true, subtree: true, characterData: true});
+}
+for (const kind of ["live", "upload"]) {
+  const stage = kind === "live" ? elements.liveMediaStage : elements.uploadMediaStage;
+  let drag = null, suppressClick = false, lastTap = null;
+  stage.addEventListener("pointerdown", event => {
+    if (!stage.classList.contains("is-zoomed") || event.button !== 0 || event.target.closest(".viewer-floating-tools, select, input, video, summary")) return;
+    drag = {x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY};
+    suppressClick = false;
+  });
+  stage.addEventListener("pointermove", event => {
+    if (!drag || !(event.buttons & 1)) return;
+    if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4 && !suppressClick) return;
+    suppressClick = true; event.preventDefault();
+    viewerFocusContexts[kind] = null;
+    if (!stage.hasPointerCapture(event.pointerId)) stage.setPointerCapture(event.pointerId);
+    stage.classList.add("is-panning");
+    const dx = event.clientX - drag.lastX, dy = event.clientY - drag.lastY;
+    viewerTransforms[kind].x += dx; viewerTransforms[kind].y += dy; applyViewerTransform(kind);
+    drag.lastX = event.clientX; drag.lastY = event.clientY;
+  });
+  for (const name of ["pointerup", "pointercancel"]) stage.addEventListener(name, event => {
+    drag = null; stage.classList.remove("is-panning");
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    if (name !== "pointerup" || event.pointerType !== "touch" || suppressClick || event.target.closest(".viewer-floating-tools, select, input, video, summary")) return;
+    const fish = kind === "upload" && !elements.maskPreviewViewport.classList.contains("hidden")
+      ? selectMaskPreviewPoint(event, {ignoreCracks: true}) : event.target.closest(".fish-click-target")?.inspectionFish;
+    if (!fish) { lastTap = null; return; }
+    const now = performance.now(), identity = String(fishZoomId(fish));
+    if (lastTap && lastTap.id === identity && now - lastTap.when < 340 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 28) {
+      event.preventDefault(); lastTouchFishZoom = now; lastTap = null; focusInspectionFish(kind, fish);
+    } else lastTap = {id: identity, when: now, x: event.clientX, y: event.clientY};
+  });
+  stage.addEventListener("click", event => { if (suppressClick) { event.preventDefault(); event.stopImmediatePropagation(); suppressClick = false; } }, true);
 }
 window.addEventListener("resize", refreshFishInspectionLayout);
 elements.uploadWorkspace.addEventListener("animationend", refreshFishInspectionLayout);
@@ -3617,7 +4656,7 @@ elements.fishZoomModal.querySelector("[data-fish-zoom-close]").addEventListener(
 elements.fishZoomIn.addEventListener("click", () => { fishZoom.scale = Math.min(6, fishZoom.scale * 1.25); renderFishZoom(); });
 elements.fishZoomOut.addEventListener("click", () => { fishZoom.scale = Math.max(.5, fishZoom.scale / 1.25); renderFishZoom(); });
 elements.fishZoomReset.addEventListener("click", () => { if (fishZoom.detection) selectFishZoom(fishZoom.detection); });
-[elements.fishZoomOriginal, elements.fishZoomAnnotations, elements.fishZoomModel1, elements.fishZoomModel2, elements.fishZoomMask, elements.fishZoomMeasurements, elements.fishZoomCracks].filter(Boolean).forEach((toggle) => toggle.addEventListener("change", renderFishZoom));
+[elements.fishZoomOriginal, elements.fishZoomAnnotations, elements.fishZoomModel1, elements.fishZoomModel2, elements.fishZoomMask, elements.fishZoomMeasurements, elements.fishZoomCracks, elements.fishZoomBrightness].filter(Boolean).forEach((toggle) => toggle.addEventListener("change", renderFishZoom));
 elements.fishZoomViewport.addEventListener("click", selectFishZoomCrackPoint);
 elements.fishZoomViewport.addEventListener("wheel", (event) => { event.preventDefault(); fishZoom.scale = Math.max(.5, Math.min(6, fishZoom.scale * (event.deltaY < 0 ? 1.1 : .9))); renderFishZoom(); }, {passive: false});
 elements.fishZoomViewport.addEventListener("pointerdown", (event) => { fishZoom.dragging = true; fishZoom.suppressCrackClick = false; fishZoom.pointerStartX = event.clientX; fishZoom.pointerStartY = event.clientY; fishZoom.lastX = event.clientX; fishZoom.lastY = event.clientY; elements.fishZoomViewport.classList.add("is-dragging"); elements.fishZoomViewport.setPointerCapture(event.pointerId); });
@@ -3672,7 +4711,10 @@ elements.analyze.addEventListener("click", async () => {
   try {
     const response = await fetch(videoUpload ? "/api/analyze-video" : "/api/analyze-image", {
       method: "POST",
-      headers: { "Content-Type": upload.type || "application/octet-stream", "X-Filename": upload.name, ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}) },
+      headers: { "Content-Type": upload.type || "application/octet-stream", "X-Filename": upload.name,
+        "X-Dataset-Split": $("learning-dataset-split")?.value || "learning_train",
+        "X-Capture-Group": $("learning-capture-group")?.value?.trim() || "",
+        ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}) },
       body: upload,
       signal: uploadController.signal,
     });
@@ -3694,7 +4736,7 @@ elements.analyze.addEventListener("click", async () => {
       elements.uploadImage.alt = `Annotated analysis result: ${upload.name}`;
       elements.uploadImage.classList.remove("hidden");
     }
-    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, segmentation_backend_requested: requestedSegmentationBackend};
+    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, segmentation_backend_requested: requestedSegmentationBackend, video_job_id: isVideo ? payload.job_id : null};
     let fish = isPartPreview ? [] : analysis.fish;
     let normalizationError = null;
     if (!isPartPreview) {
@@ -3713,7 +4755,10 @@ elements.analyze.addEventListener("click", async () => {
     }
     if (requestVersion !== uploadRequestVersion || upload !== selectedUpload) return;
     const elapsed = uploadElapsedSeconds();
-    elements.uploadStatus.textContent = normalizationError || (isPartPreview ? `Part preview: ${analysis.parts_detected || 0} parts; individual fish grading is unavailable.` : `Analysis completed in ${elapsed.toFixed(1)}s${requestedSegmentationBackend ? segmentationCompletionNote(fish) : ""}${maskBackendWarning}`);
+    const verifiedCount = Array.isArray(fish) ? fish.filter(row => globalThis.TambanLearning?.verified(row)).length : 0;
+    const learningNote = verifiedCount ? ` · ${verifiedCount} saved grade${verifiedCount === 1 ? "" : "s"} restored` : "";
+    const learningWarning = analysis.case_learning_status?.reason ? ` · Review & Teach unavailable: ${analysis.case_learning_status.reason}` : "";
+    elements.uploadStatus.textContent = normalizationError || (isPartPreview ? `Part preview: ${analysis.parts_detected || 0} parts; individual fish grading is unavailable.` : `Analysis completed in ${elapsed.toFixed(1)}s${learningNote}${learningWarning}${requestedSegmentationBackend ? segmentationCompletionNote(fish) : ""}${maskBackendWarning}`);
   } catch (error) {
     if (requestVersion !== uploadRequestVersion) return;
     const elapsed = uploadElapsedSeconds();
@@ -3730,6 +4775,8 @@ elements.analyze.addEventListener("click", async () => {
     elements.analyze.textContent = "Run analysis";
     elements.analyze.classList.remove("is-analyzing");
     updateUploadControls();
+    if (globalThis.TambanFeatureMonitor && resultsSource === "upload") globalThis.TambanFeatureMonitor.renderOverview(document.getElementById("feature-monitor"), resultDatasets.upload.rows,
+      {source: resultDatasets.upload.metadata.source_name || "Uploaded media", processing: false});
   }
 });
 function pixelBox(box) {
@@ -3748,10 +4795,31 @@ ensureHistoryVerdictFilter();
 if (elements.viewAll) elements.viewAll.addEventListener("click", () => showView("history")); elements.historyFilter.addEventListener("click", () => loadHistory(true)); elements.historySession.addEventListener("change", () => loadHistory(true)); elements.historyPrev.addEventListener("click", () => { if (historyState.page > 1) { historyState.page -= 1; loadHistory(); } }); elements.historyNext.addEventListener("click", () => { if (historyState.page < historyState.totalPages) { historyState.page += 1; loadHistory(); } });
 elements.resultsSource.addEventListener("change", () => selectResultsSource(elements.resultsSource.value));
 elements.resultsExportCsv.addEventListener("click", exportResultsCsv); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
+$("results-export-research")?.addEventListener("click", () => exportResearchDataset());
+$("export-research-button")?.addEventListener("click", () => exportResearchDataset(true));
 elements.reviewPrev.addEventListener("click", () => { if (reviewState.page > 1) { reviewState.page -= 1; loadReviewQueue(); } }); elements.reviewNext.addEventListener("click", () => { if (reviewState.page < reviewState.totalPages) { reviewState.page += 1; loadReviewQueue(); } });
 elements.settingsButton.addEventListener("click", openSettings); elements.sidebarSettings.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
 elements.exportButton.addEventListener("click", openExport); elements.sidebarExport.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
 elements.calibrationMode.addEventListener("change", () => postCameraSettings({ calibration_mode: elements.calibrationMode.checked }));
+elements.openCameraControls.addEventListener("click", openCameraCalibration);
+elements.exposureMode.addEventListener("change", () => {
+  const manual = elements.exposureMode.value === "manual";
+  elements.exposureEv.disabled = !manual;
+  if (!manual) { elements.exposureEv.value = "0"; elements.exposureValue.textContent = exposureEvText(0); }
+  queueCameraExposure({mode: manual ? "manual" : "auto", ev: manual ? Number(elements.exposureEv.value) : 0});
+});
+elements.exposureEv.addEventListener("input", () => {
+  elements.exposureValue.textContent = exposureEvText(elements.exposureEv.value);
+  queueCameraExposure({mode: "manual", ev: Number(elements.exposureEv.value)}, true);
+});
+elements.exposureEv.addEventListener("change", () => queueCameraExposure({mode: "manual", ev: Number(elements.exposureEv.value)}));
+elements.exposureReset.addEventListener("click", () => {
+  elements.exposureMode.value = "auto";
+  elements.exposureEv.value = "0";
+  elements.exposureEv.disabled = true;
+  elements.exposureValue.textContent = exposureEvText(0);
+  queueCameraExposure({reset: true});
+});
   elements.cameraReset.addEventListener("click", () => cameraRequest("/api/camera/reset")); elements.cameraLoadProfile.addEventListener("click", () => cameraRequest("/api/camera/profile/load")); elements.cameraSaveProfile.addEventListener("click", () => cameraRequest("/api/camera/profile/save", undefined, "Inspection profile saved. Record references and explicitly confirm when the physical setup is reviewed.")); elements.cameraLock.addEventListener("click", () => cameraRequest("/api/camera/lock", { locked: !Boolean(cameraCalibrationStatus?.locked) }));
   elements.cameraRecordEmptyReference.addEventListener("click", () => cameraRequest("/api/camera/reference", { scene_type: "empty_conveyor" }, "Empty-conveyor reference recorded. Save the profile before confirmation."));
   elements.cameraRecordFishReference.addEventListener("click", () => cameraRequest("/api/camera/reference", { scene_type: "representative_fish" }, "Representative-fish reference recorded for acquisition monitoring only."));
@@ -3785,7 +4853,7 @@ function syncExportRangeControls() {
 }
 document.querySelectorAll("input[name=export-range]").forEach((input) => input.addEventListener("change", syncExportRangeControls));
 function updateExportSelection({ preserveFeedback = false } = {}) {
-  const hasFields = $("export-all-evidence").checked || Boolean(document.querySelector(".export-fields input:checked"));
+  const hasFields = $("export-all-evidence").checked || $("export-include-features")?.checked || Boolean(document.querySelector(".export-fields input:checked"));
   const range = selectedExportRange(); const custom = range === "custom"; const specificSession = range === "specific_session";
   const start = elements.exportStartDate.value, end = elements.exportEndDate.value;
   const datesValid = !custom || !start || !end || start <= end;
@@ -3802,6 +4870,7 @@ elements.exportForm.addEventListener("submit", async (event) => {
   if (exportInFlight) return;
   const button = $("confirm-export-button");
   const fields = [...document.querySelectorAll(".export-fields input:checked")].map((input) => input.value);
+  if($("export-include-features")?.checked) fields.push(...(globalThis.TambanFeatureMonitor?.exportFieldKeys?.()||[]));
   const completeAnalysis = $("export-all-evidence").checked;
   const invalidSelection = !completeAnalysis && !fields.length;
   $("export-fields-error").classList.toggle("hidden", !invalidSelection);
@@ -3871,4 +4940,36 @@ async function initializeLanSecurity() {
     getStatus();
   } catch (_) { lanReady = false; setTimeout(initializeLanSecurity, 3000); }
 }
+window.TambanInspection = {openHistoricalAnalysis: openHistoryAnalysis, showView};
+window.TambanSessions?.mount();
+globalThis.TambanViewerFeatures?.mount({
+  onToggle: async (kind, layer, enabled) => {
+    if (kind === "live") {
+      if (layer === "texture") {await postSettings({display_settings:{fish_texture:enabled}});return;}
+      const toggle = $({cracks: "toggle-damage-overlays", measurements: "toggle-measurement-overlays", brightness: "toggle-fish-brightness"}[layer]);
+      if (toggle && toggle.checked !== enabled) toggle.click();
+      globalThis.TambanViewerFeatures.update("live", latestStatus?.active_tracks || []); return;
+    }
+    const control = {cracks: elements.maskPreviewCracks, measurements: elements.maskPreviewMeasurements, brightness: elements.maskPreviewBrightness}[layer];
+    if (control) control.checked = enabled;
+    if (enabled && !(uploadMaskPreview.image && uploadMaskPreview.file === selectedUpload)) {
+      if (uploadMaskPreview.analysisFile !== selectedUpload || !uploadMaskPreview.analysis) throw new Error("Run analysis first to record feature overlays.");
+      await acceptAutomaticMaskPreview(uploadMaskPreview.analysis, selectedUpload);
+    }
+    renderMaskPreview();
+  },
+  onSelect: (kind, selected) => {
+    if (kind === "upload" && elements.maskPreviewFish) elements.maskPreviewFish.value = selected;
+    if (selected !== "all") selectInspectionFish(selected, {source: kind});
+    if (kind === "upload") renderMaskPreview();
+  },
+  onRedraw: kind => { if (kind === "upload") renderMaskPreview(); if (fishZoom.image && fishZoom.source === kind) renderFishZoom(); },
+  onInspect: (kind, selected) => {
+    const rows = kind === "live" ? latestStatus?.active_tracks || [] : resultDatasets.upload.rows;
+    const fish = rows.find(f => String(fishZoomId(f)) === selected) || rows[0];
+    if (!fish) { globalThis.TambanViewerFeatures.report(kind, "No analyzed fish snapshot is available."); return; }
+    const layers = globalThis.TambanViewerFeatures.get(kind);
+    void openFishZoom(kind, rows, fish, {layers: {measurements: layers.measurements, cracks: layers.cracks, brightness: layers.brightness}});
+  },
+});
 initializeLanSecurity(); void loadModelSelector(); void loadResultsDashboard(); void loadCameraDevices(); setInterval(getStatus, 900); setInterval(loadResultsDashboard, 2500);

@@ -1,0 +1,3 @@
+# Confusion matrices
+
+Each matrix uses class-agnostic, score-ordered one-to-one mask matching at confidence 0.25 and mask IoU 0.50. Rows are annotated classes; columns are predicted classes. Off-diagonal entries indicate a matched mask assigned a different class. The Background column counts unmatched annotations; the Background row counts unmatched predictions. Background/background is undefined. Normalized matrices show percentages within each actual-class row; the background row is undefined. These counts use a different matching rule from the class-aware TP/FP/FN metrics. Source counts are in 11_Raw_CSV_Data.

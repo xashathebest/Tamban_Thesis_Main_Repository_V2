@@ -6,6 +6,7 @@ import heapq
 import math
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
 from PIL import Image
 
@@ -104,6 +105,22 @@ def convex_hull_measurements(mask: np.ndarray) -> tuple[float, float]:
     return abs(doubled_area) / 2.0, perimeter
 
 
+def _thinning_tables():
+    codes = np.arange(256, dtype=np.uint16)
+    neighbors = [(codes & (1 << i)) != 0 for i in range(8)]
+    count = sum(p.astype(np.uint8) for p in neighbors)
+    transitions = sum(((~neighbors[i]) & neighbors[(i+1) % 8]).astype(np.uint8) for i in range(8))
+    p2, _, p4, _, p6, _, p8, _ = neighbors
+    common = (count >= 2) & (count <= 6) & (transitions == 1)
+    return (common & ~(p2 & p4 & p6) & ~(p4 & p6 & p8),
+            common & ~(p2 & p4 & p8) & ~(p2 & p6 & p8))
+
+
+_THINNING_TABLES = _thinning_tables()
+_THINNING_NEIGHBORS = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
+_THINNING_FOOTPRINT = np.ones((3, 3), dtype=np.uint8)
+
+
 def zhang_suen_skeleton(mask: np.ndarray, max_iterations: int) -> tuple[np.ndarray, bool, int]:
     """Skeletonize a binary mask with deterministic Zhang-Suen thinning."""
 
@@ -112,48 +129,19 @@ def zhang_suen_skeleton(mask: np.ndarray, max_iterations: int) -> tuple[np.ndarr
         return image, True, 0
 
     def deletion_mask(first_subiteration: bool) -> np.ndarray:
-        p2 = image[:-2, 1:-1]
-        p3 = image[:-2, 2:]
-        p4 = image[1:-1, 2:]
-        p5 = image[2:, 2:]
-        p6 = image[2:, 1:-1]
-        p7 = image[2:, :-2]
-        p8 = image[1:-1, :-2]
-        p9 = image[:-2, :-2]
-        center = image[1:-1, 1:-1]
-        neighbour_count = (
-            p2.astype(np.uint8)
-            + p3
-            + p4
-            + p5
-            + p6
-            + p7
-            + p8
-            + p9
-        )
-        transition_count = (
-            ((~p2) & p3).astype(np.uint8)
-            + ((~p3) & p4)
-            + ((~p4) & p5)
-            + ((~p5) & p6)
-            + ((~p6) & p7)
-            + ((~p7) & p8)
-            + ((~p8) & p9)
-            + ((~p9) & p2)
-        )
-        if first_subiteration:
-            connectivity_condition = (~(p2 & p4 & p6)) & (~(p4 & p6 & p8))
-        else:
-            connectivity_condition = (~(p2 & p4 & p8)) & (~(p2 & p6 & p8))
-        interior_delete = (
-            center
-            & (neighbour_count >= 2)
-            & (neighbour_count <= 6)
-            & (transition_count == 1)
-            & connectivity_condition
-        )
+        # Full-interior pixels have eight neighbors and cannot be deleted.
+        # Evaluate the identical rule only on the foreground boundary, rather
+        # than allocating neighbor/transition arrays across the entire mask.
+        interior = cv2.erode(image.astype(np.uint8), _THINNING_FOOTPRINT,
+                             borderType=cv2.BORDER_CONSTANT, borderValue=0)
+        y, x = np.nonzero(image[1:-1, 1:-1] & ~interior[1:-1, 1:-1].astype(bool))
+        y += 1
+        x += 1
+        codes = np.zeros(len(y), dtype=np.uint8)
+        for bit, (dy, dx) in enumerate(_THINNING_NEIGHBORS):
+            codes |= image[y+dy, x+dx].astype(np.uint8) << bit
         result = np.zeros_like(image, dtype=bool)
-        result[1:-1, 1:-1] = interior_delete
+        result[y, x] = _THINNING_TABLES[0 if first_subiteration else 1][codes]
         return result
 
     for iteration in range(1, max_iterations + 1):

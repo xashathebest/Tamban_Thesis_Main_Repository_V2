@@ -6,6 +6,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def legacy_grading_policy(monkeypatch):
+    """Select the historical width policy under test, independent of local defaults."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.api.image_analysis import StillImageAnalyzer
 from src.inference.association import ParentAnchor
 from src.inference.body_width import BodyWidthConfig, analyze_body_width

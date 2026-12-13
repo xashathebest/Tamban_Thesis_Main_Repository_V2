@@ -36,6 +36,8 @@ def load_reviewed_instances(frame, parents, source_context=None):
                 continue
             if not all(record.get(k) is True for k in ("reviewed", "ownership_validated", "measurement_validated", "body_mask_validated")):
                 continue
+            if record.get("body_region_validated", record["body_mask_validated"]) is not True:
+                continue
             if any(record.get(k) is not False for k in ("clipped", "overlapping", "ownership_ambiguous", "partial_silhouette")):
                 continue
             masks = {}
@@ -73,7 +75,8 @@ def load_reviewed_instances(frame, parents, source_context=None):
             if identity in accepted:
                 duplicates.add(identity)
                 continue
-            accepted[identity] = {**deepcopy(record), "whole_mask": masks["whole_mask_path"], "body_mask": masks["body_mask_path"]}
+            accepted[identity] = {**deepcopy(record), "body_region_validated": True,
+                                  "whole_mask": masks["whole_mask_path"], "body_mask": masks["body_mask_path"]}
         for identity in duplicates:
             accepted.pop(identity, None)
         return accepted, {"status": "reviewed_artifacts_loaded", "approved_records": len(accepted),

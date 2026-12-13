@@ -157,6 +157,7 @@ def test_every_run_analysis_requests_automatic_masks_once_without_optin():
     script = INCLUDE + r'''
 const marker='elements.analyze.addEventListener("click", async () => {';
 let listener; const calls=[]; const status={textContent:""};
+global.$=()=>null; // Optional Review & Teach dataset widgets are absent here.
 global.elements={analyze:{addEventListener(_name,fn){listener=fn;},classList:{add(){},remove(){}},textContent:""}, uploadStatus:status, segmentationExperiment:{checked:false}};
 global.selectedUpload={name:"fish.jpg",type:"image/jpeg"}; global.uploadInFlight=false;global.uploadRequestVersion=0;global.uploadController=null;
 for(const name of ["setUploadSelection","closeFishZoom","startUploadTimer","stopUploadTimer","updateUploadTimer","updateUploadControls"]) global[name]=()=>{};
@@ -261,3 +262,27 @@ console.log(JSON.stringify({rows:bodyWidthRows(fish),record:resultExportRecord(f
     assert "ownership" in record["Estimated geometry interpretation"].lower()
     assert "sampled CPU" not in record["Estimated geometry interpretation"]
     assert actual["raw"] == specimen
+
+
+@pytest.mark.parametrize('applied', [False, True])
+def test_frontend_export_reports_zero_applied_weight_for_protected_decisions(applied):
+    specimen = event()
+    specimen['analysis']['supporting_feature_fusion'] = {'contribution_applied': applied, 'components': {
+        'model2': {'effective_weight': .875, 'weighted_contribution': {'Class B': .7}},
+        'color': {'effective_weight': .0625, 'weighted_contribution': {'Class B': .05}},
+        'texture': {'effective_weight': .0625, 'weighted_contribution': {'Class B': .025}}}}
+    script = INCLUDE + r'''
+for(const name of ["surfaceDamageEvidence","flattenResultData","resultExportRecord"])include(name);
+global.pixelBox=()=>null;global.resultsSource="upload";
+global.resultDatasets={upload:{scope:"sam",metadata:{source_name:"Synthetic fixture"}}};
+global.recordedResultTimestamp=()=>"2026-11-12T12:00:00Z";
+global.resultIdentity=()=>"sam:7";global.aiFinalGrade=global.resultGrade=e=>e.quality;
+global.weightedFinalSupport=e=>e.quality_confidence;global.verdictReason=()=>({text:""});
+console.log(JSON.stringify(resultExportRecord(JSON.parse(fs.readFileSync(0,"utf8")))));
+'''
+    record = node(script, specimen)
+    assert record['Overall weighted mixture applied'] is applied
+    weights = json.loads(record['Overall applied feature weights'])
+    assert weights['color'] == (.0625 if applied else 0)
+    actual = json.loads(record['Overall actual weighted contributions'])
+    assert actual['color']['Class B'] == (.05 if applied else 0)

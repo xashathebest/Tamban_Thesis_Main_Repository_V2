@@ -82,9 +82,15 @@ def test_new_pixel_measurements_leave_grade_support_and_part_weights_unchanged()
     assert measured.quality_confidence == baseline.quality_confidence
     for key in (
         "final_grade", "final_score", "weighted_scores", "effective_weights",
-        "original_weight_coverage", "part_results", "adjustments",
+        "original_weight_coverage", "adjustments",
     ):
         assert measured.analysis[key] == baseline.analysis[key]
+    for region in ("Body", "Head", "Tail"):
+        # Fish-only color diagnostics intentionally change; anatomical model
+        # votes, weights and their contribution must remain identical.
+        before = {key: value for key, value in baseline.analysis["part_results"][region].items() if key != "color"}
+        after = {key: value for key, value in measured.analysis["part_results"][region].items() if key != "color"}
+        assert after == before
     assert measured.analysis["weighted_scores"]["Class A"] == pytest.approx(.83)
     assert not measured.analysis["body_width"]["score_contributed"]
     json.dumps(measured.analysis, allow_nan=False)

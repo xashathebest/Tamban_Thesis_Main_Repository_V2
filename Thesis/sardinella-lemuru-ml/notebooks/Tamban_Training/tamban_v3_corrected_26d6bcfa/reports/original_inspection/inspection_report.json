@@ -1,0 +1,27 @@
+{
+  "images": 1089,
+  "annotations": 16394,
+  "readable_images": 1089,
+  "class_counts": {
+    "Grade_A_Body": 2565,
+    "Grade_A_Head": 1885,
+    "Grade_B_Tail": 1876,
+    "Grade_B_Body": 1854,
+    "Grade_B_Head": 1808,
+    "Grade_A_Tail": 1743,
+    "Class_C_Body": 1145,
+    "Class_C_Head": 1091,
+    "Class_C_Tail": 882,
+    "Rejected_Body": 765,
+    "Rejected_Tail": 452,
+    "Rejected_Head": 328
+  },
+  "near_duplicate_pairs": 165,
+  "review_images": 443,
+  "limitations": [
+    "Capture-quality flags do not imply poor fish quality; no automatic exclusions use these flags.",
+    "Anatomy counts do not establish whole-fish identity or missing body parts.",
+    "Background corner statistics and tail colors are review cues; their causal meaning needs manual provenance review.",
+    "EDA and splitting inspect image metadata and labels; no model/preprocessing selection may use test performance."
+  ]
+}

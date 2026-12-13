@@ -191,13 +191,17 @@ def _calibration_payload(
     return result
 
 
-def _aligned_profile(binary: np.ndarray):
+def _aligned_profile(binary: np.ndarray, *, longitudinal_axis=None):
     """Return native-pixel silhouette sections, preserving a full tip-to-tip span."""
     moments = cv2.moments(binary, binaryImage=True)
     count = moments["m00"]
     covariance = np.array([[moments["mu20"], moments["mu11"]], [moments["mu11"], moments["mu02"]]]) / count
     eigenvalues, eigenvectors = np.linalg.eigh(covariance)
     axis = eigenvectors[:, -1]
+    if longitudinal_axis is not None:
+        axis = np.asarray(longitudinal_axis, dtype=np.float64).copy()
+        if axis.shape != (2,) or not np.isfinite(axis).all() or not np.isclose(np.linalg.norm(axis), 1., atol=1e-6):
+            raise ValueError('A supported unit longitudinal axis is required')
     if axis[0] < 0 or (abs(axis[0]) < 1e-10 and axis[1] < 0):
         axis = -axis
     normal = np.array([-axis[1], axis[0]])
@@ -390,6 +394,9 @@ def measure_fish_geometry(
         "representative_body_width_px": None, "whole_fish_max_width_px": None,
         "whole_fish_length_to_width_ratio": None, "body_profile_length_px": None,
         "body_width_to_length_ratio": None, "body_width_profile_cv": None,
+        "anatomical_height_to_width_ratio": None, "anatomical_width_to_length_ratio": None,
+        "ratio_definitions": {"anatomical_height_to_width_ratio": "Longitudinal fish centerline length / maximum perpendicular Body width; image rotation independent, not 3D thickness.",
+                              "anatomical_width_to_length_ratio": "Maximum perpendicular Body width / longitudinal fish centerline length."},
         "ownership_validated": False, "body_region_validated": False,
         "validation_provenance": None,
         "units": {"length": "px", "width": "px", "ratios": "dimensionless"},
@@ -423,6 +430,8 @@ def measure_fish_geometry(
         reasons.append("segmentation_reported_clipped")
     if metadata.get("foreground_touches_initialization_boundary"):
         reasons.append("silhouette_may_be_truncated")
+    if isinstance(metadata.get("analysis_crop_retention"), Mapping) and metadata["analysis_crop_retention"].get("analysis_crop_truncated"):
+        reasons.append("analysis_crop_truncates_silhouette")
     if parent is not None and frame_shape is not None and len(frame_shape) >= 2:
         if ((parent[0] <= 0 or parent[1] <= 0 or parent[2] >= int(frame_shape[1]) or parent[3] >= int(frame_shape[0]))
                 and not _complete_native_silhouette(metadata, bounds, frame_shape)):
@@ -592,6 +601,8 @@ def measure_fish_geometry(
             body_width = float(widths[body_columns].max())
             diagnostics["max_body_width_px"] = round(body_width, 4)
             diagnostics["relative_width_ratio"] = round(body_width / diagnostics["fish_length_px"], 6)
+            diagnostics["anatomical_width_to_length_ratio"] = diagnostics["relative_width_ratio"]
+            diagnostics["anatomical_height_to_width_ratio"] = round(diagnostics["fish_length_px"] / max(body_width, 1e-9), 6)
             indices = np.flatnonzero(body_columns)
             middle = indices[len(indices) // 4:len(indices) - len(indices) // 4]
             representative = float(np.median(widths[middle]))
@@ -620,7 +631,8 @@ def measure_fish_geometry(
     output.update(status="measured", reliability="Reliable pixel geometry")
     for name in ("fish_length_px", "max_body_width_px", "relative_width_ratio", "orientation_degrees",
                  "representative_body_width_px", "whole_fish_max_width_px", "whole_fish_length_to_width_ratio",
-                 "body_profile_length_px", "body_width_to_length_ratio", "body_width_profile_cv"):
+                 "body_profile_length_px", "body_width_to_length_ratio", "body_width_profile_cv",
+                 "anatomical_height_to_width_ratio", "anatomical_width_to_length_ratio"):
         output[name] = diagnostics[name]
     output["representative_body_width_method"] = diagnostics["representative_body_width_method"]
     reviewed = (metadata.get("measurement_validated") is True and metadata.get("ownership_validated") is True

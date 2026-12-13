@@ -1,0 +1,220 @@
+﻿source,cohort,split,class_id,class,annotations
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,0,dried-fish-quality-grades,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,1,Grade_A_Body,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,2,Grade_A_Head,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,3,Grade_A_Tail,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,4,Grade_B_Body,1
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,5,Grade_B_Head,2
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,6,Grade_B_Tail,1
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,7,Grade_C_Body,43
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,8,Grade_C_Head,30
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,9,Grade_C_Tail,17
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,10,Rejected_Body,56
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,11,Rejected_Head,47
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,12,Rejected_Tail,28
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,0,dried-fish-quality-grades,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,1,Grade_A_Body,594
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,2,Grade_A_Head,520
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,3,Grade_A_Tail,511
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,4,Grade_B_Body,1214
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,5,Grade_B_Head,1233
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,6,Grade_B_Tail,734
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,7,Grade_C_Body,683
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,8,Grade_C_Head,503
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,9,Grade_C_Tail,260
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,10,Rejected_Body,1161
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,11,Rejected_Head,1119
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,12,Rejected_Tail,567
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,0,dried-fish-quality-grades,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,1,Grade_A_Body,2
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,2,Grade_A_Head,2
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,3,Grade_A_Tail,1
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,4,Grade_B_Body,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,5,Grade_B_Head,0
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,6,Grade_B_Tail,2
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,7,Grade_C_Body,58
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,8,Grade_C_Head,44
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,9,Grade_C_Tail,25
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,10,Rejected_Body,93
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,11,Rejected_Head,110
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,12,Rejected_Tail,62
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,0,Fish-Defect-Detection,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,1,Body,320
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,2,Fish,1712
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,3,Head,147
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,4,Reject,127
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,5,Rejected_Body,17
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,6,Rejected_Head,10
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,7,Tail,102
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,8,fish,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,test,9,reject,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,0,Fish-Defect-Detection,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,1,Body,2791
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,2,Fish,12814
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,3,Head,1427
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,4,Reject,933
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,5,Rejected_Body,140
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,6,Rejected_Head,63
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,7,Tail,906
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,8,fish,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,train,9,reject,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,0,Fish-Defect-Detection,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,1,Body,755
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,2,Fish,3583
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,3,Head,321
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,4,Reject,269
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,5,Rejected_Body,51
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,6,Rejected_Head,21
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,7,Tail,256
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,8,fish,3388
+Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_model1_1900_work/extracted_coco,valid,9,reject,467
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,0
+Fish_Annotations_Cleaned.zip::clean_bbox_only.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,0
+Fish_Annotations_Cleaned.zip::review_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,0
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,4
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,3
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,1
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,1510
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,1324
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,1173
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,2
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,1
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,400
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,213
+Fish_Annotations_Cleaned.zip::master_all_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,236
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,0
+Fish_Annotations_Cleaned.zip::unlabeled_images.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,0
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,4
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,3
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,1
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,1510
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,1324
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,1173
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,2
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,1
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,400
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,213
+Fish_Annotations_Cleaned.zip::clean_segmentation.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,236
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,1,Class_C_Body,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,2,Class_C_Head,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,3,Class_C_Tail,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,4,Grade_A_Body,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,5,Grade_A_Head,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,6,Grade_A_Tail,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,7,Grade_B_Body,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,8,Grade_B_Head,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,9,Rejected_Body,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,10,Rejected_Head,0
+Fish_Annotations_Cleaned.zip::all_bbox_annotations.json,Fish_Annotations_Cleaned.zip,unsplit,11,Rejected_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,1,Class_C_Body,965
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,2,Class_C_Head,925
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,3,Class_C_Tail,724
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,4,Grade_A_Body,2042
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,5,Grade_A_Head,1454
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,6,Grade_A_Tail,1389
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,7,Grade_B_Body,1511
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,8,Grade_B_Head,1445
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,9,Grade_B_Tail,1534
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,10,Rejected_Body,765
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,11,Rejected_Head,328
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,train,12,Rejected_Tail,452
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,1,Class_C_Body,60
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,2,Class_C_Head,56
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,3,Class_C_Tail,53
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,4,Grade_A_Body,171
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,5,Grade_A_Head,145
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,6,Grade_A_Tail,123
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,7,Grade_B_Body,114
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,8,Grade_B_Head,122
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,9,Grade_B_Tail,120
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,10,Rejected_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,11,Rejected_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,test,12,Rejected_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,1,Class_C_Body,120
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,2,Class_C_Head,110
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,3,Class_C_Tail,105
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,4,Grade_A_Body,352
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,5,Grade_A_Head,286
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,6,Grade_A_Tail,231
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,7,Grade_B_Body,229
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,8,Grade_B_Head,241
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,9,Grade_B_Tail,222
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,10,Rejected_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,11,Rejected_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,valid,12,Rejected_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,0,isda,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,1,Class_C_Body,420
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,2,Class_C_Head,397
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,3,Class_C_Tail,369
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,4,Grade_A_Body,2042
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,5,Grade_A_Head,1454
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,6,Grade_A_Tail,1389
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,7,Grade_B_Body,1511
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,8,Grade_B_Head,1445
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,9,Grade_B_Tail,1534
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,10,Grade_C_Body,545
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,11,Grade_C_Head,528
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,12,Grade_C_Tail,355
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,13,Rejected_Body,765
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,14,Rejected_Head,328
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,train,15,Rejected_Tail,452
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,0,isda,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,1,Class_C_Body,60
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,2,Class_C_Head,56
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,3,Class_C_Tail,53
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,4,Grade_A_Body,171
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,5,Grade_A_Head,145
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,6,Grade_A_Tail,123
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,7,Grade_B_Body,114
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,8,Grade_B_Head,122
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,9,Grade_B_Tail,120
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,10,Grade_C_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,11,Grade_C_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,12,Grade_C_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,13,Rejected_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,14,Rejected_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,test,15,Rejected_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,0,isda,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,1,Class_C_Body,120
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,2,Class_C_Head,110
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,3,Class_C_Tail,105
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,4,Grade_A_Body,352
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,5,Grade_A_Head,286
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,6,Grade_A_Tail,231
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,7,Grade_B_Body,229
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,8,Grade_B_Head,241
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,9,Grade_B_Tail,222
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,10,Grade_C_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,11,Grade_C_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,12,Grade_C_Tail,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,13,Rejected_Body,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,14,Rejected_Head,0
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip::valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,valid,15,Rejected_Tail,0

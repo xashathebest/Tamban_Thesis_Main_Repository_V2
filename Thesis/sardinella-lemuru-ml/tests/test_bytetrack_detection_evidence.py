@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from src.api.domain import TrackingConfig, TrackingManager
-from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector
+from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector, validate_yolo_fish_detector_class_mapping
 
 
 FRAME = np.zeros((100, 160, 3), dtype=np.uint8)
@@ -100,6 +100,15 @@ def test_raw_input_rejects_invalid_confidences_classes_and_geometry():
         SimpleNamespace(cls=None, conf=None, xyxy=None),
     ])
     assert YoloFishDetector._raw_detections(result, 160, 100, 0) == [FishDetection(BOX, .9)]
+
+
+def test_v4_counts_both_fish_labels_and_uses_class_agnostic_nms():
+    model = detector([[box(.9, class_id=0), box(.8, class_id=1), box(.7, class_id=2)]], Tracker([]))
+    model.class_names = validate_yolo_fish_detector_class_mapping({0: 'Fish', 1: 'Rejected'})
+    assert [(d.confidence, d.source_class_id) for d in model.detect(FRAME)] == [(.9, 0), (.8, 1)]
+    assert model.model.options[-1]['agnostic_nms'] is True
+    with pytest.raises(ValueError):
+        validate_yolo_fish_detector_class_mapping({0: 'Fish', 1: 'other'})
 
 
 @pytest.mark.parametrize("column,value", [

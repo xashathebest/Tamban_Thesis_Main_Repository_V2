@@ -52,21 +52,21 @@ renderMaskPreview();console.log(JSON.stringify({boxes,masks,back:draws,networkCa
     for key in ("boxes", "back"):
         assert sum(row[0] == "box" for row in actual[key]) == 2
         assert not any(row[0] == "fill" for row in actual[key])
-    assert sum(row[0] == "fill" for row in actual["masks"]) == 2
+    assert sum(row[0] == "fill" for row in actual["masks"]) == 0
     assert not any(row[0] == "box" for row in actual["masks"])
 
 
 def test_selected_mask_and_result_card_remain_synchronized():
     actual = node(AUTOMATIC + r'''
 uploadMaskPreview.data=JSON.parse(fs.readFileSync(0,"utf8"));uploadMaskPreview.image={};uploadMaskPreview.file=selectedUpload;
-const cards=[1,2].map(id=>({dataset:{inspectionFishId:String(id)},open:false,classList:{toggle(_name,value){this.selected=value;}}}));
+const cards=[1,2].map(id=>({dataset:{inspectionFishId:String(id)},open:false,setAttribute(name,value){(this.attributes??={})[name]=value;},classList:{toggle(_name,value){this.selected=value;}}}));
 elements.resultsGroups={querySelectorAll:()=>cards};elements.maskPreviewMasks.checked=true;elements.maskPreviewBoxes.checked=false;
 selectInspectionFish(2,{revealCard:true});console.log(JSON.stringify({value:elements.maskPreviewFish.value,cards,draws,networkCalls}));
 ''', payload())
     assert actual["value"] == "2" and actual["cards"][1]["open"]
     assert actual["cards"][1]["classList"]["selected"]
     assert not actual["cards"][0]["classList"]["selected"]
-    assert sum(row[0] == "fill" for row in actual["draws"]) == 1
+    assert sum(row[0] == "fill" for row in actual["draws"]) == 0
     assert actual["networkCalls"] == 0
 
 

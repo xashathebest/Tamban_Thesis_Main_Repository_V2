@@ -1,0 +1,26 @@
+{
+  "families": [
+    "efficientnet",
+    "maskrcnn",
+    "yolo26s-seg"
+  ],
+  "scenarios": [
+    "A",
+    "B"
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "primary_detector_metric": "end_to_end_macro_f1",
+  "classification_scope": "Oracle ground-truth masked parts; separate from detector leaderboard",
+  "confidence_threshold": 0.25,
+  "box_matching_iou": 0.5,
+  "test_locked": true,
+  "run_hours_per_seed": 4.0,
+  "hpo_trials_per_family": 6,
+  "hpo_hours_per_family": 2.0,
+  "primary_three_way_comparison_available": false,
+  "limitation": "No independent EfficientNet locator; no overall three-family winner."
+}

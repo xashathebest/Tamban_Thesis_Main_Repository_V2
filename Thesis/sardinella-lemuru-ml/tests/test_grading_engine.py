@@ -302,17 +302,18 @@ class ExplainableExportTests(unittest.TestCase):
         workbook = make_xlsx([event], DEFAULT_EXPORT_FIELDS, {"Total Fish": 1}, verdict.to_dict().get("grading_config", {"part_weights": {"Body": .5, "Head": .3, "Tail": .2}}))
         from openpyxl import load_workbook
         loaded = load_workbook(BytesIO(workbook), data_only=True)
-        self.assertEqual(loaded.sheetnames, ["Fish Inspections", "Session Summary", "Feature Summary", "Grade Calculation Rules", "Review Queue"])
+        self.assertEqual(loaded.sheetnames, ["Fish Inspections", "Session Summary", "Feature Summary", "Grade Calculation Rules", "Review Queue", "Feature Measurements"])
         self.assertEqual(loaded["Fish Inspections"].cell(row=2, column=3).value, "Class A")
 
-    def test_history_keeps_an_updated_calculation_even_when_grade_is_unchanged(self) -> None:
+    def test_history_keeps_locked_calculation_even_when_later_score_changes(self) -> None:
         tracker = TrackingManager(TrackingConfig(line_position=.5))
         first = Detection(0, "Fish", .9, (20, 5, 40, 25), 7)
         crossed = Detection(0, "Fish", .9, (55, 5, 75, 25), 7)
         tracker.update([first], (100, 40), timestamp=0)
         tracker.update([crossed], (100, 40), timestamp=.1, grades={7: QualitySummary(7, "Class A", .5, analysis={"final_score": .5})})
         tracker.update([Detection(0, "Fish", .9, (65, 5, 85, 25), 7)], (100, 40), timestamp=.2, grades={7: QualitySummary(7, "Class A", .6, analysis={"final_score": .6})})
-        self.assertEqual(tracker.history()[0]["analysis"]["final_score"], .6)
+        self.assertEqual(tracker.history()[0]["analysis"]["final_score"], .5)
+        self.assertEqual(tracker.history()[0]["quality_confidence"], .5)
 
 
 if __name__ == "__main__":

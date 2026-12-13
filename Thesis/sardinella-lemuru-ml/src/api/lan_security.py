@@ -164,7 +164,7 @@ async def guard(request: Request):
     if role is None:
         return _failure(401, "Authentication required.")
     required = "admin" if path.startswith("/api/debug/") else (
-        "viewer" if request.method in {"GET", "HEAD"} or (path in {"/api/export", "/api/auth/logout"} and request.method == "POST") else "operator"
+        "viewer" if request.method in {"GET", "HEAD"} or (path in {"/api/export", "/api/export/research", "/api/auth/logout"} and request.method == "POST") else "operator"
     )
     if _levels[role] < _levels[required]:
         return _failure(403, "This role is not permitted to perform that action.")

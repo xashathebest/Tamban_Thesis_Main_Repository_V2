@@ -1,0 +1,4 @@
+model,checkpoint,sha256,checkpoint_MB,parameters,best_epoch,training_duration,training_history
+YOLO26,YOLO26_Model2_V3.pt,f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c,138.395929,11444396,17,N/A,YOLO history retained
+ResNet50,ResNet50_Best_Model.pt,1190b6633036b2d4732278551aab3542bc132620786dd6e614e49c50eb733fb8,184.142367,45939613,2,N/A,N/A in checkpoint
+EfficientNet,efficientnet_maskrcnn_best.pt,4a4acd713a766b0e0834bf27edea64ff7bda9712b37ed11174a8fda9ecccafa4,166.608335,41428909,14,N/A,N/A in checkpoint

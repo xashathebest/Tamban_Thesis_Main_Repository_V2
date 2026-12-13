@@ -14,6 +14,7 @@ import json
 import math
 from typing import Iterable, Mapping, Sequence
 
+from src.api.domain import MODEL1_DIRECT_REJECTION, confirmed_head_absence
 from src.inference.body_width import BodyWidthConfig, analyze_body_width, boxes_overlap, load_body_width_config
 from src.inference.fish_geometry import measure_fish_geometry
 from src.inference.geometric_support import integrate_geometric_support
@@ -178,12 +179,17 @@ def normalize_inspection_result(
     body_width_config: BodyWidthConfig | None = None, neighboring_events: Iterable[Mapping] = (),
 ) -> dict:
     """Fill disconnected evidence while keeping recorded weighted results intact."""
-    result = deepcopy(dict(event))
+    # Copy the mappings this adapter edits. Native masks, row runs and
+    # measurements are immutable evidence; cloning those millions of values
+    # adds latency without changing normalization semantics.
+    result = dict(event)
     analysis = _mapping(result.get("analysis"))
     result["analysis"] = analysis
     timestamp = resolve_inspection_timestamp(result, source_metadata)
     if timestamp:
         result["timestamp"] = timestamp
+    if analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION:
+        return result
     quality = _mapping(analysis.get("frame_quality"))
     latest = _mapping(quality.get("latest"))
     inference = _mapping(analysis.get("quality_inference"))
@@ -289,7 +295,14 @@ def normalize_inspection_result(
     analysis["body_width"] = width
     if not complete_geometry or (needs_width and not recorded_fusion):
         decision = _recorded_decision(result, analysis)
-        final, width, geometry = integrate_geometric_support(decision, width, config, _policy(analysis), part_scores=_scores(analysis))
+        # Repairing missing export measurements must never reopen a lifecycle
+        # decision. Geometry already accepted before locking stays authoritative.
+        grade_locked = _mapping(analysis.get("grade_lock")).get("locked") is True
+        anatomical_decision = confirmed_head_absence(analysis) or analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING"
+        replay_config = replace(config, scoring_enabled=False) if grade_locked or anatomical_decision else config
+        final, width, geometry = integrate_geometric_support(decision, width, replay_config, _policy(analysis), part_scores=_scores(analysis))
+        if grade_locked and not geometry.get("contribution_applied"):
+            geometry["contribution_reason"] = width["contribution_reason"] = "grade_locked"
         if not isinstance(analysis.get("weighted_scores"), Mapping):
             # A legacy high-level grade does not reveal its weighted vector.
             # Retain that grade without fabricating missing class support.
@@ -297,7 +310,7 @@ def normalize_inspection_result(
             geometry.update(original_grade=recorded_grade, final_grade=recorded_grade,
                             original_scores={}, final_scores={}, normalized_original_scores={})
         analysis["body_width"], analysis["geometric_support"] = width, geometry
-        if geometry.get("contribution_applied"):
+        if geometry.get("contribution_applied") and not grade_locked:
             result.update(quality=final.final_grade, quality_confidence=final.final_support)
             analysis.update(final_grade=final.final_grade, final_score=final.final_support,
                             final_support=final.final_support, weighted_scores=dict(final.weighted_scores))

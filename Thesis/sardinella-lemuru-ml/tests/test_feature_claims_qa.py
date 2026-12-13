@@ -52,7 +52,7 @@ class FeatureClaimsTests(unittest.TestCase):
         self.assertEqual(baseline.weighted_scores, switches.weighted_scores)
         self.assertEqual(baseline.final_grade, switches.final_grade)
         self.assertEqual(switches.adjustments, ())
-        self.assertTrue(any("scores remain unchanged" in line for line in switches.explanation))
+        self.assertTrue(any("legacy defect switch has no independent validated adjustment rule" in line for line in switches.explanation))
 
     def test_interface_names_proxies_and_never_advertises_defect_capabilities(self):
         html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")

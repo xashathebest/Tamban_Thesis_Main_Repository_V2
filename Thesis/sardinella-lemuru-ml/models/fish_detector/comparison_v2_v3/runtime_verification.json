@@ -1,0 +1,84 @@
+{
+  "verified_utc": "2026-11-24T06:59:42.211291+00:00",
+  "checkpoint": "models/fish_detector/weights/model1_v3_finetuned_best.pt",
+  "sha256": "b5b9032f48b95b72385ada7242d0ecc604b45195e817ce458b9f5d89c5b3d4fc",
+  "registry_path_matches_runtime_default": true,
+  "strict_integrity": "verified",
+  "architecture": "yolo26s.yaml",
+  "scale": "s",
+  "task": "detect",
+  "class_names": {
+    "0": "Fish"
+  },
+  "image_size": 768,
+  "real_validation_image": "WIN_20260902_18_39_47_Pro.jpg",
+  "real_image_detections_at_confidence_0_50": 8,
+  "status_api": {
+    "name": "Model 1 V3 \u2014 YOLO26s Fish Detector (model1_v3_finetuned_best.pt)",
+    "checkpoint": "model1_v3_finetuned_best.pt",
+    "status": "checking",
+    "checkpoint_resolved": true,
+    "device": "cpu",
+    "image_size": 768,
+    "confidence_threshold": 0.5,
+    "class_names": [
+      "Fish"
+    ],
+    "supports_masks": false,
+    "diagnostics": {
+      "device": "cpu",
+      "backend": "cpu",
+      "fp16_enabled": false,
+      "compute": {
+        "requested_device": "cpu",
+        "device": "cpu",
+        "backend": "cpu",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "device_name": null,
+        "fp16_requested": "auto",
+        "fp16_enabled": false,
+        "fallback_reason": null,
+        "precision_status": "FP32; FP16 requires validated CUDA execution",
+        "fp16_reason": "FP32; FP16 requires validated CUDA execution"
+      },
+      "tracker": "ByteTrack",
+      "tracker_warning": null,
+      "bytetrack_required": false,
+      "fish_identity": {
+        "confirmation_frames": 2,
+        "confirmed_fish_ids": 0,
+        "native_id_high_water": 0,
+        "current_tracker_candidates": 0,
+        "current_tentative_candidates": 0,
+        "pending_candidates": 0
+      },
+      "last_inference_ms": 1689.82,
+      "last_tracking_ms": null,
+      "checkpoint_name": "model1_v3_finetuned_best.pt",
+      "checkpoint_sha256": "b5b9032f48b9",
+      "requested_device": "cpu",
+      "class_mapping": {
+        "0": "Fish"
+      },
+      "iou_threshold": 0.7,
+      "max_detections": 132
+    }
+  },
+  "original_comparison_files_verified": 37,
+  "v1_v2_hashes_preserved": true,
+  "regression_tests": {
+    "passed": 67,
+    "warnings": 1,
+    "real_checkpoint_smoke_enabled": true,
+    "real_model2_reference_enabled": true,
+    "modules": [
+      "test_yolo_two_model_pipeline",
+      "test_multi_model_selection",
+      "test_model_integrity_qa",
+      "test_model_switch_safety",
+      "test_checkpoint_smoke",
+      "test_real_model2_reference"
+    ]
+  }
+}

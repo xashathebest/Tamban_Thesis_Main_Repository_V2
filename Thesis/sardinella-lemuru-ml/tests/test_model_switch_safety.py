@@ -327,7 +327,12 @@ def test_upload_with_current_model_remains_available_during_inspection(monkeypat
     client = TestClient(app_module.app)
     response = client.post("/api/analyze-image", content=image.tobytes(), headers={"x-filename": "fish.jpg", "x-model-id": "current"})
     assert response.status_code == 200
-    assert response.json() == {"ok": True}
+    payload = response.json()
+    assert payload['ok'] is True
+    assert set(payload) == {'ok', 'learning_source'}
+    assert payload['learning_source']['split'] == 'learning_train'
+    assert payload['learning_source']['source_id']
+    assert payload['learning_source']['group_id']
     quality.switch_model.assert_not_called()
 
 

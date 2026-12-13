@@ -212,6 +212,11 @@ def _preview_analysis(frame, item, provider, report):
             "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0],
             "reason": "No source-matched crack candidates were recorded for this preview. A reviewed, correctly owned Body pixel mask is required; MobileSAM candidate masks do not establish Body anatomy or absence of cracks.",
         }
+    for key in ('body_surface_damage', 'body_window_overlay', 'body_geometry_overlay', 'body_feature_measurements'):
+        record = original.get(key)
+        if source_matches and isinstance(record, dict):
+            if key == 'body_feature_measurements' or _source_bound(record, frame, frame_id, parent_id):
+                analysis[key] = deepcopy(record)
     analysis["inspection_source"] = {"type": "mask_preview", "frame_id": frame_id,
                                      "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0]}
     return analysis
@@ -256,9 +261,9 @@ def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1
         review_required += int(usable and needs_review)
         records.append({"id": item["id"], "bbox": list(item["bbox"]), "parts": deepcopy(item.get("parts", [])),
                         "segmentation": report, "analysis": _preview_analysis(frame, item, provider, report)})
-    scale = min(1., 1280 / max(frame.shape[:2]))
-    preview = frame if scale == 1 else cv2.resize(frame, (round(frame.shape[1] * scale), round(frame.shape[0] * scale)), interpolation=cv2.INTER_AREA)
-    ok, encoded = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    # HSV heatmaps and native endpoints must use the analyzed source pixels.
+    # JPEG recompression and preview downsampling change those measurements.
+    ok, encoded = cv2.imencode(".png", frame, [cv2.IMWRITE_PNG_COMPRESSION, 3])
     if not ok:
         raise RuntimeError("The original image preview could not be encoded.")
     diagnostics = provider.diagnostics()
@@ -270,7 +275,7 @@ def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1
             "errors": errors, "used_for_grading": False, "detector_snapshot_reused": reused,
             "source": {"frame_id": frame_id, "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0],
                        "image_sha256": image_sha256},
-            "preview_image": "data:image/jpeg;base64," + base64.b64encode(encoded).decode("ascii"), "fish": records,
+            "preview_image": "data:image/png;base64," + base64.b64encode(encoded).decode("ascii"), "fish": records,
             "performance": {"segmentation_ms": diagnostics.get("segmentation_ms", 0.),
                             "embedding_ms": diagnostics.get("embedding_ms"), "prompt_ms": diagnostics.get("prompt_ms"),
                             "model1_inference_ms": model1_inference_ms,

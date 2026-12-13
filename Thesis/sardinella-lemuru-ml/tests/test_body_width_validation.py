@@ -5,6 +5,12 @@ import json
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def legacy_grading_policy(monkeypatch):
+    """Runtime and replay must use the same historical width policy."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.evaluation.body_width_validation import evaluate_body_width_records, main
 
 

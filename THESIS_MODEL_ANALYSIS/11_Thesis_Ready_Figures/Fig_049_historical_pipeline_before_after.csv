@@ -1,0 +1,3 @@
+﻿model,accuracy_all_labeled_fish,automatic_coverage,selective_accuracy_matched_only,Ungraded_rate_all_truth,Undetected_or_unresolved_rate,unmatched_extra_predictions
+baseline,0.45,0.45,1.0,0.24,0.31,48
+improved,0.45,0.45,1.0,0.24,0.31,48

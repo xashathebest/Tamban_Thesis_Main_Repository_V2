@@ -1,0 +1,7 @@
+﻿grade,truth,matched_or_missed_prediction,extra_unmatched_predictions
+Class A,0,0,0
+Class B,1,0,0
+Class C,43,18,6
+Rejected,56,27,5
+Ungraded,0,24,37
+Undetected,0,31,0

@@ -1,0 +1,23 @@
+[
+  {
+    "model": "YOLO26",
+    "file": "YOLO26_Model2_V3.pt",
+    "size_bytes": 138395929,
+    "sha256": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+    "prediction_records": 150
+  },
+  {
+    "model": "ResNet50",
+    "file": "resnet50_maskrcnn_v3.pt",
+    "size_bytes": 184142367,
+    "sha256": "483f7b850588dd04d0c89b94ff1de4faf7017662886b7b09843399528ab7a7b1",
+    "prediction_records": 150
+  },
+  {
+    "model": "EfficientNet",
+    "file": "efficientnet_maskrcnn_v3.pt",
+    "size_bytes": 166608335,
+    "sha256": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+    "prediction_records": 150
+  }
+]

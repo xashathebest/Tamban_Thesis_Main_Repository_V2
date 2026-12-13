@@ -1,0 +1,35 @@
+{
+  "method": "exact SHA-256 file bytes; no perceptual/physical fish overlap guarantee",
+  "split_counts": {
+    "train": {
+      "unique_hashes": 1688,
+      "images": 1688,
+      "missing": []
+    },
+    "val": {
+      "unique_hashes": 154,
+      "images": 154,
+      "missing": []
+    },
+    "test": {
+      "unique_hashes": 150,
+      "images": 150,
+      "missing": []
+    }
+  },
+  "overlaps": {
+    "train_test": {
+      "hash_count": 0,
+      "examples": []
+    },
+    "val_test": {
+      "hash_count": 0,
+      "examples": []
+    },
+    "train_val": {
+      "hash_count": 0,
+      "examples": []
+    }
+  },
+  "limits": "This prepared dataset only; complete training membership of YOLO and all previous runs not verified. Exact-byte disjointness does not establish independence of fish, bursts, or augmented near-duplicates. Grouping is provisional."
+}

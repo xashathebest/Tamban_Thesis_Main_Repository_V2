@@ -1,0 +1,5 @@
+﻿feature,enabled,calibration_validated,metric,records,source_groups,brier_gain,ci90_low,ci90_high,reason
+size,False,False,silhouette_area_to_length_squared,49,19,-0.011863907117967143,-0.08232240223927466,0.058846567657410975,no_validation_improvement_over_class_prior; validation_improvement_not_statistically_demonstrated
+crack,False,False,normalized_crack_count_density,77,21,0.005306255761026724,-0.0003104289543526706,0.016278863710248247,validation_improvement_not_statistically_demonstrated
+color,False,False,chromatic_red_green_log_ratio,77,21,0.12867773754407963,-0.011373740415684301,0.23349023742728856,validation_improvement_not_statistically_demonstrated
+texture,False,False,normalized_glcm_entropy,77,21,0.02496035991059642,-0.028802641129216832,0.07949191833982094,validation_improvement_not_statistically_demonstrated

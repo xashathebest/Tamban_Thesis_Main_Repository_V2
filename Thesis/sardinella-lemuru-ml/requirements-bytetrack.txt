@@ -1,3 +1,2 @@
-# Optional ByteTrack assignment dependency. The runtime falls back to IoU
-# tracking when this package is unavailable.
+# Optional association library. IoU tracking remains available without it.
 lap==0.5.13

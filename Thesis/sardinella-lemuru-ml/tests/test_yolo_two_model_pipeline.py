@@ -182,6 +182,14 @@ class YoloTwoModelPipelineTests(unittest.TestCase):
         (detector / "model1_fish_parent_detector.pt").touch()
         (quality / "last.pt").touch()
         self.assertEqual(resolve_yolo_fish_detector_model_path(root), (detector / "model1_fish_parent_detector.pt").resolve())
+        v2 = detector / "model1_v2_yolo26s_best.pt"
+        v3 = detector / "model1_v3_finetuned_best.pt"
+        v2.touch()
+        self.assertEqual(resolve_yolo_fish_detector_model_path(root), v2.resolve())
+        v3.touch()
+        self.assertEqual(resolve_yolo_fish_detector_model_path(root), v3.resolve())
+        self.assertEqual(resolve_yolo_fish_detector_model_path(root, v2), v2.resolve())
+        self.assertEqual(resolve_yolo_fish_detector_model_path(root, v2.relative_to(root)), v2.resolve())
         self.assertEqual(resolve_yolo_quality_model_path(root), (quality / "last.pt").resolve())
         self.assertEqual(validate_yolo_quality_class_mapping(dict(SOURCE_CLASSES)), SOURCE_CLASSES)
         with self.assertRaises(ValueError):

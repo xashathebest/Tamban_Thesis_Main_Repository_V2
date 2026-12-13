@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 
 from src.api.camera import CameraInspectionService
-from src.api.domain import Detection, InspectionState, TrackingConfig
+from src.api.domain import Detection, InspectionState, QualitySummary, TrackingConfig
 from src.api.runtime_diagnostics import LatestFrameQueue, RuntimeDiagnostics
 from src.inference.grading_engine import GradingConfig, WeightedGradingEngine
 from src.inference.association import ParentAnchor
@@ -237,7 +237,7 @@ class Model2RuntimeTraceTests(unittest.TestCase):
         self.assertEqual(new_id, 7)  # Session reset permits the first ID again.
         self.assertEqual(new_tracks[new_id].candidate_frame_count, 1)
 
-    def test_model2_failure_at_count_line_abstains_instead_of_reusing_grade(self) -> None:
+    def test_model2_failure_at_count_line_preserves_previously_locked_grade(self) -> None:
         fish = _FishModel()
         before = Detection(0, "Fish", .9, (10, 10, 50, 35), 7)
         after = Detection(0, "Fish", .9, (30, 10, 70, 35), 7)
@@ -250,8 +250,9 @@ class Model2RuntimeTraceTests(unittest.TestCase):
             with patch.object(self.backend, "predict", side_effect=RuntimeError("synthetic inference failure")):
                 service.process_frame(frame, cv2)
         event = service.state.tracking.archive_history()[0]
-        self.assertIsNone(event["quality"])
-        self.assertIn("UG_MODEL2_UNAVAILABLE", event["analysis"]["reason_codes"])
+        self.assertEqual(event["quality"], "Class A")
+        self.assertTrue(event["analysis"]["grade_lock"]["locked"])
+        self.assertIn("UG_MODEL2_UNAVAILABLE", service._track_grades[7].analysis["reason_codes"])
         self.assertFalse(service._latest_part_overlays.get(7))
 
     def test_partial_crop_failure_backoff_and_recovery(self) -> None:
@@ -477,9 +478,11 @@ class Model2RuntimeTraceTests(unittest.TestCase):
                 detector.neighbor_id = neighbor_id
                 state = InspectionState()
                 service = CameraInspectionService(state, detector, quality_model=self.quality, quality_inference_mode="full_frame")  # type: ignore[arg-type]
-                counted = [{"track_id": 8, "counted": True}] if neighbor_id == 8 else []
-                with patch.object(state.tracking, "active_tracks", return_value=counted):
-                    service.process_frame(np.zeros((120, 140, 3), dtype=np.uint8), cv2)
+                if neighbor_id == 8:
+                    state.tracking.update([Detection(0, "Fish", .9, (0, 0, 120, 100), 8)], (200, 120),
+                        grades={8: QualitySummary(8, "Class A", .9)})
+                    state.tracking.update([Detection(0, "Fish", .9, (80, 0, 200, 100), 8)], (200, 120))
+                service.process_frame(np.zeros((120, 140, 3), dtype=np.uint8), cv2)
                 summary = service._track_grades[7].analysis["quality_inference"]["association"]
                 self.assertTrue(summary["ambiguous"])
                 self.assertEqual(summary["assigned_part_count"], 0)
@@ -589,11 +592,12 @@ class Model2RuntimeTraceTests(unittest.TestCase):
         service.process_frame(frame, cv2)
         self.assertEqual(self.backend.calls, 2)
 
-        # A counted/finalized track is retained by the tracker but must no
-        # longer consume Model 2 calls on subsequent scheduled frames.
+        # A counted track with a validated locked grade no longer consumes
+        # Model 2 calls on subsequent scheduled frames.
         now = monotonic()
         state.tracking.update([Detection(0, "Fish", .9, (10, 10, 50, 35), 7)], (80, 60), timestamp=now)
-        state.tracking.update([Detection(0, "Fish", .9, (50, 10, 70, 35), 7)], (80, 60), timestamp=now + .1)
+        state.tracking.update([Detection(0, "Fish", .9, (50, 10, 70, 35), 7)], (80, 60), timestamp=now + .1,
+            grades={7: QualitySummary(7, "Class A", .9)})
         calls_before = self.backend.calls
         service.process_frame(frame, cv2)
         service.process_frame(frame, cv2)

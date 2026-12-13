@@ -12,12 +12,13 @@ import json
 import math
 import platform
 from pathlib import Path
-from time import perf_counter
+from time import monotonic, perf_counter
 
 import cv2
 
 from src.api.camera import CameraInspectionService
-from src.api.domain import InspectionState
+from src.api.domain import FishLifecycle, InspectionState, TrackingConfig
+from src.inference.candidate_verification import CandidateVerificationConfig
 from src.inference.yolo_fish_detector import YoloFishDetector
 from src.inference.yolo_quality_model import YoloQualityModel
 
@@ -64,11 +65,12 @@ def read_manifest(path: Path) -> tuple[list[dict], tuple[int, int]]:
 
 
 def replay(video: Path, resolution: tuple[int, int], detector: YoloFishDetector,
-           quality: YoloQualityModel, mode: str, interval: int, trace, max_frames: int | None = None) -> dict:
+           quality: YoloQualityModel, mode: str, interval: int, trace, max_frames: int | None = None,
+           tracking_config: TrackingConfig | None = None) -> dict:
     detector.reset_tracker()
     quality.reset_tracks()
     quality.quality_inference_mode = mode
-    state = InspectionState()
+    state = InspectionState(tracking_config)
     service = CameraInspectionService(state, detector, quality_model=quality,
                                       quality_inference_mode=mode, quality_interval=interval)
     service._runtime_metrics.enabled = True
@@ -81,10 +83,13 @@ def replay(video: Path, resolution: tuple[int, int], detector: YoloFishDetector,
     service._runtime_metrics.record_latency = record_latency
     original_predict = detector.predict
     frame_detections = []
-    def capture_detections(frame):
+    def capture_detections(frame, **kwargs):
         nonlocal frame_detections
-        found = original_predict(frame)
-        frame_detections = [{"track_id": item.track_id, "bbox": list(item.bbox), "confidence": item.confidence} for item in found]
+        found = original_predict(frame, **kwargs)
+        frame_detections = [item.to_dict() for item in found]
+        for item, row in zip(found, frame_detections):
+            if item.lifecycle == FishLifecycle.CANDIDATE:
+                row["candidate_id"] = item.track_id
         return found
     detector.predict = capture_detections
     original_record = service._record_quality_observation
@@ -100,6 +105,16 @@ def replay(video: Path, resolution: tuple[int, int], detector: YoloFishDetector,
         detector.predict = original_predict
         raise ValueError(f"cannot open video: {video}")
     frames = 0
+    read_property = getattr(capture, "get", lambda _property: 0.0)
+    source_fps = read_property(cv2.CAP_PROP_FPS)
+    source_frames = read_property(cv2.CAP_PROP_FRAME_COUNT)
+    source_start = monotonic()
+    if math.isfinite(source_fps) and source_fps > 0 and math.isfinite(source_frames) and source_frames > 0:
+        # Keep the video clock behind the live decision clock, including
+        # when a replay processes frames faster than the video was recorded.
+        source_start -= (min(source_frames, max_frames) if max_frames else source_frames) / source_fps
+    else:
+        source_fps = None
     started = perf_counter()
     try:
         while True:
@@ -109,7 +124,8 @@ def replay(video: Path, resolution: tuple[int, int], detector: YoloFishDetector,
             if (frame.shape[1], frame.shape[0]) != resolution:
                 raise ValueError(f"{video}: frame {frames} has unexpected resolution {frame.shape[1]}x{frame.shape[0]}")
             observations = []
-            service.process_frame(frame, cv2)
+            captured_at = source_start + frames / source_fps if source_fps else None
+            service.process_frame(frame, cv2, captured_at=captured_at)
             if state.segmenter_status == "error":
                 raise RuntimeError(f"Model 2 processing failed: {state.segmenter_message}")
             trace.write(json.dumps({"frame": frames, "detections": frame_detections, "observations": observations}, allow_nan=False) + "\n")
@@ -126,11 +142,15 @@ def replay(video: Path, resolution: tuple[int, int], detector: YoloFishDetector,
     count = snapshot["counters"]["total"]
     quality_counts = snapshot["quality_counters"]
     graded = sum(value for name, value in quality_counts.items() if name != "Ungraded")
-    counters = service.runtime_diagnostics()["performance"]["counters"]
+    diagnostics = service.runtime_diagnostics()
+    performance = diagnostics["performance"]
+    counters = performance["counters"]
     return {"frames": frames, "wall_seconds_including_trace_io": perf_counter() - started,
             "model2_invocations": counters.get("model2", 0), "model2_total_ms": latencies.get("model2_inference"),
             "association_total_ms": latencies.get("association"),
             "part_assignment_total_ms": latencies.get("part_assignment"),
+            "processing_latency_ms": performance.get("timings", {}).get("total_processing"),
+            "fish_verification": diagnostics.get("fish_verification"),
             "recorded_crossings": count, "quality_counts": quality_counts,
             "graded_fraction_of_recorded_crossings": graded / count if count else None,
             "archived_event_count": len(events), "final_events": events}
@@ -148,16 +168,25 @@ def main(argv=None) -> int:
     parser.add_argument("--modes", nargs="+", choices=("full_frame", "crop"), default=["full_frame", "crop"])
     parser.add_argument("--intervals", nargs="+", type=int, default=[1, 2, 3, 4])
     parser.add_argument("--max-frames", type=int, help="Limit each clip for smoke testing; not a complete study")
+    parser.add_argument("--candidate-verification", action="store_true",
+                        help="Use live candidate verification. Omit to replay the legacy two-observation gate.")
+    parser.add_argument("--counting-confidence", type=float, default=0.,
+                        help="Use the same count-line confidence in both runs. Live default is 0.70.")
     args = parser.parse_args(argv)
     if any(value <= 0 for value in args.intervals):
         parser.error("intervals must be positive")
     if args.max_frames is not None and args.max_frames <= 0:
         parser.error("max-frames must be positive")
+    if not 0 <= args.counting_confidence <= 1:
+        parser.error("counting-confidence must lie in [0, 1]")
     clips, resolution = read_manifest(args.manifest)
     if not args.model1.is_file() or not args.model2.is_file():
         parser.error("both checkpoint files must exist")
     args.output.mkdir(parents=True, exist_ok=False)
-    detector = YoloFishDetector(args.model1.resolve(), device=args.device, image_size=args.model1_size)
+    tracking_config = TrackingConfig(counting_confidence_threshold=args.counting_confidence)
+    candidate_config = CandidateVerificationConfig() if args.candidate_verification else None
+    detector = YoloFishDetector(args.model1.resolve(), device=args.device, image_size=args.model1_size,
+                                conveyor=tracking_config, candidate_config=candidate_config)
     quality = YoloQualityModel(args.model2.resolve(), device=args.device, image_size=args.model2_size)
     if not detector.load() or not quality.load():
         raise RuntimeError(f"model loading failed: {detector.error or quality.error}")
@@ -168,7 +197,8 @@ def main(argv=None) -> int:
               "model2_confidence": quality.confidence_threshold,
               "max_frames": args.max_frames,
               "grading_configuration": asdict(quality._grading_engine.config),
-              "tracking_configuration": InspectionState().tracking.config.to_dict(),
+              "tracking_configuration": tracking_config.to_dict(),
+              "candidate_configuration": asdict(candidate_config) if candidate_config else None,
               "warning": "Exploratory replay; accuracy and ownership require independent expert review. Wall time includes trace I/O."}
     results = []
     for clip_number, clip in enumerate(clips):
@@ -176,7 +206,8 @@ def main(argv=None) -> int:
             for interval in args.intervals:
                 name = f"clip_{clip_number:03d}_{mode}_{interval}.jsonl"
                 with (args.output / name).open("x", encoding="utf-8") as trace:
-                    result = replay(Path(clip["path"]), resolution, detector, quality, mode, interval, trace, args.max_frames)
+                    result = replay(Path(clip["path"]), resolution, detector, quality, mode, interval, trace,
+                                    args.max_frames, tracking_config)
                 truth = clip.get("expert_crossings")
                 if args.max_frames is not None:
                     truth = None  # The expert count applies to the complete clip.

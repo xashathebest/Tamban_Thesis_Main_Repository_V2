@@ -1,0 +1,19 @@
+{
+  "settings_version": "0.0.8",
+  "datasets_dir": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "5c17704845d589b79537d028c30f39eed284268f0dc87ee3b7835f1c56b3c7be",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "mlflow": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

@@ -1,0 +1,109 @@
+/* Scoped viewport annotation workspace. Inspection layouts keep their own rules. */
+.app-shell[data-view="annotation"] .app-header { display: none; }
+.app-shell[data-view="annotation"] .app-main { height: 100dvh; overflow: hidden; }
+.app-shell[data-view="annotation"] .content { height: 100%; padding: 0; margin: 0; max-width: none; overflow: hidden; transition: none; }
+.app-shell[data-view="annotation"] .content > :not(#view-annotation) { display: none !important; }
+#view-annotation { height: 100%; min-height: 0; gap: 0; }
+#annotation-root, #annotation-root * { box-sizing: border-box; }
+#annotation-root { --an-border: #dce2e5; --an-muted: #667782; display: grid; grid-template-rows: 46px minmax(0,1fr) 44px; height: 100%; min-height: 0; color: #263942; background: #f8fafb; font: 12px/1.4 system-ui,sans-serif; position: relative; }
+#annotation-root:fullscreen { width: 100vw; height: 100dvh; }
+#annotation-root button, #annotation-root input, #annotation-root select { font: inherit; }
+#annotation-root button { cursor: pointer; color: inherit; }
+#annotation-root button:disabled { cursor: default; opacity: .35; }
+#annotation-root button:focus-visible, #annotation-root summary:focus-visible { outline: 2px solid #358a71; outline-offset: -2px; }
+#annotation-root button[aria-pressed="true"], #annotation-root button[aria-current="true"] { background: #e0efe9; color: #196c55; }
+#annotation-root svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+#annotation-root .an-icon { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border: 0; border-radius: 4px; background: transparent; padding: 5px; flex-shrink: 0; }
+#annotation-root .an-icon:hover:not(:disabled) { background: #e8edef; }
+#annotation-root .an-topbar { display: flex; gap: 5px; align-items: center; padding: 0 8px; border-bottom: 1px solid var(--an-border); min-width: 0; background: white; z-index: 4; }
+#annotation-root .an-text-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 4px 9px; border: 1px solid var(--an-border); border-radius: 4px; background: white; white-space: nowrap; }
+#annotation-root .an-primary { color: white; background: #247c63; border-color: #247c63; }
+#annotation-root .an-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--an-muted); flex: 1; min-width: 20px; padding: 0 6px; }
+#annotation-root .an-index { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--an-muted); }
+#annotation-root #an-dataset { width: 120px; min-height: 28px; height: 28px; padding: 3px; border: 1px solid var(--an-border); border-radius: 3px; background: white; color: inherit; }
+#annotation-root .an-annotation-line { display: flex; gap: 3px; align-items: center; }
+#annotation-root .an-annotation-line input[type="checkbox"] { flex-shrink: 0; width: 12px; height: 12px; }
+#annotation-root #an-class-search { height: 26px; min-height: 26px; }
+#annotation-root .an-separator { width: 1px; height: 20px; background: var(--an-border); margin: 0 3px; }
+#annotation-root .an-models { display: flex; gap: 8px; white-space: nowrap; font-size: 10px; color: var(--an-muted); }
+#annotation-root .an-models b { font-weight: 500; }
+#annotation-root .an-models b::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #a0a9ae; margin-right: 3px; }
+#annotation-root .an-models b[data-available="true"]::before { background: #339b79; }
+#annotation-root .an-body { display: grid; grid-template-columns: 42px minmax(0,1fr) 250px; min-height: 0; position: relative; }
+#annotation-root.an-panel-hidden .an-body { grid-template-columns: 42px minmax(0,1fr); }
+#annotation-root.an-panel-hidden .an-properties { display: none; }
+#annotation-root .an-tools { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border-right: 1px solid var(--an-border); overflow-y: auto; scrollbar-width: thin; background: white; }
+#annotation-root .an-tools hr { width: 22px; height: 1px; border: 0; background: var(--an-border); margin: 4px 0; }
+#annotation-root .an-stage { min-width: 0; min-height: 0; position: relative; background: #1d292f; overflow: hidden; }
+#annotation-root #an-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#annotation-root .an-context { position: absolute; left: 10px; top: 10px; z-index: 1; display: flex; gap: 8px; align-items: center; padding: 5px 8px; color: #e0e8eb; background: #25353ee8; border-radius: 4px; }
+#annotation-root .an-context select { background: #25353e; color: white; border: 0; max-width: 165px; }
+#annotation-root .an-context input { width: 75px; }
+#annotation-root .an-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: #b1bec4; pointer-events: none; text-align: center; padding: 20px; }
+#annotation-root .an-empty button { pointer-events: auto; }
+#annotation-root .an-empty .an-text-button { color: #263942; }
+#annotation-root .an-empty strong { color: #e0e7eb; font-size: 16px; font-weight: 500; }
+#annotation-root .an-error { position: absolute; z-index: 2; bottom: 12px; left: 12px; right: 12px; background: #fff4e5; color: #774d13; padding: 9px 12px; border-radius: 4px; display: flex; gap: 10px; align-items: center; }
+#annotation-root .an-error span { flex: 1; white-space: pre-wrap; max-height: 100px; overflow: auto; }
+#annotation-root .an-properties { display: grid; grid-template-rows: 34px minmax(90px, .8fr) minmax(120px, 1.2fr) auto; min-height: 0; background: white; border-left: 1px solid var(--an-border); }
+#annotation-root .an-panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-weight: 600; border-bottom: 1px solid var(--an-border); }
+#annotation-root .an-tree { overflow: auto; padding: 6px 8px; border-bottom: 1px solid var(--an-border); }
+#annotation-root .an-tree details { margin-bottom: 4px; }
+#annotation-root .an-tree summary { cursor: pointer; padding: 5px 0; }
+#annotation-root .an-tree button { display: block; width: 100%; text-align: left; padding: 5px 7px; border: 0; background: transparent; border-radius: 3px; }
+#annotation-root .an-tree .an-part-row { padding-left: 20px; }
+#annotation-root .an-tree small { color: var(--an-muted); font-size: 10px; }
+#annotation-root .an-editor { overflow: auto; padding: 10px; min-height: 0; }
+#annotation-root .an-editor p { margin: 5px 0; }
+#annotation-root .an-editor label, #annotation-root dialog label { display: block; margin: 8px 0; color: var(--an-muted); font-size: 11px; }
+#annotation-root .an-editor select, #annotation-root .an-editor input:not([type="checkbox"]), #annotation-root dialog input:not([type="checkbox"]), #annotation-root dialog select { display: block; width: 100%; color: #263942; border: 1px solid var(--an-border); border-radius: 3px; background: white; padding: 5px 6px; margin-top: 3px; }
+#annotation-root .an-editor select, #annotation-root .an-editor input:not([type="checkbox"]) { height: 28px; min-height: 28px; }
+#annotation-root .an-editor details { margin-top: 10px; color: var(--an-muted); }
+#annotation-root .an-editor pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 10px; }
+#annotation-root .an-footer-actions { padding: 8px; border-top: 1px solid var(--an-border); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#annotation-root .an-footer-actions:has(.an-issues:empty) { display: none; }
+#annotation-root .an-issues { grid-column: 1 / -1; max-height: 100px; overflow: auto; }
+#annotation-root .an-issues button { display: block; border: 0; background: #fff2df; color: #8a5017; padding: 5px; font-size: 10px; text-align: left; width: 100%; margin-bottom: 3px; }
+#annotation-root .an-bottom { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--an-border); padding: 0 10px; color: var(--an-muted); background: white; font-size: 10px; min-width: 0; }
+#annotation-root .an-bottom #an-progress { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#annotation-root .an-browser { position: absolute; left: 42px; top: 0; bottom: 0; width: 235px; z-index: 3; background: white; box-shadow: 3px 0 12px #0002; display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; }
+#annotation-root .an-browser-head { padding: 8px; display: grid; gap: 6px; }
+#annotation-root .an-browser input[type="search"], #annotation-root .an-browser select { width: 100%; border: 1px solid var(--an-border); padding: 6px; border-radius: 3px; background: white; color: inherit; }
+#annotation-root .an-browser-list { overflow: auto; padding: 0 7px; }
+#annotation-root .an-image-row { display: flex; align-items: center; gap: 5px; border-bottom: 1px solid #eef1f2; padding: 4px 0; }
+#annotation-root .an-image-row button { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; text-align: left; border: 0; background: transparent; padding: 4px; }
+#annotation-root .an-image-row img { width: 52px; height: 38px; object-fit: contain; background: #edf0f2; flex-shrink: 0; }
+#annotation-root .an-image-row span { overflow-wrap: anywhere; font-size: 10px; }
+#annotation-root .an-browser-foot { padding: 7px; display: flex; justify-content: space-between; }
+#annotation-root .an-menu { position: relative; }
+#annotation-root .an-menu > summary { list-style: none; cursor: pointer; }
+#annotation-root .an-menu > summary::-webkit-details-marker { display: none; }
+#annotation-root .an-dropdown { position: absolute; right: 0; top: 35px; width: 250px; padding: 6px; border: 1px solid var(--an-border); border-radius: 5px; box-shadow: 0 8px 24px #0002; background: white; }
+#annotation-root .an-dropdown button { display: block; width: 100%; border: 0; padding: 8px; background: transparent; text-align: left; border-radius: 3px; }
+#annotation-root .an-dropdown button:hover { background: #edf3f0; }
+#annotation-root dialog { padding: 20px; width: min(440px, calc(100vw - 24px)); border: 1px solid var(--an-border); border-radius: 7px; color: #263942; background: white; font: inherit; max-height: 85dvh; overflow: auto; }
+#annotation-root dialog::backdrop { background: #10222d80; }
+#annotation-root dialog h2 { font-size: 16px; margin: 0 0 12px; }
+#annotation-root dialog .an-dialog-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+#annotation-root .hidden, #annotation-root [hidden] { display: none !important; }
+#annotation-root .an-muted { color: var(--an-muted); }
+#annotation-root .an-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1023px) {
+ .app-shell[data-view="annotation"] { height: 100dvh; min-height: 0; }
+ .app-shell[data-view="annotation"] > .sidebar { display: none; }
+ .app-shell[data-view="annotation"].an-mobile-nav > .sidebar { display: flex; position: fixed; inset: 46px auto 26px 0; height: auto; width: 210px; z-index: 20; overflow: auto; }
+ .app-shell[data-view="annotation"] .app-main { padding-bottom: 0; }
+ #annotation-root .an-body { grid-template-columns: 38px minmax(0,1fr) 230px; }
+ #annotation-root .an-models { display: none; }
+ #annotation-root .an-browser { left: 38px; }
+}
+@media (max-width: 640px) {
+ #annotation-root .an-bottom { gap: 6px; padding: 0 6px; }
+ #annotation-root .an-bottom #an-save-state, #annotation-root .an-bottom #an-zoom { display: none; }
+ #annotation-root .an-topbar { gap: 1px; padding: 0 3px; }
+ #annotation-root .an-topbar .an-label, #annotation-root .an-filename, #annotation-root .an-topbar .an-separator { display: none; }
+ #annotation-root #an-dataset { width: 74px; font-size: 10px; }
+ #annotation-root .an-properties { position: absolute; right: 0; top: 0; bottom: 0; width: min(250px, calc(100vw - 45px)); z-index: 3; box-shadow: -3px 0 12px #0002; }
+ #annotation-root .an-body { grid-template-columns: 38px minmax(0,1fr); }
+ #annotation-root .an-context { left: 4px; right: 4px; font-size: 10px; }
+}

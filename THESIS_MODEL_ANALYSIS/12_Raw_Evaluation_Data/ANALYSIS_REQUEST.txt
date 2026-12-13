@@ -1,0 +1,218 @@
+Analyze the entire thesis repository, including all model versions, training results, datasets, evaluation metrics, extracted features, notebooks, configuration files, and historical experiment records. Generate a comprehensive, organized, and thesis-ready collection of graphs, tables, and comparative analyses.
+
+## 1. Model 1 — Version Comparison
+
+Compare Model 1 V1, V2, and V3 (whole-fish detection models).
+
+Generate individual and comparative graphs for:
+
+- Precision, Recall, and F1-Score
+- mAP@50 and mAP@50–95
+- Training and validation loss
+- Training performance per epoch
+- Precision-Recall curves
+- Confidence versus F1-Score
+- Confusion matrices
+- Inference speed and FPS
+- Model size and computational efficiency
+- Dataset size and distribution
+- False positives and false negatives
+- Single-fish and multiple-fish detection performance
+- Performance under different overlapping conditions
+
+Explain the improvements, weaknesses, and differences between each version and why the final version was selected, if supported by the results.
+
+## 2. Model 2 — Architecture Comparison
+
+Compare the three Model 2 architectures:
+
+- EfficientNet
+- R-CNN
+- YOLO
+
+Generate comparative graphs for:
+
+- Accuracy, where applicable
+- Precision, Recall, and F1-Score
+- Macro and weighted averages
+- mAP@50 and mAP@50–95, where applicable
+- Training and validation loss
+- Training convergence
+- Training duration
+- Inference speed
+- Computational resource requirements
+- Per-class performance
+- Confusion matrices
+- Overfitting and generalization
+- Final grading performance
+
+Evaluate their effectiveness in detecting, segmenting, or classifying fish regions and determining the final quality grade.
+
+Account for differences in architecture and task. Do not directly compare classification accuracy with detection mAP as if they represent the same metric. Where possible, evaluate all three architectures using a common fish-level grading test set.
+
+## 3. Feature Analysis
+
+Generate graphs and statistical analyses of the features used in the dried Sardinella lemuru grading system, including:
+
+- Head, body, and tail detection
+- Fish width and height
+- Body width-to-length ratio
+- Fish size and segmented area
+- Yellowing intensity and distribution
+- Crack severity and frequency
+- Anatomical completeness
+- Missing or deformed body parts
+- Feature distribution per quality grade
+- Feature correlation heatmap
+- Feature importance, where supported by the methodology
+- Bounding-box-based versus mask-based measurements
+- Body-part association performance
+- Effect of optional tail detection on grading
+- Grading weight distribution and redistribution when the tail is unavailable
+
+Only include features that are actually implemented, measured, or supported by available experimental data. Distinguish experimental, discontinued, and final features.
+
+## 4. Dataset Analysis
+
+Generate graphs for:
+
+- Total dataset size
+- Dataset growth across development versions
+- Training, validation, and testing distribution
+- Class distribution
+- Class imbalance
+- Head, body, and tail annotation distribution
+- Grade A, Grade B, Grade C, and Rejected distribution
+- Bounding-box versus segmentation-mask annotations
+- Image augmentation distribution, if available
+- Dataset quality and annotation completeness
+- Duplicate images and potential data leakage
+
+Clearly distinguish original images from augmented images and fish-level annotations from image-level counts.
+
+## 5. Final Grading System Evaluation
+
+Evaluate the integrated Model 1 and Model 2 pipeline.
+
+Generate:
+
+- Overall grading accuracy
+- Final grading confusion matrix
+- Per-grade precision, recall, and F1-score
+- Actual versus predicted grade distribution
+- Misclassification rates
+- Rejected and Ungraded rates
+- Detection-to-grading success rate
+- Grading consistency across video frames
+- Performance with overlapping fish
+- Performance with incomplete or damaged fish
+- End-to-end inference time and FPS
+- Performance before and after major system improvements
+
+Analyze the factors contributing to incorrect classifications, duplicate detections, incorrect body-part associations, and grading failures.
+
+## 6. Ablation Study
+
+Where sufficient experimental data and executable configurations exist, evaluate the contribution of individual system components through controlled comparisons:
+
+- Bounding boxes versus segmentation masks
+- With versus without anatomical association
+- Mandatory versus optional tail detection
+- With versus without width and size features
+- With versus without color-based features
+- With versus without defect-based features
+- With versus without weighted grading
+- With versus without grade locking
+
+Keep the evaluation conditions consistent. If an ablation experiment cannot be performed, document it as unavailable rather than fabricating results.
+
+## 7. Output Folder Organization
+
+Create a dedicated folder named `THESIS_MODEL_ANALYSIS` in the repository root. Organize all generated outputs using the following structure:
+
+```
+THESIS_MODEL_ANALYSIS/
+├── 01_Model_1_Comparison/
+│   ├── V1/
+│   ├── V2/
+│   ├── V3/
+│   └── Comparative_Graphs/
+├── 02_Model_2_Comparison/
+│   ├── EfficientNet/
+│   ├── RCNN/
+│   ├── YOLO/
+│   └── Comparative_Graphs/
+├── 03_Training_Analysis/
+├── 04_Feature_Analysis/
+│   ├── Anatomical_Features/
+│   ├── Morphological_Features/
+│   ├── Color_Features/
+│   ├── Defect_Features/
+│   └── Feature_Correlation/
+├── 05_Dataset_Analysis/
+├── 06_Final_Grading_Evaluation/
+├── 07_Ablation_Study/
+├── 08_Error_Analysis/
+├── 09_Computational_Performance/
+├── 10_Summary_Tables/
+├── 11_Thesis_Ready_Figures/
+├── 12_Raw_Evaluation_Data/
+├── 13_Reproducible_Scripts/
+├── EXECUTIVE_SUMMARY.md
+├── MODEL_COMPARISON_REPORT.md
+├── DATA_AVAILABILITY_REPORT.md
+├── FIGURE_INDEX.md
+└── README.md
+```
+
+## 8. Graph and Visualization Standards
+
+All visualizations must be suitable for Chapter 4, Results and Discussion, and the thesis defense presentation.
+
+- Use clean, professional academic formatting.
+- Maintain consistent colors for each model throughout all graphs.
+- Include descriptive titles, axis labels, legends, and units.
+- Display actual numerical values where appropriate.
+- Use grouped bar charts, line graphs, heatmaps, box plots, and other appropriate statistical visualizations.
+- Use readable font sizes.
+- Export each graph in high-resolution PNG (at least 300 DPI) and SVG format.
+- Save the underlying numerical data in CSV format.
+- Provide a figure caption and interpretation for each graph.
+- Use consistent metric scales for fair comparisons.
+- Avoid misleading axis ranges and unnecessary visual clutter.
+
+## 9. Data Integrity and Experimental Validity
+
+Before generating the graphs, audit the repository and identify the actual model weights, training logs, dataset versions, evaluation configurations, and available results.
+
+Strictly follow these requirements:
+
+- Never fabricate metrics, training curves, or experimental results.
+- Do not assume that a missing metric is zero.
+- Verify which dataset and configuration each model used.
+- Identify differences in image resolution, dataset splits, epochs, augmentation, and confidence thresholds.
+- Check for data leakage and overlapping training, validation, and testing samples.
+- Clearly distinguish historical training results from independent test results.
+- Use the same independent test dataset and comparable evaluation conditions whenever possible.
+- Report unavailable or incomparable metrics transparently.
+- Reuse existing trained models and evaluation records whenever possible. Perform additional evaluation if necessary, but do not unnecessarily retrain models.
+- Do not modify the existing trained weights, original datasets, or production system.
+
+## 10. Final Deliverables
+
+Provide:
+
+1. All individual and comparative graphs.
+2. Model performance comparison tables.
+3. Raw numerical results in CSV and Excel format.
+4. Reproducible Python scripts for generating all graphs.
+5. Figure index containing filenames, descriptions, data sources, and interpretations.
+6. Academic interpretations suitable for Chapter 4.
+7. A comprehensive comparison of Model 1 V1, V2, and V3.
+8. A comprehensive comparison of EfficientNet, R-CNN, and YOLO.
+9. An evidence-based explanation of the final model and feature selection.
+10. A summary of the system's improvements, limitations, and remaining weaknesses.
+
+Execute the analysis and generate the actual files. Do not merely provide recommendations, sample graphs, placeholder scripts, or an implementation plan.
+
+The final output must comprehensively document the evolution, performance, effectiveness, and justification of the dried Sardinella lemuru detection, segmentation, and quality grading system, using verified experimental evidence.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, replace
 from functools import wraps
 import logging
@@ -13,9 +14,10 @@ from threading import RLock
 from time import perf_counter
 from typing import Any, Callable, Mapping, Sequence
 
+import cv2
 import numpy as np
 
-from src.api.domain import QualitySummary
+from src.api.domain import QualitySummary, confirmed_head_absence
 from src.inference.association import ParentAnchor, associate_parts_to_parents, association_summary, required_pair_geometry
 from src.inference.body_width import analyze_body_width, analyze_anatomical_body_width, boxes_overlap
 from src.inference.fish_geometry import load_fish_geometry_config, load_physical_calibration, measure_fish_geometry
@@ -23,6 +25,7 @@ from src.inference.fish_geometry_pipeline import analyze_fish_geometry
 from src.inference.stage_metrics import TIMING_RELATIONSHIPS, milliseconds
 from src.inference.frame_quality import BestFrameSelection, BestFrameSelector, FrameQualityAssessment, FrameQualityConfig, assess_frame_quality
 from src.inference.grading_engine import FishVerdict, WeightedGradingEngine
+from src.inference.head_integrity import apply_head_integrity, assess_head_integrity
 from src.inference.model_traceability import full_sha256
 from src.inference.part_types import PartDetection
 from src.inference.preprocessing import CropBounds, RuntimeMaskContext, clamp_bbox, crop_assigned_evidence, crop_fish, measurement_crop_bounds, validate_image
@@ -145,8 +148,8 @@ class YoloQualityModel:
     @property
     def supports_masks(self) -> bool:
         try:
-            from src.inference.model_adapters import YoloSegmentationAdapter
-            return isinstance(self.adapter, YoloSegmentationAdapter)
+            from src.inference.model_adapters import YoloSegmentationAdapter, TorchvisionMaskRCNNV3Adapter
+            return isinstance(self.adapter, (YoloSegmentationAdapter, TorchvisionMaskRCNNV3Adapter))
         except ImportError:
             return False
 
@@ -228,6 +231,9 @@ class YoloQualityModel:
         # is enabled, and only for the current best candidate per active ID.
         self._best_crop_data: dict[int, tuple[np.ndarray, tuple[PartDetection, ...], BestFrameSelection]] = {}
         self._finalized_best_frames: dict[int, dict[str, object]] = {}
+        self._feature_windows: dict[int, deque] = {}
+        self._head_rejection_samples: dict[int, dict[int, str]] = {}
+        self._crop_retry_frames: dict[int, int] = {}
         self.model: Any | None = None
         self.adapter: Any | None = None
         self.active_model_id: str = model_id or ""
@@ -334,6 +340,8 @@ class YoloQualityModel:
             self.model = getattr(adapter, "model", adapter)
             self.active_model_id = entry.id
             self.active_model_name = entry.display_name
+            if entry.model_version == "V3" and entry.role == "model2_part_quality":
+                self.image_size = entry.input_size
             self.class_names = dict(SOURCE_CLASSES)
             self.error = None
             self.checkpoint_sha256_full = checksum
@@ -406,7 +414,8 @@ class YoloQualityModel:
             device = self.device if self.device != "unresolved" else self._resolve_device()
             new_adapter = create_part_adapter(entry, new_path, model_factory=self._model_factory)
             previous_evidence = (dict(self._grading_engine._tracks), dict(self._best_frame_selector._best_by_track),
-                                 dict(self._best_crop_data), dict(self._finalized_best_frames))
+                                 dict(self._best_crop_data), dict(self._finalized_best_frames), dict(self._feature_windows),
+                                 dict(self._head_rejection_samples), dict(self._crop_retry_frames))
             try:
                 checksum, integrity = self._verify_checkpoint(entry, new_path)
                 if not new_adapter.load(device=device):
@@ -417,7 +426,8 @@ class YoloQualityModel:
                 registry.persist_model2_selection(model_id)
             except Exception:
                 (self._grading_engine._tracks, self._best_frame_selector._best_by_track,
-                 self._best_crop_data, self._finalized_best_frames) = previous_evidence
+                 self._best_crop_data, self._finalized_best_frames, self._feature_windows,
+                 self._head_rejection_samples, self._crop_retry_frames) = previous_evidence
                 try:
                     new_adapter.unload()
                 except Exception as exc:
@@ -472,7 +482,7 @@ class YoloQualityModel:
         """Expose low-confidence detector output only for an explicit debug run."""
         self.debug_raw_output = bool(enabled)
 
-    def _infer_parts(self, image: np.ndarray) -> tuple[list[PartDetection], list[PartDetection]]:
+    def _infer_parts(self, image: np.ndarray, *, image_size: int | None = None) -> tuple[list[PartDetection], list[PartDetection]]:
         height, width = image.shape[:2]
         eval_floor = 0.001 if self.debug_raw_output else self.confidence_threshold
         with self._lock:
@@ -480,13 +490,13 @@ class YoloQualityModel:
                 selected, raw = self.adapter.predict(
                     image=image,
                     conf_threshold=self.confidence_threshold,
-                    image_size=self.image_size,
+                    image_size=image_size or self.image_size,
                     debug_raw=self.debug_raw_output,
                 )
                 self.last_inference_seconds = self.adapter.last_inference_seconds
             elif self.model is not None:
                 started = timed_start(str(self.device))
-                options = {"source": image, "conf": eval_floor, "imgsz": self.image_size, "device": self.device, "verbose": False}
+                options = {"source": image, "conf": eval_floor, "imgsz": image_size or self.image_size, "device": self.device, "verbose": False}
                 if self.fp16:
                     options["half"] = True
                 results = self.model.predict(**options)
@@ -689,12 +699,18 @@ class YoloQualityModel:
             geometry_context_reasons.append("parent_detection_unreliable")
         if context_crop_bounds is not None and not context_crop_matches:
             geometry_context_reasons.append("source_crop_pixels_mismatch")
+        if mask_context is not None and measurement_frame is not None and not mask_context.is_for_frame(measurement_frame):
+            geometry_context_reasons.append("source_mask_context_frame_mismatch")
+        if mask_context is not None and measurement_frame is None:
+            geometry_context_reasons.append("source_mask_context_frame_unverified")
         geometry_confidence_threshold = self._grading_engine.config.minimum_detection_confidence
         if detection_confidence is not None and geometry_confidence_threshold is not None and detection_confidence < geometry_confidence_threshold:
             geometry_context_reasons.append("parent_detection_below_threshold")
         geometry_mask_metadata = {
             **feature_mask_metadata, "expected_parent_id": track_id,
             "context_reliability_reasons": geometry_context_reasons,
+            "explicit_native_clipping": quality_payload.get("out_of_frame") is True
+            or quality_payload.get("parent_frame_clipped") is True,
         }
         if any(quality_payload.get(key) for key in (
             "frame_clipped", "out_of_frame", "parent_frame_clipped", "parent_crop_clipped",
@@ -712,13 +728,33 @@ class YoloQualityModel:
         geometry_started = perf_counter()
         body_mask, body_metadata = (mask_context.trusted_body_mask(track_id, context_crop_bounds)
                                    if mask_context is not None and context_crop_matches else (None, {}))
+        diagnostic_mask, diagnostic_metadata = None, {}
+        geometry_mask, measurement_metadata = feature_mask, dict(geometry_mask_metadata)
+        geometry_overlap = bool(width_context.get("overlapping"))
+        sam_feature_path = (mask_context is not None and mask_context.backend == "mobilesam_experimental"
+                            and measurement_frame is not None and context_crop_matches
+                            and mask_context.is_for_frame(measurement_frame))
+        if sam_feature_path:
+            diagnostic_mask, diagnostic_metadata = mask_context.experimental_fish_mask(track_id, context_crop_bounds)
+            if diagnostic_mask is not None:
+                if diagnostic_metadata.get("measurement_validated") is not True:
+                    geometry_mask, raw_metadata = mask_context.head_integrity_mask(track_id, context_crop_bounds)
+                    measurement_metadata = {**measurement_metadata, **raw_metadata,
+                        "sampling": {"mode": "mobilesam_candidate", "estimated": True},
+                        "feature_pixels_reliable": diagnostic_metadata.get("feature_pixels_reliable") is True}
+                if diagnostic_metadata.get("shared_pixels_excluded") == 0:
+                    geometry_overlap = False
+                    measurement_metadata["bbox_overlap_resolved_by_native_masks"] = True
+                # Detector boxes localize longitudinal Body sections, not its
+                # transverse skin boundary. Only reviewed Body pixels may
+                # replace the full SAM section widths used by metrology.
         try:
             geometry = analyze_fish_geometry(
                 crop, geometry_parts, parent_bbox=parent_bbox, crop_bounds=bounds,
-                frame_shape=frame_shape, overlapping=bool(width_context.get("overlapping")),
+                frame_shape=frame_shape, overlapping=geometry_overlap,
                 association_reliable=coordinate_known and model2_available
                 and not bool(association.get("ambiguous") or quality_payload.get("association_ambiguous")),
-                fish_mask=feature_mask, fish_mask_metadata=geometry_mask_metadata,
+                fish_mask=geometry_mask, fish_mask_metadata=measurement_metadata,
                 measurement_frame=measurement_frame,
                 mask_context=mask_context, parent_id=track_id,
                 config=self._fish_geometry_config, physical_calibration=self._physical_calibration,
@@ -738,18 +774,120 @@ class YoloQualityModel:
                 or self._grading_engine.body_width_config.reference_metric == "body_width_to_fish_length_ratio"):
             anatomical = analyze_anatomical_body_width(geometry, config=self._grading_engine.body_width_config)
             width = {**width, **anatomical, "bbox_proxy": dict(width), "anatomical_evidence": dict(anatomical)}
+        supporting_config = self._grading_engine.supporting_fusion_config
+        feature_source = dict(quality_payload.get("source_context") or width_context.get("source_context") or {})
+        from src.inference.feature_runtime import measurement_plan
+        work_plan = measurement_plan(supporting_config, feature_source)
+        available_calibrations = (*supporting_config.calibrations.values(), *supporting_config.geometry_calibrations.values())
+        defer_diagnostics = work_plan['skip_optional']
+        if defer_diagnostics or not work_plan['research']:
+            quality_payload["optional_measurements_deferred"] = True
         grading_started = perf_counter()
         verdict: FishVerdict = self._grading_engine.evaluate(
             track_id, crop, list(parts), stabilize=stabilize, frame_id=frame_id,
             frame_quality=quality_payload, best_frame=best_frame, model2_available=model2_available,
-            body_width=width, fish_mask=fish_mask, texture_mask=feature_mask,
-            texture_mask_metadata=feature_mask_metadata,
+            body_width=width, fish_mask=diagnostic_mask if sam_feature_path else fish_mask,
+            texture_mask=diagnostic_mask if sam_feature_path else feature_mask,
+            texture_mask_metadata={**(diagnostic_metadata if sam_feature_path else feature_mask_metadata), "color_mask_required": sam_feature_path,
+                                   "color_mask_metadata": {**diagnostic_metadata,
+                                        "body_region_validated": body_metadata.get("body_region_validated") is True}},
+            color_region_masks={"Body": body_mask} if body_mask is not None and body_metadata.get("validated") is True else None,
             source_context=quality_payload.get("source_context") or width_context.get("source_context"),
         )
         self.last_grading_seconds = perf_counter() - grading_started
         votes = {name: round(value, 4) for name, value in verdict.weighted_scores.items()}
         analysis = verdict.to_dict()
+        model1_source = (feature_source.get('model1_detections') or {}).get(track_id)
+        if model1_source:
+            analysis['model1_detection'] = dict(model1_source)
         analysis["fish_geometry"] = geometry
+        analysis["measurement_execution"] = {"optional_measurements_deferred": defer_diagnostics,
+            "performance_profile": feature_source.get("performance_profile"), **work_plan}
+        support_started = perf_counter()
+        color_reference = supporting_config.white_balance_references.get(feature_source.get("source_id"))
+        if sam_feature_path and not defer_diagnostics:
+            from src.inference.body_feature_measurements import measure_body_window
+            observed_body, observed_body_meta = mask_context.experimental_body_mask(track_id, context_crop_bounds)
+            observed_body_meta = {**observed_body_meta,
+                "context_reliability_reasons": geometry_context_reasons,
+                "feature_mask_blockers": list(observed_body_meta.get("feature_mask_blockers") or [])+geometry_context_reasons}
+            try:
+                analysis["body_feature_measurements"] = (measure_body_window(crop, observed_body, observed_body_meta)
+                    if work_plan['supplementary_body'] else {'mask_metadata': observed_body_meta, 'features': {},
+                        'reason': 'supplementary_native_diagnostics_deferred'})
+            except Exception as error:
+                # A failed optional pixel calculation cannot erase the
+                # already-computed anatomical verdict or approve a feature.
+                from src.inference.body_feature_measurements import BODY_METHODS
+                LOGGER.warning('Fish %s Body measurements failed: %s', track_id, error, exc_info=True)
+                analysis['body_feature_measurements'] = {'mask_metadata': observed_body_meta,
+                    'error': {'type': type(error).__name__, 'message': str(error)}, 'features': {
+                        name: {'measurement_method': method, 'measurement_reliable': False,
+                            'measurement_reason': 'body_measurement_processing_failed', 'raw_measurements': {}}
+                        for name, method in BODY_METHODS.items()}}
+            if observed_body is None:
+                for feature in analysis['body_feature_measurements']['features'].values():
+                    feature['measurement_reason'] = observed_body_meta.get('reason') or 'body_owned_pixels_unavailable'
+            else:
+                from src.inference.scoped_body_geometry import measure_scoped_body
+                assigned_body = [part for part in parts if part.region == 'Body']
+                try:
+                    analysis['scoped_body_geometry'] = measure_scoped_body(
+                        observed_body, observed_body_meta, assigned_body[0] if len(assigned_body) == 1 else None,
+                        context_crop_bounds)
+                except (ValueError, cv2.error, np.linalg.LinAlgError):
+                    LOGGER.debug('Scoped Body geometry unavailable for fish %s', track_id, exc_info=True)
+            from src.inference.body_visualization import publish_body_visualizations
+            if work_plan['diagnostic_overlays']:
+                analysis.update(publish_body_visualizations(analysis['body_feature_measurements'], context_crop_bounds,
+                    mask_context.frame_id, track_id, image_bgr=crop, body_mask=observed_body))
+        if (mask_context is not None and mask_context.backend == 'mobilesam_experimental'
+                and not defer_diagnostics
+                and measurement_frame is not None and mask_context.is_for_frame(measurement_frame)):
+            from src.inference.whole_fish_measurements import analyze_whole_fish_context
+            # Use native frame bounds, independently of Model 2 parts and the
+            # parent inference crop. A detector ROI may cut off SAM endpoints.
+            source_blockers = [reason for reason in geometry_context_reasons if reason != 'source_frame_unusable']
+            analysis.update(analyze_whole_fish_context(measurement_frame, mask_context, track_id,
+                context_reasons=source_blockers, frame_quality={key:quality_payload[key] for key in ('usable','reason_codes') if key in quality_payload},
+                plan=work_plan))
+            from src.inference.anatomical_clipping import anatomical_clipping
+            whole_bounds=CropBounds(0,0,measurement_frame.shape[1],measurement_frame.shape[0])
+            whole_mask,whole_metadata=mask_context.whole_fish_feature_mask(track_id,whole_bounds)
+            owned_native=[row.part for row in getattr(mask_context._experimental,'associations',())
+                if getattr(row,'status',None)=='ASSIGNED' and getattr(row,'track_id',None)==track_id]
+            analysis['whole_fish_feature_measurements']['anatomical_clipping']=anatomical_clipping(whole_mask,owned_native,
+                {**whole_metadata,'native_frame_shape':list(measurement_frame.shape[:2])})
+            if supporting_config.enabled and supporting_config.mode == 'experimental':
+                from src.inference.owned_color_profile import measure_owned_color
+                whole_measurement = analysis['whole_fish_feature_measurements']
+                profile = measure_owned_color(measurement_frame, whole_mask, whole_measurement['mask_metadata'], color_reference)
+                if profile:
+                    whole_measurement['experimental_color_profile'] = profile
+                elif sam_feature_path and observed_body is not None:
+                    analysis['body_feature_measurements']['experimental_color_profile'] = measure_owned_color(
+                        crop, observed_body, observed_body_meta, color_reference)
+            if (not analysis.get('scoped_body_geometry', {}).get('measurement_reliable')
+                    and not analysis['whole_fish_feature_measurements']['features']['size']['measurement_reliable']
+                    and not source_blockers):
+                from src.inference.scoped_body_geometry import measure_visible_torso
+                try:
+                    visible = measure_visible_torso(whole_mask, whole_metadata, whole_bounds)
+                    if visible.get('measurement_reliable'):
+                        analysis['scoped_body_geometry'] = visible
+                except (ValueError, cv2.error, np.linalg.LinAlgError):
+                    LOGGER.debug('Visible torso geometry unavailable for fish %s', track_id, exc_info=True)
+        elif sam_feature_path and defer_diagnostics:
+            bounds_in_frame = CropBounds(0, 0, measurement_frame.shape[1], measurement_frame.shape[0])
+            _, owner = mask_context.whole_fish_feature_mask(track_id, bounds_in_frame)
+            reasons = list(geometry_context_reasons)
+            analysis["whole_fish_feature_measurements"] = {
+                "features": {}, "status": "deferred", "reason": "realtime_profile_optional_measurements_deferred",
+                "mask_metadata": {**owner, "frame_id": mask_context.frame_id,
+                                  "context_reliability_reasons": reasons,
+                                  "feature_mask_blockers": list(owner.get("feature_mask_blockers") or [])+reasons},
+            }
+        supporting_measurement_seconds = perf_counter()-support_started if sam_feature_path else None
         segmentation_report = mask_context.segmentation_report(track_id) if mask_context is not None else None
         if segmentation_report is not None:
             analysis["segmentation"] = segmentation_report
@@ -771,6 +909,7 @@ class YoloQualityModel:
         feature_seconds = feature_timings.get("feature_processing_seconds")
         analysis["performance"] = {
             "model2_inference_ms": round(self.last_inference_seconds * 1000, 3) if self.last_inference_seconds is not None else None,
+            "model2_crop_retry_ms": (association.get('crop_recovery') or {}).get('inference_ms',0.),
             "grading_engine_ms": round(self.last_grading_seconds * 1000, 3) if self.last_grading_seconds is not None else None,
             "mask_preprocessing_ms": round(mask_seconds * 1000, 3),
             "mask_lookup_total_ms": round(mask_seconds * 1000, 3),
@@ -782,6 +921,7 @@ class YoloQualityModel:
             "color_processing_ms": milliseconds(color_seconds),
             "texture_processing_ms": milliseconds(texture_seconds),
             "feature_processing_ms": milliseconds(feature_seconds),
+            "supporting_measurement_ms": milliseconds(supporting_measurement_seconds),
             "grading_policy_ms": milliseconds(max(0.0, self.last_grading_seconds - feature_seconds))
             if isinstance(feature_seconds, (int, float)) and self.last_grading_seconds is not None else None,
             "feature_context": feature_timings.get("context", {}),
@@ -830,7 +970,7 @@ class YoloQualityModel:
         # payloads; do not leak Python objects into durable history metadata.
         analysis["quality_inference"] = {
             key: value for key, value in inference_metadata.items()
-            if key not in {"raw_detections", "selected_detections", "unassigned_detections", "detector_selected_detections"}
+            if key not in {"raw_detections", "selected_detections", "unassigned_detections", "detector_selected_detections", "foreign_head_detections"}
         }
         raw_detections = inference_metadata.get("raw_detections", ())
         selected_detections = inference_metadata.get("selected_detections", ())
@@ -872,7 +1012,219 @@ class YoloQualityModel:
                     for item in unassigned
                     if isinstance(item, (PartDetection, Mapping))
                 ]
-        return FishQualityObservation(track_id, verdict.final_grade, verdict.final_score, tuple(parts), votes, analysis)
+        scoped_association = self._head_integrity_association_reliable(association, allow_body_ambiguity=True)
+        required_pair = quality_payload.get("required_pair_geometry")
+        required_pair = required_pair if isinstance(required_pair, Mapping) else {}
+        review_status = quality_payload.get("reviewed_feature_artifacts")
+        review_status = review_status if isinstance(review_status, Mapping) else {}
+        body_ambiguity_explains_quality_hold = (
+            association.get("ambiguous") is True and association.get("required_regions_ambiguous") is True
+            and scoped_association and required_pair.get("required_pair_inconsistent") is not True
+            and review_status.get("parent_review_status") != "withheld"
+        )
+        published_grade = self._apply_head_integrity(
+            analysis, verdict.final_grade, geometry_parts, feature_mask, geometry_mask_metadata,
+            inference_metadata=inference_metadata, bounds=bounds, mask_context=mask_context,
+            model2_available=model2_available,
+            model2_failed=quality_payload.get("model2_unavailable") is True,
+            overlapping=bool(width_context.get("overlapping")),
+            clipped=geometry_mask_metadata.get("clipped") is True,
+            association_reliable=coordinate_known and model2_available
+            and (not bool(quality_payload.get("association_ambiguous")) or body_ambiguity_explains_quality_hold)
+            and scoped_association,
+        )
+        if stabilize:
+            geometry_source = dict(quality_payload.get("source_context") or width_context.get("source_context") or {})
+            pixel_digest = geometry_source.get("frame_pixels_sha256")
+            if pixel_digest is None and confirmed_head_absence(analysis) and measurement_frame is not None:
+                pixel_digest = hashlib.sha256(memoryview(np.ascontiguousarray(measurement_frame))).hexdigest()
+            published_grade = self._gate_live_anatomical_rejection(
+                track_id, frame_id, pixel_digest, published_grade, analysis)
+        published_score = (None if analysis.get("head_integrity", {}).get("grade_effect") in {"reject", "withhold"}
+                           else verdict.final_score)
+        observation = FishQualityObservation(track_id, published_grade, published_score, tuple(parts), votes, analysis)
+        if supporting_config.enabled:
+            fusion_started = perf_counter()
+            damage = {}
+            owned_metadata = {}
+            source = feature_source
+            source["frame_id"] = mask_context.frame_id if mask_context is not None else frame_id
+            source["model2_checkpoint_sha256"] = self.checkpoint_sha256_full or self.checkpoint_sha256
+            if (measurement_frame is not None and mask_context is not None
+                    and mask_context.is_for_frame(measurement_frame) and bounds is not None
+                    and "whole_fish_feature_measurements" not in analysis):
+                from src.inference.frame_diagnostics import parent_damage
+                feature_bounds = CropBounds(*(int(v) for v in bounds))
+                _, owned_metadata = mask_context.experimental_fish_mask(track_id, feature_bounds)
+                if parent_bbox is not None:
+                    _, damage_bounds = crop_fish(measurement_frame, parent_bbox, padding=0)
+                    damage = parent_damage(measurement_frame, damage_bounds, track_id, mask_context=mask_context,
+                        frame_id=frame_id, parent_context={"overlapping": bool(width_context.get("overlapping")),
+                            "ambiguous": bool(association.get("ambiguous")),
+                            "bbox_clipped": parent_bbox[0] <= 0 or parent_bbox[1] <= 0
+                                or parent_bbox[2] >= measurement_frame.shape[1] or parent_bbox[3] >= measurement_frame.shape[0]})
+            if measurement_frame is not None and "frame_pixels_sha256" not in source:
+                source["frame_pixels_sha256"] = hashlib.sha256(memoryview(np.ascontiguousarray(measurement_frame))).hexdigest()
+            observation = self._fuse_supporting_evidence(observation, damage, owned_metadata, source, stabilize=stabilize)
+            observation.analysis["performance"]["supporting_fusion_ms"] = milliseconds(perf_counter()-fusion_started)
+        from src.inference.anatomical_resolution import apply_physical_rejection
+        return apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
+
+    def _gate_live_anatomical_rejection(self, track_id, frame_id, pixel_digest, grade, analysis):
+        """Require repeated owned geometry independently of Head grading readiness."""
+        head = analysis.get("head_integrity") or {}
+        if not confirmed_head_absence(analysis):
+            detection = head.get("head_detection_status") or {}
+            # A scheduling deferral has no mask. Positive Head evidence or a
+            # new, usable silhouette that disagrees ends the absence streak.
+            if (head.get("classification") not in {"unavailable", "unverified_model2", None}
+                    or detection.get("accepted_count", 0) or detection.get("unassigned_head_intersects")):
+                self._head_rejection_samples.pop(track_id, None)
+            return grade
+        config = self._grading_engine.config
+        frames = self._head_rejection_samples.setdefault(track_id, {})
+        if isinstance(frame_id, int) and isinstance(pixel_digest, str):
+            cutoff = frame_id-config.temporal_evidence_limit
+            frames = {key: value for key, value in frames.items() if key >= cutoff}
+            if pixel_digest not in frames.values():
+                frames[frame_id] = pixel_digest
+            self._head_rejection_samples[track_id] = frames
+        ready = len(frames) >= config.minimum_track_observations
+        analysis["anatomical_rejection_temporal"] = {
+            "ready": ready, "independent_frames": list(frames), "minimum_frames": config.minimum_track_observations}
+        if ready:
+            return grade
+        reason = "Owned silhouette indicates physical Head absence. A separate live observation is required."
+        analysis.update(final_grade="Ungraded", ai_final_grade="Ungraded", final_score=None, final_support=None,
+                        verdict_status="NEEDS_REVIEW", verdict_reason_code="UG_ANATOMICAL_REJECTION_PENDING",
+                        reason_codes=["UG_ANATOMICAL_REJECTION_PENDING"], verdict_reason_text=reason)
+        analysis.pop("verdict_source", None)
+        analysis["head_integrity"] = {**head, "used_for_grading": False}
+        analysis["anatomical_measurements"] = {**analysis.get("anatomical_measurements", {}), "used_for_grading": False}
+        analysis["override"] = {**analysis.get("override", {}), "applied": False}
+        fusion = analysis.get("feature_fusion") or {}
+        analysis["feature_fusion"] = {**fusion, "final_grade": "Ungraded", "final_support": None,
+            "contributions_applied": [source for source in fusion.get("contributions_applied", ()) if source != "head_integrity"]}
+        return None
+
+    def _fuse_supporting_evidence(self, observation, damage, metadata, source, *, stabilize):
+        from src.inference.supporting_feature_fusion import apply_supporting_fusion
+        return apply_supporting_fusion(observation, damage, metadata,
+            self._grading_engine.supporting_fusion_config, self._grading_engine.config.to_policy(), source_context=source,
+            feature_window=self._feature_windows.setdefault(observation.track_id, deque(maxlen=4)) if stabilize else None)
+
+    @staticmethod
+    def _mask_space_part(part: PartDetection, origin: tuple[float, float] | None) -> PartDetection:
+        if origin is None:
+            return part
+        ox, oy = origin
+        return replace(
+            part,
+            bbox=(part.bbox[0] - ox, part.bbox[1] - oy, part.bbox[2] - ox, part.bbox[3] - oy),
+            mask=tuple((x - ox, y - oy) for x, y in part.mask) if part.mask else None,
+        )
+
+    @staticmethod
+    def _head_integrity_association_reliable(association: Mapping, *, allow_body_ambiguity=False) -> bool:
+        """Optional Tail ambiguity does not invalidate owned Body evidence.
+
+        The unassigned Tail is never used to orient this fish. Body ambiguity
+        may be scoped out only for independent Head review, where a measured
+        torso and clear native anterior endpoint are still mandatory gates.
+        Head ambiguity and incomplete legacy summaries retain their veto.
+        """
+        if not association.get("ambiguous"):
+            return True
+        rows = association.get("parts")
+        if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)):
+            return False
+        ambiguous = [row for row in rows if isinstance(row, Mapping) and row.get("status") == "AMBIGUOUS"]
+        allowed = {"Tail", "Body"} if allow_body_ambiguity else {"Tail"}
+        return bool(ambiguous) and all(
+            isinstance(row.get("part"), Mapping) and row["part"].get("region") in allowed
+            for row in ambiguous
+        )
+
+    def _apply_head_integrity(
+        self, analysis, published_grade, geometry_parts, mask, mask_metadata, *,
+        inference_metadata, bounds, model2_available, model2_failed, overlapping, clipped,
+        association_reliable, mask_context=None,
+    ):
+        """Attach MobileSAM ratios and reject only a confirmed missing Head."""
+
+        if mask is None and mask_context is not None and bounds is not None and hasattr(mask_context, "head_integrity_mask"):
+            try:
+                from src.inference.preprocessing import CropBounds
+                crop_bounds = bounds if isinstance(bounds, CropBounds) else CropBounds(*(int(value) for value in bounds))
+                integrity_mask, integrity_metadata = mask_context.head_integrity_mask(analysis.get("fish_id"), crop_bounds)
+            except Exception as error:
+                LOGGER.warning("Fish %s Head-integrity mask failed: %s", analysis.get("fish_id"), error)
+                integrity_mask, integrity_metadata = None, {}
+                mask_metadata = {**dict(mask_metadata or {}), "head_integrity_mask_error": type(error).__name__}
+            if integrity_mask is not None:
+                mask = integrity_mask
+                mask_metadata = {**dict(mask_metadata or {}), **dict(integrity_metadata or {})}
+
+        mask_metadata = dict(mask_metadata or {})
+        # Normal feature extraction may have withheld a missing-Head mask.
+        # Recheck bbox-only clipping after the independent native candidate is
+        # available. Explicit original-frame clipping remains authoritative.
+        ownership = mask_metadata.get("ownership", {})
+        native_metrics = ownership.get("metrics", {}) if isinstance(ownership, Mapping) else {}
+        if (mask_metadata.get("parent_bbox_frame_contact") is True
+                and mask_metadata.get("explicit_native_clipping") is not True
+                and native_metrics.get("mask_touches_frame_boundary") is False
+                and native_metrics.get("foreground_bbox") is not None):
+            clipped = False
+            mask_metadata["clipped"] = False
+            mask_metadata["bbox_only_clipping_disproved_by_native_mask"] = True
+
+        space = inference_metadata.get("debug_coordinate_space", "crop_local")
+        origin = (float(bounds[0]), float(bounds[1])) if space == "original_frame" and bounds is not None else None
+
+        def heads(items):
+            shifted = []
+            if not isinstance(items, Sequence) or isinstance(items, (str, bytes)):
+                return shifted
+            for item in items:
+                part = item if isinstance(item, PartDetection) else None
+                if part is not None and part.region == "Head":
+                    shifted.append(self._mask_space_part(part, origin))
+            return shifted
+
+        def same_box(first: PartDetection, second: PartDetection) -> bool:
+            return all(abs(left - right) <= 1.0 for left, right in zip(first.bbox, second.bbox))
+
+        owned = [part for part in geometry_parts if getattr(part, "region", None) == "Head"]
+        raw_heads = heads(inference_metadata.get("raw_detections", ()))
+        unassigned = heads(inference_metadata.get("unassigned_detections", ()))
+        other = heads(inference_metadata.get("foreign_head_detections", ()))
+        # A raw candidate below the selection threshold has no established
+        # parent. It can veto absence, but must not be described as another
+        # fish's owned Head without an actual association decision.
+        possible_heads = [
+            part for part in raw_heads
+            if not any(same_box(part, owned_part) for owned_part in owned)
+            and not any(same_box(part, pending) for pending in unassigned)
+            and not any(same_box(part, foreign) for foreign in other)
+        ]
+        native_context = None
+        experimental = getattr(mask_context, "_experimental", None)
+        if experimental is not None and experimental.is_current():
+            native_context = {"candidates": experimental.candidates, "ownership": experimental.ownership,
+                "parents": experimental.parents, "parent_id": analysis.get("fish_id"),
+                "frame_key": experimental.frame_key, "frame_shape": experimental.frame.shape}
+        report = assess_head_integrity(
+            mask, geometry_parts, other_heads=other, unassigned_heads=[*unassigned, *possible_heads],
+            mask_metadata=mask_metadata, model2_available=model2_available, model2_failed=model2_failed,
+            overlapping=overlapping, clipped=clipped, association_reliable=association_reliable,
+            config=self._fish_geometry_config,
+            minimum_part_confidence=self._grading_engine.config.minimum_part_confidence,
+            minimum_candidate_head_confidence=max(getattr(self, "confidence_threshold", 0.25),
+                self._grading_engine.config.minimum_part_confidence),
+            native_instance_context=native_context,
+        )
+        return apply_head_integrity(analysis, published_grade, report)
 
     @_locked_model_operation
     def predict(
@@ -1067,6 +1419,7 @@ class YoloQualityModel:
             association_started = perf_counter()
             associations = associate_parts_to_parents(frame_parts, parents)
             source_context = ({"source_id": source_context} if isinstance(source_context, str) else dict(source_context or {}))
+            source_context.setdefault("source_id", "live_camera" if stabilize else "unidentified_capture")
             source_context.update(frame_pixels_sha256=hashlib.sha256(memoryview(np.ascontiguousarray(frame))).hexdigest(),
                                   frame_width_px=frame.shape[1], frame_height_px=frame.shape[0])
             from src.inference.reviewed_features import load_reviewed_instances, refine_reviewed_associations
@@ -1082,6 +1435,50 @@ class YoloQualityModel:
                               "coordinate_space": "original_frame", "validation_provenance": row["validation_provenance"]}
                              for identity, row in reviewed.items()]
             mask_context.prepare_instances(parents, frame_parts, associations, trusted_parts=trusted_parts, reviewed_instances=reviewed)
+            instance_reports = {}
+            experimental = getattr(mask_context, "_experimental", None)
+            if experimental is not None and experimental.is_current():
+                from src.inference.instance_association import refine_instance_associations
+                refinement_started = perf_counter()
+                try:
+                    refined, instance_report = refine_instance_associations(
+                        experimental.candidates, experimental.ownership, parents, frame_parts, associations,
+                        frame.shape, experimental.frame_key, protected_parent_ids=reviewed.keys())
+                except Exception as error:
+                    LOGGER.warning("Native instance association withheld: %s", error)
+                    refined, instance_report = associations, {"applied": False, "status": "unavailable",
+                        "reason": "Native instance association failed; original assignments retained.",
+                        "error_type": type(error).__name__}
+                self.last_association_seconds += perf_counter() - refinement_started
+                if instance_report.get("applied"):
+                    associations = refined
+                    # Revalidate final ownership against the exact native
+                    # pixels used to calculate the association scores.
+                    mask_context.prepare_instances(parents, frame_parts, associations,
+                        trusted_parts=trusted_parts, reviewed_instances=reviewed, ownership_only=True)
+                instance_reports = instance_report
+            crop_recovery = {}
+            if experimental is not None and os.getenv('FISH_MODEL2_CROP_RETRY','1')=='1':
+                from src.inference.model2_crop_recovery import recover_missing_parts
+                saved_inference=(self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts)
+                try:
+                    live_budget = stabilize and source_context.get('performance_profile') != 'research'
+                    recovered,recovered_associations,retry_raw,crop_recovery=recover_missing_parts(
+                        frame,parents,frame_parts,associations,mask_context,
+                        lambda image:self._infer_parts(image,image_size=max(1024,self.image_size)),
+                        threshold=max(self.confidence_threshold,self._grading_engine.config.minimum_part_confidence),
+                        selected_ids=selected_ids, maximum_crops=2 if live_budget else None,
+                        recent_attempts=self._crop_retry_frames if live_budget else None,
+                        minimum_retry_gap=12 if live_budget else 0)
+                    if len(recovered)>len(frame_parts):
+                        mask_context.prepare_instances(parents,recovered,recovered_associations,trusted_parts=trusted_parts,
+                            reviewed_instances=reviewed,ownership_only=True,additional_parts=True)
+                        frame_parts,associations=recovered,recovered_associations
+                    raw_parts=[*raw_parts,*retry_raw]
+                except Exception as error:
+                    LOGGER.warning('Optional Model 2 crop recovery withheld: %s',error)
+                finally:
+                    self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts=saved_inference
             results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
             roi_seconds = 0.0
             assignment_seconds = 0.0
@@ -1090,7 +1487,18 @@ class YoloQualityModel:
                     continue
                 owned_parts = [item.part for item in associations if item.status == "ASSIGNED" and item.track_id == parent.track_id]
                 roi_started = perf_counter()
-                crop, bounds = crop_assigned_evidence(frame, parent.bbox, [part.bbox for part in owned_parts], padding=self.roi_padding)
+                evidence_boxes = [part.bbox for part in owned_parts]
+                native_extent = None
+                if experimental is not None:
+                    ownership = experimental.ownership.get(parent.track_id, {})
+                    if ownership.get("mask_geometry_checks_passed") is True:
+                        native_extent = ownership.get("metrics", {}).get("foreground_bbox")
+                        if native_extent is not None:
+                            evidence_boxes.append(native_extent)
+                # Detector rectangles are prompts, not silhouette boundaries.
+                # Retain all independently checked foreground before measuring
+                # endpoints, instead of manufacturing a cut at the ROI edge.
+                crop, bounds = crop_assigned_evidence(frame, parent.bbox, evidence_boxes, padding=self.roi_padding)
                 roi_seconds += perf_counter() - roi_started
                 assignment_started = perf_counter()
                 assigned_parts = [
@@ -1101,11 +1509,17 @@ class YoloQualityModel:
                 summary = association_summary(associations, parent.track_id)
                 summary.update(coordinate_space="original_frame", frame_id=frame_id,
                                frame_width_px=frame.shape[1], frame_height_px=frame.shape[0])
+                summary["native_instance_refinement"] = instance_reports
+                summary['crop_recovery'] = crop_recovery.get(parent.track_id,{'status':'not_needed'})
                 summary["clipping"] = {
                     "parent_box_frame_contact": parent.bbox[0] <= 0 or parent.bbox[1] <= 0 or parent.bbox[2] >= frame.shape[1] or parent.bbox[3] >= frame.shape[0],
                     "analysis_crop_frame_contact": bounds.x1 == 0 or bounds.y1 == 0 or bounds.x2 == frame.shape[1] or bounds.y2 == frame.shape[0],
                     "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
                     "context_expanded_for_owned_parts": any(part.bbox[0] < parent.bbox[0] or part.bbox[1] < parent.bbox[1] or part.bbox[2] > parent.bbox[2] or part.bbox[3] > parent.bbox[3] for part in owned_parts),
+                    "native_silhouette_extent": native_extent,
+                    "context_expanded_for_native_silhouette": bool(native_extent is not None and (
+                        native_extent[0] < parent.bbox[0] or native_extent[1] < parent.bbox[1]
+                        or native_extent[2] > parent.bbox[2] or native_extent[3] > parent.bbox[3])),
                     "native_silhouette_clipped": None,
                     "note": "Box or crop contact alone does not establish silhouette clipping or anatomical absence.",
                 }
@@ -1179,6 +1593,8 @@ class YoloQualityModel:
                         "selected_detections": owned_parts,
                         "detector_selected_detections": frame_parts,
                         "unassigned_detections": [item.part for item in associations if item.status != "ASSIGNED"],
+                        "foreign_head_detections": [item.part for item in associations
+                            if item.status == "ASSIGNED" and item.track_id != parent.track_id and item.part.region == "Head"],
                         "debug_coordinate_space": "original_frame",
                         "model2_input_size": [self.image_size, self.image_size],
                         "resize_method": "Ultralytics letterbox inside model.predict",
@@ -1254,6 +1670,9 @@ class YoloQualityModel:
         self._best_frame_selector.reset()
         self._best_crop_data.clear()
         self._finalized_best_frames.clear()
+        self._feature_windows.clear()
+        self._head_rejection_samples.clear()
+        self._crop_retry_frames.clear()
 
     @_locked_model_operation
     def discard_tracks(self, track_ids: set[int]) -> None:
@@ -1263,6 +1682,9 @@ class YoloQualityModel:
             self._best_frame_selector._best_by_track.pop(track_id, None)
             self._best_crop_data.pop(track_id, None)
             self._finalized_best_frames.pop(track_id, None)
+            self._feature_windows.pop(track_id, None)
+            self._head_rejection_samples.pop(track_id, None)
+            self._crop_retry_frames.pop(track_id, None)
 
     @_locked_model_operation
     def prune_tracks(self, active_track_ids: set[int]) -> None:
@@ -1270,6 +1692,11 @@ class YoloQualityModel:
         self._best_frame_selector.discard_except(active_track_ids)
         self._best_crop_data = {track_id: value for track_id, value in self._best_crop_data.items() if track_id in active_track_ids}
         self._finalized_best_frames = {track_id: value for track_id, value in self._finalized_best_frames.items() if track_id in active_track_ids}
+        self._feature_windows = {track_id: value for track_id, value in self._feature_windows.items() if track_id in active_track_ids}
+        self._head_rejection_samples = {track_id: value for track_id, value in self._head_rejection_samples.items()
+                                        if track_id in active_track_ids}
+        self._crop_retry_frames = {track_id: value for track_id, value in self._crop_retry_frames.items()
+                                   if track_id in active_track_ids}
 
     def diagnostics(self) -> dict[str, object]:
         return {

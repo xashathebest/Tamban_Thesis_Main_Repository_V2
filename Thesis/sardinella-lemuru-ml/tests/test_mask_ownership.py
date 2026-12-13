@@ -93,11 +93,16 @@ def test_reused_masks_cannot_cross_parent_detection_or_frame_identity(extra, rea
 
 
 def test_missing_required_head_is_not_physical_absence_or_mask_validation():
+    from src.inference.mask_ownership import head_integrity_mask_eligibility
     result = validate(candidate(), associations=assigned()[:1])
     assert result["status"] == "ambiguous"
     assert "required_head_evidence_unavailable" in result["reasons"]
     assert result["mask_geometry_checks_passed"]
     assert not result["engineering_checks_passed"]
+    eligibility = head_integrity_mask_eligibility(result)
+    assert eligibility["eligible"] is True
+    assert eligibility["engineering_checks_passed"] is False
+    assert eligibility["head_detection_required"] is False
 
 
 def test_ambiguous_required_parts_remain_unresolved():
@@ -160,6 +165,38 @@ def test_identical_candidate_masks_conflict_even_with_perfect_model_scores():
     for owner in (1, 2):
         assert "overlapping_mask_ownership_conflict" in result[owner]["reasons"]
         assert not result[owner]["mask_geometry_checks_passed"]
+
+
+def test_neighbor_intersection_diagnostics_preserve_pixels_and_overlap_gates():
+    from src.inference.mask_ownership import head_integrity_mask_eligibility
+    parents = (PARENT, ParentAnchor(2, PARENT.bbox))
+    shared = fish()
+    before = shared.copy()
+    candidates = {1: candidate(shared), 2: candidate(shared, parent_id=2)}
+    result = validate_candidate_masks(candidates, parents, parts(), associations=assigned(), frame_shape=SHAPE)
+    for owner, neighbor in ((1, 2), (2, 1)):
+        metrics = result[owner]["metrics"]
+        overlap = metrics["neighbor_mask_intersections"][str(neighbor)]
+        assert overlap["intersection_pixels"] == int(shared.sum())
+        assert overlap["owner_intersection_fraction"] == 1.0
+        assert overlap["neighbor_intersection_fraction"] == 1.0
+        assert overlap["pair_overlap_check_passed"] is False
+        assert overlap["shared_pixels_reassigned"] is False
+        eligibility = head_integrity_mask_eligibility(result[owner])
+        assert eligibility["eligible"] is False
+        assert eligibility["withheld_category"] == "overlap_or_contamination"
+        assert eligibility["ownership_metrics"]["neighbor_mask_intersections"] == metrics["neighbor_mask_intersections"]
+    assert np.array_equal(shared, before)
+
+
+def test_neighbor_exclusive_region_diagnostics_explain_existing_guard():
+    mask = fish() | fish(center=(470, 60))
+    neighbor = ParentAnchor(2, (340, 30, 600, 90))
+    result = validate(candidate(mask), parents=(PARENT, neighbor))
+    check = result["metrics"]["neighbor_box_support"]["2"]
+    assert check["foreground_inside_neighbor_exclusive_pixels"] > 0
+    assert check["neighbor_exclusive_foreground_fraction"] > MaskOwnershipConfig().maximum_neighbor_exclusive_fraction
+    assert check["exclusive_region_check_passed"] is False
 
 
 def test_neighbor_head_inside_own_box_still_contaminates_candidate():

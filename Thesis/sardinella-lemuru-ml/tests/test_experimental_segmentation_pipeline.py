@@ -22,6 +22,45 @@ PARENTS = (ParentAnchor(1, (20, 30, 280, 90), .99), ParentAnchor(2, (340, 30, 60
 BOUNDS = CropBounds(20, 30, 280, 90)
 
 
+def clipped_body_context():
+    frame = np.zeros((160, 320, 3), np.uint8)
+    context = ExperimentalFrameSegmentation(frame, 'clipping-fixture')
+    context.is_current = lambda: True
+    context.parents = [ParentAnchor(1, (0, 40, 300, 110), .99)]
+    native = np.zeros(frame.shape[:2], bool)
+    native[55:95, :280] = True
+    context.candidates = {1: {'mask': native.copy()}}
+    context.ownership = {1: {'reasons': ['mask_touches_frame_boundary']}}
+    return context, native
+
+
+def test_frame_clipped_tail_does_not_block_complete_exclusive_body_window():
+    context, native = clipped_body_context()
+    mask, metadata = context._visible_body_window(1, CropBounds(0, 30, 310, 120), (60, 50, 240, 100))
+    assert mask is not None and mask.sum() == 180*40
+    assert metadata['body_window_complete'] and metadata['full_fish_frame_clipped']
+    assert not metadata['full_fish_measurements_allowed']
+    assert not metadata['ownership_validated'] and not metadata['body_region_validated']
+    assert np.array_equal(context.candidates[1]['mask'], native)
+    assert not mask.flags.writeable
+
+
+@pytest.mark.parametrize('failure', ['ambiguous_body', 'clipped_body', 'shared_body', 'missing_neighbor', 'no_clipping_evidence'])
+def test_body_window_path_preserves_ownership_and_clipping_safeguards(failure):
+    context, native = clipped_body_context()
+    box = (60, 50, 240, 100)
+    if failure == 'ambiguous_body': context.ownership[1]['reasons'].append('required_body_evidence_unavailable')
+    if failure == 'clipped_body': box = (0, 50, 240, 100)
+    if failure == 'no_clipping_evidence': context.ownership[1]['reasons'] = ['required_head_evidence_unavailable']
+    if failure in {'shared_body', 'missing_neighbor'}:
+        context.parents.append(ParentAnchor(2, (80, 40, 200, 110), .99))
+        if failure == 'shared_body': context.candidates[2] = {'mask': native.copy()}
+    mask, metadata = context._visible_body_window(1, CropBounds(0, 30, 310, 120), box)
+    assert mask is None
+    assert not metadata['feature_pixels_reliable']
+    assert np.array_equal(context.candidates[1]['mask'], native)
+
+
 def parts():
     return [PartDetection.from_source_class(class_id, confidence, (x1 + shift, y1, x2 + shift, y2))
             for shift in (0, 320) for class_id, confidence, x1, y1, x2, y2 in
@@ -214,13 +253,15 @@ def reviewed_body():
             "validation_provenance": "Reviewed synthetic software fixture; no biological validation"}
 
 
-def test_only_reviewed_anatomical_pixels_become_prompts_and_crack_support(frame, monkeypatch):
+def test_only_reviewed_anatomical_pixels_become_prompts_and_validated_crack_support(frame, monkeypatch):
     service = Service()
     masks = context(frame, service, monkeypatch)
     masks.prepare_instances(PARENTS, parts())
     damage = parent_damage(frame, BOUNDS, 1, mask_context=masks)
-    assert damage["status"] == "unavailable"
-    assert damage["locations"] == []
+    assert damage["status"] in {"not_detected", "suspected"}
+    assert damage["mask_support_status"] == "estimated_exclusive_foreground"
+    assert damage["mask_validated_for_cracks"] is False
+    assert damage["used_for_grading"] is False
     reviewed = reviewed_body()
     masks.prepare_instances(PARENTS, parts(), trusted_parts=[reviewed])
     assert len(service.frames) == 2  # Reviewed point prompts invalidate the box-only generation.

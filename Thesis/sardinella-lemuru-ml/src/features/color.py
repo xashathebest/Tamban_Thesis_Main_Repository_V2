@@ -136,6 +136,11 @@ def rgb_to_lab(image_rgb_01: np.ndarray, *, lightness_only: bool = False) -> np.
         ],
         dtype=np.float64,
     )
+    if lightness_only:
+        luminance = linear @ matrix[1]
+        delta = 6.0 / 29.0
+        return 116.0 * np.where(luminance > delta**3, np.cbrt(luminance),
+                               luminance / (3.0 * delta**2) + 4.0 / 29.0) - 16.0
     xyz = linear @ matrix.T
     xyz /= np.array((0.95047, 1.0, 1.08883), dtype=np.float64)
     delta = 6.0 / 29.0
@@ -248,6 +253,17 @@ def extract_color_features(
     """
 
     settings.validate()
+    if summary_only:
+        # Summary statistics have no spatial neighborhood dependency. Extract
+        # the exact selected native pixels before float/HSV/Lab conversion.
+        image, binary = np.asarray(image_rgb), np.asarray(mask, dtype=bool)
+        if image.ndim != 3 or image.shape[2] != 3 or binary.shape != image.shape[:2] or not binary.any():
+            raise PreprocessingError('Color extraction requires aligned nonempty RGB and mask inputs.')
+        selected = image[binary].reshape(-1, 1, 3)
+        rgb, selected_mask = _validate_inputs(selected, np.ones(selected.shape[:2], dtype=bool))
+        hsv = rgb_to_hsv(rgb)
+        lightness = rgb_to_lab(rgb, lightness_only=True)
+        return color_summary_from_maps(hsv, lightness, selected_mask, settings)[0]
     rgb, binary = _validate_inputs(image_rgb, mask)
     hsv = rgb_to_hsv(rgb)
     lab = rgb_to_lab(rgb)

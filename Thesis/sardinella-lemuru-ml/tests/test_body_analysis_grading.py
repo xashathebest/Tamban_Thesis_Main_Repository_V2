@@ -5,6 +5,12 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def legacy_grading_policy(monkeypatch):
+    """Exercise the historical width stage without stacking the 70/30 mixer."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.inference.body_width import BodyWidthConfig, analyze_body_width
 from src.inference.geometric_support import integrate_geometric_support
 from src.inference.grading_engine import GradingConfig, WeightedGradingEngine
@@ -157,7 +163,7 @@ def test_large_boxes_without_independent_class_c_evidence_cannot_change_grade():
     assert verdict.body_width["contribution_reason"] == "independent_class_c_evidence_required"
 
 
-def test_geometric_grade_update_preserves_tracked_identity_and_counts_once():
+def test_later_geometric_prediction_preserves_locked_grade_and_counts_once():
     cfg = calibrated()
     tracker = TrackingManager(TrackingConfig(line_position=.5))
     before = evaluate(cfg, measured={"measurement_status": "Missing Detection"})
@@ -170,10 +176,10 @@ def test_geometric_grade_update_preserves_tracked_identity_and_counts_once():
         tracker.update([Detection(0, "Fish", .95, (x, 20, x + 20, 70), 9)],
                        (300, 120), timestamp=timestamp, grades={9: summary})
     assert tracker.counters()["total"] == 1
-    assert tracker.quality_counters()["Class C"] == 1
-    assert tracker.quality_counters()["Class B"] == 0
+    assert tracker.quality_counters()["Class C"] == 0
+    assert tracker.quality_counters()["Class B"] == 1
     history = tracker.history()
     assert len(history) == 1
     assert history[0]["track_id"] == 9
     assert history[0]["analysis"]["geometric_support"]["original_grade"] == "Class B"
-    assert history[0]["analysis"]["geometric_support"]["width_changed_classification"] is True
+    assert history[0]["analysis"]["geometric_support"]["width_changed_classification"] is False

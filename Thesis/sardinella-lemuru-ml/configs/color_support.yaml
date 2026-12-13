@@ -1,0 +1,18 @@
+# No independently reviewed color-to-grade calibration is installed.
+# Keep diagnostics functional without inventing color severity or score shifts.
+enabled: false
+calibration_validated: false
+policy_id: null
+reference_set_id: null
+reference_source_id: null
+reference_metric: discoloration_coverage_proxy
+region: Body
+normal_reference_max: null
+extreme_reference: null
+maximum_contribution: 0.0
+target_grade: Class C
+support_mapping: reviewed_linear_reference_excess_v1
+validation_sample_count: 0
+reference_distribution: []
+reference_sample_ids: []
+review_provenance: {}

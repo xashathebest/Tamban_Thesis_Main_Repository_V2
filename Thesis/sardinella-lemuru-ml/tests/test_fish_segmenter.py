@@ -176,7 +176,7 @@ class TwoModelCameraIntegrationTests(unittest.TestCase):
         self.assertEqual(state.snapshot()["active_tracks"][0]["quality"], "A")
         self.assertEqual(state.snapshot()["latest_event"]["quality"], "A")
 
-    def test_segmentation_interval_reuses_grade_then_applies_late_correction(self) -> None:
+    def test_segmentation_interval_preserves_locked_grade_despite_late_prediction(self) -> None:
         class Detector:
             model = object()
             error = None
@@ -218,12 +218,15 @@ class TwoModelCameraIntegrationTests(unittest.TestCase):
         self.assertEqual(state.snapshot()["quality_counters"]["Class A"], 1)
 
         detector.detections = [Detection(0, "Fish", 0.9, (60, 5, 80, 25), 14)]
-        service.process_frame(frame, cv2)  # Frame gap is three: fresh Rejected grade corrects the event.
+        service.process_frame(frame, cv2)  # Fresh Rejected evidence cannot replace locked Class A.
         snapshot = state.snapshot()
         self.assertEqual(segmenter.calls, 2)
         self.assertEqual(snapshot["counters"]["total"], 1)
-        self.assertEqual(snapshot["quality_counters"]["Class A"], 0)
-        self.assertEqual(snapshot["quality_counters"]["Rejected"], 1)
+        self.assertEqual(snapshot["quality_counters"]["Class A"], 1)
+        self.assertEqual(snapshot["quality_counters"]["Rejected"], 0)
+        self.assertEqual(snapshot["active_tracks"][0]["quality"], "Class A")
+        self.assertEqual(snapshot["latest_event"]["quality"], "Class A")
+        self.assertEqual(service._latest_part_overlays[14][0].quality, "Rejected")
         self.assertEqual(sum(snapshot["quality_counters"].values()), snapshot["counters"]["total"])
 
 

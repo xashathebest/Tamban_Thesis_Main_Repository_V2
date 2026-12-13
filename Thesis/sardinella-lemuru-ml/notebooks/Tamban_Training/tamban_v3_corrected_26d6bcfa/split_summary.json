@@ -1,0 +1,49 @@
+{
+  "grouping_method": "PROVISIONAL_timestamp_and_dhash_groups",
+  "provisional": true,
+  "source_images": 1089,
+  "cleaned_images": 969,
+  "source_groups": 127,
+  "retained_groups": 124,
+  "images_missing_timestamp": 0,
+  "images_missing_dhash": 0,
+  "similar_hash_edges": 38,
+  "exact_pixel_component_unions": 0,
+  "cross_supplied_group_similarity_pairs": 0,
+  "class_group_counts": {
+    "Class_C_Body": 52,
+    "Class_C_Head": 52,
+    "Class_C_Tail": 51,
+    "Grade_A_Body": 92,
+    "Grade_A_Head": 86,
+    "Grade_A_Tail": 91,
+    "Grade_B_Body": 48,
+    "Grade_B_Head": 46,
+    "Grade_B_Tail": 48,
+    "Rejected_Body": 37,
+    "Rejected_Head": 36,
+    "Rejected_Tail": 36
+  },
+  "flags": [
+    "PROVISIONAL groups do not establish fish-disjoint evaluation. Review shared fish/capture provenance."
+  ],
+  "split_images": {
+    "train": 680,
+    "val": 145,
+    "test": 144
+  },
+  "split_groups": {
+    "train": 73,
+    "val": 29,
+    "test": 22
+  },
+  "requested_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "objective": 0.00014568436148254294,
+  "class_coverage_all_splits": true,
+  "balanced_train_epoch_images": 680,
+  "balancing": "Training image class-presence frequency; sqrt inverse frequency, capped, seeded stochastic integer rounding. Shared weights equal integer repeat counts up to normalization. Multi-label co-occurrence prevents exact class equalization."
+}

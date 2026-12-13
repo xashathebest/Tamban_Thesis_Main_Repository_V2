@@ -27,6 +27,9 @@ ALLOWED_MODEL2_IDS = frozenset({
     "yolo26m_partdet",
     "effnetv2m_retinanet",
     "fasterrcnn_r50fpn_v2",
+    "yolo26_v3_seg",
+    "resnet50_maskrcnn_v3",
+    "efficientnet_maskrcnn_v3",
 })
 
 

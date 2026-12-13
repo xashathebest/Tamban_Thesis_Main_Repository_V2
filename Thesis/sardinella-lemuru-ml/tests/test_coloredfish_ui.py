@@ -175,7 +175,7 @@ def test_detected_crack_contour_translates_crop_origin_once_and_stays_unvalidate
     assert actual["unchanged"] and len(candidates) == 1
     assert candidates[0]["bbox"] == [85., 68., 135., 72.]
     assert candidates[0]["contours"] == [[[85., 68.], [134., 68.], [134., 71.], [85., 71.]]]
-    assert candidates[0]["status"] == "Estimated" and candidates[0]["severity"] == "Unassessed"
+    assert candidates[0]["status"] == "Suspected" and candidates[0]["severity"] == "Unassessed"
 
 
 @pytest.mark.parametrize("fault", ["frame", "parent", "dimensions", "space", "negative_local", "outside_crop", "no_candidates"])
@@ -200,7 +200,7 @@ def test_unvalidated_severity_does_not_color_or_reclassify_a_candidate():
     damage["severity"] = "major"
     damage["locations"][0]["severity"] = "minor"
     actual = node(CRACKS, value)["result"]["candidates"][0]
-    assert actual["severity"] == "Unassessed" and actual["status"] == "Estimated"
+    assert actual["severity"] == "Unassessed" and actual["status"] == "Suspected"
 
 
 def test_reviewed_fish_level_severity_is_not_borrowed_by_individual_candidates():
@@ -249,21 +249,37 @@ console.log(JSON.stringify({first,second:draws,networkCalls,unchanged:before===J
     assert not any(row[0] == "text" and ("Length:" in row[1] or "Candidate 1" in row[1]) for row in actual["second"])
 
 
-def test_measurement_labels_stay_separate_when_measurement_endpoints_are_close():
+def test_measurement_endpoints_are_marked_without_text_obscuring_fish():
     actual = node(EVIDENCE + HARNESS + r'''
 include("drawInspectionMeasurements");
 const value=JSON.parse(fs.readFileSync(0,"utf8"));
 const evidence=measurementOverlayEvidence(maskPreviewEntries(value)[0],maskPreviewSource(value));
 const backgrounds=[];context.fillRect=(...args)=>backgrounds.push(args);context.measureText=text=>({width:text.length*4});
 drawInspectionMeasurements(context,evidence,maskPreviewSource(value),1.5,12);
-console.log(JSON.stringify({backgrounds}));
+console.log(JSON.stringify({backgrounds,draws}));
 ''', specimen())
-    boxes = actual["backgrounds"]
-    assert len(boxes) == 3
-    for index, (left, top, width, height) in enumerate(boxes):
-        for other_left, other_top, other_width, other_height in boxes[index + 1:]:
-            assert (left + width <= other_left or other_left + other_width <= left
-                    or top + height <= other_top or other_top + other_height <= top)
+    assert actual["backgrounds"] == []
+    assert not any(row[0] == 'text' for row in actual['draws'])
+    assert sum(row[0] == 'endpoint' for row in actual['draws']) == 6
+
+
+def test_unreliable_body_surface_never_falls_back_to_a_different_legacy_producer():
+    value = specimen()
+    value['fish'][0]['analysis']['body_feature_measurements'] = {'features': {'crack': {
+        'measurement_reliable':False, 'measurement_reason':'body_window_fragmented_or_too_small'}}}
+    evidence = node(CRACKS, value)['result']
+    assert not evidence['candidates'] and not evidence['calculated']
+    assert 'fragmented' in evidence['reason']
+
+
+def test_unresolved_body_profile_never_substitutes_whole_fish_measurements():
+    value = specimen()
+    value['fish'][0]['analysis']['body_feature_measurements'] = {'features': {'size': {
+        'measurement_method':'owned_body_native_proportions_v3', 'measurement_reliable':False,
+        'measurement_reason':'body_profile_not_resolved', 'raw_measurements':{}}}}
+    evidence = node(MEASURE, value)['result']
+    assert evidence['status'] == 'Unavailable' and evidence['lines'] == []
+    assert evidence['reason'] == 'body profile not resolved'
 
 
 def test_large_image_downsampling_applies_canvas_transform_to_native_measurement_points():

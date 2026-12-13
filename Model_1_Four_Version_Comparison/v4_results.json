@@ -1,0 +1,3303 @@
+{
+  "version": "V4",
+  "checkpoint_sha256": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+  "classes": {
+    "0": "Fish",
+    "1": "Rejected"
+  },
+  "class_mapping": "Fish and Rejected mapped to whole fish; class-agnostic NMS",
+  "metrics": {
+    "overall": {
+      "Precision": 0.9393627954779034,
+      "Recall": 0.7309076369452219,
+      "F1": 0.8221272768158309,
+      "mAP50": 0.9329506195961604,
+      "mAP50_95": 0.7802729764340846,
+      "weighted_Precision": 0.9393627954779034,
+      "weighted_Recall": 0.7309076369452219,
+      "weighted_F1": 0.8221272768158308
+    },
+    "per_class": [
+      {
+        "class_id": 0,
+        "class": "Fish",
+        "support": 2501,
+        "Precision": 0.9393627954779034,
+        "Recall": 0.7309076369452219,
+        "F1": 0.8221272768158309,
+        "mAP50": 0.9329506195961604,
+        "mAP50_95": 0.7802729764340846,
+        "tp": 1828,
+        "fp": 118,
+        "fn": 673
+      }
+    ],
+    "curves": [
+      {
+        "confidence": 0.0,
+        "precision_micro": 0.2759354694151916,
+        "recall_micro": 0.9848060775689724,
+        "f1_micro": 0.43108427408768707
+      },
+      {
+        "confidence": 0.01,
+        "precision_micro": 0.5103664921465969,
+        "recall_micro": 0.9744102359056377,
+        "f1_micro": 0.6698735568993953
+      },
+      {
+        "confidence": 0.02,
+        "precision_micro": 0.5755924170616113,
+        "recall_micro": 0.9712115153938424,
+        "f1_micro": 0.7228091057878292
+      },
+      {
+        "confidence": 0.03,
+        "precision_micro": 0.614702154626109,
+        "recall_micro": 0.9696121551379449,
+        "f1_micro": 0.7524045919950357
+      },
+      {
+        "confidence": 0.04,
+        "precision_micro": 0.6407201482658195,
+        "recall_micro": 0.9676129548180727,
+        "f1_micro": 0.7709461611978337
+      },
+      {
+        "confidence": 0.05,
+        "precision_micro": 0.6602844638949672,
+        "recall_micro": 0.9652139144342263,
+        "f1_micro": 0.7841481240864057
+      },
+      {
+        "confidence": 0.06,
+        "precision_micro": 0.6770570064588599,
+        "recall_micro": 0.9640143942423031,
+        "f1_micro": 0.7954470471791488
+      },
+      {
+        "confidence": 0.07,
+        "precision_micro": 0.6887871853546911,
+        "recall_micro": 0.9628148740503798,
+        "f1_micro": 0.8030682007670502
+      },
+      {
+        "confidence": 0.08,
+        "precision_micro": 0.6984910040626814,
+        "recall_micro": 0.9624150339864055,
+        "f1_micro": 0.8094837733310913
+      },
+      {
+        "confidence": 0.09,
+        "precision_micro": 0.7089728453364817,
+        "recall_micro": 0.9604158336665334,
+        "f1_micro": 0.8157581932416369
+      },
+      {
+        "confidence": 0.1,
+        "precision_micro": 0.71904047976012,
+        "recall_micro": 0.9588164734106357,
+        "f1_micro": 0.8217957505140507
+      },
+      {
+        "confidence": 0.11,
+        "precision_micro": 0.727024567788899,
+        "recall_micro": 0.9584166333466614,
+        "f1_micro": 0.8268368402897551
+      },
+      {
+        "confidence": 0.12,
+        "precision_micro": 0.7329249617151607,
+        "recall_micro": 0.9568172730907637,
+        "f1_micro": 0.8300381546999653
+      },
+      {
+        "confidence": 0.13,
+        "precision_micro": 0.7412457390765417,
+        "recall_micro": 0.9564174330267893,
+        "f1_micro": 0.835195530726257
+      },
+      {
+        "confidence": 0.14,
+        "precision_micro": 0.7456359102244389,
+        "recall_micro": 0.9564174330267893,
+        "f1_micro": 0.837975126992468
+      },
+      {
+        "confidence": 0.15,
+        "precision_micro": 0.7535500157778479,
+        "recall_micro": 0.9548180727708916,
+        "f1_micro": 0.8423280423280424
+      },
+      {
+        "confidence": 0.16,
+        "precision_micro": 0.7591473114858416,
+        "recall_micro": 0.9540183926429429,
+        "f1_micro": 0.8454996456413891
+      },
+      {
+        "confidence": 0.17,
+        "precision_micro": 0.7627281460134486,
+        "recall_micro": 0.9524190323870452,
+        "f1_micro": 0.8470839260312945
+      },
+      {
+        "confidence": 0.18,
+        "precision_micro": 0.7682375726275016,
+        "recall_micro": 0.9516193522590963,
+        "f1_micro": 0.8501518128237185
+      },
+      {
+        "confidence": 0.19,
+        "precision_micro": 0.7729044834307992,
+        "recall_micro": 0.9512195121951219,
+        "f1_micro": 0.8528410109338591
+      },
+      {
+        "confidence": 0.2,
+        "precision_micro": 0.7772682607271536,
+        "recall_micro": 0.9488204718112755,
+        "f1_micro": 0.8545192653943104
+      },
+      {
+        "confidence": 0.21,
+        "precision_micro": 0.7833553500660502,
+        "recall_micro": 0.9484206317473011,
+        "f1_micro": 0.8580213420148309
+      },
+      {
+        "confidence": 0.22,
+        "precision_micro": 0.7878284003990689,
+        "recall_micro": 0.9472211115553778,
+        "f1_micro": 0.8602033405954974
+      },
+      {
+        "confidence": 0.23,
+        "precision_micro": 0.7925033467202142,
+        "recall_micro": 0.9468212714914035,
+        "f1_micro": 0.8628165421752596
+      },
+      {
+        "confidence": 0.24,
+        "precision_micro": 0.7960215778826703,
+        "recall_micro": 0.9440223910435825,
+        "f1_micro": 0.8637278214743004
+      },
+      {
+        "confidence": 0.25,
+        "precision_micro": 0.7995259058584491,
+        "recall_micro": 0.9440223910435825,
+        "f1_micro": 0.8657865786578658
+      },
+      {
+        "confidence": 0.26,
+        "precision_micro": 0.8029942157196325,
+        "recall_micro": 0.9436225509796081,
+        "f1_micro": 0.8676470588235294
+      },
+      {
+        "confidence": 0.27,
+        "precision_micro": 0.8081534772182254,
+        "recall_micro": 0.9432227109156337,
+        "f1_micro": 0.870479704797048
+      },
+      {
+        "confidence": 0.28,
+        "precision_micro": 0.814725198755617,
+        "recall_micro": 0.942423030787685,
+        "f1_micro": 0.8739340007415647
+      },
+      {
+        "confidence": 0.29,
+        "precision_micro": 0.8183397012851684,
+        "recall_micro": 0.9420231907237105,
+        "f1_micro": 0.8758364312267658
+      },
+      {
+        "confidence": 0.3,
+        "precision_micro": 0.8228511530398323,
+        "recall_micro": 0.9416233506597361,
+        "f1_micro": 0.8782397911616633
+      },
+      {
+        "confidence": 0.31,
+        "precision_micro": 0.8271257905832747,
+        "recall_micro": 0.9412235105957617,
+        "f1_micro": 0.8804937348045633
+      },
+      {
+        "confidence": 0.32,
+        "precision_micro": 0.8298623367454995,
+        "recall_micro": 0.9400239904038384,
+        "f1_micro": 0.8815148106486689
+      },
+      {
+        "confidence": 0.33,
+        "precision_micro": 0.8335108271210507,
+        "recall_micro": 0.9388244702119153,
+        "f1_micro": 0.8830387363670553
+      },
+      {
+        "confidence": 0.34,
+        "precision_micro": 0.8369603995718873,
+        "recall_micro": 0.9380247900839664,
+        "f1_micro": 0.8846153846153846
+      },
+      {
+        "confidence": 0.35000000000000003,
+        "precision_micro": 0.8405017921146953,
+        "recall_micro": 0.937624950019992,
+        "f1_micro": 0.8864108864108864
+      },
+      {
+        "confidence": 0.36,
+        "precision_micro": 0.8440763413755852,
+        "recall_micro": 0.9372251099560176,
+        "f1_micro": 0.8882152330428192
+      },
+      {
+        "confidence": 0.37,
+        "precision_micro": 0.8473227206946454,
+        "recall_micro": 0.9364254298280688,
+        "f1_micro": 0.8896486229819563
+      },
+      {
+        "confidence": 0.38,
+        "precision_micro": 0.8497822931785196,
+        "recall_micro": 0.9364254298280688,
+        "f1_micro": 0.8910024728932852
+      },
+      {
+        "confidence": 0.39,
+        "precision_micro": 0.8534451330659861,
+        "recall_micro": 0.9360255897640943,
+        "f1_micro": 0.8928299008390541
+      },
+      {
+        "confidence": 0.4,
+        "precision_micro": 0.8574577516531962,
+        "recall_micro": 0.9332267093162735,
+        "f1_micro": 0.893739230327398
+      },
+      {
+        "confidence": 0.41000000000000003,
+        "precision_micro": 0.8617375231053604,
+        "recall_micro": 0.9320271891243502,
+        "f1_micro": 0.8955051863234729
+      },
+      {
+        "confidence": 0.42,
+        "precision_micro": 0.8655274888558693,
+        "recall_micro": 0.9316273490603758,
+        "f1_micro": 0.8973618332370499
+      },
+      {
+        "confidence": 0.43,
+        "precision_micro": 0.8680373831775701,
+        "recall_micro": 0.9284286285485805,
+        "f1_micro": 0.8972179289026275
+      },
+      {
+        "confidence": 0.44,
+        "precision_micro": 0.8707738542449286,
+        "recall_micro": 0.926829268292683,
+        "f1_micro": 0.8979275614952547
+      },
+      {
+        "confidence": 0.45,
+        "precision_micro": 0.8752834467120182,
+        "recall_micro": 0.9260295881647341,
+        "f1_micro": 0.8999417136195842
+      },
+      {
+        "confidence": 0.46,
+        "precision_micro": 0.876800606520091,
+        "recall_micro": 0.9248300679728109,
+        "f1_micro": 0.9001751313485113
+      },
+      {
+        "confidence": 0.47000000000000003,
+        "precision_micro": 0.8794813119755912,
+        "recall_micro": 0.92203118752499,
+        "f1_micro": 0.9002537575639273
+      },
+      {
+        "confidence": 0.48,
+        "precision_micro": 0.8832369942196532,
+        "recall_micro": 0.9164334266293482,
+        "f1_micro": 0.8995290423861853
+      },
+      {
+        "confidence": 0.49,
+        "precision_micro": 0.8839736127279783,
+        "recall_micro": 0.9108356657337066,
+        "f1_micro": 0.8972036234738086
+      },
+      {
+        "confidence": 0.5,
+        "precision_micro": 0.8875832354093224,
+        "recall_micro": 0.9060375849660136,
+        "f1_micro": 0.8967154728927582
+      },
+      {
+        "confidence": 0.51,
+        "precision_micro": 0.8904649330181245,
+        "recall_micro": 0.9036385445821671,
+        "f1_micro": 0.897003373685255
+      },
+      {
+        "confidence": 0.52,
+        "precision_micro": 0.8927859705061778,
+        "recall_micro": 0.895641743302679,
+        "f1_micro": 0.8942115768463074
+      },
+      {
+        "confidence": 0.53,
+        "precision_micro": 0.8976219266424829,
+        "recall_micro": 0.8904438224710116,
+        "f1_micro": 0.8940184664793256
+      },
+      {
+        "confidence": 0.54,
+        "precision_micro": 0.8980503655564581,
+        "recall_micro": 0.884046381447421,
+        "f1_micro": 0.8909933507958896
+      },
+      {
+        "confidence": 0.55,
+        "precision_micro": 0.9018480492813141,
+        "recall_micro": 0.8780487804878049,
+        "f1_micro": 0.8897893030794165
+      },
+      {
+        "confidence": 0.56,
+        "precision_micro": 0.9037743674823725,
+        "recall_micro": 0.8712514994002399,
+        "f1_micro": 0.887214983713355
+      },
+      {
+        "confidence": 0.5700000000000001,
+        "precision_micro": 0.9049811636668061,
+        "recall_micro": 0.8644542183126749,
+        "f1_micro": 0.8842535787321063
+      },
+      {
+        "confidence": 0.58,
+        "precision_micro": 0.9069373942470389,
+        "recall_micro": 0.8572570971611355,
+        "f1_micro": 0.8813977389516958
+      },
+      {
+        "confidence": 0.59,
+        "precision_micro": 0.9096746575342466,
+        "recall_micro": 0.8496601359456217,
+        "f1_micro": 0.8786437874715732
+      },
+      {
+        "confidence": 0.6,
+        "precision_micro": 0.9116500649631876,
+        "recall_micro": 0.8416633346661335,
+        "f1_micro": 0.8752598752598753
+      },
+      {
+        "confidence": 0.61,
+        "precision_micro": 0.9160808435852372,
+        "recall_micro": 0.8336665333866453,
+        "f1_micro": 0.8729328030144442
+      },
+      {
+        "confidence": 0.62,
+        "precision_micro": 0.9182670835194283,
+        "recall_micro": 0.8220711715313874,
+        "f1_micro": 0.8675105485232067
+      },
+      {
+        "confidence": 0.63,
+        "precision_micro": 0.9261958997722096,
+        "recall_micro": 0.8128748500599761,
+        "f1_micro": 0.8658432708688245
+      },
+      {
+        "confidence": 0.64,
+        "precision_micro": 0.9292321924144311,
+        "recall_micro": 0.8032786885245902,
+        "f1_micro": 0.8616770319536778
+      },
+      {
+        "confidence": 0.65,
+        "precision_micro": 0.9293071161048689,
+        "recall_micro": 0.7936825269892043,
+        "f1_micro": 0.85615699805909
+      },
+      {
+        "confidence": 0.66,
+        "precision_micro": 0.9303317535545024,
+        "recall_micro": 0.7848860455817673,
+        "f1_micro": 0.8514422034265886
+      },
+      {
+        "confidence": 0.67,
+        "precision_micro": 0.9347195357833655,
+        "recall_micro": 0.772890843662535,
+        "f1_micro": 0.8461370102867148
+      },
+      {
+        "confidence": 0.68,
+        "precision_micro": 0.937007874015748,
+        "recall_micro": 0.7612954818072771,
+        "f1_micro": 0.8400617692477388
+      },
+      {
+        "confidence": 0.6900000000000001,
+        "precision_micro": 0.9386317907444668,
+        "recall_micro": 0.7461015593762494,
+        "f1_micro": 0.8313655602584095
+      },
+      {
+        "confidence": 0.7000000000000001,
+        "precision_micro": 0.9393627954779034,
+        "recall_micro": 0.7309076369452219,
+        "f1_micro": 0.8221272768158309
+      },
+      {
+        "confidence": 0.71,
+        "precision_micro": 0.944385593220339,
+        "recall_micro": 0.7129148340663735,
+        "f1_micro": 0.8124857598541809
+      },
+      {
+        "confidence": 0.72,
+        "precision_micro": 0.9446854663774403,
+        "recall_micro": 0.6965213914434226,
+        "f1_micro": 0.8018411967779057
+      },
+      {
+        "confidence": 0.73,
+        "precision_micro": 0.9468085106382979,
+        "recall_micro": 0.6761295481807277,
+        "f1_micro": 0.7888966643340332
+      },
+      {
+        "confidence": 0.74,
+        "precision_micro": 0.951417004048583,
+        "recall_micro": 0.6577369052379048,
+        "f1_micro": 0.7777777777777778
+      },
+      {
+        "confidence": 0.75,
+        "precision_micro": 0.9555555555555556,
+        "recall_micro": 0.6361455417832866,
+        "f1_micro": 0.7638022083533366
+      },
+      {
+        "confidence": 0.76,
+        "precision_micro": 0.960625,
+        "recall_micro": 0.6145541783286685,
+        "f1_micro": 0.7495732748110217
+      },
+      {
+        "confidence": 0.77,
+        "precision_micro": 0.9645901639344262,
+        "recall_micro": 0.5881647341063575,
+        "f1_micro": 0.7307501241927471
+      },
+      {
+        "confidence": 0.78,
+        "precision_micro": 0.9657299520219328,
+        "recall_micro": 0.563374650139944,
+        "f1_micro": 0.7116161616161616
+      },
+      {
+        "confidence": 0.79,
+        "precision_micro": 0.9689754689754689,
+        "recall_micro": 0.536985205917633,
+        "f1_micro": 0.691021353228711
+      },
+      {
+        "confidence": 0.8,
+        "precision_micro": 0.9705882352941176,
+        "recall_micro": 0.5145941623350659,
+        "f1_micro": 0.6725894956885289
+      },
+      {
+        "confidence": 0.81,
+        "precision_micro": 0.9778305621536025,
+        "recall_micro": 0.49380247900839663,
+        "f1_micro": 0.6562167906482466
+      },
+      {
+        "confidence": 0.8200000000000001,
+        "precision_micro": 0.9798657718120806,
+        "recall_micro": 0.46701319472211117,
+        "f1_micro": 0.6325480639046845
+      },
+      {
+        "confidence": 0.8300000000000001,
+        "precision_micro": 0.9811151079136691,
+        "recall_micro": 0.43622550979608155,
+        "f1_micro": 0.6039302518682536
+      },
+      {
+        "confidence": 0.84,
+        "precision_micro": 0.9844961240310077,
+        "recall_micro": 0.4062375049980008,
+        "f1_micro": 0.5751485989244268
+      },
+      {
+        "confidence": 0.85,
+        "precision_micro": 0.9893048128342246,
+        "recall_micro": 0.36985205917632946,
+        "f1_micro": 0.5384167636786962
+      },
+      {
+        "confidence": 0.86,
+        "precision_micro": 0.9929494712103408,
+        "recall_micro": 0.33786485405837663,
+        "f1_micro": 0.5041766109785203
+      },
+      {
+        "confidence": 0.87,
+        "precision_micro": 0.9947575360419397,
+        "recall_micro": 0.3034786085565774,
+        "f1_micro": 0.4650735294117647
+      },
+      {
+        "confidence": 0.88,
+        "precision_micro": 0.9970193740685543,
+        "recall_micro": 0.26749300279888044,
+        "f1_micro": 0.4218158890290038
+      },
+      {
+        "confidence": 0.89,
+        "precision_micro": 0.9965694682675815,
+        "recall_micro": 0.23230707716913235,
+        "f1_micro": 0.3767833981841764
+      },
+      {
+        "confidence": 0.9,
+        "precision_micro": 0.9979381443298969,
+        "recall_micro": 0.19352259096361454,
+        "f1_micro": 0.3241795043536504
+      },
+      {
+        "confidence": 0.91,
+        "precision_micro": 0.9968847352024922,
+        "recall_micro": 0.12794882047181128,
+        "f1_micro": 0.22678951098511693
+      },
+      {
+        "confidence": 0.92,
+        "precision_micro": 0.9941520467836257,
+        "recall_micro": 0.06797281087564974,
+        "f1_micro": 0.12724550898203593
+      },
+      {
+        "confidence": 0.93,
+        "precision_micro": 1.0,
+        "recall_micro": 0.019992003198720514,
+        "f1_micro": 0.03920031360250882
+      },
+      {
+        "confidence": 0.9400000000000001,
+        "precision_micro": 1.0,
+        "recall_micro": 0.0007996801279488205,
+        "f1_micro": 0.0015980823012385138
+      },
+      {
+        "confidence": 0.9500000000000001,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      },
+      {
+        "confidence": 0.96,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      },
+      {
+        "confidence": 0.97,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      },
+      {
+        "confidence": 0.98,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      },
+      {
+        "confidence": 0.99,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      },
+      {
+        "confidence": 1.0,
+        "precision_micro": 0,
+        "recall_micro": 0.0,
+        "f1_micro": 0.0
+      }
+    ],
+    "per_image": [
+      {
+        "image": "WIN_20260902_18_03_39_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_03_54_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_05_42_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_05_55_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_06_06_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_06_21_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_06_31_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_06_49_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_06_57_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_07_14_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_07_27_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_07_40_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_07_46_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_08_00_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_08_12_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_08_30_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_08_40_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_09_08_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_09_17_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_09_29_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_09_47_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_09_57_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_10_13_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_10_22_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_10_30_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_10_50_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_11_13_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_11_26_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_11_41_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_12_01_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_12_13_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 8,
+        "tp": 5,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_12_28_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 8,
+        "tp": 6,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_12_46_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_13_33_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_13_50_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_13_59_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_14_33_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_14_46_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_14_59_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_15_16_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_15_25_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 6,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_15_45_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_15_54_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_16_17_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_16_27_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_16_48_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_17_08_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_18_08_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_18_19_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_18_29_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_18_37_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_20_23_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_20_34_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_20_45_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_20_51_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_20_55_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_21_03_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_21_14_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_21_19_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_21_25_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_21_33_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_21_40_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_21_47_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_21_59_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_22_11_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_22_17_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_22_31_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_22_40_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_22_48_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_22_55_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_23_02_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_23_29_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_23_42_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_23_56_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_24_06_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_24_15_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_24_24_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_24_30_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_24_36_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_24_44_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_24_55_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_25_02_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_25_06_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_25_12_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 6,
+        "tp": 3,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_25_17_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_25_23_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_25_29_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_25_37_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_25_49_Pro.jpg",
+        "gt_instances": 2,
+        "predicted_instances": 5,
+        "tp": 1,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_25_57_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_26_48_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_26_57_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_27_07_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_27_15_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_27_25_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 4,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_27_34_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_27_45_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_28_09_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_28_20_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_28_29_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_28_39_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_28_47_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_39_18_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_39_47_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_39_55_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_40_02_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_40_10_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_40_23_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_40_32_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_40_40_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_40_49_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_40_58_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 8
+      },
+      {
+        "image": "WIN_20260902_18_41_09_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_41_15_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_41_24_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_41_32_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_41_43_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_41_52_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_42_14_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_42_19_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_42_29_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 8
+      },
+      {
+        "image": "WIN_20260902_18_42_51_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_42_58_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_43_06_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_43_15_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_43_29_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_43_39_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_43_46_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_43_52_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_44_00_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_44_08_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_44_17_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_44_31_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_44_43_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_45_00_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_45_33_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_45_44_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_46_02_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_46_34_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_46_45_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_46_55_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_47_06_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_47_22_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_47_45_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_47_55_Pro.jpg",
+        "gt_instances": 11,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_48_17_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_48_27_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_48_36_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 8
+      },
+      {
+        "image": "WIN_20260902_18_48_46_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "image": "WIN_20260902_18_48_55_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_49_05_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_52_40_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_52_47_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_52_56_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_53_05_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_53_14_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_53_25_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_53_44_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_53_54_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_54_02_Pro.jpg",
+        "gt_instances": 11,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_54_28_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_18_54_39_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_54_44_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_55_06_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_55_15_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_18_55_22_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_55_30_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_55_47_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_55_57_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_56_14_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_18_56_23_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_56_41_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_56_53_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_57_35_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_57_48_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_18_57_58_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_58_09_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_18_58_39_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_59_27_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 8,
+        "tp": 5,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_59_37_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 8,
+        "tp": 5,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_18_59_50_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_00_06_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_00_21_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_00_33_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_00_48_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5
+      },
+      {
+        "image": "WIN_20260902_19_01_18_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_01_25_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_01_36_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_01_47_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_01_58_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_03_59_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_04_09_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "image": "WIN_20260902_19_04_47_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_04_57_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 6,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_05_30_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_05_38_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_05_44_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_06_08_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_06_31_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_06_41_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 7,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_08_35_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 6,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_08_47_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_09_16_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_09_28_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20260902_19_09_40_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20260902_19_10_30_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_10_58_Pro.jpg",
+        "gt_instances": 11,
+        "predicted_instances": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20260902_19_11_12_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20260902_19_11_20_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 10,
+        "tp": 6,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20261104_18_02_13_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_15_18_19_Pro.jpg",
+        "gt_instances": 4,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_15_20_24_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_19_48_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_22_51_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_25_37_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_27_16_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_29_11_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_16_29_46_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_30_24_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_32_09_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_32_48_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_34_16_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_34_48_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_35_16_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_36_41_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_37_59_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_40_02_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_41_37_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 4,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_16_42_01_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_16_43_16_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_43_48_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_44_58_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_16_46_17_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_47_54_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_48_11_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_49_19_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_49_53_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_50_17_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_16_51_12_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_51_53_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_53_07_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_53_34_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_54_00_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_16_54_51_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_16_58_25_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_01_14_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_02_11_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_02_23_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_02_24_Pro.jpg",
+        "gt_instances": 5,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_02_37_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_03_10_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_03_54_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_04_21_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_04_55_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_05_51_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_06_24_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_06_42_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_07_57_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_08_40_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_09_00_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_10_04_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "image": "WIN_20261106_17_11_33_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_12_09_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_12_28_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_13_00_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_13_35_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_13_58_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_14_32_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_15_11_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_15_23_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_16_09_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_16_48_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 10,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_17_03_Pro.jpg",
+        "gt_instances": 11,
+        "predicted_instances": 11,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_17_25_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 9,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_17_37_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_17_45_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_18_05_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_18_31_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_18_42_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_19_22_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_20_58_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_22_40_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_23_56_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_24_30_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_24_41_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_25_53_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_26_39_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_27_06_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_27_11_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_27_52_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_28_19_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_29_01_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_29_41_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_30_41_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_32_51_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_33_14_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_33_23_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_34_31_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_34_50_Pro.jpg",
+        "gt_instances": 10,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_36_24_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_37_02_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_38_10_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_38_34_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_39_01_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_39_40_Pro.jpg",
+        "gt_instances": 9,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_41_16_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_41_22_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_41_53_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_42_23_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_42_36_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_43_19_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_46_01_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_49_34_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_50_32_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_51_18_Pro (2).jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_51_51_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_52_18_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_52_21_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 8,
+        "tp": 8,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_52_55_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_53_21_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_53_58_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_54_20_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_55_08_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_55_34_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_56_09_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_56_38_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_56_56_Pro.jpg",
+        "gt_instances": 8,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "image": "WIN_20261106_17_57_09_Pro.jpg",
+        "gt_instances": 4,
+        "predicted_instances": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_57_56_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_58_26_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 5,
+        "tp": 5,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "image": "WIN_20261106_17_58_44_Pro.jpg",
+        "gt_instances": 6,
+        "predicted_instances": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "image": "WIN_20261106_17_59_05_Pro.jpg",
+        "gt_instances": 7,
+        "predicted_instances": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      }
+    ]
+  },
+  "mean_adapter_ms": 47.45414698810642
+}

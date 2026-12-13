@@ -1,0 +1,10 @@
+﻿feature_or_branch,status,interpretation
+Head/Body/Tail grade evidence,active,12 trained grade-part labels; source class confidence is not a calibrated physical-quality probability
+Optional-tail redistribution,active proposed rule,Body+Head required; Tail unobserved does not imply missing anatomy
+Whole-fish width/height/area,measured; grading excluded,Current owned-mask protocol; native pixels are not physical units; size gate failed
+Yellow/brown/dark color proxies,measured; grading excluded,Normalized owned pixel color; no validated biological yellowing cutoff
+Dark-line/crack candidates,experimental; grading excluded,Candidate geometry/frequency exists; verified cause and severity truth absent
+Texture/GLCM/LBP,measured; grading excluded,Source-validation interval crosses zero
+Head integrity / missing anatomy,conditional rule and development regressions,Missing detections alone do not prove physical absence; independently adjudicated accuracy absent
+Historical Body feature classifier,retained research artifact,docudraft/body_feature_classifier.joblib is not the active three-detector runtime
+EfficientDet-D3 and YOLOv8n canonical comparison,historical unfinished experiment,"N/A metrics from not_trained tables belong to different models, not current r03 checkpoints"

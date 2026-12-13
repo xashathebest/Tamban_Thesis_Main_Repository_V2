@@ -1,0 +1,558 @@
+"""Evidence-preserving, bounded research ZIPs. No inference, training or writes."""
+from __future__ import annotations
+
+import csv
+from datetime import datetime, timezone
+import hashlib
+import io
+import json
+import math
+from pathlib import Path
+import platform
+import tempfile
+from uuid import NAMESPACE_URL, uuid5
+import zipfile
+
+import cv2
+import numpy as np
+
+from src.api.research_pixels import decode_runs, geometry_detail, pixel_distributions, pixel_table, PROTOCOL
+from src.api.grade_sources import grade_sources
+from src.api.research_provenance import inside_root, learning_snapshot, load_references, matched_annotation_case, matched_external_annotations, read_json, split_audit
+
+
+SCHEMA = "tamban_research_dataset_v1"
+README = """Fish inspection research dataset
+
+Start with manifest.json, summary/fish.csv, summary/features.csv and
+provenance/split_audit.json. artifact_manifest.json inventories every other
+file with its SHA-256, byte count, provenance and availability. Blank CSV
+cells and JSON null mean not recorded, not zero. All pixel coordinates use
+the original image, x right/y down; PNG masks are single-channel 0/255.
+
+images/original contains retained original bytes once per content hash;
+images/decoded contains lossless BGR-decoded source pixels used for features.
+Crop bounds are half-open original-image coordinates. Per-fish directories
+contain the immutable recorded AI event, feature evidence, decision trace,
+geometry, pixel distributions, predictions and learning evidence.
+
+masks/.../raw_mobilesam is unedited model output. exclusive_feature_sample
+is the exact owned sample used by whole-fish features; display_context is
+only visual evidence. Body sampling windows are supplementary and do not
+establish anatomical tissue boundaries. Anatomical polygon masks, if present,
+are model predictions, not expert pixel annotations. Crack masks are localized
+unvalidated candidates, never crack ground truth. Missing original raw masks
+are not reconstructed from simplified outlines or bounding boxes.
+
+Research pixel distributions and transects are derived at export using
+original source pixels and the exact saved owned mask. Their protocol and
+implementation hashes are recorded separately. These calculations do not
+replace recorded dimensions, change AI grades, approve measurements or
+enable supporting-feature weights. Tangents describe the smooth anatomical
+spine, not snapped-centerline derivatives. Width = outer normal span + 1 px;
+internal holes and tail notches remain absent from sampled pixels.
+
+ground_truth contains external annotation evidence separately from AI grades.
+Legacy specimen_id values beginning coco:/hitl: are annotation instance IDs,
+NOT verified physical fish identities. Unknown physical specimen IDs, Head
+conditions, crack severity and abnormal proportions remain null. A verified
+fish grade does not imply a verified mask or verified individual feature.
+
+Reference, learning, validation, held-out test and quarantine are separate
+roles. Never concatenate their labels for fitting. Read split_audit.json
+before any reuse: linked byte/pixel hashes, capture groups or known physical
+specimens crossing roles quarantine every member. Historical calibration
+snapshots may contain prior overlap; they are evidence, not authorized clean
+training sets. Unknown specimens/near-duplicates cannot prove independence.
+The archive is not an import into Review & Teach. Only originally Ungraded
+fish outside the held-out split remain eligible for that existing workflow.
+No neural network is retrained. No model, grade, learning bank or split changes.
+"""
+
+
+def clean(value):
+    if isinstance(value, dict):
+        return {str(k): clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return [clean(v) for v in value]
+    if isinstance(value, np.generic):
+        return clean(value.item())
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
+class Archive:
+    def __init__(self, maximum):
+        self.stream = tempfile.SpooledTemporaryFile(max_size=32*1024*1024, mode="w+b")
+        self.zip = zipfile.ZipFile(self.stream, "w", zipfile.ZIP_DEFLATED, compresslevel=6)
+        self.maximum, self.size, self.artifacts, self.names = maximum, 0, [], set()
+
+    def add(self, path, data, **provenance):
+        if path in self.names or path.startswith("/") or ".." in Path(path).parts or "\\" in path:
+            raise ValueError("Invalid or duplicate research archive path")
+        self.size += len(data)
+        if self.size > self.maximum:
+            raise ValueError("Research archive exceeds its uncompressed byte limit; export fewer fish or a shorter date range")
+        self.zip.writestr(path, data)
+        self.names.add(path)
+        self.artifacts.append({"path": path, "status": "available", "bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(), **provenance})
+        return path
+
+    def json(self, path, value, **provenance):
+        return self.add(path, (json.dumps(clean(value), ensure_ascii=False, allow_nan=False, indent=2)+"\n").encode(), **provenance)
+
+    def csv(self, path, rows, fields):
+        stream = io.StringIO(newline="")
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            values = {}
+            for key in fields:
+                value = row.get(key)
+                if isinstance(value, (list, dict)):
+                    value = json.dumps(clean(value), ensure_ascii=False, allow_nan=False)
+                if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@"))):
+                    value = "'"+value
+                values[key] = value
+            writer.writerow(values)
+        return self.add(path, ("\ufeff"+stream.getvalue()).encode("utf-8"))
+
+    def png(self, path, pixels, **provenance):
+        ok, encoded = cv2.imencode(".png", pixels)
+        if not ok:
+            raise ValueError("Research PNG encoding failed")
+        return self.add(path, encoded.tobytes(), **provenance)
+
+    def missing(self, kind, reason, **provenance):
+        self.artifacts.append({"artifact": kind, "status": "unavailable", "reason": reason, **provenance})
+
+
+def source_role(source):
+    return source.get("split") if source.get("split") in {"learning_train", "validation", "held_out_test"} else "unassigned"
+
+
+def _source_extension(data):
+    if data.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if data.startswith(b'\xff\xd8'):
+        return 'jpg'
+    if data.startswith((b'II*\x00', b'MM\x00*')):
+        return 'tiff'
+    if data.startswith(b'BM'):
+        return 'bmp'
+    if data.startswith(b'RIFF') and data[8:12] == b'WEBP':
+        return 'webp'
+    return 'source'
+
+
+def _read_source(source, media_root):
+    if not source:
+        return None, None, "original_source_not_retained"
+    digest = source.get("content_sha256", "")
+    if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+        return None, None, "invalid_retained_source_hash"
+    path = Path(media_root)/(digest+".source")
+    if not path.resolve().is_relative_to(Path(media_root).resolve()):
+        return None, None, "retained_source_path_outside_media_root"
+    try:
+        if path.stat().st_size > 100*1024*1024:
+            return None, None, "retained_source_exceeds_image_byte_limit"
+        data = path.read_bytes()
+    except OSError:
+        return None, None, "retained_original_bytes_unavailable"
+    if hashlib.sha256(data).hexdigest() != digest:
+        return None, None, "retained_original_hash_mismatch"
+    frame = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        return None, None, "retained_original_cannot_be_decoded"
+    if frame.shape[0]*frame.shape[1] > 40_000_000:
+        return None, None, "retained_source_exceeds_pixel_limit"
+    pixel_hash = hashlib.sha256(memoryview(np.ascontiguousarray(frame))).hexdigest()
+    if pixel_hash != source.get("pixel_sha256"):
+        return None, None, "decoded_pixels_differ_from_recorded_source"
+    return data, frame, None
+
+
+def _verified_annotation(case):
+    if not case or case.get("deleted") or case.get("excluded"):
+        return None
+    review = case.get("review") or {}
+    confirmed = (review.get("matches_external_annotation") is True or review.get("reviewer_confirmed_grade") is True)
+    return {"annotation": review, "verified_grade": review.get("grade") if review.get("verification_status") == "verified" and confirmed else None,
+        "grade_confirmation_recorded": confirmed, "case_id": case.get("case_id"), "revision": case.get("revision"),
+        "head_condition": review.get("head_condition") if review.get("head_condition_verified") is True else None,
+        "crack_severity": review.get("crack_severity") if review.get("crack_severity_verified") is True else None,
+        "abnormal_proportions": review.get("abnormal_proportions") if review.get("abnormal_proportions_verified") is True else None}
+
+
+def _fish_assets(archive, fish_id, event, frame, source):
+    analysis = event.get("analysis") or {}
+    whole = analysis.get("whole_fish_feature_measurements") or {}
+    metadata = whole.get("mask_metadata") or {}
+    base, masks = f"fish/{fish_id}", f"masks/{fish_id}"
+    saved_geometry = analysis.get("whole_fish_geometry_overlay") or {}
+    archive.json(base+"/recorded_geometry.json", saved_geometry, provenance="recorded_inference")
+    raw_record = (analysis.get('research_masks') or {}).get('raw_mobilesam') or {}
+    visual_record = (analysis.get('segmentation') or {}).get('mask_overlay') or {}
+    fallback_record = raw_record or visual_record
+    saved_shape = metadata.get('native_frame_shape') or [fallback_record.get('frame_height_px'), fallback_record.get('frame_width_px')]
+    shape = frame.shape[:2] if frame is not None else tuple(saved_shape or ())
+    if len(shape) != 2 or any(not isinstance(v, int) or v <= 0 for v in shape) or math.prod(shape) > 40_000_000:
+        archive.missing("binary_masks", "source_dimensions_not_available_or_exceed_pixel_limit", fish_id=fish_id)
+        archive.missing("pixel_distributions", "verified_source_image_unavailable", fish_id=fish_id)
+        return
+    expected_hash = (source or {}).get("pixel_sha256")
+    recorded_hash = metadata.get("frame_pixels_sha256")
+    alignment_conflict = expected_hash and recorded_hash and expected_hash != recorded_hash
+    candidates = {
+        "raw_mobilesam": (analysis.get("research_masks") or {}).get("raw_mobilesam"),
+        "exclusive_feature_sample": analysis.get("whole_fish_mask_overlay"),
+        "display_context": (analysis.get("segmentation") or {}).get("mask_overlay"),
+        "supplementary_body_sample": analysis.get("body_window_overlay")}
+    owned = None
+    crop_mask, crop_scope = None, None
+    for name, record in candidates.items():
+        if not isinstance(record, dict) or not record:
+            archive.missing(name, "lossless_mask_not_retained_in_this_observation", fish_id=fish_id)
+            continue
+        try:
+            if alignment_conflict or (record.get("frame_pixels_sha256") and expected_hash and record["frame_pixels_sha256"] != expected_hash):
+                raise ValueError("mask_source_pixel_hash_mismatch")
+            mask = decode_runs(record, shape)
+            if not mask.any():
+                raise ValueError("empty_or_unavailable_mask")
+            archive.png(f"{masks}/{name}.png", mask*255, fish_id=fish_id, scope=record.get("scope"),
+                provenance="lossless_recorded_row_runs", source_pixels_verified=frame is not None,
+                ownership_verified=record.get("ownership_manually_verified") is True)
+            if name == 'raw_mobilesam' or name == 'exclusive_feature_sample' and crop_mask is None:
+                crop_mask, crop_scope = mask, name
+            if name == "exclusive_feature_sample":
+                owned = mask
+                found, hierarchy = cv2.findContours(mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+                archive.json(base+"/contours.json", {"coordinate_space": "original_frame", "method": "CHAIN_APPROX_NONE_RETR_TREE",
+                    "contours": [c.reshape(-1, 2).tolist() for c in found],
+                    "hierarchy": hierarchy[0].tolist() if hierarchy is not None else []})
+                for region, detail in (record.get("color_regions") or {}).items():
+                    if region not in {"yellow_proxy", "brown_proxy", "dark_proxy", "specular_proxy", "discoloration_proxy"}:
+                        continue
+                    region_mask = decode_runs({**record, **detail, "sample_pixel_count": detail.get("pixel_count")}, shape)
+                    if np.any(region_mask & ~mask):
+                        raise ValueError("color_region_outside_owned_mask")
+                    archive.png(f"{masks}/color_{region}.png", region_mask*255, fish_id=fish_id,
+                        provenance="recorded_color_proxy_not_verified_damage")
+        except (ValueError, TypeError, IndexError) as exc:
+            archive.missing(name, str(exc), fish_id=fish_id)
+    if crop_mask is not None and frame is not None:
+        x, y, width, height = cv2.boundingRect(crop_mask)
+        archive.png(f'images/silhouette_crops/{fish_id}.png', frame[y:y+height, x:x+width], fish_id=fish_id,
+            crop_bounds=[x, y, x+width, y+height], scope=crop_scope,
+            provenance='all_retained_silhouette_extrema; not_limited_to_model1_or_model2_rectangles')
+    else:
+        archive.missing('silhouette_crop', 'retained_source_and_lossless_silhouette_required', fish_id=fish_id)
+    if owned is not None:
+        reliable = ((whole.get("features") or {}).get("size") or {}).get("measurement_reliable") is True
+        if reliable:
+            # The measured producer uses a tight native crop with two zero
+            # pixels of padding, including at the original frame boundary.
+            x, y, width, height = cv2.boundingRect(owned)
+            native = np.pad(owned[y:y+height, x:x+width], 2)
+            x0, y0 = x-2, y-2
+            local_recorded = dict(saved_geometry)
+            geometry = geometry_detail(native, local_recorded)
+            geometry['recorded_method'] = ((whole.get('features') or {}).get('size') or {}).get('measurement_method')
+            if geometry.get('status') == 'derived' and not geometry.get('matches_recorded_dimensions'):
+                geometry['recorded_measurement_discrepancy_reason'] = 'current_protocol_recomputation_differs; inspect_recorded_method_and_provenance; recorded_values_not_overwritten'
+            if geometry.get("status") == "derived":
+                def shifted(points):
+                    return (np.asarray(points)+[x0, y0]).tolist()
+                geometry['centerline'] = shifted(geometry['centerline'])
+                geometry['contours'] = [shifted(c) for c in geometry['contours']]
+                geometry['measurement_endpoints'] = {k: shifted(v) for k, v in geometry['measurement_endpoints'].items()}
+                for t in geometry['transects']:
+                    t['center'] = shifted(t['center']); t['endpoints'] = shifted(t['endpoints'])
+                rows = [{"index": t['index'], "fraction": t['fraction'], "width_px": t['width_px'],
+                    "center_x": t['center'][0], "center_y": t['center'][1],
+                    "tangent_x": t['tangent_unit'][0], "tangent_y": t['tangent_unit'][1],
+                    "normal_x": t['normal_unit'][0], "normal_y": t['normal_unit'][1],
+                    "start_x": t['endpoints'][0][0], "start_y": t['endpoints'][0][1],
+                    "end_x": t['endpoints'][1][0], "end_y": t['endpoints'][1][1]} for t in geometry['transects']]
+                archive.csv(base+"/width_transects.csv", rows, list(rows[0]) if rows else ["index", "width_px"])
+            archive.json(base+"/derived_geometry.json", geometry, provenance="recomputed_at_export_never_used_for_grading")
+        else:
+            archive.missing("complete_anatomical_transects", ((whole.get("features") or {}).get("size") or {}).get("measurement_reason") or "complete_size_not_reliable", fish_id=fish_id)
+        if frame is not None and recorded_hash == expected_hash and metadata.get("feature_pixels_reliable") is True:
+            distributions = pixel_distributions(frame, owned)
+            distributions['per_pixel_table'] = {'path': base+'/pixel_values.npz', 'columns': ['x', 'y', 'rgb', 'hsv'],
+                'hsv_units': ['hue_degrees_0_to_360', 'saturation_0_to_1', 'value_0_to_1'], 'rgb_dtype': 'uint8', 'hsv_dtype': 'float64',
+                'load_protocol': 'numpy.load(file, allow_pickle=False)', 'sampling': 'every_exact_owned_pixel_row_major_no_subsampling'}
+            archive.json(base+"/pixel_distributions.json", distributions, provenance="derived_from_verified_source_and_exact_owned_sample")
+            archive.add(base+'/pixel_values.npz', pixel_table(frame, owned), provenance='all_original_owned_pixels_full_precision_hsv')
+        else:
+            archive.missing("pixel_distributions", "verified_source_hash_and_reliable_owned_sample_required", fish_id=fish_id)
+    else:
+        archive.missing("complete_anatomical_transects", "exclusive_whole_fish_sample_unavailable", fish_id=fish_id)
+        archive.missing("pixel_distributions", "exclusive_whole_fish_sample_unavailable", fish_id=fish_id)
+    damage = analysis.get("whole_fish_surface_damage") or {}
+    locations = damage.get("locations") or []
+    if owned is not None and damage.get("status") in {"suspected", "not_detected"}:
+        union = np.zeros(shape, np.uint8)
+        complete = True
+        for i, location in enumerate(locations):
+            try:
+                record = {**damage, **location}
+                record.pop("sample_pixel_count", None)
+                mask = decode_runs(record, shape)
+                if np.any(mask & ~owned):
+                    raise ValueError("crack_candidate_outside_owned_sample")
+                archive.png(f"{masks}/crack_candidate_{i:03d}.png", mask*255, fish_id=fish_id, validated=False)
+                union |= mask
+            except (ValueError, TypeError, IndexError) as exc:
+                complete = False
+                archive.missing(f"crack_candidate_{i:03d}", str(exc), fish_id=fish_id)
+        if complete:
+            archive.png(f"{masks}/crack_candidates.png", union*255, fish_id=fish_id,
+                provenance="recorded_localized_candidates", validated=False, candidate_count=len(locations))
+    else:
+        archive.missing("crack_candidates", damage.get("reason") or "surface_candidate_measurement_unavailable", fish_id=fish_id)
+    anatomical_count = 0
+    for i, part in enumerate(event.get("parts") or []):
+        polygon = part.get("mask")
+        if not isinstance(polygon, list) or not polygon or part.get("mask_coordinate_space") != "original_frame":
+            continue
+        try:
+            points = np.asarray(polygon, dtype=float)
+            if points.ndim != 2 or points.shape[1] != 2 or len(points) < 3 or not np.isfinite(points).all():
+                raise ValueError("invalid_anatomical_polygon")
+            if (points < 0).any() or (points[:, 0] >= shape[1]).any() or (points[:, 1] >= shape[0]).any():
+                raise ValueError("anatomical_polygon_outside_source")
+            region = part.get("region", part.get("part"))
+            region = region if region in {"Head", "Body", "Tail"} else "Other"
+            mask = np.zeros(shape, np.uint8)
+            cv2.fillPoly(mask, [np.rint(points).astype(np.int32)], 255)
+            archive.png(f"{masks}/anatomical_{region}_{i:03d}.png", mask, fish_id=fish_id,
+                provenance="rasterized_recorded_model_polygon", ownership_verified=False)
+            anatomical_count += 1
+        except (ValueError, TypeError) as exc:
+            archive.missing(f"anatomical_polygon_{i}", str(exc), fish_id=fish_id)
+    if not anatomical_count:
+        archive.missing("anatomical_masks", "no_pixel_anatomical_masks_retained; detection_rectangles_are_not_tissue_masks", fish_id=fish_id)
+
+
+def build_research_zip(events, *, root, database, media_root, sessions=(), observation_ids=()):
+    """Return an owned seekable temporary file; caller must close it after send."""
+    root = Path(root).resolve()
+    config_path = root/"configs/research_export.json"
+    config = read_json(config_path) if config_path.is_file() else {}
+    maximum_fish = min(1000, int(config.get("maximum_fish", 1000)))
+    requested = list(dict.fromkeys(observation_ids))
+    if len(events)+len(requested) > maximum_fish:
+        raise ValueError(f"Research export is limited to {maximum_fish} fish; select a shorter range")
+    linked = [e.get("learning", {}).get("observation_id") for e in events if isinstance(e.get("learning"), dict)]
+    snapshot = learning_snapshot(database, requested+[i for i in linked if i])
+    for identifier in requested:
+        if identifier not in snapshot['observations']:
+            raise ValueError("Selected retained fish observation is unavailable")
+    items = [(snapshot['observations'][identifier]['original'], identifier) for identifier in requested]
+    items.extend((event, (event.get("learning") or {}).get("observation_id")) for event in events)
+    references, missing = load_references(root, config)
+    audit_rows = list(references)
+    for source in snapshot['sources'].values():
+        meta = source.get('metadata') or {}
+        provenance = meta.get('provenance') or {}
+        audit_rows.append({**source, 'research_record_id': 'source:'+source['source_id'],
+            'research_role': source_role(source), 'physical_specimen_id': provenance.get('physical_specimen_id')})
+    audit = split_audit(audit_rows)
+    archive = Archive(min(2*1024**3, int(config.get("maximum_uncompressed_bytes", 2*1024**3))))
+    try:
+        archive.add("README.txt", README.encode())
+        archive.json("provenance/split_audit.json", audit)
+        archive.json("provenance/sessions.json", list(sessions), provenance="recorded_session_configurations_not_current_defaults")
+        archive.json("learning/bank_snapshot.json", snapshot['bank'])
+        archive.json("learning/review_audit.json", snapshot['audit'])
+        for detail in missing:
+            archive.missing(**detail)
+        calibration_summary = []
+        for relative in config.get('calibration_files', ['configs/supporting_feature_calibration.json', 'configs/weighted_support.yaml']):
+            path = inside_root(root, relative)
+            if path.is_file():
+                archive.add('calibration/snapshots/'+relative.replace('/', '__'), path.read_bytes(), provenance="current_server_snapshot_not_retroactive_inspection_configuration")
+                if path.name == 'supporting_feature_calibration.json':
+                    for name, feature in read_json(path).get('features', {}).items():
+                        calibration_summary.append({'feature': name, **{k: feature.get(k) for k in ('enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'reference_records', 'validation_records', 'validation_failure_reasons')}})
+            else:
+                archive.missing('calibration/'+relative, 'calibration_snapshot_not_retained')
+        archive.csv('summary/calibration.csv', calibration_summary, ['feature', 'enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'reference_records', 'validation_records', 'validation_failure_reasons'])
+        for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
+            partition = [{**row, 'split_guard': audit['records'][row['research_record_id']]} for row in references
+                if ('quarantine' if audit['records'][row['research_record_id']]['quarantined'] else row['research_role']) == role]
+            archive.json(f'ground_truth/{role}/reference_records.json', partition, provenance='external_annotation_reference_records_separate_from_ai_grades')
+            cases = []
+            for case in snapshot['cases'].values():
+                source = snapshot['sources'].get(case.get('source_id')) or {}
+                guard = audit['records'].get('source:'+source.get('source_id', ''), {'role': 'unassigned', 'quarantined': False})
+                if ('quarantine' if guard['quarantined'] else guard['role']) == role:
+                    cases.append({**case, 'source_group': source.get('group_id'), 'source_split': source.get('split'),
+                        'split_guard': guard, 'original_ai_grade_preserved': case.get('original_ai_grade')})
+            archive.json(f'ground_truth/{role}/learning_case_index.json', cases, provenance='recorded_review_and_neighbor_index_not_new_verified_labels')
+        summary, features, contributions, ground_truth, identities, seen, images = [], [], [], [], [], set(), set()
+        for event, observation_id in items:
+            observation = snapshot['observations'].get(observation_id) or {}
+            original = observation.get('original') or event
+            source = snapshot['sources'].get(observation.get('source_id') or (event.get('learning') or {}).get('source_id'))
+            analysis = original.get('analysis') or {}
+            source_match = 'saved_source_id' if source else None
+            if source is None:
+                digest = ((analysis.get('whole_fish_feature_measurements') or {}).get('mask_metadata') or {}).get('frame_pixels_sha256')
+                matches = [s for s in snapshot['sources'].values() if digest and s.get('pixel_sha256') == digest]
+                if len(matches) == 1:
+                    source, source_match = matches[0], 'unique_exact_decoded_frame_sha256'
+            identity = {'observation_id': observation_id, 'source_id': (source or {}).get('source_id'),
+                'acquisition_session_id': event.get('session_id'), 'track_id': original.get('track_id', original.get('id')),
+                'bbox': original.get('bbox'), 'timestamp': original.get('timestamp')}
+            fish_id = str(uuid5(NAMESPACE_URL, SCHEMA+json.dumps(identity, sort_keys=True)))
+            if fish_id in seen:
+                continue
+            seen.add(fish_id)
+            meta = (source or {}).get('metadata') or {}
+            source_provenance = meta.get('provenance') or {}
+            guard = audit['records'].get('source:'+(source or {}).get('source_id', ''), {'role': 'unassigned', 'quarantined': False,
+                'learning_eligible_by_split': False, 'calibration_eligible_by_split': False, 'held_out_evaluation_only': False, 'reason': 'source_split_not_retained'})
+            identity.update(fish_id=fish_id, physical_specimen_id=source_provenance.get('physical_specimen_id'),
+                capture_group=(source or {}).get('group_id'), image_sha256=(source or {}).get('content_sha256'),
+                pixel_sha256=(source or {}).get('pixel_sha256'), dataset_split=(source or {}).get('split'),
+                split_guard=guard, physical_specimen_identity_verified=source_provenance.get('physical_specimen_identity_verified') is True,
+                source_match_method=source_match,
+                physical_specimen_id_missing_reason=None if source_provenance.get('physical_specimen_id') else 'not_recorded; instance_ids_do_not_identify_physical_specimens')
+            identities.append(identity)
+            base = 'fish/'+fish_id
+            archive.json(base+'/identity.json', identity)
+            archive.json(base+'/recorded_ai_event.json', original, provenance='immutable_learning_observation' if observation else 'durable_inspection_event')
+            whole = analysis.get('whole_fish_feature_measurements') or {}
+            archive.json(base+'/features.json', {k: analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage')})
+            archive.json(base+'/head_orientation_occlusion.json', {k: analysis.get(k) for k in ('head_integrity', 'segmentation', 'fish_mask', 'quality_inference', 'mask_context')})
+            archive.json(base+'/model_predictions.json', {'model1': analysis.get('model1_detection'), 'model2': analysis.get('model2_debug'),
+                'model2_evidence': analysis.get('model2_evidence'), 'parts': original.get('parts'), 'association': original.get('association'),
+                'original_model2_class_support': ((analysis.get('feature_fusion') or {}).get('primary_anatomical') or {}).get('scores'),
+                'class_support': analysis.get('weighted_scores'), 'traceability': analysis.get('traceability'), 'pipeline': observation.get('pipeline'),
+                'raw_model1_unfiltered_candidates_unavailable_reason': 'only_recorded_model1_output_is_retained; no_inference_is_rerun'})
+            verdict_source = grade_sources(original)['verdict_source']
+            grading_decision = {k: analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution')}
+            archive.json(base+'/grading_decision.json', {**grading_decision, 'verdict_source': verdict_source,
+                'anatomical_rejection_temporal': analysis.get('anatomical_rejection_temporal'),
+                'measurement_execution': analysis.get('measurement_execution')})
+            case, annotation_match = matched_annotation_case(snapshot, observation_id, (source or {}).get('source_id'), original.get('bbox'))
+            annotation = _verified_annotation(case)
+            external_annotations = matched_external_annotations(references, source, original.get('bbox'))
+            external_grades = {r['grade'] for r in external_annotations if r['annotation_eligibility']['verified_whole_fish_grade_eligible']}
+            if annotation and annotation.get('verified_grade'):
+                external_grades.add(annotation['verified_grade'])
+            label_conflict = len(external_grades) > 1 or any(r.get('annotation_conflict') for r in external_annotations)
+            if external_annotations:
+                archive.json(base+'/external_annotation_links.json', {'match_method': 'exact_source_hash_bbox_iou_ge_0.98',
+                    'reference_record_ids': [r['research_record_id'] for r in external_annotations],
+                    'verified_grade_conflict': label_conflict, 'no_ai_grade_modified': True})
+            if (not annotation or annotation.get('verified_grade') is None) and len(external_grades) == 1:
+                reference = next(r for r in external_annotations if r['annotation_eligibility']['verified_whole_fish_grade_eligible'])
+                annotation = {'verified_grade': reference['grade'], 'annotation': reference,
+                    'head_condition': reference.get('head_condition') if reference.get('head_condition_verified') is True else None,
+                    'crack_severity': reference.get('crack_severity') if reference.get('crack_severity_verified') is True else None,
+                    'abnormal_proportions': reference.get('abnormal_proportions') if reference.get('abnormal_proportions_verified') is True else None,
+                    'verification_basis': 'existing_verified_reference_provenance'}
+                annotation_match = {'method': 'exact_source_hash_bbox_iou_ge_0.98', 'reference_record_id': reference['research_record_id']}
+            if label_conflict and annotation:
+                annotation = {**annotation, 'verified_grade': None, 'grade_conflict_withheld': True}
+            ai_grade = observation.get('original_ai_grade') or original.get('quality') or analysis.get('final_grade')
+            eligible = bool(observation) and ai_grade == 'Ungraded' and (source or {}).get('split') != 'held_out_test'
+            learning = {'case': case, 'assessments': snapshot['assessments'].get(observation_id, []), 'descriptors': observation.get('descriptors'),
+                'recorded_attachment': event.get('learning'), 'review_teach_policy_eligible': eligible,
+                'annotation_match': annotation_match,
+                'learning_eligible': bool(case and case.get('ready') and not case.get('excluded') and not case.get('deleted') and not label_conflict and guard.get('learning_eligible_by_split')),
+                'split_guard': guard, 'no_learning_or_grade_change_performed': True}
+            archive.json(base+'/learning.json', learning)
+            gt_role = 'quarantine' if guard['quarantined'] else guard['role']
+            if annotation:
+                archive.json(f'ground_truth/{gt_role}/{fish_id}.json', {'fish_id': fish_id, 'identity': identity, 'instance_match': annotation_match, **annotation})
+            ground_truth.append({'fish_id': fish_id, 'verified_grade': (annotation or {}).get('verified_grade'),
+                'research_role': gt_role,
+                'head_condition': (annotation or {}).get('head_condition'), 'crack_severity': (annotation or {}).get('crack_severity'),
+                'abnormal_proportions': (annotation or {}).get('abnormal_proportions'),
+                'verification_status': ((annotation or {}).get('annotation') or {}).get('verification_status'),
+                'verification_basis': (annotation or {}).get('verification_basis'),
+                'annotation_source': ((annotation or {}).get('annotation') or {}).get('annotation_source'),
+                'annotation_reference': ((annotation or {}).get('annotation') or {}).get('annotation_reference'),
+                'unavailable_reason': 'conflicting_verified_grades_withheld' if label_conflict else None if annotation else 'no_active_separately_verified_annotation'})
+            for family, record in (('whole_fish', whole), ('supplementary_body', analysis.get('body_feature_measurements') or {})):
+                for name, evidence in (record.get('features') or {}).items():
+                    raw = evidence.get('raw_measurements') or {}
+                    scalar = {k: v for k, v in raw.items() if v is None or isinstance(v, (str, int, float, bool))}
+                    for metric, value in (scalar or {'measurement': None}).items():
+                        features.append({'fish_id': fish_id, 'scope': family, 'feature': name, 'metric': metric, 'value': value,
+                            'reliable': evidence.get('measurement_reliable'), 'reason': evidence.get('measurement_reason'), 'method': evidence.get('measurement_method')})
+            fusion = analysis.get('supporting_feature_fusion') or {}
+            for name, component in (fusion.get('components') or {}).items():
+                contributions.append({'fish_id': fish_id, 'feature': name, **{k: component.get(k) for k in ('configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution')},
+                    'mixture_applied': fusion.get('contribution_applied')})
+            size = (whole.get('features') or {}).get('size') or {}
+            size_raw = size.get('raw_measurements') or {}
+            summary.append({'fish_id': fish_id, 'original_ai_grade': ai_grade, 'verdict_source': verdict_source, 'confidence': original.get('quality_confidence'),
+                'source_id': identity['source_id'], 'image_sha256': identity['image_sha256'], 'acquisition_session_id': identity['acquisition_session_id'],
+                'physical_specimen_id': identity['physical_specimen_id'], 'dataset_split': identity['dataset_split'], 'research_role': guard['role'],
+                'quarantined': guard['quarantined'], 'length_px': size_raw.get('fish_length_px'), 'maximum_perpendicular_width_px': size_raw.get('max_perpendicular_width_px'),
+                'height_width_ratio': size_raw.get('anatomical_height_to_width_ratio'), 'width_length_ratio': size_raw.get('anatomical_width_to_length_ratio'),
+                'size_reliable': size.get('measurement_reliable'), 'size_reason': size.get('measurement_reason'), 'supporting_mixture_applied': fusion.get('contribution_applied')})
+            data, frame, reason = _read_source(source, media_root)
+            if reason:
+                archive.missing('original_image', reason, fish_id=fish_id)
+                archive.missing('individual_crop', reason, fish_id=fish_id)
+            else:
+                digest = source['content_sha256']
+                if digest not in images:
+                    archive.add(f'images/original/{digest}.{_source_extension(data)}', data, source_id=source['source_id'], original_name=meta.get('name'), format='original_encoded_bytes')
+                    archive.png(f'images/decoded/{digest}.png', frame, source_id=source['source_id'], pixel_sha256=source['pixel_sha256'])
+                    images.add(digest)
+                bbox = original.get('bbox')
+                if isinstance(bbox, list) and len(bbox) == 4 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in bbox):
+                    x0, y0 = max(0, math.floor(bbox[0])), max(0, math.floor(bbox[1]))
+                    x1, y1 = min(frame.shape[1], math.ceil(bbox[2])), min(frame.shape[0], math.ceil(bbox[3]))
+                    if x1 > x0 and y1 > y0:
+                        archive.png(f'images/crops/{fish_id}.png', frame[y0:y1, x0:x1], fish_id=fish_id,
+                            crop_bounds=[x0, y0, x1, y1], interpretation='model1_parent_crop; full_frame_and_silhouette_mask_are_authoritative')
+                    else:
+                        archive.missing('individual_crop', 'bbox_does_not_intersect_retained_source', fish_id=fish_id)
+                else:
+                    archive.missing('individual_crop', 'original_parent_bbox_not_recorded', fish_id=fish_id)
+            _fish_assets(archive, fish_id, original, frame, source)
+        archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied'])
+        archive.csv('summary/features.csv', features, ['fish_id', 'scope', 'feature', 'metric', 'value', 'reliable', 'reason', 'method'])
+        archive.csv('summary/grading_components.csv', contributions, ['fish_id', 'feature', 'configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution', 'mixture_applied'])
+        for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
+            archive.csv(f'ground_truth/{role}/annotations.csv', [r for r in ground_truth if r['research_role'] == role],
+                ['fish_id', 'research_role', 'verified_grade', 'head_condition', 'crack_severity', 'abnormal_proportions', 'verification_status', 'verification_basis', 'annotation_source', 'annotation_reference', 'unavailable_reason'])
+        archive.csv('summary/ground_truth_index.csv', ground_truth, ['fish_id', 'research_role', 'verification_status', 'unavailable_reason'])
+        archive.json('provenance/identities.json', identities)
+        archive.json('provenance/selected_sources.json', [source for source in snapshot['sources'].values() if source['source_id'] in {r['source_id'] for r in identities}])
+        implementation = {}
+        for relative in ('src/api/research_export.py', 'src/api/research_pixels.py', 'src/api/research_provenance.py', 'src/api/image_analysis.py', 'src/inference/whole_fish_measurements.py', 'src/inference/whole_fish_normalization.py', 'src/inference/fish_geometry.py', 'src/features/color.py', 'src/features/texture.py', 'src/features/damage.py', 'src/inference/supporting_feature_fusion.py'):
+            path = root/relative
+            if path.is_file():
+                implementation[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        archive.json('manifest.json', {'schema_version': SCHEMA, 'created_at_utc': datetime.now(timezone.utc).isoformat(),
+            'fish_count': len(summary), 'original_image_count': len(images), 'external_reference_count': len(references),
+            'python_version': platform.python_version(), 'opencv_version': cv2.__version__, 'numpy_version': np.__version__,
+            'export_pixel_protocol': PROTOCOL, 'implementation_sha256': implementation, 'configured_weights': {'model2': .70, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05},
+            'weight_interpretation': 'architecture reference only; recorded per-fish and per-session decisions are authoritative',
+            'ai_grades_modified': False, 'database_modified': False, 'models_retrained': False,
+            'calibration_or_learning_performed': False, 'split_conflict_count': len(audit['conflicts']),
+            'physical_specimen_independence_established': False, 'missing_values': 'null or empty cell; never fabricated'})
+        archive.csv('summary/artifacts.csv', archive.artifacts, ['path', 'artifact', 'status', 'reason', 'fish_id', 'bytes', 'sha256', 'provenance'])
+        archive.json('artifact_manifest.json', {'schema_version': SCHEMA, 'artifacts': list(archive.artifacts),
+            'self_hash_excluded': True})
+        archive.zip.close()
+        archive.stream.seek(0)
+        return archive.stream
+    except BaseException:
+        archive.zip.close()
+        archive.stream.close()
+        raise

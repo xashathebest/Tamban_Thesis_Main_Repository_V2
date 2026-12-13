@@ -1,0 +1,15 @@
+# Overall evidence weights. Model 2 retains its own 50/30/20 anatomy policy.
+# Whole-fish normalized references are source-bound; a failed statistical
+# validation remains excluded even though its measurement protocol matches.
+enabled: true
+mode: experimental
+measurement_profile: realtime
+size_reference_file: configs/scoped_size_references.json
+policy_id: weighted_support_70_30_v1
+weights:
+  model2: 0.70
+  size: 0.15
+  crack: 0.05
+  color: 0.05
+  texture: 0.05
+calibration_file: configs/supporting_feature_calibration.json

@@ -1,0 +1,17 @@
+﻿feature,grade,records,reliable_records,availability
+color,Class A,181,181,1.0
+color,Class B,319,319,1.0
+color,Class C,274,274,1.0
+color,Rejected,417,417,1.0
+crack,Class A,181,180,0.994475138121547
+crack,Class B,319,318,0.9968652037617555
+crack,Class C,274,270,0.9854014598540146
+crack,Rejected,417,389,0.9328537170263789
+size,Class A,181,141,0.7790055248618785
+size,Class B,319,155,0.48589341692789967
+size,Class C,274,149,0.5437956204379562
+size,Rejected,417,256,0.6139088729016786
+texture,Class A,181,180,0.994475138121547
+texture,Class B,319,319,1.0
+texture,Class C,274,271,0.9890510948905109
+texture,Rejected,417,392,0.9400479616306955

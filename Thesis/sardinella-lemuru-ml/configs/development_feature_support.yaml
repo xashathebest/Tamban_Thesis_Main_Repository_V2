@@ -1,0 +1,13 @@
+# User-authorized DEVELOPMENT grading. These engineering limits are provisional,
+# not independently validated fish-quality thresholds. Disable to restore the
+# validated-only verdict. Original neural anatomy weights are never changed.
+enabled: false
+policy_id: provisional_features_v1
+maximum_feature_contribution: 0.03
+maximum_total_contribution: 0.09
+width_normal_max: 0.24
+width_extreme: 0.40
+color_coverage_start: 0.05
+color_coverage_extreme: 0.25
+surface_length_ratio_start: 0.02
+surface_length_ratio_extreme: 0.10
