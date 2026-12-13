@@ -1,0 +1,26 @@
+{
+  "tests": 2933,
+  "errors": 0,
+  "failures": 3,
+  "skipped": 12,
+  "passed": 2918,
+  "counts_include_reported_subtests": true,
+  "failure_details": [
+    {
+      "suite": "tests.test_dataset_capture_oauth",
+      "test": "test_pkce_uses_loopback_state_and_keeps_tokens_off_authorization_url",
+      "message": "src.api.dataset_capture.drive.DriveHTTPError: The current OS user cannot access saved Drive authorization."
+    },
+    {
+      "suite": "tests.test_dataset_capture_oauth",
+      "test": "test_refresh_is_server_only_and_persisted",
+      "message": "src.api.dataset_capture.drive.DriveHTTPError: The current OS user cannot access saved Drive authorization."
+    },
+    {
+      "suite": "tests.test_dataset_capture_oauth",
+      "test": "test_token_store_uses_os_protection",
+      "message": "src.api.dataset_capture.drive.DriveHTTPError: The current OS user cannot access saved Drive authorization."
+    }
+  ],
+  "environment": "isolated source copy without trained checkpoints"
+}

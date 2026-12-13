@@ -1,0 +1,17 @@
+{
+  "scope": "internal development validation; prior exposure and specimen independence unknown",
+  "images": 332,
+  "fish_boxes": 2501,
+  "device": "cpu",
+  "torch_threads": 4,
+  "image_size": 768,
+  "confidence": 0.7,
+  "prediction_floor": 0.001,
+  "iou_matching": 0.5,
+  "iou_nms": 0.7,
+  "max_det": 132,
+  "ap": "101 recall points, IoU .50:.05:.95; custom evaluator",
+  "timing": "predict wall time including preprocessing/forward/postprocessing; excludes decoding and model load",
+  "independent_test": false,
+  "warmup_images": 3
+}

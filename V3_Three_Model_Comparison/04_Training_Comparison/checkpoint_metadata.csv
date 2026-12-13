@@ -1,0 +1,4 @@
+model,checkpoint,saved_epoch,saved_best_metric,note
+EfficientNet,efficientnet_maskrcnn_v3.pt,32,0.4906649939386532,"Checkpoint metadata; policies, histories and validation sets may differ."
+ResNet50,resnet50_maskrcnn_v3.pt,10,0.48504245943371144,"Checkpoint metadata; policies, histories and validation sets may differ."
+YOLO26,YOLO26_Model2_V3.pt,16,,"Checkpoint metadata; policies, histories and validation sets may differ."

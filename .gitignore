@@ -36,3 +36,18 @@ Thesis/tmp/quant_deps/
 Thesis/tmp/quant_deps2/
 Thesis/tmp/__pycache__/
 Thesis/tmp/*.whl
+
+# Private annotation export URLs and generated Model 1 v3 datasets/checkpoints
+Thesis/sardinella-lemuru-ml/notebooks/annotate.ndjson
+Thesis/sardinella-lemuru-ml/notebooks/Tamban_Model1_Retrain/model1_v3/
+# Ultralytics' auxiliary AMP-check model (not a trained fish checkpoint)
+/weights/yolo26n.pt
+
+# Locally provisioned thesis research archives
+/.research-artifacts/
+/NEW  DATASET/
+/Fish Defect Detection.v5i.coco.zip
+/Fish_Annotations_Cleaned.zip
+/Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip
+/Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip
+/THESIS_MODEL_ANALYSIS/12_Raw_Evaluation_Data/structured_records.json

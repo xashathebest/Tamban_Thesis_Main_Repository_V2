@@ -13,6 +13,8 @@ from typing import Iterable, Mapping
 from src.features.surface_export import SURFACE_FIELDS, surface_export_record, surface_candidate_rows
 from src.features.coverage import feature_counters
 from src.inference.structural_evidence import requires_human_review
+from src.api.feature_export import FEATURE_DETAILS, FEATURE_EXPORT_FIELDS, FEATURE_LABELS, feature_export_values
+from src.api.grade_sources import MODEL1_DIRECT_REJECTION, grade_sources
 
 
 def _localized_damage_locations(damage: Mapping) -> list[Mapping]:
@@ -61,6 +63,10 @@ EXPORT_FIELDS = {
     "verdict_reason_code": "Verdict Reason Code", "reason_codes": "All Verdict Reason Codes", "verdict_reason": "Verdict Reason",
     "second_grade": "Second Evidence Grade", "second_support": "Second Evidence Support (%)", "grade_margin": "Top-vs-Second Margin (%)",
     "manual_grade": "Manual Grade", "manual_override": "Manual Override", "review_timestamp": "Review Timestamp",
+    "original_ai_grade": "Original AI Grade", "human_verified_grade": "Human-Verified Grade",
+    "verdict_source": "Final Verdict Source",
+    "learning_assisted_grade": "Learning-Assisted Grade", "learning_bank_version": "Learning Bank Version",
+    "learning_observation_id": "Learning Observation ID",
     "reviewer": "Reviewer", "review_source": "Review Source",
     "detection_confidence": "Model 1 Detection Confidence (%)",
     "grade_confidence": "Accepted Final Grade Support (%)", "observed_region_count": "Observed Region Count",
@@ -289,6 +295,26 @@ EXPORT_FIELDS.update({
 })
 EXPORT_FIELDS.update({
     "representative_body_width_px": "Representative Central Body Width (px)",
+    "profile_height_to_width_ratio": "Anatomical Centerline Length / Body Width",
+    "profile_width_to_length_ratio": "Anatomical Body Width / Centerline Length",
+    "estimated_profile_height_to_width_ratio": "Estimated Centerline Length / Body Width",
+    "estimated_profile_width_to_length_ratio": "Estimated Body Width / Centerline Length",
+    "hsv_foreground_only": "HSV Uses Fish-Only Pixels", "hsv_mask_scope": "HSV Mask Scope",
+    "color_support_shift": "Reviewed Color Support Shift", "color_support_reason": "Color Contribution Reason",
+    "damage_mask_support": "Crack Mask Support Status",
+    "development_feature_mode": "Feature Grading Mode",
+    "development_feature_shift": "Provisional Feature Support Shift",
+    "development_feature_reason": "Provisional Feature Contribution Reason",
+    "development_feature_evidence": "Provisional Feature Contributions (JSON)",
+    "overall_support_policy": "Overall Evidence Policy",
+    "overall_configured_weights": "Overall Configured Weights (JSON)",
+    "overall_effective_weights": "Overall Effective Weights (JSON)",
+    "overall_mixture_applied": "Overall Weighted Mixture Applied",
+    "overall_applied_weights": "Overall Applied Decision Weights (JSON)",
+    "overall_evidence_mode": "Supporting Evidence Mode",
+    "overall_actual_contributions": "Overall Actual Weighted Contributions (JSON)",
+    "overall_feature_evidence": "Overall Weighted Feature Evidence (JSON)",
+    "overall_feature_reason": "Overall Feature Decision Reason",
     "whole_fish_max_width_px": "Whole-fish Oriented Maximum Width (px)",
     "whole_fish_length_to_width_ratio": "Whole-fish Oriented Length-to-Width Ratio",
     "body_profile_length_px": "Body Profile Longitudinal Length (px)",
@@ -367,6 +393,34 @@ for _region in ("head", "body"):
         f"{_region}_anatomical_evidence": f"{_label} Recorded Anatomical Supporting Evidence (JSON)",
     })
 EXPORT_FIELDS.update({
+    "anatomical_length_px": "Anatomical Length (px; MobileSAM)",
+    "anatomical_max_body_width_px": "Maximum Body Width (px; MobileSAM)",
+    "anatomical_width_to_length_ratio": "Width-to-Length Ratio (MobileSAM)",
+    "head_to_body_size_ratio": "Head-to-Body Size Ratio (MobileSAM)",
+    "anatomical_orientation_degrees": "Anatomical Orientation (degrees)",
+    "head_integrity_classification": "Head Integrity Classification",
+    "head_integrity_grade_effect": "Head Integrity Grade Effect",
+    "head_integrity_evidence": "Head Integrity Evidence",
+    "head_integrity_mask_eligible": "Head Integrity Mask Eligible",
+    "head_integrity_orientation_degrees": "Head Integrity Orientation (degrees)",
+    "head_integrity_cut_end": "Head Integrity Severed-End Evidence",
+    "head_integrity_cut_character": "Head Integrity Cut Character",
+    "head_integrity_geometry_decision": "Head Integrity Geometry Decision",
+    "head_integrity_representative_body_width_px": "Head Integrity Representative Body Width (px)",
+    "head_integrity_end_width_ratios": "Head Integrity Near-End Width Ratios",
+    "head_integrity_cut_discontinuity": "Head Integrity Cut Discontinuity",
+    "head_integrity_cut_persistence": "Head Integrity Cut Slope Persistence",
+    "head_integrity_cut_asymmetry": "Head Integrity Cut Asymmetry",
+    "head_integrity_orientation_reliable": "Head Integrity Orientation Reliable",
+    "head_integrity_width_profile": "Head Integrity Width Profile (JSON)",
+    "head_integrity_posterior_source": "Head Integrity Posterior-End Source",
+    "head_integrity_ownership_reliable": "Head Integrity Ownership Reliability",
+    "head_integrity_withheld_reasons": "Head Integrity Withheld Rejection Reasons",
+    "head_integrity": "Head Integrity Assessment (JSON)",
+    "anatomical_measurements": "Anatomical Measurements (JSON)",
+})
+EXPORT_FIELDS.update(FEATURE_EXPORT_FIELDS)
+EXPORT_FIELDS.update({
     "anatomical_association_diagnostics": "Anatomical Association Diagnostics (JSON)",
     "anatomical_part_decisions": "Anatomical Part Decisions and Candidate Scores (JSON)",
     "anatomical_inference_provenance": "Anatomical Inference and Clipping Provenance (JSON)",
@@ -399,6 +453,40 @@ def _number(value: object, *, scale: float = 1.0) -> float | str:
     except (TypeError, ValueError):
         return ""
     return round(number, 4) if number == number and abs(number) != float("inf") else ""
+
+
+def _cut_end(integrity: Mapping[str, object]) -> dict | None:
+    ends = integrity.get("end_geometry")
+    axis = integrity.get("cut_end_axis")
+    if not isinstance(ends, list):
+        return None
+    for item in ends:
+        if isinstance(item, dict) and item.get("axis") == axis and item.get("role") == "severed":
+            return item
+    return None
+
+
+def _end_metric(integrity: Mapping[str, object], key: str) -> float | str:
+    end = _cut_end(integrity)
+    if end is None or end.get(key) is None:
+        return ""
+    return _number(end.get(key))
+
+
+def _end_width_ratios(integrity: Mapping[str, object]) -> str:
+    ends = integrity.get("end_geometry")
+    if not isinstance(ends, list):
+        return ""
+    parts: list[str] = []
+    for item in ends:
+        if not isinstance(item, dict):
+            continue
+        ratios = item.get("near_end_width_ratios")
+        if not isinstance(ratios, dict):
+            continue
+        rendered = ", ".join(f"{name}={value}" for name, value in ratios.items())
+        parts.append(f"{item.get('axis')}: {rendered}")
+    return "; ".join(parts)
 
 
 def _part_values(event: Mapping[str, object], key: str) -> str:
@@ -513,11 +601,13 @@ def inspection_row(
     if not _normalized:
         event = _export_events([event], source_metadata=source_metadata)[0]
     analysis = _analysis(event)
+    grade_provenance = grade_sources(event)
     geometry = analysis.get("geometric_support") if isinstance(analysis.get("geometric_support"), dict) else {}
     fusion = analysis.get("feature_fusion") if isinstance(analysis.get("feature_fusion"), dict) else {}
-    final_fusion = fusion.get("schema_version") == "feature_fusion_v1" and fusion.get("final_grade") in {"Class A", "Class B", "Class C", "Rejected", "Ungraded"}
+    final_grade = grade_provenance["original_ai_grade"]
+    final_fusion = (fusion.get("schema_version") == "feature_fusion_v1" and fusion.get("final_grade") == final_grade
+                    and grade_provenance["verdict_source"] != MODEL1_DIRECT_REJECTION)
     weighted = analysis.get("weighted_scores") if isinstance(analysis.get("weighted_scores"), dict) else {}
-    final_grade = fusion["final_grade"] if final_fusion else event.get("quality") or analysis.get("final_grade") or "Ungraded"
     best_grade = geometry.get("original_provisional_grade", analysis.get("best_evidence_class", analysis.get("provisional_grade")))
     best_score = geometry.get("original_provisional_support", analysis.get("best_evidence_score", analysis.get("provisional_score")))
     final_score = fusion.get("final_support") if final_fusion else analysis.get("final_score")
@@ -537,7 +627,8 @@ def inspection_row(
     frame_quality = analysis.get("frame_quality") if isinstance(analysis.get("frame_quality"), dict) else {}
     latest_quality = frame_quality.get("latest") if isinstance(frame_quality.get("latest"), dict) else {}
     best_frame = analysis.get("best_frame") if isinstance(analysis.get("best_frame"), dict) else {}
-    damage = analysis.get("surface_damage") if isinstance(analysis.get("surface_damage"), dict) else {}
+    # Match the primary native producer while retaining older observations.
+    damage = (analysis.get('whole_fish_surface_damage') or {}) if analysis.get('whole_fish_feature_measurements') else analysis.get("body_surface_damage") or analysis.get("surface_damage") or {}
     supporting = analysis.get("supporting_image_measurements") if isinstance(analysis.get("supporting_image_measurements"), dict) else {}
     texture = supporting.get("texture") if isinstance(supporting.get("texture"), dict) else {}
     performance = analysis.get("performance") if isinstance(analysis.get("performance"), dict) else {}
@@ -571,6 +662,12 @@ def inspection_row(
         "second_support": _number(analysis.get("second_support"), scale=100),
         "grade_margin": _number(analysis.get("grade_margin"), scale=100),
         "manual_grade": event.get("manual_grade") or "",
+        "original_ai_grade": grade_provenance['original_ai_grade'],
+        "verdict_source": grade_provenance['verdict_source'] or "",
+        "human_verified_grade": grade_provenance['human_verified_grade'] or "",
+        "learning_assisted_grade": grade_provenance['learning_assisted_grade'] or "",
+        "learning_bank_version": event.get("learning", {}).get("learning_assisted", {}).get("bank_version", ""),
+        "learning_observation_id": event.get("learning", {}).get("observation_id", ""),
         "manual_override": "Yes" if event.get("manual_override") else "No",
         "review_timestamp": event.get("review_timestamp") or "",
         "reviewer": event.get("reviewer") or "",
@@ -780,6 +877,44 @@ def inspection_row(
     for field in ("representative_body_width_px", "whole_fish_max_width_px", "whole_fish_length_to_width_ratio",
                   "body_profile_length_px", "body_width_to_length_ratio", "body_width_profile_cv"):
         row[field] = _number(fish_geometry.get(field)) if measured else ""
+    color_support = fusion.get("color") if isinstance(fusion.get("color"), dict) else {}
+    whole_color = analysis.get("color", {}).get("Whole Fish", {})
+    development = fusion.get("development_support") or {}
+    overall = analysis.get("supporting_feature_fusion") or {}
+    overall_applied = overall.get('contribution_applied') is True
+    actual_weights = {name: component.get('applied_weight', component.get('effective_weight', 0.)) if overall_applied else 0.
+        for name, component in overall.get('components', {}).items()}
+    actual_contributions = {name: component.get('actual_weighted_contribution', component.get('weighted_contribution', {})) if overall_applied
+        else {grade: 0. for grade in component.get('weighted_contribution', {})}
+        for name, component in overall.get('components', {}).items()}
+    original_decision = overall.get('original_model2_decision') or {}
+    if original_decision.get('used') is True:
+        actual_weights['model2'] = original_decision['applied_weight']
+        actual_contributions['model2'] = original_decision['actual_weighted_contribution']
+    row.update({
+        "profile_height_to_width_ratio": _number(fish_geometry.get("anatomical_height_to_width_ratio")) if measured else "",
+        "profile_width_to_length_ratio": _number(fish_geometry.get("anatomical_width_to_length_ratio")) if measured else "",
+        "estimated_profile_height_to_width_ratio": _number(candidates.get("anatomical_height_to_width_ratio")) if not measured else "",
+        "estimated_profile_width_to_length_ratio": _number(candidates.get("anatomical_width_to_length_ratio")) if not measured else "",
+        "hsv_foreground_only": "Yes" if whole_color.get("foreground_only") is True else "No",
+        "hsv_mask_scope": whole_color.get("mask_scope") or whole_color.get("source") or "Unavailable",
+        "color_support_shift": _number(color_support.get("score_shift")),
+        "color_support_reason": color_support.get("contribution_reason") or "not_calibrated",
+        "damage_mask_support": analysis.get("surface_damage", {}).get("mask_support_status") or "unavailable",
+        "development_feature_mode": development.get("mode") or "validated_only",
+        "development_feature_shift": _number(development.get("total_score_shift", 0.)),
+        "development_feature_reason": development.get("reason") or "disabled",
+        "development_feature_evidence": _json(development),
+        "overall_support_policy": overall.get("configuration", {}).get("policy_id") or "legacy",
+        "overall_configured_weights": _json(overall.get("configuration", {}).get("weights", {})),
+        "overall_effective_weights": _json({k: v.get("effective_weight", 0.) for k, v in overall.get("components", {}).items()}),
+        "overall_mixture_applied": "Yes" if overall.get('contribution_applied') is True else "No",
+        "overall_applied_weights": _json(actual_weights),
+        "overall_evidence_mode": analysis.get("grading_evidence_mode") or "not_recorded",
+        "overall_actual_contributions": _json(actual_contributions),
+        "overall_feature_evidence": _json(overall),
+        "overall_feature_reason": overall.get("reason") or "legacy",
+    })
     structural = fusion.get("structural") if isinstance(fusion.get("structural"), dict) else {}
     eligibility = fusion.get("eligibility") if isinstance(fusion.get("eligibility"), dict) else {}
     confirmed = (structural.get("status") == "confirmed" and structural.get("severity_validated") is True
@@ -939,7 +1074,36 @@ def inspection_row(
     inference = analysis.get("quality_inference") if isinstance(analysis.get("quality_inference"), dict) else {}
     association = inference.get("association") or analysis.get("association") or event.get("association")
     association = association if isinstance(association, dict) else {}
+    anatomy = analysis.get("anatomical_measurements") if isinstance(analysis.get("anatomical_measurements"), dict) else {}
+    integrity = analysis.get("head_integrity") if isinstance(analysis.get("head_integrity"), dict) else {}
+    anatomy_measured = anatomy.get("status") == "measured"
+    evidence = integrity.get("evidence")
     row.update({
+        "anatomical_length_px": _number(anatomy.get("anatomical_length_px")) if anatomy_measured else "",
+        "anatomical_max_body_width_px": _number(anatomy.get("max_body_width_px")) if anatomy_measured else "",
+        "anatomical_width_to_length_ratio": _number(anatomy.get("width_to_length_ratio")) if anatomy_measured else "",
+        "head_to_body_size_ratio": _number(anatomy.get("head_to_body_size_ratio")) if anatomy_measured and anatomy.get("head_to_body_size_ratio") is not None else "",
+        "anatomical_orientation_degrees": _number(anatomy.get("orientation_degrees")) if anatomy_measured else "",
+        "head_integrity_classification": integrity.get("classification") or "",
+        "head_integrity_grade_effect": integrity.get("grade_effect") or "",
+        "head_integrity_evidence": "; ".join(str(item) for item in evidence) if isinstance(evidence, (list, tuple)) else "",
+        "head_integrity_mask_eligible": "Yes" if isinstance(integrity.get("mask_eligibility"), dict) and integrity["mask_eligibility"].get("eligible") is True else "No" if integrity else "",
+        "head_integrity_orientation_degrees": _number(integrity.get("orientation_degrees")) if integrity.get("orientation_degrees") is not None else "",
+        "head_integrity_cut_end": "Confirmed" if integrity.get("cut_end_confirmed") is True else "Not confirmed" if integrity else "",
+        "head_integrity_cut_character": integrity.get("cut_character") or "",
+        "head_integrity_geometry_decision": integrity.get("geometry_decision") or "",
+        "head_integrity_representative_body_width_px": _number(integrity.get("representative_body_width_px")) if integrity.get("representative_body_width_px") is not None else "",
+        "head_integrity_end_width_ratios": _end_width_ratios(integrity),
+        "head_integrity_cut_discontinuity": _end_metric(integrity, "discontinuity"),
+        "head_integrity_cut_persistence": _end_metric(integrity, "slope_persistence"),
+        "head_integrity_cut_asymmetry": _end_metric(integrity, "asymmetry"),
+        "head_integrity_orientation_reliable": "Yes" if integrity.get("orientation_reliable") is True else "No" if integrity else "",
+        "head_integrity_width_profile": _json(integrity.get("width_profile_ratio")) if integrity.get("width_profile_ratio") is not None else "",
+        "head_integrity_posterior_source": integrity.get("posterior_source") or "",
+        "head_integrity_ownership_reliable": "Yes" if integrity.get("reliable_ownership") is True else "No" if integrity else "",
+        "head_integrity_withheld_reasons": "; ".join(str(item) for item in integrity.get("withheld_reasons") or []) if integrity else "",
+        "head_integrity": _json(integrity) if integrity else "",
+        "anatomical_measurements": _json(anatomy) if anatomy else "",
         "anatomical_association_diagnostics": _json(association),
         "anatomical_part_decisions": _json(association.get("parts", [])),
         "anatomical_inference_provenance": _json(inference),
@@ -1001,6 +1165,7 @@ def inspection_row(
         visible_hw_ratio=_number(values.get("height_to_width_ratio")),
         visible_wh_ratio=_number(values.get("width_to_height_ratio")),
         suspected_damage_coverage=_number(inspection.get("crack", {}).get("dark_damage_coverage_percent")))
+    row.update(feature_export_values(analysis))
     return row
 
 
@@ -1165,15 +1330,24 @@ def make_xlsx(
         if any(_color_analysis(_analysis(event), region).get("status") == "measured"
                for region in ("Whole Fish", "Body", "Head", "Tail"))
     )
-    feature_sheet.append(["HSV colour metrics (diagnostic only)", measured_color,
+    weighted_color = any((_analysis(event).get('supporting_feature_fusion') or {}).get('contribution_applied') is True
+                         and ((_analysis(event).get('supporting_feature_fusion') or {}).get('components', {}).get('color') or {}).get('eligible') is True
+                         for event in event_rows)
+    feature_sheet.append(["HSV colour metrics" if weighted_color else "HSV colour metrics (diagnostic only)", measured_color,
                           round(measured_color / total * 100, 2) if total else 0.0,
-                          "Rectangular ROI proxy; not used for grading", total-measured_color, total])
+                          ("Mask-owned calibrated evidence; see Supporting Feature Evidence" if weighted_color
+                           else "Rectangular ROI proxy; not used for grading"), total-measured_color, total])
     feature_sheet.append(["Trained defect labels", 0, 0.0, "None in supplied Model 1/Model 2 checkpoints", total, total])
     for name in ("Brightness", "Oiliness", "Cracks"):
         detail = coverage[name]
         feature_sheet.append([f"{name} {detail['basis']}", detail["count"],
                               round(detail["count"] / total * 100, 2) if total else 0.0,
                               detail["source"], detail["unavailable"], detail["total"]])
+    for name, label in (('size', 'Size'), ('crack', 'Surface pattern'), ('color', 'HSV color'), ('texture', 'Texture')):
+        used = sum(1 for event in event_rows if (_analysis(event).get('supporting_feature_fusion') or {}).get('contribution_applied') is True
+                   and ((_analysis(event).get('supporting_feature_fusion') or {}).get('components', {}).get(name) or {}).get('eligible') is True)
+        feature_sheet.append([label+' used in weighted decision', used, round(used/total*100, 2) if total else 0.,
+                              'Applied calibrated evidence; an uncertain mixture may still yield Ungraded'])
     for column, width in {"A": 30, "B": 14, "C": 22, "D": 56}.items():
         feature_sheet.column_dimensions[column].width = width
 
@@ -1262,6 +1436,50 @@ def make_xlsx(
             mapping_sheet.append([row_number, event.get("session_id") or "Not recorded"])
         mapping_sheet.column_dimensions["A"].width, mapping_sheet.column_dimensions["B"].width = 25, 40
         mapping_sheet.freeze_panes = "A2"
+    if any((_analysis(event).get('supporting_feature_fusion') or {}).get('components') for event in event_rows):
+        evidence_sheet = workbook.create_sheet('Supporting Feature Evidence')
+        evidence_sheet.append(['Fish ID', 'Feature', 'Measurement reliable', 'Configured weight', 'Eligible mixture weight',
+                               'Mixture applied', 'Applied decision weight', 'Raw measurements', 'Calibration status',
+                               'Reason', 'Class evidence', 'Actual weighted contribution', 'Actual influence', 'Measurement scope'])
+        _style_header(evidence_sheet)
+        for event in event_rows:
+            report = _analysis(event).get('supporting_feature_fusion') or {}
+            applied = report.get('contribution_applied') is True
+            for name, component in report.get('components', {}).items():
+                original = (report.get('original_model2_decision') or {}) if name == 'model2' else {}
+                contribution = component.get('actual_weighted_contribution', component.get('weighted_contribution')) or {}
+                actual_contribution = original.get('actual_weighted_contribution') if original.get('used') else contribution if applied else {g: 0. for g in contribution}
+                applied_weight = original.get('applied_weight') if original.get('used') else component.get('applied_weight', component.get('effective_weight', 0.)) if applied else 0.
+                append(evidence_sheet, [event.get('fish_id', event.get('track_id', event.get('id', ''))), name,
+                    component.get('measurement_reliable'), component.get('configured_weight'), component.get('effective_weight'),
+                    applied, applied_weight, _json(component.get('raw_measurements', {})),
+                    component.get('calibration_validated'), component.get('reason'), _json(component.get('class_evidence', {})),
+                    _json(actual_contribution),
+                    _json(component.get('actual_influence', {})), component.get('measurement_scope', '')])
+        evidence_sheet.freeze_panes = 'A2'
+        evidence_sheet.auto_filter.ref = evidence_sheet.dimensions
+        for column in evidence_sheet.columns:
+            evidence_sheet.column_dimensions[column[0].column_letter].width = min(64, max(16, len(str(column[0].value))+2))
+    feature_names = [name for name in FEATURE_LABELS if any(field.startswith(f'feature_{name}_') for field in selected)]
+    if feature_names:
+        measurements_sheet = workbook.create_sheet('Feature Measurements')
+        detail_keys = [key for key in FEATURE_DETAILS if key != 'raw']
+        measurements_sheet.append(['Fish ID', 'Feature', 'Measurement', 'Recorded value',
+            *[FEATURE_DETAILS[key] for key in detail_keys]])
+        _style_header(measurements_sheet)
+        for event in event_rows:
+            values = feature_export_values(_analysis(event))
+            for name in feature_names:
+                prefix = f'feature_{name}_'
+                raw = json.loads(values[prefix+'raw'])
+                for metric, value in raw.items() or [('No raw measurements recorded', '')]:
+                    append(measurements_sheet, [event.get('fish_id', event.get('track_id', event.get('id', ''))),
+                        FEATURE_LABELS[name], metric, _json(value) if isinstance(value, (dict, list)) else value,
+                        *[values[prefix+key] for key in detail_keys]])
+        measurements_sheet.freeze_panes = 'D2'
+        measurements_sheet.auto_filter.ref = measurements_sheet.dimensions
+        for column in measurements_sheet.columns:
+            measurements_sheet.column_dimensions[column[0].column_letter].width = 28
     if extended_rows:
         evidence = workbook.create_sheet("Extended Evidence")
         evidence.append(["Record key", "Source sheet", "Source row", "Source column", "Field key", "Fish ID",

@@ -148,10 +148,13 @@ class RuntimeMaskContext:
         """Require the exact original frame object, not just matching sizes."""
         return frame is self._frame
 
-    def prepare_instances(self, parents, parts=(), associations=None, *, trusted_parts=(), reviewed_instances=None):
+    def prepare_instances(self, parents, parts=(), associations=None, *, trusted_parts=(), reviewed_instances=None,
+                          ownership_only=False, additional_parts=False, refine_crowded=False):
         if self._experimental is not None:
             with self._lock:
-                self._experimental.prepare(parents, parts, associations, trusted_parts=trusted_parts, reviewed_instances=reviewed_instances)
+                self._experimental.prepare(parents, parts, associations, trusted_parts=trusted_parts,
+                                           reviewed_instances=reviewed_instances, ownership_only=ownership_only,
+                                           additional_parts=additional_parts, refine_crowded=refine_crowded)
                 self._masks.clear()
                 self._features.clear()
                 self._mask_dependencies.clear()
@@ -170,6 +173,13 @@ class RuntimeMaskContext:
             self._roi_key(parent_id, bounds)
             mask, metadata = self._experimental.anatomical_candidate(parent_id, bounds)
             return self._read(self._freeze(mask)), self._read(self._freeze(metadata))
+    def head_integrity_mask(self, parent_id, bounds):
+        """Candidate silhouette for physical Head-absence review only."""
+        if self._experimental is None:
+            return None, {"status": "unavailable", "reason": "No MobileSAM candidate was generated.",
+                          "head_integrity_eligibility": {"eligible": False, "withheld_category": "mask_not_mobilesam"}}
+        with self._lock:
+            return self._experimental.head_integrity_mask(parent_id, bounds)
 
     def experimental_fish_mask(self, parent_id, bounds):
         """Native diagnostic support; never replaces the grading foreground."""
@@ -186,6 +196,13 @@ class RuntimeMaskContext:
                           "experimental": True, "validated": False, "used_for_grading": False}
         return self.cached_feature(parent_id, bounds, "experimental_body_support_v1",
                                    lambda: self._experimental.experimental_body_mask(parent_id, bounds))
+
+    def whole_fish_feature_mask(self, parent_id, bounds):
+        """Exclusive visible native surface; clipping still withholds full size."""
+        if self._experimental is None:
+            return None, {'reason': 'No MobileSAM instance mask was generated.', 'feature_pixels_reliable': False}
+        return self.cached_feature(parent_id, bounds, 'whole_fish_visible_support_v1',
+            lambda: self._experimental.experimental_fish_mask(parent_id, bounds, visible_surface=True))
 
     def _roi_key(self, parent_id: int | str, bounds: CropBounds, *, settings: RuntimeMaskSettings | None = None) -> tuple[tuple, np.ndarray]:
         if isinstance(parent_id, bool) or not isinstance(parent_id, (Integral, str)):

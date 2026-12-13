@@ -1,0 +1,383 @@
+[
+  {
+    "source_file": "test/_annotations.coco.json",
+    "original_categories": [
+      {
+        "id": 1,
+        "name": "Class_C_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 2,
+        "name": "Class_C_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 3,
+        "name": "Class_C_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 4,
+        "name": "Grade_A_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 5,
+        "name": "Grade_A_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 6,
+        "name": "Grade_A_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 7,
+        "name": "Grade_B_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 8,
+        "name": "Grade_B_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 9,
+        "name": "Grade_B_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 10,
+        "name": "Rejected_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 11,
+        "name": "Rejected_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 12,
+        "name": "Rejected_Tail",
+        "supercategory": "tamban"
+      }
+    ],
+    "training_mapping": [
+      {
+        "source_id": 1,
+        "name": "Class_C_Body",
+        "training_id": 1
+      },
+      {
+        "source_id": 2,
+        "name": "Class_C_Head",
+        "training_id": 2
+      },
+      {
+        "source_id": 3,
+        "name": "Class_C_Tail",
+        "training_id": 3
+      },
+      {
+        "source_id": 4,
+        "name": "Grade_A_Body",
+        "training_id": 4
+      },
+      {
+        "source_id": 5,
+        "name": "Grade_A_Head",
+        "training_id": 5
+      },
+      {
+        "source_id": 6,
+        "name": "Grade_A_Tail",
+        "training_id": 6
+      },
+      {
+        "source_id": 7,
+        "name": "Grade_B_Body",
+        "training_id": 7
+      },
+      {
+        "source_id": 8,
+        "name": "Grade_B_Head",
+        "training_id": 8
+      },
+      {
+        "source_id": 9,
+        "name": "Grade_B_Tail",
+        "training_id": 9
+      },
+      {
+        "source_id": 10,
+        "name": "Rejected_Body",
+        "training_id": 10
+      },
+      {
+        "source_id": 11,
+        "name": "Rejected_Head",
+        "training_id": 11
+      },
+      {
+        "source_id": 12,
+        "name": "Rejected_Tail",
+        "training_id": 12
+      }
+    ]
+  },
+  {
+    "source_file": "train/_annotations.coco.json",
+    "original_categories": [
+      {
+        "id": 1,
+        "name": "Class_C_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 2,
+        "name": "Class_C_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 3,
+        "name": "Class_C_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 4,
+        "name": "Grade_A_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 5,
+        "name": "Grade_A_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 6,
+        "name": "Grade_A_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 7,
+        "name": "Grade_B_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 8,
+        "name": "Grade_B_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 9,
+        "name": "Grade_B_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 10,
+        "name": "Rejected_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 11,
+        "name": "Rejected_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 12,
+        "name": "Rejected_Tail",
+        "supercategory": "tamban"
+      }
+    ],
+    "training_mapping": [
+      {
+        "source_id": 1,
+        "name": "Class_C_Body",
+        "training_id": 1
+      },
+      {
+        "source_id": 2,
+        "name": "Class_C_Head",
+        "training_id": 2
+      },
+      {
+        "source_id": 3,
+        "name": "Class_C_Tail",
+        "training_id": 3
+      },
+      {
+        "source_id": 4,
+        "name": "Grade_A_Body",
+        "training_id": 4
+      },
+      {
+        "source_id": 5,
+        "name": "Grade_A_Head",
+        "training_id": 5
+      },
+      {
+        "source_id": 6,
+        "name": "Grade_A_Tail",
+        "training_id": 6
+      },
+      {
+        "source_id": 7,
+        "name": "Grade_B_Body",
+        "training_id": 7
+      },
+      {
+        "source_id": 8,
+        "name": "Grade_B_Head",
+        "training_id": 8
+      },
+      {
+        "source_id": 9,
+        "name": "Grade_B_Tail",
+        "training_id": 9
+      },
+      {
+        "source_id": 10,
+        "name": "Rejected_Body",
+        "training_id": 10
+      },
+      {
+        "source_id": 11,
+        "name": "Rejected_Head",
+        "training_id": 11
+      },
+      {
+        "source_id": 12,
+        "name": "Rejected_Tail",
+        "training_id": 12
+      }
+    ]
+  },
+  {
+    "source_file": "valid/_annotations.coco.json",
+    "original_categories": [
+      {
+        "id": 1,
+        "name": "Class_C_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 2,
+        "name": "Class_C_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 3,
+        "name": "Class_C_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 4,
+        "name": "Grade_A_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 5,
+        "name": "Grade_A_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 6,
+        "name": "Grade_A_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 7,
+        "name": "Grade_B_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 8,
+        "name": "Grade_B_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 9,
+        "name": "Grade_B_Tail",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 10,
+        "name": "Rejected_Body",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 11,
+        "name": "Rejected_Head",
+        "supercategory": "tamban"
+      },
+      {
+        "id": 12,
+        "name": "Rejected_Tail",
+        "supercategory": "tamban"
+      }
+    ],
+    "training_mapping": [
+      {
+        "source_id": 1,
+        "name": "Class_C_Body",
+        "training_id": 1
+      },
+      {
+        "source_id": 2,
+        "name": "Class_C_Head",
+        "training_id": 2
+      },
+      {
+        "source_id": 3,
+        "name": "Class_C_Tail",
+        "training_id": 3
+      },
+      {
+        "source_id": 4,
+        "name": "Grade_A_Body",
+        "training_id": 4
+      },
+      {
+        "source_id": 5,
+        "name": "Grade_A_Head",
+        "training_id": 5
+      },
+      {
+        "source_id": 6,
+        "name": "Grade_A_Tail",
+        "training_id": 6
+      },
+      {
+        "source_id": 7,
+        "name": "Grade_B_Body",
+        "training_id": 7
+      },
+      {
+        "source_id": 8,
+        "name": "Grade_B_Head",
+        "training_id": 8
+      },
+      {
+        "source_id": 9,
+        "name": "Grade_B_Tail",
+        "training_id": 9
+      },
+      {
+        "source_id": 10,
+        "name": "Rejected_Body",
+        "training_id": 10
+      },
+      {
+        "source_id": 11,
+        "name": "Rejected_Head",
+        "training_id": 11
+      },
+      {
+        "source_id": 12,
+        "name": "Rejected_Tail",
+        "training_id": 12
+      }
+    ]
+  }
+]

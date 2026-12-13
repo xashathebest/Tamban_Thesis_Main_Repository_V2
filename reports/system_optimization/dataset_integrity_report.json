@@ -1,0 +1,241 @@
+{
+  "archive_sha256": "f100a7b8f804eca6515f5ab463269878413f6b78a18e2aef7a5eb04d4607d3cd",
+  "original_manifest_preserved": true,
+  "archived_split_conflicts": [],
+  "near_duplicate_audit": {
+    "sample_count": 328,
+    "exact_file_hash_scan": {
+      "algorithm": "sha256",
+      "status": "COMPLETE",
+      "fingerprinted_samples": 328,
+      "unavailable_sample_count": 0,
+      "unavailable_samples": [],
+      "declared_hash_mismatch_count": 0,
+      "declared_hash_mismatches": [],
+      "note": "Exact file-content hashes are computed only for accessible image paths; missing paths are reported and never replaced with assumed hashes."
+    },
+    "identical_file_contents_across_splits": [],
+    "average_hash_screen": {
+      "requested": true,
+      "status": "COMPLETE",
+      "max_hamming_distance": 4,
+      "max_comparisons": 250000,
+      "comparisons": 16357,
+      "stopped_for_comparison_limit": false,
+      "fingerprinted_samples": 328
+    },
+    "average_hash_candidates": 16357,
+    "appearance_screen": {
+      "algorithm": "DCT 63-bit pHash and native RGB thumbnail RMSE; heuristic review candidates only",
+      "usable_signatures": 328,
+      "comparison_count": 16357,
+      "max_dct_hamming": 6,
+      "max_rgb_rmse": 0.035,
+      "candidate_count": 0,
+      "candidates": []
+    },
+    "independence_established": false
+  },
+  "training_manifest_inventory": [
+    {
+      "file": "Other Files\\data\\training_manifest.csv",
+      "sha256": "096b0d6e1d71fcb9955d326c6a2adc0cc57e1a3a9474541028f1f7c5601d43ca",
+      "rows": 846,
+      "declared_splits": {
+        "train": 846
+      },
+      "archived_reference_hash_overlap": {
+        "calibration_reference": 57,
+        "validation": 30,
+        "held_out_test": 15
+      },
+      "certified_checkpoint_training_lineage": false
+    },
+    {
+      "file": "Thesis\\sardinella-lemuru-ml\\notebooks\\Tamban_Training\\tamban_v3_corrected_26d6bcfa\\reports\\splits\\split_manifest.csv",
+      "sha256": "0e19b9fa4ac1bc71d5ee7e5e17e275cd194fedbed0b875bbefa2b0ede412f672",
+      "rows": 969,
+      "declared_splits": {
+        "train": 680,
+        "test": 144,
+        "val": 145
+      },
+      "archived_reference_hash_overlap": {},
+      "certified_checkpoint_training_lineage": false
+    },
+    {
+      "file": "Thesis\\sardinella-lemuru-ml\\notebooks\\Tamban_Training\\tamban_v3_corrected_26d6bcfa\\reports\\splits\\training_repeat_manifest.csv",
+      "sha256": "7db90c047f5e2ac09de06f3ddbca6deafae7b103a56ce36d881423e2b5722ac5",
+      "rows": 680,
+      "declared_splits": {
+        "unspecified": 680
+      },
+      "archived_reference_hash_overlap": {},
+      "certified_checkpoint_training_lineage": false
+    }
+  ],
+  "current_bank_read_only": {
+    "source_count": 19,
+    "case_count": 13,
+    "ready_cases": 1,
+    "ready_cases_by_grade": {
+      "Rejected": 1
+    },
+    "source_splits": {
+      "learning_train": 19
+    },
+    "automatic_decisions_enabled": false,
+    "policy_schema": "owned_mask_geometry_v1"
+  },
+  "scope": "Archived reference splits, available historical manifests and the local learning bank. Checkpoint-bound training provenance and physical specimen identities are incomplete.",
+  "archive_manifest": {
+    "schema_version": "tamban_research_dataset_v1",
+    "created_at_utc": "2026-12-10T09:46:35.251882+00:00",
+    "fish_count": 7,
+    "original_image_count": 1,
+    "external_reference_count": 1483,
+    "python_version": "3.14.6",
+    "opencv_version": "5.0.0",
+    "numpy_version": "2.5.4",
+    "export_pixel_protocol": "research_native_owned_pixels_v1",
+    "implementation_sha256": {
+      "src/api/research_export.py": "24425c767b97b2ed0b66789291787bb14058bc534562aae4d16ba6c8816faafc",
+      "src/api/research_pixels.py": "50aa8e16e6da3cf972c423572575b6f151a4680187507020e41ba377f8ef0716",
+      "src/api/research_provenance.py": "8e6ff34c74e59f910e498da73a5ef1a510b5a137a6411ab64ec0b2d2c427a5ee",
+      "src/api/image_analysis.py": "3c30f420ff7fcf254d8fbac2262ac21cb70d8ecb0fbe299a09a25585a64dbd77",
+      "src/inference/whole_fish_measurements.py": "b5afadbe69311ab5e5a8b223215c408a3be1b29c7852a7a227e348d08b98e0e5",
+      "src/inference/whole_fish_normalization.py": "2c4033ad03326f881f9556bbdfd195bcd4dbb24b4eb6667fa407f4daad27b7cb",
+      "src/inference/fish_geometry.py": "d75aa43e07c9ebd60264461473c37c63998d236b67e83811c0f218e9885c38db",
+      "src/features/color.py": "0cf162f9766faca6e5926635f52e5cc2ac5d3b7e6b56fc3ecb73f627ac5752bb",
+      "src/features/texture.py": "ac554408ecf3e1b7d9bf7cbe901dd8b6d117b550b6735d2f20dd97ecbe111599",
+      "src/features/damage.py": "b424d9cf0eb645780cc845499ed041c743547f1aba12e034ecff7c23052f84a8",
+      "src/inference/supporting_feature_fusion.py": "b5910c208f1bb94c27664b5b36bed847711ba525488e944dfc36ea45be2fa389"
+    },
+    "configured_weights": {
+      "model2": 0.7,
+      "size": 0.15,
+      "crack": 0.05,
+      "color": 0.05,
+      "texture": 0.05
+    },
+    "weight_interpretation": "architecture reference only; recorded per-fish and per-session decisions are authoritative",
+    "ai_grades_modified": false,
+    "database_modified": false,
+    "models_retrained": false,
+    "calibration_or_learning_performed": false,
+    "split_conflict_count": 4,
+    "physical_specimen_independence_established": false,
+    "missing_values": "null or empty cell; never fabricated"
+  },
+  "archived_bank_policy": {
+    "id": 1,
+    "version": 15,
+    "policy_json": "{\"automatic_decisions_enabled\":false,\"calibration_reference\":null,\"maximum_distance\":0.12,\"maximum_neighbor_spread\":0.08,\"minimum_class_margin\":0.08,\"minimum_neighbors\":3,\"minimum_shared_features\":10,\"normalization\":\"bounded_anatomical_ratios_v1\",\"provisional\":true,\"schema\":\"owned_mask_geometry_v1\",\"validation_manifest_sha256\":null}"
+  },
+  "diagnostic_anatomy": {
+    "1": {
+      "head_integrity": "ungraded_out_of_frame",
+      "head_candidates_inside_parent": [
+        0.6546916365623474
+      ],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Head",
+        "Body"
+      ],
+      "rejection_gate_failures": [
+        "frame_clipped",
+        "head_may_be_outside_frame",
+        "owned_head_evidence_present",
+        "severed_end_not_confirmed"
+      ]
+    },
+    "2": {
+      "head_integrity": "unverified_nondetection",
+      "head_candidates_inside_parent": [],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Body",
+        "Tail"
+      ],
+      "rejection_gate_failures": [
+        "severed_end_not_confirmed"
+      ]
+    },
+    "3": {
+      "head_integrity": "confirmed_absent",
+      "head_candidates_inside_parent": [],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Body"
+      ],
+      "rejection_gate_failures": []
+    },
+    "4": {
+      "head_integrity": "unverified_nondetection",
+      "head_candidates_inside_parent": [],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Body"
+      ],
+      "rejection_gate_failures": [
+        "severed_end_not_confirmed"
+      ]
+    },
+    "5": {
+      "head_integrity": "ungraded_out_of_frame",
+      "head_candidates_inside_parent": [
+        0.43809059262275696,
+        0.25137102603912354
+      ],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Head",
+        "Body"
+      ],
+      "rejection_gate_failures": [
+        "frame_clipped",
+        "head_may_be_outside_frame",
+        "unassigned_head_overlaps_silhouette",
+        "owned_head_evidence_present"
+      ]
+    },
+    "6": {
+      "head_integrity": "ungraded_out_of_frame",
+      "head_candidates_inside_parent": [
+        0.3855345845222473
+      ],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Head",
+        "Body"
+      ],
+      "rejection_gate_failures": [
+        "frame_clipped",
+        "head_may_be_outside_frame",
+        "owned_head_evidence_present",
+        "severed_end_not_confirmed"
+      ]
+    },
+    "7": {
+      "head_integrity": "ungraded_out_of_frame",
+      "head_candidates_inside_parent": [],
+      "retained_raw_confidence_floor": 0.25,
+      "association": "VALID",
+      "association_regions": [
+        "Body",
+        "Tail"
+      ],
+      "rejection_gate_failures": [
+        "frame_clipped",
+        "head_may_be_outside_frame"
+      ]
+    }
+  }
+}

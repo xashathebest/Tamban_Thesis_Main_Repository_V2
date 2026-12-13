@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "C:\Users\User\AppData\Local\Temp\ipykernel_24340\2192339804.py", line 3, in <module>
+    base_ctx = prepare_coco_dataset(
+        original, WORK / "cleaning", cleaning_cfg, source_root=SOURCE_ROOT
+    )
+  File "C:\Users\User\AppData\Local\Temp\ipykernel_24340\323628456.py", line 113, in prepare_coco_dataset
+    raise ValueError(
+        f"Observed category {name!r} is not an allowed Tamban class. No grade label was changed. Unused Oh-no may be omitted, but annotated unknown classes cannot."
+    )
+ValueError: Observed category 'Grade_C_Body' is not an allowed Tamban class. No grade label was changed. Unused Oh-no may be omitted, but annotated unknown classes cannot.

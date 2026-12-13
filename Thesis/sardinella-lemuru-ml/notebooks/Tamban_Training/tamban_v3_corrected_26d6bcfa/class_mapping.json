@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Class_C_Body"
+  },
+  {
+    "id": 2,
+    "name": "Class_C_Head"
+  },
+  {
+    "id": 3,
+    "name": "Class_C_Tail"
+  },
+  {
+    "id": 4,
+    "name": "Grade_A_Body"
+  },
+  {
+    "id": 5,
+    "name": "Grade_A_Head"
+  },
+  {
+    "id": 6,
+    "name": "Grade_A_Tail"
+  },
+  {
+    "id": 7,
+    "name": "Grade_B_Body"
+  },
+  {
+    "id": 8,
+    "name": "Grade_B_Head"
+  },
+  {
+    "id": 9,
+    "name": "Grade_B_Tail"
+  },
+  {
+    "id": 10,
+    "name": "Rejected_Body"
+  },
+  {
+    "id": 11,
+    "name": "Rejected_Head"
+  },
+  {
+    "id": 12,
+    "name": "Rejected_Tail"
+  }
+]

@@ -124,6 +124,7 @@ def analyze_surface_damage(
     mask_source: str = "feature_mask",
     mask_metadata: Mapping[str, object] | None = None,
     parent_context: Mapping[str, object] | None = None,
+    minimum_candidate_length_px: float | None = None,
 ) -> dict[str, object]:
     """Return bounded review candidates with input-crop pixel coordinates.
 
@@ -196,6 +197,12 @@ def analyze_surface_damage(
     component_count, labels, stats, _ = cv2.connectedComponentsWithStats(candidates.astype(np.uint8), 8)
     rejection_counts = {"short_or_nonlinear": 0, "broad_feature": 0, "no_two_sided_rgb_support": 0, "repeated_parallel_texture": 0}
     minimum_length = max(12.0, float(np.hypot(*binary.shape)) * 0.05)
+    if minimum_candidate_length_px is not None:
+        if (isinstance(minimum_candidate_length_px, bool) or not isinstance(minimum_candidate_length_px, (int, float))
+                or not np.isfinite(minimum_candidate_length_px) or minimum_candidate_length_px < 1):
+            raise ValueError('minimum_candidate_length_px must be a finite positive native-pixel length')
+        minimum_length = float(minimum_candidate_length_px)
+    result['minimum_candidate_length_px'] = minimum_length
     accepted: list[tuple[dict[str, object], np.ndarray, np.ndarray]] = []
     for index in range(1, component_count):
         x, y, width, height, area = (int(value) for value in stats[index])
@@ -299,6 +306,13 @@ def analyze_surface_damage(
     result["candidate_count_before_limit"] = len(retained)
     retained = retained[:12]
     locations = [location for location, _ in retained]
+    from src.inference.feature_pixels import mask_runs
+    for location, points in retained:
+        left, top = points.min(axis=0)
+        right, bottom = points.max(axis=0)
+        support = np.zeros((bottom-top+1, right-left+1), bool)
+        support[points[:, 1]-top, points[:, 0]-left] = True
+        location['support_runs'] = mask_runs(support, int(left), int(top))
     if locations:
         overlay = result["overlay_mask"]
         for _, points in retained:

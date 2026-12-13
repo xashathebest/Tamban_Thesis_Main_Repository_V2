@@ -27,6 +27,9 @@ ALLOWED_MODEL2_IDS = frozenset({
     "yolo26m_partdet",
     "effnetv2m_retinanet",
     "fasterrcnn_r50fpn_v2",
+    "yolo26_v3_seg",
+    "resnet50_maskrcnn_v3",
+    "efficientnet_maskrcnn_v3",
 })
 
 
@@ -237,6 +240,22 @@ class ModelRegistry:
             raise FileNotFoundError(f"Model checkpoint file does not exist: {resolved}")
 
         return resolved
+
+    def find_model_by_checkpoint_path(
+        self, checkpoint_path: Path | None, *, role: str | None = None,
+    ) -> ModelEntry | None:
+        """Find the registry entry for an existing checkpoint in the models directory."""
+        if checkpoint_path is None:
+            return None
+        target = checkpoint_path.resolve()
+        for entry in self.list_models(role=role):
+            try:
+                registered = self.resolve_checkpoint_path(entry)
+            except (OSError, ModelRegistryError):
+                continue
+            if registered == target:
+                return entry
+        return None
 
     def validate_compatibility(self, model_id: str, workflow: str = "model2_grading") -> tuple[bool, str | None]:
         """Check whether a model can fulfill the requested workflow contract."""

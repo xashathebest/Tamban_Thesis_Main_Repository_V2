@@ -634,7 +634,9 @@ def _measurement_payload(
         "discoloration_coverage_proxy": "discoloration_coverage_proxy",
         "specular_ratio_proxy": "specular_ratio_proxy",
     }
-    payload: dict[str, object] = {"status": "measured", "source": scope, "roi_bbox": [left, top, right, bottom]}
+    payload: dict[str, object] = {"status": "measured", "source": scope, "roi_bbox": [left, top, right, bottom],
+        "foreground_only": region_mask is not None,
+        "foreground_pixel_count": int(region_mask.sum()) if region_mask is not None else int(region.shape[0] * region.shape[1])}
     for output, source in keys.items():
         payload[output] = _finite(features.get(source))
     payload["grade_adjustment"] = 0.0
@@ -656,7 +658,9 @@ def _texture_payload(
         "status": "measured",
         "source": "runtime foreground mask checked for feature extraction",
         "mask_metadata": dict(metadata or {}),
-        "measurement_validated": False,
+        "measurement_validated": bool(metadata and metadata.get("measurement_validated") is True
+                                      and metadata.get("ownership_validated") is True
+                                      and metadata.get("validation_provenance")),
         "mask_validated_for_cracks": False,
         "values": values,
     }
@@ -698,7 +702,8 @@ class WeightedGradingEngine:
     def __init__(self, config: GradingConfig | None = None, *, body_width_config: BodyWidthConfig | None = None,
                  structural_config: StructuralFusionConfig | None = None,
                  fusion_config: DecisionFusionConfig | None = None, fusion_calibration: Mapping | None = None,
-                 body_feature_enabled: bool | None = None, body_feature_artifact: Mapping | None = None) -> None:
+                 body_feature_enabled: bool | None = None, body_feature_artifact: Mapping | None = None,
+                 color_config=None, supporting_fusion_config=None) -> None:
         self.config = config or load_grading_config()
         self.body_width_config = body_width_config or load_body_width_config()
         self.structural_config = structural_config or load_structural_fusion_config()
@@ -712,13 +717,18 @@ class WeightedGradingEngine:
             self.body_feature_artifact=deepcopy(dict(body_feature_artifact));self.body_feature_sha256=fingerprint(body_feature_artifact)
             self.body_feature_error=None
         self.body_feature_enabled=(self.config.config_version=="4.2" and bool((self.body_feature_artifact or {}).get("enabled"))) if body_feature_enabled is None else bool(body_feature_enabled)
+        from src.inference.color_support import load_color_support_config
+        self.color_config = color_config or load_color_support_config()
+        from src.inference.supporting_feature_fusion import load_supporting_fusion_config
+        self.supporting_fusion_config = (supporting_fusion_config if supporting_fusion_config is not None
+                                        else load_supporting_fusion_config())
         self._tracks: dict[int, _TrackEvidence] = {}
         self.last_hsv_processing_seconds: float | None = None
         self.last_feature_timings: dict[str, object] = {}
         self.last_evaluation_seconds: float | None = None
 
     def configuration_snapshot(self) -> dict[str, object]:
-        return {**self.config.to_dict(), "body_width": self.body_width_config.to_dict(),
+        snapshot = {**self.config.to_dict(), "body_width": self.body_width_config.to_dict(),
                 "experimental_body_features":{"enabled":self.body_feature_enabled,"artifact_sha256":self.body_feature_sha256,
                     "artifact":deepcopy(self.body_feature_artifact) if self.body_feature_enabled else None,
                     "parameters_sha256":fingerprint(self.body_feature_artifact) if self.body_feature_enabled and self.body_feature_artifact else None,
@@ -729,6 +739,11 @@ class WeightedGradingEngine:
                     "calibration_id": self.fusion_calibration.get("calibration_id") if self.fusion_calibration else None,
                     "calibration_sha256": self._fusion_calibration_sha256,
                     "calibration_status": self.fusion_calibration_error or "Loaded; each fish still requires validation"}}
+        if self.supporting_fusion_config.enabled and self.supporting_fusion_config.mode != "baseline":
+            snapshot["supporting_features"] = self.supporting_fusion_config.snapshot()
+        if self.color_config.enabled or self.color_config.calibration_validated:
+            snapshot["color_support"] = self.color_config.to_dict()
+        return snapshot
 
     def reset(self) -> None:
         self._tracks.clear()
@@ -756,16 +771,20 @@ class WeightedGradingEngine:
         fish_mask: np.ndarray | None = None,
         texture_mask: np.ndarray | None = None,
         texture_mask_metadata: Mapping[str, object] | None = None,
+        color_region_masks: Mapping[str, np.ndarray] | None = None,
     ) -> FrameEvidence:
         scores, presence, strongest = calculate_part_scores(parts)
         color_seconds = texture_seconds = 0.0
         feature_context = None
+        color_metadata = dict((texture_mask_metadata or {}).get("color_mask_metadata") or {})
+        require_color_mask = (texture_mask_metadata or {}).get("color_mask_required") is True
+        defer_diagnostics = (frame_quality or {}).get("optional_measurements_deferred") is True
         shared = (frame_quality or {}).get("scoped_pixel_diagnostics")
         if shared and self.config.image_diagnostics_enabled:
             colors = {region:{"status":"unavailable","source":"See scoped owned-pixel measurements; rectangular anatomical diagnostics superseded.","grade_adjustment":0.} for region in PART_NAMES}
             colors["Whole Fish"] = {"status":"measured","source":"Visible exclusively owned fish surface", "scope":"visible_owned_surface",
                                     "grade_adjustment":0.,**shared["color"],"texture":{"status":"measured","values":shared["texture"],"mask_metadata":dict(texture_mask_metadata or {})}}
-        elif self.config.image_diagnostics_enabled:
+        elif self.config.image_diagnostics_enabled and not defer_diagnostics and not (require_color_mask and fish_mask is None):
             color_started = perf_counter()
             try:
                 feature_context = RuntimeFeatureContext(crop_bgr[..., ::-1])
@@ -780,17 +799,38 @@ class WeightedGradingEngine:
                 mask=fish_mask,
                 feature_context=feature_context,
             )
-            # A shared feature mask may become available where historical HSV
-            # diagnostics were rectangular. Preserve those original colour
-            # values and attach the mask only to the independent texture stage.
             colors = {"Whole Fish": whole_fish}
             for region in PART_NAMES:
                 selected = strongest.get(region)
+                region_pixels = (color_region_masks or {}).get(region)
+                region_validated = False
+                if isinstance(region_pixels, np.ndarray) and fish_mask is not None and region_pixels.shape == fish_mask.shape:
+                    supplied_pixels = np.asarray(region_pixels, dtype=bool)
+                    region_pixels = supplied_pixels & np.asarray(fish_mask, dtype=bool)
+                    region_validated = (color_metadata.get("body_region_validated") is True if region == "Body" else False)
+                    region_validated = region_validated and bool(supplied_pixels.any()) and int(region_pixels.sum()) / max(1, int(supplied_pixels.sum())) >= .95
+                else:
+                    region_pixels = None
                 colors[region] = (
-                    _measurement_payload(crop_bgr, selected.bbox, "Model 2 part-detection bounding box; no segmentation mask", feature_context=feature_context)
+                    _measurement_payload(crop_bgr, None if region_pixels is not None else selected.bbox,
+                        "Reviewed Body pixel mask" if region_validated else "Owned fish-mask pixels inside assigned Model 2 region ROI" if fish_mask is not None else "Model 2 part-detection bounding box; no segmentation mask",
+                        mask=region_pixels if region_pixels is not None else fish_mask, feature_context=feature_context)
                     if selected is not None
                     else {"status": "unavailable", "source": "No Model 2 part detection in this frame", "grade_adjustment": 0.0}
                 )
+                colors[region]["part_region_validated"] = region_validated
+            if require_color_mask:
+                if fish_mask is None:
+                    colors = {region: {"status": "unavailable", "source": "Fish-owned MobileSAM pixels unavailable",
+                        "message": color_metadata.get("reason", "individual_mask_unavailable"),
+                        "grade_adjustment": 0.0} for region in (*PART_NAMES, "Whole Fish")}
+                    whole_fish = colors["Whole Fish"]
+                for reading in colors.values():
+                    reading.update(mask_metadata=dict(color_metadata), measurement_validated=color_metadata.get("measurement_validated") is True,
+                        ownership_validated=color_metadata.get("ownership_validated") is True,
+                        validation_provenance=color_metadata.get("validation_provenance"),
+                        mask_scope=color_metadata.get("feature_scope"),
+                        roi_is_anatomical_segmentation=reading.get("part_region_validated") is True)
             if feature_context is not None:
                 feature_context.release_color_maps()
             color_seconds = perf_counter() - color_started
@@ -801,7 +841,12 @@ class WeightedGradingEngine:
             )
             texture_seconds = perf_counter() - texture_started
         else:
-            colors = {region: {"status": "unavailable", "source": "Image diagnostics disabled", "grade_adjustment": 0.0} for region in (*PART_NAMES, "Whole Fish")}
+            reason = ("realtime_profile_optional_measurements_deferred" if defer_diagnostics else
+                      color_metadata.get("reason", "individual_mask_unavailable") if require_color_mask else "diagnostics_disabled")
+            source = ("Live diagnostics deferred" if defer_diagnostics else
+                      "Fish-owned MobileSAM pixels unavailable" if require_color_mask else "Image diagnostics disabled")
+            colors = {region: {"status": "unavailable", "source": source, "message": reason,
+                "grade_adjustment": 0.0} for region in (*PART_NAMES, "Whole Fish")}
         self.last_hsv_processing_seconds = color_seconds
         self.last_feature_timings = {
             "color_processing_seconds": color_seconds,
@@ -883,8 +928,33 @@ class WeightedGradingEngine:
             "grade_adjustment": 0.0,
             "grade_adjustment_reason": "No validated HSV grading rule is active.",
         }
+        for key in ("foreground_only", "foreground_pixel_count", "measurement_validated", "ownership_validated",
+                    "validation_provenance", "mask_scope", "mask_metadata", "roi_is_anatomical_segmentation", "part_region_validated"):
+            if key in measured[-1]:
+                result[key] = measured[-1][key]
+        # A reviewed latest frame cannot approve earlier unreviewed pixels that
+        # also contributed to this temporal summary. Source-bound grading may
+        # consume the mean only when all contributing evidence is approved for
+        # the same native source pixels.
+        for key in ("foreground_only", "measurement_validated", "ownership_validated", "part_region_validated"):
+            if any(key in item for item in measured):
+                result[key] = all(item.get(key) is True for item in measured)
+        if len(measured) > 1 and any(item.get("measurement_validated") is True for item in measured):
+            source_keys = [(item.get("mask_metadata") or {}).get("source_id") for item in measured]
+            pixel_keys = [(item.get("mask_metadata") or {}).get("frame_pixels_sha256") for item in measured]
+            if (not all(source_keys) or not all(pixel_keys)
+                    or len(set(source_keys)) != 1 or len(set(pixel_keys)) != 1):
+                result["measurement_validated"] = False
+                result["measurement_validation_reason"] = "temporal_color_source_pixels_mismatch"
         for key in ("mean_hue_deg", "median_hue_deg", "mean_saturation", "median_saturation", "mean_value", "median_value", "yellow_ratio_proxy", "brown_ratio_proxy", "dark_patch_ratio_proxy", "discoloration_coverage_proxy", "specular_ratio_proxy"):
             result[key] = _safe_mean(item.get(key) for item in measured)
+        hues = [_finite(item.get("mean_hue_deg")) for item in measured]
+        hues = [value for value in hues if value is not None]
+        if hues:
+            angles = np.deg2rad(hues)
+            sine, cosine = float(np.sin(angles).sum()), float(np.cos(angles).sum())
+            result["mean_hue_deg"] = (math.degrees(math.atan2(sine, cosine)) % 360
+                                      if math.hypot(sine, cosine) > 1e-12 else None)
         return result
 
     @staticmethod
@@ -1008,7 +1078,7 @@ class WeightedGradingEngine:
             }
         supporting = {
             "fish_id": fish_id,
-            "algorithm_version": "rectangular_rgb_hsv_lab_proxies_v1",
+            "algorithm_version": "fish_owned_mask_rgb_hsv_lab_v2" if colors["Whole Fish"].get("foreground_only") else "rectangular_rgb_hsv_lab_proxies_v1",
             "used_for_final_grade": False,
             "enabled": self.config.image_diagnostics_enabled,
             "aggregation": "arithmetic mean over measured evidence-bearing frames; still images use one frame" if evidence else "latest candidate-frame diagnostics only; excluded from grading evidence",
@@ -1030,7 +1100,7 @@ class WeightedGradingEngine:
         # redistribution is available only for explicitly versioned replay.
         raw_scores = {region: dict(scores) for region, scores in aggregate_scores.items()}
         width = dict(body_width or analyze_body_width(None, (), config=self.body_width_config))
-        legacy_width = self.body_width_config.scoring_method == "body_component_v1"
+        legacy_width = self.body_width_config.scoring_method == "body_component_v1" and not self.supporting_fusion_config.enabled
         if legacy_width:
             aggregate_scores, width = supplement_body_scores(aggregate_scores, width, config=self.body_width_config)
         else:
@@ -1182,13 +1252,24 @@ class WeightedGradingEngine:
         geometric_support: dict[str, object] = {}
         if not legacy_width:
             decision, width, geometric_support = integrate_geometric_support(
-                decision, width, self.body_width_config, policy, part_scores=raw_scores,
+                decision, width, replace(self.body_width_config, scoring_enabled=False)
+                if self.supporting_fusion_config.enabled else self.body_width_config, policy, part_scores=raw_scores,
             )
         structural_payload = latest_quality.get("structural_evidence")
         structural_source = latest_quality.get("source_context")
+        from src.inference.color_support import integrate_color_support
+        decision, color_support = integrate_color_support(decision, colors, self.color_config, policy,
+            source_context=structural_source, adjustment_enabled=self.config.color_adjustments_enabled
+            and not self.supporting_fusion_config.enabled)
+        supporting["color_support"] = color_support
+        supporting["used_for_final_grade"] = color_support["contribution_applied"]
+        if color_support["contribution_applied"]:
+            colors[self.color_config.region]["grade_adjustment"] = color_support["score_shift"]
+            colors[self.color_config.region]["grade_adjustment_reason"] = color_support["contribution_reason"]
         current_frame_id = diagnostic_frame.frame_id if diagnostic_frame is not None else None
         decision, structural_support, eligibility = integrate_structural_support(
-            decision, structural_payload, self.structural_config, policy,
+            decision, structural_payload, replace(self.structural_config, maximum_structural_contribution=0., severity_support={})
+            if self.supporting_fusion_config.enabled else self.structural_config, policy,
             fish_id=fish_id, frame_id=current_frame_id, source_context=structural_source,
         )
         latest_feature_usable = (latest_quality.get("usable", True) and diagnostic_frame is not None
@@ -1342,6 +1423,9 @@ class WeightedGradingEngine:
             part_results[region]["anatomical_state"] = verification.get("state", "UNCERTAIN")
             part_results[region]["physical_missing"] = (True if verification.get("state") == "MISSING" else
                                                         False if verification.get("state") == "PRESENT" else None)
+        fusion["color"] = color_support
+        if color_support["contribution_applied"]:
+            fusion["contributions_applied"].append("reviewed_color_support")
         available = list(decision.observed_regions)
         available_set = set(available)
         original_weight_coverage = decision.evidence_coverage
@@ -1367,6 +1451,10 @@ class WeightedGradingEngine:
             reason_text = f"Combined normalized {final_grade} support {float(final_score) * 100:.2f}% satisfies the configured support and margin gates; required Model 2 evidence was accepted before geometry."
         if geometric_support.get("width_changed_classification"):
             reason_text += f" Validated width support changed {baseline_decision.final_grade} to {final_grade}; the original evidence gates remain satisfied."
+        if color_support["contribution_applied"]:
+            reason_text = (f"Reviewed fish-owned color evidence transferred {color_support['score_shift']:.4f} of normalized support "
+                           f"toward {self.color_config.target_grade}; final {color_support['final_grade']} support satisfies the configured "
+                           "score and margin gates. Original anatomical weights and evidence gates are retained.")
         if structural_support.get("used_for_grading"):
             reason_text = (eligibility["reason"] + " " if eligibility["rule_applied"] else "") + (
                 f"The final eligible grade is {final_grade}; its existing support and margin gates remain satisfied."
@@ -1426,10 +1514,11 @@ class WeightedGradingEngine:
         else:
             explanations.append("Width contribution inactive: " + str(width.get("contribution_reason", "unavailable")).replace("_", " ") + ".")
         explanations.append("Structural contribution: " + str(structural_support.get("contribution_reason", "unavailable")).replace("_", " ") + ".")
+        explanations.append("Color contribution: " + str(color_support.get("contribution_reason", "unavailable")).replace("_", " ") + ".")
         if eligibility["rule_applied"]:
             explanations.append(eligibility["reason"])
-        if self.config.color_adjustments_enabled or self.config.defect_adjustments_enabled:
-            explanations.append("Legacy switches alone create no grading rule; scores remain unchanged by those switches. The recorded fusion policy controls calibrated feature contributions.")
+        if self.config.defect_adjustments_enabled:
+            explanations.append("The legacy defect switch has no independent validated adjustment rule. The recorded fusion policy controls calibrated feature contributions.")
 
         return FishVerdict(
             fish_id=fish_id,
@@ -1462,7 +1551,9 @@ class WeightedGradingEngine:
                         + (({"source": "calibrated_decision_fusion", "effective_weights": intelligent_fusion["effective_weights"]},)
                            if intelligent_fusion["mode"] == "calibrated_fusion" else ())
                         + (({"source":"experimental_annotation_body_features","effective_weights":body_scoring["effective_whole_fish_weights"],
-                             "accuracy_improvement_validated":False},) if body_scoring["used_for_grading"] else ()),
+                             "accuracy_improvement_validated":False},) if body_scoring["used_for_grading"] else ())
+                        + (({"source": "reviewed_color_support", "stage": "post_geometry_pre_structural_color_v1",
+                             "applied_score_shift": color_support["score_shift"]},) if color_support["contribution_applied"] else ()),
             override=override,
             color=colors,
             supporting_image_measurements=supporting,
@@ -1491,6 +1582,7 @@ class WeightedGradingEngine:
         fish_mask: np.ndarray | None = None,
         texture_mask: np.ndarray | None = None,
         texture_mask_metadata: Mapping[str, object] | None = None,
+        color_region_masks: Mapping[str, np.ndarray] | None = None,
         structural_evidence: Mapping[str, object] | None = None,
         source_context: Mapping[str, object] | None = None,
         fusion_measurements: Mapping[str, object] | None = None,
@@ -1546,7 +1638,7 @@ class WeightedGradingEngine:
         inferred_out_of_frame, _ = _clipping_state(quality_payload)
         frame = self._frame_evidence(
             crop_bgr, parts, frame_id=frame_id, frame_quality=quality_payload, fish_mask=fish_mask,
-            texture_mask=texture_mask, texture_mask_metadata=texture_mask_metadata,
+            texture_mask=texture_mask, texture_mask_metadata=texture_mask_metadata, color_region_masks=color_region_masks,
         )
         quality_payload = frame.frame_quality
         reasons = quality_payload.get("reasons", ())

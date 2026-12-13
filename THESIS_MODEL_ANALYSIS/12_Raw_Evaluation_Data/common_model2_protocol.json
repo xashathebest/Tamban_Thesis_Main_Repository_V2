@@ -1,0 +1,34 @@
+{
+  "scope": "development part bounding-box detection only",
+  "independent_test": false,
+  "fish_level_grading": false,
+  "splits": [
+    "valid",
+    "test"
+  ],
+  "confidence": 0.25,
+  "prediction_floor": 0.001,
+  "matching_iou": 0.5,
+  "ap_iou": "0.50:0.05:0.95",
+  "ap_interpolation_points": 101,
+  "max_detections_for_metrics": 100,
+  "image_size_requested": 768,
+  "device": "cpu",
+  "precision": "FP32",
+  "torch_threads": 4,
+  "warmup_images": 3,
+  "timing": "adapter predict wall time, includes preprocessing, forward and box conversion; excludes image decode/load, metrics and grading",
+  "native_postprocessing": "production adapters retain architecture-specific internal NMS/top-k; common metric truncation is 100",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "torch": "2.11.0+cu128",
+    "cuda_available": true
+  },
+  "limitations": [
+    "Historical training exposure exists in the v7 export.",
+    "Test has no Grade A annotations and four Grade B annotations.",
+    "Part labels do not establish whole-fish identity, grade or overlap severity.",
+    "Three warmups and one traversal do not establish deployment/video FPS."
+  ]
+}

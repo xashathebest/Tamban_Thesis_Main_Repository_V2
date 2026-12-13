@@ -1,0 +1,17 @@
+﻿row,column,value
+color,Class A,1.0
+color,Class B,1.0
+color,Class C,1.0
+color,Rejected,1.0
+crack,Class A,0.994475138121547
+crack,Class B,0.9968652037617555
+crack,Class C,0.9854014598540146
+crack,Rejected,0.9328537170263789
+size,Class A,0.7790055248618785
+size,Class B,0.48589341692789967
+size,Class C,0.5437956204379562
+size,Rejected,0.6139088729016786
+texture,Class A,0.994475138121547
+texture,Class B,1.0
+texture,Class C,0.9890510948905109
+texture,Rejected,0.9400479616306955

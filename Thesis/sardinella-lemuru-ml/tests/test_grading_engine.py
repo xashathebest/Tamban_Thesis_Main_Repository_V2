@@ -323,7 +323,8 @@ class ExplainableExportTests(unittest.TestCase):
         loaded = load_workbook(BytesIO(workbook), data_only=True)
         core_sheets = [name for name in loaded.sheetnames if name != "Surface Candidates"]
         self.assertEqual(core_sheets[:5], ["Fish Inspections", "Session Summary", "Feature Summary", "Grade Calculation Rules", "Review Queue"])
-        self.assertTrue(set(core_sheets[5:]).issubset({"Extended Evidence"}))
+        self.assertIn("Feature Measurements", core_sheets)
+        self.assertTrue(set(core_sheets[5:]).issubset({"Feature Measurements", "Supporting Feature Evidence", "Extended Evidence"}))
         for header, cell in zip(loaded["Fish Inspections"][1], loaded["Fish Inspections"][2]):
             original = csv_rows[0][header.value]
             if len(original.encode("utf-16-le")) // 2 <= 32767:
@@ -337,14 +338,15 @@ class ExplainableExportTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256(restored.encode("utf-8")).hexdigest(), reference["sha256"])
         self.assertEqual(loaded["Fish Inspections"].cell(row=2, column=3).value, "Class A")
 
-    def test_history_keeps_an_updated_calculation_even_when_grade_is_unchanged(self) -> None:
+    def test_history_keeps_locked_calculation_even_when_later_score_changes(self) -> None:
         tracker = TrackingManager(TrackingConfig(line_position=.5))
         first = Detection(0, "Fish", .9, (20, 5, 40, 25), 7)
         crossed = Detection(0, "Fish", .9, (55, 5, 75, 25), 7)
         tracker.update([first], (100, 40), timestamp=0)
         tracker.update([crossed], (100, 40), timestamp=.1, grades={7: QualitySummary(7, "Class A", .5, analysis={"final_score": .5})})
         tracker.update([Detection(0, "Fish", .9, (65, 5, 85, 25), 7)], (100, 40), timestamp=.2, grades={7: QualitySummary(7, "Class A", .6, analysis={"final_score": .6})})
-        self.assertEqual(tracker.history()[0]["analysis"]["final_score"], .6)
+        self.assertEqual(tracker.history()[0]["analysis"]["final_score"], .5)
+        self.assertEqual(tracker.history()[0]["quality_confidence"], .5)
 
 
 if __name__ == "__main__":

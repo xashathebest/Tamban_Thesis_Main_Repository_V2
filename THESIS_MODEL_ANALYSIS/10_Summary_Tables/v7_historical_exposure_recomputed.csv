@@ -1,0 +1,4 @@
+﻿source,images,images_hashed,exact_matches_to_historical_training_manifest,interpretation,split
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,17,17,15,Exact exposure screen only; unmatched bytes do not establish specimen independence.,test
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,861,861,100,Exact exposure screen only; unmatched bytes do not establish specimen independence.,train
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,32,32,29,Exact exposure screen only; unmatched bytes do not establish specimen independence.,valid

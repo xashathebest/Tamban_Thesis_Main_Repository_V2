@@ -17,6 +17,9 @@ def test_upload_launcher_and_picker_have_distinct_clear_actions():
     assert 'class="upload-workspace upload-modal surface hidden"' in html
     assert 'id="select-upload-button"' in html
     assert '>Choose media</button>' in html
+    assert 'id="upload-media-stage" data-upload-drop-zone' in html
+    assert 'id="media-remove"' in html
+    assert '>Remove</button>' in html
     assert 'id="upload-file-name"' in html
     assert '>Run analysis</button>' in html
     assert 'id="upload-status" role="status" aria-live="polite"' in html
@@ -56,7 +59,7 @@ def test_upload_flow_focuses_the_picker_and_guards_selection_during_analysis():
 def test_latest_feature_panel_reports_supported_brightness_and_evidence_state_for_cracks():
     javascript = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 
-    assert 'const measuredBrightness = analysisFor(event).brightness || {};' in javascript
+    assert 'measuredBrightness = analysis.brightness || {}' in javascript
     assert 'const brightness = measuredBrightness.mean_brightness;' in javascript
     assert 'HSV value; whole owned mask' in javascript
     assert 'Not measured: owned whole-fish mask unavailable' in javascript

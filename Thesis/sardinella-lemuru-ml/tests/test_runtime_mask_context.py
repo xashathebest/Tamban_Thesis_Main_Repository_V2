@@ -9,6 +9,12 @@ import cv2
 import numpy as np
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def legacy_mask_consumers(monkeypatch):
+    """Keep these original cache-call tests independent of optional scoring consumers."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.inference.association import ParentAnchor
 from src.inference.grading_engine import GradingConfig, WeightedGradingEngine
 from src.inference.part_types import PartDetection

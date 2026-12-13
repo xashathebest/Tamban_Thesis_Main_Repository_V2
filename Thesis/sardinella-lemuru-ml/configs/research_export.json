@@ -1,0 +1,17 @@
+{
+  "schema_version": "research_export_configuration_v1",
+  "calibration_files": [
+    "configs/supporting_feature_calibration.json",
+    "configs/weighted_support.yaml",
+    "results/qa/features1_execution_20261117/reference/whole_fish_calibration_report.json",
+    "results/qa/features1_execution_20261117/reference/collection_audit.json",
+    "results/qa/features1_execution_20261117/reference/learning_collection_audit.json"
+  ],
+  "reference_record_files": [
+    "results/qa/features1_execution_20261117/reference/whole_fish_reference_records.json",
+    "results/qa/features1_execution_20261117/reference/learning_reference_records.json"
+  ],
+  "external_ground_truth_directory": "results/external_ground_truth",
+  "maximum_fish": 1000,
+  "maximum_uncompressed_bytes": 2147483648
+}

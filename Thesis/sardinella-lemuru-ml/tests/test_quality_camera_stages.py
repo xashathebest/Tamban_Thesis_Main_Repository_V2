@@ -18,7 +18,7 @@ def build(tmp_path, monkeypatch):
     monkeypatch.setenv("LEMURU_DEBUG_INFERENCE", "false")
     monkeypatch.setenv("LEMURU_RUNTIME_DIAGNOSTICS", "false")
     monkeypatch.setenv("FISH_RUNTIME_TELEMETRY", "1")
-    def create(model2=True, interval=3):
+    def create(model2=True, interval=3, profile="research"):
         detector = SimpleNamespace(
             model=object(), weights_path=None, confidence_threshold=.5,
             last_inference_seconds=.001,
@@ -29,6 +29,7 @@ def build(tmp_path, monkeypatch):
             state, detector, quality_model=quality("full_frame") if model2 else None,
             quality_inference_mode="full_frame", quality_interval=interval,
             camera_profile_path=tmp_path / "profile.yaml",
+            performance_profile=profile,
         )
     return create
 
@@ -74,6 +75,19 @@ def test_complete_frame_wall_is_separate_from_history_prefix_and_includes_annota
     assert saved["performance"]["observation_frame_id"] == final["frame_id"] == 1
     assert "cumulative" in saved["performance"]["mask_context_scope"]
     assert final["gpu_memory"]["scope"] == "this_process_allocator"
+
+
+def test_realtime_reports_optional_stage_deferral_without_changing_the_grade(build):
+    research = build()
+    realtime = build(profile="realtime")
+    for service in (research, realtime):
+        service.process_frame(scene("clean"), cv2)
+    detailed = research._track_grades[7]
+    sparse = realtime._track_grades[7]
+    assert sparse.quality == detailed.quality
+    assert sparse.quality_votes == detailed.quality_votes
+    assert sparse.analysis["measurement_execution"]["optional_measurements_deferred"] is True
+    assert realtime.runtime_diagnostics()["frame_performance"]["color_processing_ms"] == 0.
 
 
 def test_frame_aggregation_uses_each_observation_and_counts_shared_model2_once(build):

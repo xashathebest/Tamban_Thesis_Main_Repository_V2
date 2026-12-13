@@ -1,0 +1,49 @@
+scope,metric,unit,before,after
+seven-fish same source under cProfile,total_image_latency,ms,45833.454,43768.897
+host stages may overlap,segmentation_processing_ms,ms,3041.969,3629.155
+host stages may overlap,mask_cache_lookup_ms,ms,73.143,74.6
+host stages may overlap,color_processing_ms,ms,1868.494,1871.884
+host stages may overlap,texture_processing_ms,ms,441.394,440.463
+host stages may overlap,feature_processing_ms,ms,2309.888,2312.347
+host stages may overlap,grading_engine_ms,ms,2321.263,2323.919
+host stages may overlap,grading_policy_ms,ms,11.375,11.572
+host stages may overlap,geometry_processing_ms,ms,300.443,334.87
+host stages may overlap,structural_damage_ms,ms,802.399,802.975
+host stages may overlap,model2_crop_retry_ms,ms,443.575,393.715
+host stages may overlap,supporting_measurement_ms,ms,17468.233,16322.386
+host stages may overlap,supporting_fusion_ms,ms,2979.573,34.147
+host stages may overlap,model2_inference_ms,ms,446.145,421.854
+host stages may overlap,annotation_rendering_ms,ms,6.964,6.713
+host stages may overlap,jpeg_encoding_ms,ms,16.287,16.153
+loaded playback profiles (realtime vs research),published_fps,frames/s,3.3724770860526876,0.30244690129044705
+loaded playback profiles (realtime vs research),drop_fraction,fraction,0.8833333333333333,0.9833333333333333
+loaded playback profiles (realtime vs research),captured_frames,frames,180,180
+loaded playback profiles (realtime vs research),processed_frames,frames,21,3
+loaded playback profiles (realtime vs research),dropped_frames,frames,159,177
+loaded playback profiles (realtime vs research),processing_ms_p50,ms,66.058,4367.564
+loaded playback profiles (realtime vs research),processing_ms_p95,ms,417.067,5334.899
+loaded playback profiles (realtime vs research),decode_ms_p50,ms,1.123,1.103
+loaded playback profiles (realtime vs research),decode_ms_p95,ms,4.681,2.34
+loaded playback profiles (realtime vs research),jpeg_ms_p50,ms,1.319,1.239
+loaded playback profiles (realtime vs research),jpeg_ms_p95,ms,1.483,1.57
+loaded playback profiles (realtime vs research),capture_to_jpeg_ms_p50,ms,73.73,4369.068
+loaded playback profiles (realtime vs research),capture_to_jpeg_ms_p95,ms,423.354,5336.537
+loaded playback profiles (realtime vs research),queue_wait_ms_p50,ms,3.542,0.265
+loaded playback profiles (realtime vs research),queue_wait_ms_p95,ms,42.184,3452.957
+realtime loaded playback before and after optional work deferral,published_fps,frames/s,0.477794500585114,3.3724770860526876
+realtime loaded playback before and after optional work deferral,drop_fraction,fraction,0.9833333333333333,0.8833333333333333
+realtime loaded playback before and after optional work deferral,captured_frames,frames,180,180
+realtime loaded playback before and after optional work deferral,processed_frames,frames,3,21
+realtime loaded playback before and after optional work deferral,dropped_frames,frames,177,159
+realtime loaded playback before and after optional work deferral,capture_to_jpeg_ms_p95,ms,5064.165,423.354
+research loaded playback before and after optional work deferral,published_fps,frames/s,0.3034337780048164,0.30244690129044705
+research loaded playback before and after optional work deferral,drop_fraction,fraction,0.9833333333333333,0.9833333333333333
+research loaded playback before and after optional work deferral,captured_frames,frames,180,180
+research loaded playback before and after optional work deferral,processed_frames,frames,3,3
+research loaded playback before and after optional work deferral,dropped_frames,frames,177,177
+research loaded playback before and after optional work deferral,capture_to_jpeg_ms_p95,ms,4823.831,5336.537
+disposable archived evidence store,decode_ms,ms,,21.67859999462962
+disposable archived evidence store,sqlite_upserts_ms,ms,,1247.9793999809772
+disposable archived evidence store,sqlite_history_read_ms,ms,,449.3219000287354
+disposable archived evidence store,json_serialization_ms,ms,,473.0563999619335
+disposable archived evidence store,research_export_ms,ms,,17660.9067999525

@@ -1,0 +1,5 @@
+image_id,mean_f1,selection
+745,0.20334084405274613,lower
+533,0.23606625258799172,lower
+235,1.0,higher
+1065,1.0,higher

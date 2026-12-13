@@ -1,0 +1,3 @@
+﻿cohort,image_entries,annotations,polygon_annotations,bbox_only_annotations,model
+Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip,1089,16394,16394,0,Corrected COCO
+Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip,1089,16394,16394,0,Auto-label COCO

@@ -791,3 +791,13 @@ html, body { overflow-x: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; transition: none; animation: none; }
 }
+
+.exposure-controls { display: grid; gap: 8px; }
+.exposure-controls .button { justify-self: start; }
+.camera-exposure-status { color: var(--text-muted); font-size: 12px; }
+.camera-exposure-status.error { color: var(--danger); }
+#supporting-feature-settings { display: grid; gap: 8px; }
+#supporting-feature-settings.hidden { display: none; }
+#advanced-saved-analytics-root .session-workspace { display: grid; min-width: 0; margin-top: 12px; }
+#advanced-saved-analytics-root .ax-filterbar label { display: grid; }
+.upload-media-stage.is-dragging { outline: 2px dashed var(--ocean-700); outline-offset: -2px; }

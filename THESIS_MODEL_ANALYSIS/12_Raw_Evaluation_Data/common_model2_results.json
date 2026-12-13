@@ -1,0 +1,1690 @@
+[
+  {
+    "model_id": "effnetv2m_retinanet",
+    "entry": {
+      "id": "effnetv2m_retinanet",
+      "role": "model2_part_quality",
+      "display_name": "EfficientNetV2-M RetinaNet (r03 devbest)",
+      "name": "model2_tamban_effnetv2m_retinanet_partdet_r03_devbest.pth",
+      "path": "models/efficientnet/model2_tamban_effnetv2m_retinanet_partdet_r03_devbest.pth",
+      "sha256": "a0659e13b7dc88d32d4d54df6a7d7135e2267ebac882c7378fc151a7d8534bc4",
+      "size_bytes": 243823557,
+      "architecture": "EfficientNetV2-M RetinaNet (Torchvision)",
+      "model_version": null,
+      "counting_confidence": null,
+      "nms_iou": null,
+      "max_detections": null,
+      "test_metrics": {},
+      "framework": "torchvision",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "torchvision_retinanet",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": false,
+      "incompatibility_reason": "Training incomplete (stopped at epoch 2 with mAP50=0.0); produces zero detections on test crops.",
+      "compatible_workflows": [],
+      "availability": "incompatible",
+      "notes": "Discovered checkpoint from round 03; incompatible with active grading due to zero convergence."
+    },
+    "checkpoint_sha256": "a0659e13b7dc88d32d4d54df6a7d7135e2267ebac882c7378fc151a7d8534bc4",
+    "splits": {
+      "valid": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.0,
+            "Recall": 0.0,
+            "mAP50": 0.0,
+            "mAP50_95": 0.0
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 58,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 44,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 25,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 93,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 110,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 62,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Rejected": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Body": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Head": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Tail": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 0,
+              "missed_instances": 58,
+              "true_positives": 0
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 0,
+              "missed_instances": 44,
+              "true_positives": 0
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 0,
+              "missed_instances": 25,
+              "true_positives": 0
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 0,
+              "missed_instances": 93,
+              "true_positives": 0
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 0,
+              "missed_instances": 110,
+              "true_positives": 0
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 0,
+              "missed_instances": 62,
+              "true_positives": 0
+            }
+          ]
+        },
+        "images": 32,
+        "mean_adapter_ms": 2624.5859249999057,
+        "median_adapter_ms": 2603.245350001089,
+        "p95_adapter_ms": 2803.9777900000445,
+        "adapter_fps": 0.3810124829500623
+      },
+      "test": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.0,
+            "Recall": 0.0,
+            "mAP50": 0.0,
+            "mAP50_95": 0.0
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 43,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 30,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 17,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 56,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 47,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 28,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Rejected": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Body": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Head": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Tail": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 0,
+              "missed_instances": 43,
+              "true_positives": 0
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 0,
+              "missed_instances": 30,
+              "true_positives": 0
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 0,
+              "missed_instances": 17,
+              "true_positives": 0
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 0,
+              "missed_instances": 56,
+              "true_positives": 0
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 0,
+              "missed_instances": 47,
+              "true_positives": 0
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 0,
+              "missed_instances": 28,
+              "true_positives": 0
+            }
+          ]
+        },
+        "images": 17,
+        "mean_adapter_ms": 3146.991241176211,
+        "median_adapter_ms": 3156.0823999989225,
+        "p95_adapter_ms": 3331.959559999086,
+        "adapter_fps": 0.31776383324989577
+      }
+    },
+    "parameter_count": 60541769,
+    "status": "completed_development_evaluation",
+    "checkpoint_unchanged": true
+  },
+  {
+    "model_id": "fasterrcnn_r50fpn_v2",
+    "entry": {
+      "id": "fasterrcnn_r50fpn_v2",
+      "role": "model2_part_quality",
+      "display_name": "Faster R-CNN ResNet-50 FPN v2 (r03 devbest)",
+      "name": "model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth",
+      "path": "models/faster_rcnn/model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth",
+      "sha256": "6e6f30d2aaa03feb6514e6b2de0308a47add518d9a17d9a4062e643d67184339",
+      "size_bytes": 173649885,
+      "architecture": "Faster R-CNN ResNet-50 FPN v2 (Torchvision)",
+      "model_version": null,
+      "counting_confidence": null,
+      "nms_iou": null,
+      "max_detections": null,
+      "test_metrics": {},
+      "framework": "torchvision",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "torchvision_fasterrcnn",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": true,
+      "incompatibility_reason": null,
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
+      "availability": "available",
+      "notes": "Two-stage 12-class part detector from Tamban training round 03. High precision and recall on fish crops."
+    },
+    "checkpoint_sha256": "6e6f30d2aaa03feb6514e6b2de0308a47add518d9a17d9a4062e643d67184339",
+    "splits": {
+      "valid": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.7222753449261033,
+            "Recall": 0.826677048572488,
+            "mAP50": 0.7896853259619778,
+            "mAP50_95": 0.4292459342157322
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 2,
+              "Precision": 0.5,
+              "Recall": 0.5,
+              "mAP50": 0.504950495049505,
+              "mAP50_95": 0.0504950495049505
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 2,
+              "Precision": 1.0,
+              "Recall": 1.0,
+              "mAP50": 1.0,
+              "mAP50_95": 0.500990099009901
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 1,
+              "Precision": 1.0,
+              "Recall": 1.0,
+              "mAP50": 1.0,
+              "mAP50_95": 0.3
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 58,
+              "Precision": 0.8333333333333334,
+              "Recall": 0.9482758620689655,
+              "mAP50": 0.8968920574517291,
+              "mAP50_95": 0.4825834811727215
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 44,
+              "Precision": 0.8301886792452831,
+              "Recall": 1.0,
+              "mAP50": 0.9799001403375774,
+              "mAP50_95": 0.6280572382814992
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 25,
+              "Precision": 0.4772727272727273,
+              "Recall": 0.84,
+              "mAP50": 0.6489732088394969,
+              "mAP50_95": 0.36113675738438
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 93,
+              "Precision": 0.8921568627450981,
+              "Recall": 0.978494623655914,
+              "mAP50": 0.9340448394567971,
+              "mAP50_95": 0.6463139161502711
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 110,
+              "Precision": 0.9243697478991597,
+              "Recall": 1.0,
+              "mAP50": 0.9934875789715629,
+              "mAP50_95": 0.7390372635234905
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 62,
+              "Precision": 0.7654320987654321,
+              "Recall": 1.0,
+              "mAP50": 0.9386049395131094,
+              "mAP50_95": 0.5838455371301076
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": 0.8333333333333334,
+              "Recall": 0.8333333333333334,
+              "mAP50": 0.834983498349835,
+              "mAP50_95": 0.2838283828382839
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.7135982466171145,
+              "Recall": 0.9294252873563219,
+              "mAP50": 0.8419218022096011,
+              "mAP50_95": 0.49059249227953355
+            },
+            "Rejected": {
+              "Precision": 0.8606529031365633,
+              "Recall": 0.992831541218638,
+              "mAP50": 0.9553791193138231,
+              "mAP50_95": 0.6563989056012898
+            },
+            "Body": {
+              "Precision": 0.7418300653594772,
+              "Recall": 0.8089234952416264,
+              "mAP50": 0.778629130652677,
+              "mAP50_95": 0.39313081560931434
+            },
+            "Head": {
+              "Precision": 0.9181861423814809,
+              "Recall": 1.0,
+              "mAP50": 0.9911292397697133,
+              "mAP50_95": 0.6226948669382969
+            },
+            "Tail": {
+              "Precision": 0.5606762065095399,
+              "Recall": 0.71,
+              "mAP50": 0.6468945370881516,
+              "mAP50_95": 0.31124557362862193
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 1,
+              "missed_instances": 1,
+              "true_positives": 1
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 2
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 1
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 11,
+              "missed_instances": 3,
+              "true_positives": 55
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 9,
+              "missed_instances": 0,
+              "true_positives": 44
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 23,
+              "missed_instances": 4,
+              "true_positives": 21
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 11,
+              "missed_instances": 2,
+              "true_positives": 91
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 9,
+              "missed_instances": 0,
+              "true_positives": 110
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 19,
+              "missed_instances": 0,
+              "true_positives": 62
+            }
+          ]
+        },
+        "images": 32,
+        "mean_adapter_ms": 2535.012065624983,
+        "median_adapter_ms": 2498.37750000097,
+        "p95_adapter_ms": 2826.4230399990993,
+        "adapter_fps": 0.3944754400028702
+      },
+      "test": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.4647989345690495,
+            "Recall": 0.603186545936204,
+            "mAP50": 0.5678512183286758,
+            "mAP50_95": 0.3507224972641616
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 43,
+              "Precision": 0.76,
+              "Recall": 0.8837209302325582,
+              "mAP50": 0.7409507705963517,
+              "mAP50_95": 0.4060068389099496
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 30,
+              "Precision": 0.6923076923076923,
+              "Recall": 0.9,
+              "mAP50": 0.8360300191663974,
+              "mAP50_95": 0.5306043340743776
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 17,
+              "Precision": 0.4827586206896552,
+              "Recall": 0.8235294117647058,
+              "mAP50": 0.7371266629768567,
+              "mAP50_95": 0.40941740136746596
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 56,
+              "Precision": 0.8253968253968254,
+              "Recall": 0.9285714285714286,
+              "mAP50": 0.9120440812370961,
+              "mAP50_95": 0.6252671026988945
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 47,
+              "Precision": 0.8545454545454545,
+              "Recall": 1.0,
+              "mAP50": 0.9906544222921063,
+              "mAP50_95": 0.6662871161411565
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 28,
+              "Precision": 0.5681818181818182,
+              "Recall": 0.8928571428571429,
+              "mAP50": 0.8938550086892748,
+              "mAP50_95": 0.5189196821856099
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.6450221043324492,
+              "Recall": 0.8690834473324213,
+              "mAP50": 0.7713691509132019,
+              "mAP50_95": 0.44867619145059773
+            },
+            "Rejected": {
+              "Precision": 0.7493746993746994,
+              "Recall": 0.9404761904761906,
+              "mAP50": 0.9321845040728257,
+              "mAP50_95": 0.603491300341887
+            },
+            "Body": {
+              "Precision": 0.5284656084656084,
+              "Recall": 0.6040974529346622,
+              "mAP50": 0.5509982839444826,
+              "mAP50_95": 0.34375798053628137
+            },
+            "Head": {
+              "Precision": 0.5156177156177156,
+              "Recall": 0.6333333333333333,
+              "mAP50": 0.6088948138195013,
+              "mAP50_95": 0.3989638167385114
+            },
+            "Tail": {
+              "Precision": 0.3503134796238245,
+              "Recall": 0.5721288515406163,
+              "mAP50": 0.5436605572220438,
+              "mAP50_95": 0.30944569451769194
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 12,
+              "missed_instances": 5,
+              "true_positives": 38
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 12,
+              "missed_instances": 3,
+              "true_positives": 27
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 15,
+              "missed_instances": 3,
+              "true_positives": 14
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 11,
+              "missed_instances": 4,
+              "true_positives": 52
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 8,
+              "missed_instances": 0,
+              "true_positives": 47
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 19,
+              "missed_instances": 3,
+              "true_positives": 25
+            }
+          ]
+        },
+        "images": 17,
+        "mean_adapter_ms": 2772.473770588262,
+        "median_adapter_ms": 2798.7718999993376,
+        "p95_adapter_ms": 3071.1707200007368,
+        "adapter_fps": 0.3606887143923531
+      }
+    },
+    "parameter_count": 43312528,
+    "status": "completed_development_evaluation",
+    "checkpoint_unchanged": true
+  },
+  {
+    "model_id": "yolo26m_partdet",
+    "entry": {
+      "id": "yolo26m_partdet",
+      "role": "model2_part_quality",
+      "display_name": "YOLO26m Part Detector (r03 devbest)",
+      "name": "model2_tamban_yolo26m_partdet_r03_devbest.pt",
+      "path": "models/yolov26/model2_tamban_yolo26m_partdet_r03_devbest.pt",
+      "sha256": "f74cd336b6ba9274f3bbbad845f64d03d0d4cc78e79cf1c0392d0b07d1d53222",
+      "size_bytes": 44082329,
+      "architecture": "YOLOv26-M (Ultralytics)",
+      "model_version": null,
+      "counting_confidence": null,
+      "nms_iou": null,
+      "max_detections": null,
+      "test_metrics": {},
+      "framework": "ultralytics",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "yolo_detection",
+      "is_default_model1": false,
+      "is_default_model2": true,
+      "is_compatible_grading": true,
+      "incompatibility_reason": null,
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
+      "availability": "available",
+      "notes": "Default Model 2 12-class part-quality detector trained in round 03 with imgsz=768."
+    },
+    "checkpoint_sha256": "f74cd336b6ba9274f3bbbad845f64d03d0d4cc78e79cf1c0392d0b07d1d53222",
+    "splits": {
+      "valid": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.7413388440827464,
+            "Recall": 0.7990702126942393,
+            "mAP50": 0.7679898164364782,
+            "mAP50_95": 0.3916490190809842
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 2,
+              "Precision": 0.5,
+              "Recall": 0.5,
+              "mAP50": 0.504950495049505,
+              "mAP50_95": 0.0504950495049505
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 2,
+              "Precision": 1.0,
+              "Recall": 1.0,
+              "mAP50": 1.0,
+              "mAP50_95": 0.500990099009901
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 1,
+              "Precision": 1.0,
+              "Recall": 1.0,
+              "mAP50": 1.0,
+              "mAP50_95": 0.3
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 58,
+              "Precision": 0.8571428571428571,
+              "Recall": 0.9310344827586207,
+              "mAP50": 0.8278804727763415,
+              "mAP50_95": 0.43874147486930565
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 44,
+              "Precision": 0.7857142857142857,
+              "Recall": 1.0,
+              "mAP50": 0.9150245176021077,
+              "mAP50_95": 0.589222557887712
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 25,
+              "Precision": 0.6538461538461539,
+              "Recall": 0.68,
+              "mAP50": 0.6764210968756347,
+              "mAP50_95": 0.39390511418350177
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 93,
+              "Precision": 0.875,
+              "Recall": 0.978494623655914,
+              "mAP50": 0.9369957936635093,
+              "mAP50_95": 0.5331063995506651
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 110,
+              "Precision": 0.8780487804878049,
+              "Recall": 0.9818181818181818,
+              "mAP50": 0.9393914536104985,
+              "mAP50_95": 0.6508273963960252
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 62,
+              "Precision": 0.8636363636363636,
+              "Recall": 0.9193548387096774,
+              "mAP50": 0.879234334787185,
+              "mAP50_95": 0.4592020994077811
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": 0.8333333333333334,
+              "Recall": 0.8333333333333334,
+              "mAP50": 0.834983498349835,
+              "mAP50_95": 0.2838283828382839
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.7655677655677655,
+              "Recall": 0.8703448275862069,
+              "mAP50": 0.8064420290846946,
+              "mAP50_95": 0.47395638231350645
+            },
+            "Rejected": {
+              "Precision": 0.8722283813747228,
+              "Recall": 0.9598892147279244,
+              "mAP50": 0.9185405273537309,
+              "mAP50_95": 0.5477119651181571
+            },
+            "Body": {
+              "Precision": 0.7440476190476191,
+              "Recall": 0.8031763688048449,
+              "mAP50": 0.7566089204964519,
+              "mAP50_95": 0.34078097464164037
+            },
+            "Head": {
+              "Precision": 0.8879210220673635,
+              "Recall": 0.993939393939394,
+              "mAP50": 0.951471990404202,
+              "mAP50_95": 0.5803466844312127
+            },
+            "Tail": {
+              "Precision": 0.6293706293706294,
+              "Recall": 0.6498387096774194,
+              "mAP50": 0.6389138579157049,
+              "mAP50_95": 0.2882768033978207
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 1,
+              "missed_instances": 1,
+              "true_positives": 1
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 2
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 1
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 9,
+              "missed_instances": 4,
+              "true_positives": 54
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 12,
+              "missed_instances": 0,
+              "true_positives": 44
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 9,
+              "missed_instances": 8,
+              "true_positives": 17
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 13,
+              "missed_instances": 2,
+              "true_positives": 91
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 15,
+              "missed_instances": 2,
+              "true_positives": 108
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 9,
+              "missed_instances": 5,
+              "true_positives": 57
+            }
+          ]
+        },
+        "images": 32,
+        "mean_adapter_ms": 382.75685312493124,
+        "median_adapter_ms": 379.9195499996131,
+        "p95_adapter_ms": 392.1790649996183,
+        "adapter_fps": 2.6126246776138102
+      },
+      "test": {
+        "metrics": {
+          "overall": {
+            "Precision": 0.5047035071338476,
+            "Recall": 0.5529959969033521,
+            "mAP50": 0.5429773104402883,
+            "mAP50_95": 0.3144023018549593
+          },
+          "per_class": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "support": 0,
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "support": 2,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "support": 1,
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "support": 43,
+              "Precision": 0.7916666666666666,
+              "Recall": 0.8837209302325582,
+              "mAP50": 0.792040179627719,
+              "mAP50_95": 0.4187154275372701
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "support": 30,
+              "Precision": 0.7368421052631579,
+              "Recall": 0.9333333333333333,
+              "mAP50": 0.8061700248972267,
+              "mAP50_95": 0.4951061507946995
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "support": 17,
+              "Precision": 0.5714285714285714,
+              "Recall": 0.7058823529411765,
+              "mAP50": 0.6561406140614063,
+              "mAP50_95": 0.3931128827168432
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "support": 56,
+              "Precision": 0.8596491228070176,
+              "Recall": 0.875,
+              "mAP50": 0.8701953776597011,
+              "mAP50_95": 0.5462950459799548
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "support": 47,
+              "Precision": 0.8627450980392157,
+              "Recall": 0.9361702127659575,
+              "mAP50": 0.9661409547193902,
+              "mAP50_95": 0.5950338798073481
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "support": 28,
+              "Precision": 0.72,
+              "Recall": 0.6428571428571429,
+              "mAP50": 0.7961086429971513,
+              "mAP50_95": 0.381357329858518
+            }
+          ],
+          "groups_macro_mean": {
+            "Class A": {
+              "Precision": null,
+              "Recall": null,
+              "mAP50": null,
+              "mAP50_95": null
+            },
+            "Class B": {
+              "Precision": 0.0,
+              "Recall": 0.0,
+              "mAP50": 0.0,
+              "mAP50_95": 0.0
+            },
+            "Class C": {
+              "Precision": 0.6999791144527986,
+              "Recall": 0.8409788721690227,
+              "mAP50": 0.7514502728621174,
+              "mAP50_95": 0.43564482034960433
+            },
+            "Rejected": {
+              "Precision": 0.8141314069487443,
+              "Recall": 0.8180091185410334,
+              "mAP50": 0.8774816584587475,
+              "mAP50_95": 0.5075620852152737
+            },
+            "Body": {
+              "Precision": 0.5504385964912281,
+              "Recall": 0.5862403100775194,
+              "mAP50": 0.5540785190958067,
+              "mAP50_95": 0.321670157839075
+            },
+            "Head": {
+              "Precision": 0.5331957344341246,
+              "Recall": 0.6231678486997636,
+              "mAP50": 0.5907703265388723,
+              "mAP50_95": 0.36338001020068256
+            },
+            "Tail": {
+              "Precision": 0.43047619047619046,
+              "Recall": 0.4495798319327731,
+              "mAP50": 0.4840830856861859,
+              "mAP50_95": 0.2581567375251204
+            }
+          },
+          "errors": [
+            {
+              "class_id": 0,
+              "class": "Grade_A_Body",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 1,
+              "class": "Grade_A_Head",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 2,
+              "class": "Grade_A_Tail",
+              "false_positives": 0,
+              "missed_instances": 0,
+              "true_positives": 0
+            },
+            {
+              "class_id": 3,
+              "class": "Grade_B_Body",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 4,
+              "class": "Grade_B_Head",
+              "false_positives": 0,
+              "missed_instances": 2,
+              "true_positives": 0
+            },
+            {
+              "class_id": 5,
+              "class": "Grade_B_Tail",
+              "false_positives": 0,
+              "missed_instances": 1,
+              "true_positives": 0
+            },
+            {
+              "class_id": 6,
+              "class": "Grade_C_Body",
+              "false_positives": 10,
+              "missed_instances": 5,
+              "true_positives": 38
+            },
+            {
+              "class_id": 7,
+              "class": "Grade_C_Head",
+              "false_positives": 10,
+              "missed_instances": 2,
+              "true_positives": 28
+            },
+            {
+              "class_id": 8,
+              "class": "Grade_C_Tail",
+              "false_positives": 9,
+              "missed_instances": 5,
+              "true_positives": 12
+            },
+            {
+              "class_id": 9,
+              "class": "Rejected_Body",
+              "false_positives": 8,
+              "missed_instances": 7,
+              "true_positives": 49
+            },
+            {
+              "class_id": 10,
+              "class": "Rejected_Head",
+              "false_positives": 7,
+              "missed_instances": 3,
+              "true_positives": 44
+            },
+            {
+              "class_id": 11,
+              "class": "Rejected_Tail",
+              "false_positives": 7,
+              "missed_instances": 10,
+              "true_positives": 18
+            }
+          ]
+        },
+        "images": 17,
+        "mean_adapter_ms": 390.91744117660494,
+        "median_adapter_ms": 387.1374999998807,
+        "p95_adapter_ms": 410.8235600000625,
+        "adapter_fps": 2.558084891250042
+      }
+    },
+    "parameter_count": 21791392,
+    "status": "completed_development_evaluation",
+    "checkpoint_unchanged": true
+  }
+]

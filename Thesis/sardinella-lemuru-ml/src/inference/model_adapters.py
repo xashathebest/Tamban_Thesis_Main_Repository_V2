@@ -496,6 +496,121 @@ class TorchvisionRetinaNetAdapter(BasePartAdapter):
             self.is_loaded = False
 
 
+
+class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
+    """Load the two V3 segmentation architectures and expose their part evidence."""
+
+    def __init__(self, entry: ModelEntry, checkpoint_path: Path) -> None:
+        super().__init__(entry, checkpoint_path)
+        self.model: Any | None = None
+
+    def load(self, device: str | int = "cpu", fp16: bool = False) -> bool:
+        with self._lock:
+            if self.is_loaded and self.model is not None:
+                return True
+            try:
+                import torch
+                import torchvision
+                from torch import nn
+                from torchvision.models.detection import MaskRCNN, maskrcnn_resnet50_fpn_v2
+                from torchvision.models.detection.backbone_utils import BackboneWithFPN
+                from torchvision.models.detection.anchor_utils import AnchorGenerator
+                from torchvision.models.detection.rpn import RPNHead
+                from torchvision.models.detection.faster_rcnn import FastRCNNPredictor, FastRCNNConvFCHead
+                from torchvision.models.detection.mask_rcnn import MaskRCNNPredictor, MaskRCNNHeads
+
+                torch_dev = torch.device(device if isinstance(device, str) and (device == "cpu" or device.startswith("cuda")) else "cpu")
+                ck = torch.load(self.checkpoint_path, map_location="cpu", weights_only=False)
+                categories = ck["categories"]
+                if [int(c["id"]) for c in categories] != list(range(1, 13)):
+                    raise ValueError("V3 category IDs must be ordered 1 through 12")
+                _validate_classes([c["name"] for c in categories])
+                expected_kind = {"resnet50_maskrcnn_v3": "resnet_maskrcnn", "efficientnet_maskrcnn_v3": "efficientnet_maskrcnn"}[self.entry.id]
+                if ck["kind"] != expected_kind:
+                    raise ValueError(f"Unexpected checkpoint architecture: {ck['kind']!r}")
+                size = self.entry.input_size
+                options = dict(min_size=size, max_size=size, box_score_thresh=0.001,
+                               box_detections_per_img=100, box_nms_thresh=0.7)
+                if expected_kind == "resnet_maskrcnn":
+                    model = maskrcnn_resnet50_fpn_v2(weights=None, weights_backbone=None, **options)
+                    model.roi_heads.box_predictor = FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 13)
+                    model.roi_heads.mask_predictor = MaskRCNNPredictor(model.roi_heads.mask_predictor.conv5_mask.in_channels, 256, 13)
+                else:
+                    encoder = torchvision.models.efficientnet_v2_s(weights=None).features
+                    backbone = BackboneWithFPN(encoder, return_layers={"2": "0", "3": "1", "5": "2", "6": "3"},
+                                               in_channels_list=[48, 64, 160, 256], out_channels=256)
+                    anchors = AnchorGenerator(((32,), (64,), (128,), (256,), (512,)), ((.5, 1., 2.),) * 5)
+                    model = MaskRCNN(backbone, num_classes=13, rpn_anchor_generator=anchors,
+                        rpn_head=RPNHead(256, anchors.num_anchors_per_location()[0], conv_depth=2),
+                        box_head=FastRCNNConvFCHead((256, 7, 7), [256] * 4, [1024], norm_layer=nn.BatchNorm2d),
+                        mask_head=MaskRCNNHeads(256, [256] * 4, 1, norm_layer=nn.BatchNorm2d), **options)
+                model.load_state_dict(ck["model_state"], strict=True)
+                model.to(torch_dev).eval()
+                self.device = str(torch_dev)
+                self.fp16 = bool(fp16 and torch_dev.type == "cuda")
+                self.model = model
+                self.is_loaded = True
+                self.error = None
+                return True
+            except Exception as exc:
+                self.error = f"Failed to load V3 Mask R-CNN '{self.entry.id}': {exc}"
+                self.model = None
+                self.is_loaded = False
+                return False
+
+    def predict(self, image: np.ndarray, conf_threshold: float, image_size: int,
+                debug_raw: bool = False) -> tuple[list[PartDetection], list[PartDetection]]:
+        if not self.is_loaded or self.model is None:
+            raise RuntimeError(self.error or f"Model {self.entry.id} is not loaded.")
+        import cv2
+        import torch
+        from torchvision.models.detection.transform import resize_boxes
+        from torchvision.models.detection.roi_heads import paste_masks_in_image
+
+        height, width = image.shape[:2]
+        floor = 0.001 if debug_raw else conf_threshold
+        tensor = torch.from_numpy(cv2.cvtColor(image, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).copy()).float().div(255).to(self.device)
+        with self._lock:
+            started = perf_counter()
+            with torch.inference_mode(), torch.autocast(device_type=torch.device(self.device).type, dtype=torch.float16, enabled=self.fp16):
+                transformed, _ = self.model.transform([tensor], None)
+                features = self.model.backbone(transformed.tensors)
+                if torch.is_tensor(features):
+                    features = OrderedDict([("0", features)])
+                proposals, _ = self.model.rpn(transformed, features, None)
+                outputs, _ = self.model.roi_heads(features, proposals, transformed.image_sizes, None)
+                output = outputs[0]
+                boxes = resize_boxes(output["boxes"], transformed.image_sizes[0], (height, width)).cpu()
+                scores = output["scores"].cpu()
+                labels = output["labels"].cpu()
+                masks = output["masks"].float().cpu()
+            self.last_inference_seconds = perf_counter() - started
+        raw = []
+        for box, score, label, mask in zip(boxes, scores, labels, masks):
+            conf = float(score)
+            class_id = int(label) - 1
+            if not np.isfinite(conf) or conf < floor or class_id not in SOURCE_CLASSES:
+                continue
+            bounded = clamp_bbox(tuple(float(v) for v in box), width, height)
+            if bounded is None:
+                continue
+            # Paste one mask at a time to avoid retaining an N x full-frame tensor.
+            pasted = paste_masks_in_image(mask.unsqueeze(0), box.unsqueeze(0), (height, width))[0, 0].numpy()
+            contours, _ = cv2.findContours((pasted >= 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            poly = None
+            if contours:
+                contour = max(contours, key=cv2.contourArea).reshape(-1, 2)
+                if len(contour) >= 3:
+                    poly = [(float(x), float(y)) for x, y in contour]
+            raw.append(PartDetection.from_source_class(class_id, conf, bounded, mask=poly))
+        return [p for p in raw if p.confidence >= conf_threshold], raw
+
+    def unload(self) -> None:
+        with self._lock:
+            self.model = None
+            self.is_loaded = False
+
+
 def create_part_adapter(
     entry: ModelEntry,
     checkpoint_path: Path,
@@ -507,6 +622,8 @@ def create_part_adapter(
         return YoloDetectionAdapter(entry, checkpoint_path, model_factory=model_factory)
     if adapter_type == "yolo_segmentation":
         return YoloSegmentationAdapter(entry, checkpoint_path, model_factory=model_factory)
+    if adapter_type == "torchvision_maskrcnn_v3":
+        return TorchvisionMaskRCNNV3Adapter(entry, checkpoint_path)
     if adapter_type == "torchvision_fasterrcnn":
         return TorchvisionFasterRCNNAdapter(entry, checkpoint_path)
     if adapter_type == "torchvision_retinanet":

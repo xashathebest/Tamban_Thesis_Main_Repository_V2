@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920">
+<rect width="1200" height="920" fill="#f5f7fb"/>
+<text x="50" y="60" font-family="Arial, sans-serif" font-size="31" font-weight="bold" fill="#17233b">R-CNN vs R-CNN</text>
+<text x="50" y="94" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#52617a">Existing test results shown separately ? not a controlled head-to-head</text>
+<rect x="48" y="114" width="1104" height="71" rx="10" fill="#fff0d5"/>
+<text x="68" y="143" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#734600">Different datasets and scoring methods: these bars do not determine a winner.</text>
+<text x="68" y="169" font-family="Arial, sans-serif" font-size="17" font-weight="normal" fill="#734600">Neither test measures fish-level Ungraded outcomes.</text>
+<rect x="48" y="205" width="1104" height="302" rx="14" fill="white"/>
+<text x="72" y="241" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#17233b">V3 ? mask-model test</text>
+<text x="72" y="270" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#52617a">resnet50_maskrcnn_v3.pt (Mask R-CNN)</text>
+<text x="72" y="294" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#52617a">150 images ? F1 is class-aware pooled ? box AP is from this mask-model evaluation</text>
+<text x="75" y="341" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Precision</text>
+<rect x="275" y="324" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="324" width="405.8" height="23" rx="4" fill="#147d92"/>
+<text x="1045" y="342" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.538</text>
+<text x="75" y="383" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Recall</text>
+<rect x="275" y="366" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="366" width="578.4" height="23" rx="4" fill="#147d92"/>
+<text x="1045" y="384" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.766</text>
+<text x="75" y="425" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">F1</text>
+<rect x="275" y="408" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="408" width="477.0" height="23" rx="4" fill="#147d92"/>
+<text x="1045" y="426" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.632</text>
+<text x="75" y="467" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Box AP50</text>
+<rect x="275" y="450" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="450" width="485.2" height="23" rx="4" fill="#147d92"/>
+<text x="1045" y="468" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.643</text>
+<text x="275" y="494" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b">0.0</text>
+<text x="1006" y="494" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b">1.0</text>
+<rect x="48" y="530" width="1104" height="302" rx="14" fill="white"/>
+<text x="72" y="566" font-family="Arial, sans-serif" font-size="23" font-weight="bold" fill="#17233b">r03 ? detector test</text>
+<text x="72" y="595" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#52617a">model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth</text>
+<text x="72" y="619" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#52617a">17 images ? F1 is macro-averaged ? box AP uses a separate evaluation protocol</text>
+<text x="75" y="666" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Macro precision</text>
+<rect x="275" y="649" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="649" width="350.9" height="23" rx="4" fill="#a45bdb"/>
+<text x="1045" y="667" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.465</text>
+<text x="75" y="708" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Macro recall</text>
+<rect x="275" y="691" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="691" width="455.4" height="23" rx="4" fill="#a45bdb"/>
+<text x="1045" y="709" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.603</text>
+<text x="75" y="750" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Macro F1</text>
+<rect x="275" y="733" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="733" width="394.1" height="23" rx="4" fill="#a45bdb"/>
+<text x="1045" y="751" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.522</text>
+<text x="75" y="792" font-family="Arial, sans-serif" font-size="16" font-weight="normal" fill="#17233b">Box mAP50</text>
+<rect x="275" y="775" width="755" height="23" rx="4" fill="#e8edf4"/>
+<rect x="275" y="775" width="428.7" height="23" rx="4" fill="#a45bdb"/>
+<text x="1045" y="793" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#17233b">0.568</text>
+<text x="275" y="819" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b">0.0</text>
+<text x="1006" y="819" font-family="Arial, sans-serif" font-size="14" font-weight="normal" fill="#64748b">1.0</text>
+<text x="50" y="868" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#52617a">Bars show each model?s reported score on its own test; higher is better within a given metric.</text>
+<text x="50" y="892" font-family="Arial, sans-serif" font-size="15" font-weight="normal" fill="#52617a">Source: archived repository evaluations; see ../README.md for limitations and checkpoint identities.</text>
+</svg>

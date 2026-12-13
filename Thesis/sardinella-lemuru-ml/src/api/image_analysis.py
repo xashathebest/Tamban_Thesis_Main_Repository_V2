@@ -16,8 +16,10 @@ import warnings
 import cv2
 import numpy as np
 from PIL import Image, JpegImagePlugin, PngImagePlugin
+from src.api.domain import MODEL1_DIRECT_REJECTION, model1_rejection_analysis
+from src.api.presentation import GRADE_COLORS_BGR, draw_compact_label
 
-from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector
+from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector, fish_detection_label
 from src.inference.yolo_quality_model import FishQualityObservation, YoloQualityModel
 from src.inference.association import ParentAnchor
 from src.inference.body_width import BodyWidthConfig, boxes_overlap
@@ -60,10 +62,15 @@ def complete_inspection_payload(
     result = dict(payload)
     complete = all(
         isinstance(fish, dict) and isinstance(fish.get("analysis"), dict)
-        and isinstance(fish["analysis"].get("body_width"), dict) and bool(fish["analysis"]["body_width"])
-        and bool(fish["analysis"].get("geometric_support"))
-        and isinstance(fish["analysis"].get("fish_geometry"), dict) and bool(fish["analysis"]["fish_geometry"])
-        and bool(fish["analysis"]["body_width"].get("threshold_configuration"))
+        and (
+            fish["analysis"].get("verdict_source") == MODEL1_DIRECT_REJECTION
+            or (
+                isinstance(fish["analysis"].get("body_width"), dict) and bool(fish["analysis"]["body_width"])
+                and bool(fish["analysis"].get("geometric_support"))
+                and isinstance(fish["analysis"].get("fish_geometry"), dict) and bool(fish["analysis"]["fish_geometry"])
+                and bool(fish["analysis"]["body_width"].get("threshold_configuration"))
+            )
+        )
         for fish in payload["fish"]
     )
     if payload.get("results_schema_version") != RESULTS_SCHEMA_VERSION or not complete:
@@ -195,6 +202,7 @@ class _UploadFish:
     damage_result: dict[str, object] | None = None
     damage_bounds: CropBounds | None = None
     structural_damage_ms: float | None = None
+    model1_label: str = "Fish"
 
     @property
     def quality(self) -> str:
@@ -204,17 +212,22 @@ class _UploadFish:
 class StillImageAnalyzer:
     """Analyze one uploaded frame without tracker, camera, or session mutations."""
 
-    def __init__(self, detector: YoloFishDetector, quality_model: YoloQualityModel | None, roi_padding: int = 0) -> None:
+    def __init__(self, detector: YoloFishDetector, quality_model: YoloQualityModel | None, roi_padding: int = 0,
+                 *, development_feature_config=None) -> None:
         self.detector = detector
         self.quality_model = quality_model
         self.roi_padding = roi_padding
+        from src.inference.development_feature_support import load_development_feature_config
+        self.development_feature_config = (development_feature_config if development_feature_config is not None
+                                           else load_development_feature_config())
 
     @staticmethod
-    def _draw_quality(frame: np.ndarray, fish: _UploadFish) -> None:
+    def _draw_quality(frame: np.ndarray, fish: _UploadFish,
+                      occupied: list[tuple[int, int, int, int]] | None = None) -> None:
         if fish.quality_result is None:
             return
         height, width = frame.shape[:2]
-        colors = {"Class A": (76, 175, 80), "Class B": (255, 152, 0), "Class C": (170, 90, 205), "Rejected": (45, 45, 225)}
+        colors = GRADE_COLORS_BGR
         bounds = fish.crop_bounds
         if bounds is None:
             return
@@ -226,7 +239,8 @@ class StillImageAnalyzer:
                 region = getattr(part, "region", getattr(part, "part", ""))
                 color = colors.get(grade, (180, 180, 180))
                 cv2.rectangle(frame, (int(left), int(top)), (int(right), int(bottom)), color, 1)
-                cv2.putText(frame, region, (max(0, int(left)), max(15, int(top) - 3)), cv2.FONT_HERSHEY_SIMPLEX, 0.42, color, 1, cv2.LINE_AA)
+                # Region names are available in the inspection legend; text
+                # over these small windows obscures the actual anatomy.
 
     def _fish_payload(self, fish: _UploadFish, frame_width: int, frame_height: int) -> dict[str, object]:
         parts: list[dict[str, object]] = []
@@ -287,6 +301,7 @@ class StillImageAnalyzer:
                                    "structural_damage_ms": fish.structural_damage_ms}
         analysis["model1_detection"] = {
             "confidence": fish.confidence,
+            "predicted_label": fish.model1_label,
             "bbox": list(fish.bbox),
             "width_px": fish.bbox[2] - fish.bbox[0],
             "height_px": fish.bbox[3] - fish.bbox[1],
@@ -300,7 +315,7 @@ class StillImageAnalyzer:
             "model1_checkpoint_sha256": getattr(self.detector, "checkpoint_sha256", None),
             "detection_threshold": getattr(self.detector, "confidence_threshold", None),
         })
-        if self.quality_model is not None:
+        if self.quality_model is not None and analysis.get("verdict_source") != MODEL1_DIRECT_REJECTION:
             traceability.update({
                 "model2_id": getattr(self.quality_model, "active_model_id", None),
                 "model2_name": getattr(self.quality_model, "active_model_name", getattr(self.quality_model, "name", None)),
@@ -316,6 +331,12 @@ class StillImageAnalyzer:
                 analysis["brightness"] = fish.damage_result["brightness"]
             if "oiliness" in fish.damage_result:
                 analysis["oiliness"] = fish.damage_result["oiliness"]
+            overall = analysis.get("supporting_feature_fusion") or {}
+            crack_component = overall.get("components", {}).get("crack", {})
+            if (overall.get("contribution_applied") and crack_component.get("eligible")
+                    and not str(crack_component.get('measurement_method', '')).startswith('owned_body_')):
+                analysis["surface_damage"].update(used_for_grading=True, grading_mode="weighted_support_70_30_v1",
+                    weighted_class_contribution=crack_component.get("weighted_contribution"))
         analysis["inspection_source"] = {
             "type": "uploaded_photo", "frame_width_px": frame_width, "frame_height_px": frame_height,
         }
@@ -348,12 +369,28 @@ class StillImageAnalyzer:
             frame = validate_image(frame, name="Uploaded image")
         except PreprocessingError as exc:
             raise ImageUploadError(str(exc)) from exc
+        # Own immutable original pixels throughout this observation. This
+        # permits safe reuse of the source digest instead of hashing an entire
+        # high-resolution photo on every fish/feature lookup. Annotation uses
+        # a separate writable copy below; live/mutable contexts retain checks.
+        frame = np.frombuffer(frame.tobytes(), dtype=frame.dtype).reshape(frame.shape)
         detections: list[FishDetection] = self.detector.detect(frame)
+        class_names = getattr(self.detector, "class_names", ())
+        rejection_threshold = getattr(self.detector, "rejection_threshold", 0.0)
+        labels = {index: fish_detection_label(detection, class_names)
+                  for index, detection in enumerate(detections, start=1)}
+        rejected_ids = {
+            index for index, detection in enumerate(detections, start=1)
+            if labels[index] == "Rejected" and rejection_threshold is not None
+            and detection.confidence >= rejection_threshold
+        }
         if segmentation_schedule is not None:
             segmentation_backend = segmentation_schedule.choose(
                 [ParentAnchor(i, detection.bbox, detection.confidence) for i, detection in enumerate(detections, 1)],
                 segmentation_sequence)
         mask_context = RuntimeMaskContext(frame, frame_id=frame_id, backend=segmentation_backend)
+        development_requested = source_type == "uploaded_photo" and self.development_feature_config.enabled
+        grading_context = {"apply_visible_grading": False} if development_requested else {}
         results: list[_UploadFish] = []
         full_frame_results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
         if mask_context.backend == "mobilesam_experimental" and (
@@ -371,18 +408,35 @@ class StillImageAnalyzer:
                 bounded_parent = clamp_bbox(detection.bbox, frame.shape[1], frame.shape[0])
                 if bounded_parent is not None:
                     parents.append(ParentAnchor(index, detection.bbox, detection.confidence))
-            if parents:
+            grade_ids = {parent.track_id for parent in parents} - rejected_ids
+            if grade_ids:
                 full_frame_results = self.quality_model.predict_full_frame(
                     frame,
                     parents,
                     stabilize=False,
                     frame_id=frame_id,
+                    grade_track_ids=grade_ids,
                     mask_context=mask_context,
-                    source_context={"source_id": source_type},
+                    source_context={**grading_context, "source_id": source_type, "model1_detections": {
+                        index: {'predicted_label':labels[index], 'confidence':d.confidence, 'bbox':list(d.bbox)}
+                        for index,d in enumerate(detections,1)}},
                 )
         for index, detection in enumerate(detections, start=1):
             bounded = clamp_bbox(detection.bbox, frame.shape[1], frame.shape[0])
             if bounded is None:
+                continue
+            if index in rejected_ids:
+                evidence = {
+                    "label": "Rejected",
+                    "threshold": rejection_threshold,
+                    "minimum_observations": 1,
+                    "observations": 1,
+                    "minimum_confidence": detection.confidence,
+                    "latest_confidence": detection.confidence,
+                }
+                analysis = model1_rejection_analysis(evidence, reason="Model 1 detected this fish as Rejected.")
+                result = FishQualityObservation(index, "Rejected", detection.confidence, (), {}, analysis)
+                results.append(_UploadFish(index, bounded, detection.confidence, result, model1_label=labels[index]))
                 continue
             quality_result = None
             crop_bounds = None
@@ -416,7 +470,7 @@ class StillImageAnalyzer:
                         detection_confidence=detection.confidence,
                         parent_bbox=detection.bbox,
                         frame_shape=frame.shape,
-                        frame_quality={"width_context": {
+                        frame_quality={"source_context": grading_context, "width_context": {
                             "crop_bounds": [crop_bounds.x1, crop_bounds.y1, crop_bounds.x2, crop_bounds.y2],
                             "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
                         }},
@@ -429,42 +483,61 @@ class StillImageAnalyzer:
                 # Compatibility for the prior experimental RF-DETR adapter.
                 crop, crop_bounds = crop_fish(frame, bounded, padding=self.roi_padding)
                 quality_result = self.quality_model.predict(crop, index)
-            damage_crop, damage_bounds = crop_fish(frame, bounded, padding=0)
-            inference = getattr(quality_result, "analysis", {}).get("quality_inference", {})
+            _, damage_bounds = crop_fish(frame, bounded, padding=0)
+            quality_analysis = getattr(quality_result, "analysis", {})
+            inference = quality_analysis.get("quality_inference", {})
             association = inference.get("association", {}) if isinstance(inference, dict) else {}
             damage_started = perf_counter()
-            damage_result = parent_damage(
+            execution = quality_analysis.get("measurement_execution") or {}
+            damage_result = ({'status':'deferred', 'reason':'native_surface_already_measured_or_disabled_by_active_policy',
+                              'locations':[], 'used_for_grading':False} if execution.get('profile') == 'realtime' else parent_damage(
                 frame, damage_bounds, index, mask_context=mask_context, frame_id=frame_id,
                 parent_context={
                     "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
                     "ambiguous": bool(association.get("ambiguous")),
-                    "clipped": bounded[0] <= 0 or bounded[1] <= 0 or bounded[2] >= frame.shape[1] or bounded[3] >= frame.shape[0],
+                    "bbox_clipped": bounded[0] <= 0 or bounded[1] <= 0 or bounded[2] >= frame.shape[1] or bounded[3] >= frame.shape[0],
                 },
-            )
-            if getattr(detection, "rejected_evidence", False):
-                from src.inference.inspection_policy import apply_model1_rejection
-                from dataclasses import replace
-                analysis = apply_model1_rejection(getattr(quality_result, "analysis", {}) or {}, confidence=detection.confidence)
-                quality_result = (replace(quality_result, quality="Rejected", quality_confidence=None, analysis=analysis)
-                                  if quality_result is not None else FishQualityObservation(index, "Rejected", None, (), {}, analysis))
+            ))
+            supporting_report = quality_analysis.get("supporting_feature_fusion") or {}
+            recorded_projection = supporting_report.get("schema_version") == "recorded_policy_projection_v1"
+            decision = (quality_analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
+            if (development_requested and isinstance(quality_result, FishQualityObservation)
+                    and (not supporting_report or recorded_projection) and decision.get("mode") != "calibrated_fusion"):
+                from src.inference.development_feature_support import apply_development_features
+                from src.inference.grading_policy import GradingPolicy
+                support_metadata = {}
+                if mask_context.backend == "mobilesam_experimental" and crop_bounds is not None:
+                    _, support_metadata = mask_context.experimental_fish_mask(index, crop_bounds)
+                engine = getattr(self.quality_model, "_grading_engine", None)
+                policy = engine.config.to_policy() if engine is not None else GradingPolicy()
+                quality_result = apply_development_features(quality_result, damage_result, support_metadata,
+                    self.development_feature_config, policy,
+                    minimum_body_class_c_evidence=getattr(getattr(engine, "body_width_config", None),
+                                                         "minimum_class_c_evidence", .25))
+                provisional_surface = quality_result.analysis.get("feature_fusion", {}).get(
+                    "development_support", {}).get("features", {}).get("surface", {})
+                if provisional_surface.get("applied_shift", 0) > 0:
+                    damage_result = {**damage_result, "used_for_grading": True, "grading_mode": "provisional_development",
+                        "provisional_grade_support": dict(provisional_surface),
+                        "grade_adjustment": provisional_surface["applied_shift"]}
             fish = _UploadFish(index, bounded, detection.confidence, quality_result, crop_bounds, damage_result, damage_bounds,
-                               round((perf_counter() - damage_started) * 1000, 3))
+                               round((perf_counter() - damage_started) * 1000, 3), model1_label=labels[index])
             results.append(fish)
 
         annotation_started = perf_counter()
         annotated = frame.copy()
         counts = {name: 0 for name in DEFAULT_QUALITY_COUNTS}
+        label_rects: list[tuple[int, int, int, int]] = []
         for fish in results:
-            self._draw_quality(annotated, fish)
+            self._draw_quality(annotated, fish, label_rects)
             self._draw_damage(annotated, fish)
             if fish.quality_result is not None:
                 draw_geometry(annotated, getattr(fish.quality_result, "analysis", {}).get("fish_geometry", {}))
             counts[fish.quality] = counts.get(fish.quality, 0) + 1
             left, top, right, bottom = (int(round(value)) for value in fish.bbox)
-            color = {"Class A": (76, 175, 80), "Class B": (255, 152, 0), "Class C": (170, 90, 205), "Rejected": (45, 45, 225)}.get(fish.quality, (120, 120, 120))
-            cv2.rectangle(annotated, (left, top), (right, bottom), color, 2)
-            label = f"#{fish.index} {fish.quality} | M1 {fish.confidence * 100:.1f}%"
-            cv2.putText(annotated, label, (left, max(18, top - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2, cv2.LINE_AA)
+            color = GRADE_COLORS_BGR.get(fish.quality, GRADE_COLORS_BGR["Ungraded"])
+            cv2.rectangle(annotated, (left, top), (right, bottom), color, 1)
+            # Identity and the three grade sources are shown beside the image.
         annotation_ms = round((perf_counter() - annotation_started) * 1000, 3)
         encoding_started = perf_counter()
         ok, encoded = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 88])
@@ -489,8 +562,15 @@ class StillImageAnalyzer:
                 # translated debug boxes belong to this source image instead.
                 debug["frame_id"] = frame_id
             if mask_context.backend == "mobilesam_experimental":
+                if 'whole_fish_feature_measurements' not in payload['analysis']:
+                    from src.inference.whole_fish_measurements import analyze_whole_fish_context
+                    payload['analysis'].update(analyze_whole_fish_context(frame, mask_context, payload['id']))
                 report = mask_context.segmentation_report(payload["id"])
                 payload["analysis"]["segmentation"] = report
+                from src.api.research_pixels import retain_candidate_mask
+                candidate_mask = retain_candidate_mask(mask_context, payload["id"])
+                if candidate_mask is not None:
+                    payload["analysis"]["research_masks"] = {"raw_mobilesam": candidate_mask}
                 report["source_parts"] = payload.get("parts", [])
                 if source_preview:
                     report["mask_overlay"]["source_preview_image"] = source_preview
@@ -522,8 +602,10 @@ class StillImageAnalyzer:
         total_ms = round((perf_counter() - processing_started) * 1000, 3)
         compute = getattr(self.quality_model, "compute", None)
         context_metrics = mask_context.diagnostics()
+
         def summed_stage(name):
-            values = [item["analysis"].get("performance", {}).get(name) for item in completed["fish"]]
+            values = [item["analysis"].get("performance", {}).get(name) for item in completed["fish"]
+                      if item["analysis"].get("verdict_source") != MODEL1_DIRECT_REJECTION]
             if not values:
                 return 0.0
             return round(sum(values), 3) if all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in values) else None
@@ -535,7 +617,8 @@ class StillImageAnalyzer:
             **mask_stage_metrics(context_metrics),
             **{key: summed_stage(key) for key in (
                 "color_processing_ms", "texture_processing_ms", "feature_processing_ms", "grading_engine_ms",
-                "grading_policy_ms", "geometry_processing_ms", "structural_damage_ms",
+                "grading_policy_ms", "geometry_processing_ms", "structural_damage_ms", "model2_crop_retry_ms",
+                "supporting_measurement_ms", "supporting_fusion_ms",
             )},
             "model2_inference_ms": milliseconds(getattr(self.quality_model, "last_inference_seconds", None))
             if full_frame_results else summed_stage("model2_inference_ms"),
@@ -643,13 +726,13 @@ class VideoUploadAnalyzer:
                         match = tracks[track_index]
                     match["hits"] += 1
                     source_to_track[fish["id"]] = track_index + 1
-                    # Keep the best accepted observation for this video identity.
-                    # Model 1 confidence cannot replace a usable quality result
-                    # with a later frame that has no accepted grading evidence.
-                    selected_is_graded = match["fish"].get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
+                    previous = match["fish"]
+                    direct = fish.get("analysis", {}).get("verdict_source") == MODEL1_DIRECT_REJECTION
+                    previous_direct = previous.get("analysis", {}).get("verdict_source") == MODEL1_DIRECT_REJECTION
                     current_is_graded = fish.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
-                    if (current_is_graded, float(fish.get("detector_confidence") or 0)) > (
-                        selected_is_graded, float(match["fish"].get("detector_confidence") or 0)
+                    selected_is_graded = previous.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
+                    if (direct, current_is_graded, float(fish.get("detector_confidence") or 0)) > (
+                        previous_direct, selected_is_graded, float(previous.get("detector_confidence") or 0)
                     ):
                         match["fish"] = dict(fish)
                         match["fish"]["id"] = track_index + 1
@@ -730,18 +813,14 @@ class PartPreviewImageAnalyzer:
     counters, or be presented as a production whole-fish grade.
     """
 
-    _COLORS = {
-        "Class A": (76, 175, 80),
-        "Class B": (255, 152, 0),
-        "Class C": (170, 90, 205),
-        "Rejected": (45, 45, 225),
-    }
+    _COLORS = GRADE_COLORS_BGR
 
     def __init__(self, model: YoloPartModel) -> None:
         self.model = model
 
     @staticmethod
-    def _draw_detection(frame: np.ndarray, detection: PartDetection) -> None:
+    def _draw_detection(frame: np.ndarray, detection: PartDetection,
+                        occupied: list[tuple[int, int, int, int]] | None = None) -> None:
         color = PartPreviewImageAnalyzer._COLORS.get(detection.grade, (160, 160, 160))
         height, width = frame.shape[:2]
         if detection.mask and len(detection.mask) >= 3:
@@ -755,12 +834,8 @@ class PartPreviewImageAnalyzer:
                 cv2.addWeighted(overlay, 0.22, frame, 0.78, 0, frame)
                 cv2.polylines(frame, [polygon], True, color, 2, cv2.LINE_AA)
         left, top, right, bottom = (int(round(value)) for value in detection.bbox)
-        cv2.rectangle(frame, (left, top), (right, bottom), color, 2)
-        label = f"{detection.source_class_name} {detection.confidence * 100:.1f}%"
-        text_y = max(20, top - 7)
-        (text_width, text_height), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.48, 1)
-        cv2.rectangle(frame, (max(0, left), text_y - text_height - 7), (min(width - 1, left + text_width + 7), text_y + 3), color, -1)
-        cv2.putText(frame, label, (max(0, left) + 3, text_y - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.rectangle(frame, (left, top), (right, bottom), color, 1)
+        draw_compact_label(frame, str(detection.source_class_name), left, top, color, cv2, occupied)
 
     def analyze(self, frame: np.ndarray) -> dict[str, object]:
         if self.model.model is None:
@@ -772,8 +847,9 @@ class PartPreviewImageAnalyzer:
         detections = self.model.predict(frame)
         annotated = frame.copy()
         quality_counters = {name: 0 for name in ("Class A", "Class B", "Class C", "Rejected")}
+        label_rects: list[tuple[int, int, int, int]] = []
         for detection in detections:
-            self._draw_detection(annotated, detection)
+            self._draw_detection(annotated, detection, label_rects)
             quality_counters[detection.grade] = quality_counters.get(detection.grade, 0) + 1
         ok, encoded = cv2.imencode(".jpg", annotated, [cv2.IMWRITE_JPEG_QUALITY, 88])
         if not ok:

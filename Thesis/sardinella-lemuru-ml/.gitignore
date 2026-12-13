@@ -25,6 +25,14 @@ Thumbs.db
 
 # Training artifacts
 *.pt
+# Deployment checkpoint is versioned through the repository's Git LFS rules.
+!models/fish_detector/weights/model1_v3_finetuned_best.pt
+!models/fish_detector/weights/model1_v4_best.pt
+!models/fish_detector/weights/model1_v2_yolo26s_best.pt
+!models/fish_detector/weights/model1_v1_backup.pt
+!models/model2_v3/YOLO26_Model2_V3.pt
+!models/model2_v3/resnet50_maskrcnn_v3.pt
+!models/model2_v3/efficientnet_maskrcnn_v3.pt
 *.pth
 *.onnx
 *.tflite
@@ -47,6 +55,14 @@ dataset/splits/**/*
 # Local audit/runtime scratch data
 tmp/
 .audit_tmp/
+# Independent raw collection and private OAuth runtime state
+data/capture_sessions/
+data/annotation_workspace/
+data/consolidated/
+models/sam3/download_status.json
+models/sam3/.cache/
+results/annotation_pilot/
+.capture-private/
 Ultralytics/
 *.sqlite3
 *.sqlite3-shm

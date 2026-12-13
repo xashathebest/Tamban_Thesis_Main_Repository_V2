@@ -121,6 +121,29 @@ def test_strict_model1_checks_path_and_hash_before_factory(tmp_path, monkeypatch
     bad_factory.assert_not_called()
 
 
+def test_strict_model1_allows_registered_rollback(tmp_path, monkeypatch):
+    from src.inference.yolo_fish_detector import YoloFishDetector
+
+    checkpoint, digest = registry_fixture(tmp_path, monkeypatch)
+    registry_path = tmp_path / "models" / "MODEL_REGISTRY.json"
+    payload = json.loads(registry_path.read_text(encoding="utf-8"))
+    payload["default_model1"] = "current_fish"
+    payload["models"].extend([
+        {"id": "current_fish", "role": "model1_fish_detector", "path": "models/current.pt", "sha256": "a" * 64},
+        {"id": "rollback_fish", "role": "model1_fish_detector", "path": "models/registered.pt", "sha256": digest},
+    ])
+    registry_path.write_text(json.dumps(payload), encoding="utf-8")
+    registry = ModelRegistry(tmp_path)
+    monkeypatch.setattr("src.inference.model_registry.get_model_registry", lambda: registry)
+    monkeypatch.setenv("FISH_STRICT_MODEL_INTEGRITY", "1")
+    factory = MagicMock(return_value=SimpleNamespace(task="detect", names={0: "item"}))
+    detector = YoloFishDetector(checkpoint, model_factory=factory, tracker_factory=lambda _: object(), device="cpu")
+    assert detector.load(), detector.error
+    assert detector.checkpoint_integrity == "verified"
+    assert detector.checkpoint_sha256_full == digest
+    factory.assert_called_once_with(str(checkpoint))
+
+
 def test_session_snapshot_uses_hash_from_loaded_bytes(tmp_path, monkeypatch):
     import importlib
     app_module = importlib.import_module("src.api.app")

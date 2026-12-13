@@ -1,0 +1,4 @@
+﻿source,cohort,split,image_entries,annotations,polygon_annotations,bbox_only_annotations,missing_image_files,images_without_annotations,unique_image_ids,role
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/test/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,test,17,225,225,0,0,0,17,annotation view; do not sum overlapping exports
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/train/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,train,861,9099,9093,6,0,3,861,annotation view; do not sum overlapping exports
+Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation/valid/_annotations.coco.json,Thesis/sardinella-lemuru-ml/Dried Fish Quality Grading.v7i.coco-segmentation,valid,32,399,399,0,0,0,32,annotation view; do not sum overlapping exports

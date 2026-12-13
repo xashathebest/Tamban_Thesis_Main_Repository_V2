@@ -78,6 +78,14 @@
               <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#icon-review"></use></svg></span>
               <b>Dataset Annotation</b>
             </a>
+            <a class="nav-item" href="/capture" data-tooltip="Camera Capture" aria-label="Camera Capture">
+              <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#icon-camera"></use></svg></span>
+              <b>Camera Capture</b>
+            </a>
+            <a class="nav-item" href="/annotation-workspace" data-tooltip="Research Annotation" aria-label="Research Annotation">
+              <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#icon-review"></use></svg></span>
+              <b>Research Annotation</b>
+            </a>
             <button class="nav-item" type="button" data-view="history" data-tooltip="Inspection History" aria-label="Inspection History">
               <span aria-hidden="true">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -222,6 +230,7 @@
                         <option>Detecting cameras…</option>
                       </select>
                     </label>
+                    <button class="button quiet" id="open-camera-controls" type="button" aria-controls="camera-calibration-drawer">Camera controls</button>
                     <button class="button quiet webcam-switch" id="webcam-button" type="button" disabled>Use webcam</button>
                   </div>
                   <div class="machine-controls">
@@ -404,6 +413,14 @@
                     <summary class="button quiet">Dataset</summary>
                     <div class="viewer-popover">
                       <a href="/annotations" target="_blank" rel="noopener">Open Dataset Annotation</a>
+                      <label>Use this image for
+                        <select id="learning-dataset-split">
+                          <option value="learning_train">Learning / future training</option>
+                          <option value="validation">Validation</option>
+                          <option value="held_out_test">Held-out testing</option>
+                        </select>
+                      </label>
+                      <label>Capture group <input type="text" id="learning-capture-group" maxlength="120"></label>
                       <button class="button quiet hidden" id="upload-surface-export" type="button">Export surface evidence CSV</button>
                     </div>
                   </details>
@@ -415,10 +432,10 @@
               </div>
               <div class="media-body" id="media-body">
                 <div class="media-canvas-stack">
-                  <div class="fish-media-stage upload-media-stage" id="upload-media-stage">
+                  <div class="fish-media-stage upload-media-stage" id="upload-media-stage" data-upload-drop-zone>
                     <div class="media-empty" id="media-empty">
                       <svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg>
-                      <p>Upload an image or video to analyze fish quality.</p>
+                      <p>Drop one image or video here, or choose media.</p>
                     </div>
                     <img id="upload-result-image" class="upload-image hidden" alt="Selected or annotated fish photo">
                     <video id="upload-result-video" class="upload-image upload-video hidden" controls muted playsinline></video>
@@ -511,10 +528,12 @@
                 <div>
                   <h2>Inspection results</h2>
                   <p class="results-summary" id="results-summary">Completed fish will appear here.</p>
+                  <p class="muted" id="results-research-status" role="status" aria-live="polite"></p>
                 </div>
                 <div class="results-export-actions">
                   <button class="button quiet" id="results-export-csv" type="button">Export CSV</button>
                   <button class="button quiet" id="results-export-pdf" type="button">Export PDF</button>
+                  <button class="button quiet" id="results-export-research" type="button">Export research ZIP</button>
                 </div>
               </div>
               <label class="results-source-label hidden">Inspection source
@@ -545,6 +564,7 @@
                 <details id="feature-legacy" class="feature-legacy hidden">
                   <summary>Measured and observed coverage</summary>
                   <div id="feature-legacy-data"></div>
+                  <div id="legacy-supporting-feature-monitor" class="hidden"></div>
                 </details>
               </details>
             </section>
@@ -671,6 +691,10 @@
                   <div class="analytics-grid analytics-research-grid" id="analytics-research-grid"></div>
                 </details>
               </div>
+              <details class="advanced-panel" id="advanced-saved-analytics">
+                <summary>Detailed session analytics and chart exports</summary>
+                <div id="advanced-saved-analytics-root"></div>
+              </details>
             </section>
           </section>
           <section class="view hidden" id="view-history" aria-label="Inspection history">
@@ -1001,6 +1025,21 @@
           <input id="settings-features" type="checkbox">
         </label>
       </section>
+      <section class="settings-section hidden" id="supporting-feature-settings">
+        <h3>Supporting features</h3>
+        <label for="feature-fusion-mode">Grading mode</label>
+        <select id="feature-fusion-mode" disabled>
+          <option value="baseline">Model 2 baseline</option>
+          <option value="validated">Validated feature support</option>
+          <option value="experimental">Experimental feature-assisted</option>
+        </select>
+        <label for="feature-measurement-profile">Measurement detail</label>
+        <select id="feature-measurement-profile" disabled>
+          <option value="realtime">Real-time</option>
+          <option value="research">Research</option>
+        </select>
+        <p class="muted" id="feature-mode-status" role="status" aria-live="polite"></p>
+      </section>
     </aside>
     <aside class="settings-drawer camera-calibration-drawer surface" id="camera-calibration-drawer" aria-label="Camera calibration" aria-hidden="true" role="dialog" aria-modal="true" inert tabindex="-1">
       <div class="drawer-head">
@@ -1136,6 +1175,24 @@
         </div>
         <button class="button primary research-confirm-button" id="camera-confirm-profile-button" type="button">Confirm calibration profile</button>
       </details>
+      <section class="calibration-section exposure-controls" aria-labelledby="camera-exposure-title">
+        <div class="calibration-section-head">
+          <h3 id="camera-exposure-title">Exposure</h3>
+          <span id="camera-exposure-source">Start inspection to adjust</span>
+        </div>
+        <label for="camera-exposure-mode">Mode</label>
+        <select id="camera-exposure-mode" aria-describedby="camera-exposure-help" disabled>
+          <option value="auto">Auto exposure</option>
+          <option value="manual">Manual exposure</option>
+        </select>
+        <label class="range-label" for="camera-exposure-ev">Exposure value
+          <output id="camera-exposure-value" for="camera-exposure-ev">+0.0 EV</output>
+        </label>
+        <input id="camera-exposure-ev" type="range" min="-2" max="2" step="0.1" value="0" aria-describedby="camera-exposure-help" disabled>
+        <button class="button quiet" id="camera-exposure-reset" type="button" disabled>Reset exposure</button>
+        <p class="muted" id="camera-exposure-help">Software exposure adjusts the preview. Grading and raw preview use original frames. Native exposure requires unlocked Calibration Mode.</p>
+        <p class="camera-exposure-status" id="camera-exposure-status" role="status" aria-live="polite"></p>
+      </section>
       <div class="camera-calibration-actions">
         <button class="button quiet" id="camera-reset-button" type="button">Reset</button>
         <button class="button quiet" id="camera-load-profile-button" type="button">Load saved profile</button>
@@ -1277,6 +1334,7 @@
         <p id="export-feedback" role="status" aria-live="polite"></p>
         <div class="modal-actions">
           <button class="button quiet" id="cancel-export-button" type="button">Cancel</button>
+          <button class="button quiet" id="export-research-button" type="button">Export research ZIP</button>
           <button class="button primary" id="confirm-export-button" type="submit">Export</button>
         </div>
       </form>
@@ -1337,7 +1395,13 @@
     <script src="/assets/inspection.js?v=visible-pixels-1" defer></script>
     <script src="/assets/operator-results.js?v=operator-workspace-1" defer></script>
     <script src="/assets/history-analytics.js?v=inspection-workspace-1" defer></script>
-    <script src="/assets/app.js?v=operator-workspace-1" defer></script>
+    <link rel="stylesheet" href="/assets/learning-review.css?v=consolidation-1">
+    <link rel="stylesheet" href="/assets/analytics-workspace.css?v=consolidation-1">
+    <link rel="stylesheet" href="/assets/feature-monitor.css?v=consolidation-1">
+    <script src="/assets/feature-monitor.js?v=consolidation-1" defer></script>
+    <script src="/assets/learning-review.js?v=consolidation-1" defer></script>
+    <script src="/assets/analytics-workspace.js?v=consolidation-1" defer></script>
+    <script src="/assets/app.js?v=consolidation-1" defer></script>
     <script src="/assets/viewer-ui.js?v=1" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=verified-export-2" defer></script>

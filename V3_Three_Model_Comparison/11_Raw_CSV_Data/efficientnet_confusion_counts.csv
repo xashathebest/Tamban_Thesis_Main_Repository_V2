@@ -1,0 +1,14 @@
+,Grade_A_Body,Grade_A_Head,Grade_A_Tail,Grade_B_Body,Grade_B_Head,Grade_B_Tail,Grade_C_Body,Grade_C_Head,Grade_C_Tail,Rejected_Body,Rejected_Head,Rejected_Tail,Background
+Grade_A_Body,276,0,0,10,0,0,17,0,0,0,0,0,7
+Grade_A_Head,0,170,0,0,39,0,0,16,0,0,1,0,4
+Grade_A_Tail,1,0,177,0,0,6,0,0,9,0,0,1,16
+Grade_B_Body,39,0,0,170,0,0,11,0,0,8,0,1,15
+Grade_B_Head,0,49,0,1,181,0,1,0,0,0,1,0,3
+Grade_B_Tail,0,0,68,0,0,145,0,0,13,0,0,8,17
+Grade_C_Body,50,0,0,3,0,0,72,0,0,6,0,0,5
+Grade_C_Head,0,54,0,0,27,0,0,53,0,0,2,0,1
+Grade_C_Tail,0,0,21,0,0,3,1,0,56,0,0,16,12
+Rejected_Body,2,0,0,3,1,0,5,0,0,63,0,1,14
+Rejected_Head,0,2,0,0,10,0,0,2,0,1,8,0,4
+Rejected_Tail,0,0,1,0,1,5,1,0,2,1,0,33,16
+Background,66,66,38,50,49,36,55,30,25,35,6,21,0

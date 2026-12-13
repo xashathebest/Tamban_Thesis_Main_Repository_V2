@@ -12,6 +12,12 @@ import cv2
 import numpy as np
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def diagnostic_policy_under_test(monkeypatch):
+    """These tests isolate segmentation; active 70/30 scoring has its own suite."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.api.image_analysis import StillImageAnalyzer
 from src.api.segmentation_preview import PreviewSnapshotCache
 from src.inference.feature_fusion import StructuralFusionConfig

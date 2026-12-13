@@ -8,7 +8,47 @@ import cv2
 import numpy as np
 
 from src.features.damage import analyze_surface_damage
-from src.inference.preprocessing import CropBounds, RuntimeMaskContext
+from src.inference.association import ParentAnchor
+from src.inference.mask_ownership import MaskOwnershipConfig, validate_candidate_masks
+from src.inference.preprocessing import CropBounds, RuntimeMaskContext, RuntimeMaskSettings, crop_fish, generate_runtime_fish_mask
+
+
+def rejection_foreground(frame, detection, *, frame_id, neighbors=()):
+    """Corroborate a reject track with isolated foreground, without part labels."""
+    x1, y1, x2, y2 = detection.bbox
+    pad = max(4, round(.15 * min(x2 - x1, y2 - y1)))
+    crop, bounds = crop_fish(frame, detection.bbox, padding=pad)
+    bbox = (x1 - bounds.x1, y1 - bounds.y1, x2 - bounds.x1, y2 - bounds.y1)
+    settings = RuntimeMaskSettings(maximum_dimension=320, maximum_pixels=64_000)
+    try:
+        mask, metadata = generate_runtime_fish_mask(crop, settings=settings)
+        if mask is None or metadata.get("raw_second_component_fraction", 1.) > .02:
+            return None
+        key = int(detection.track_id)
+        candidates = {key: {"mask": mask, "parent_id": key}}
+        parents = [ParentAnchor(key, bbox, detection.confidence)]
+        ownership = MaskOwnershipConfig()
+        result = validate_candidate_masks(candidates, parents, associations=(), frame_shape=crop.shape, config=ownership)[key]
+        metrics = result["metrics"]
+        if not result["mask_geometry_checks_passed"] or metrics["intended_box_occupancy"] > .95:
+            return None
+        for other in neighbors:
+            if other is detection:
+                continue
+            l, t, r, b = other.bbox
+            left, top = max(0, int(np.floor(l)) - bounds.x1), max(0, int(np.floor(t)) - bounds.y1)
+            right = min(bounds.width, int(np.ceil(r)) - bounds.x1)
+            bottom = min(bounds.height, int(np.ceil(b)) - bounds.y1)
+            if right > left and bottom > top:
+                fraction = int(mask[top:bottom, left:right].sum()) / metrics["foreground_pixels"]
+                if fraction > ownership.maximum_neighbor_exclusive_fraction:
+                    return None
+    except (ValueError, cv2.error) as error:
+        logging.getLogger(__name__).debug("Reject foreground unavailable for candidate %s: %s", detection.track_id, error)
+        return None
+    return {"source": "isolated_crop_foreground", "frame_id": frame_id,
+            "parent_track_id": key, "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
+            "mask_geometry": metrics}
 
 
 def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
@@ -30,12 +70,30 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
         rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
         color_ms = round((perf_counter() - color_started) * 1000, 3)
         damage_started = perf_counter()
+        feature_flags = dict(flags)
+        if flags.get("bbox_clipped"):
+            native_checks = metadata.get("native_ownership") or metadata.get("ownership") or {}
+            native_metrics = native_checks.get("metrics") or {}
+            complete_native = (metadata.get("feature_pixels_reliable") is True
+                               and native_metrics.get("mask_touches_frame_boundary") is False)
+            feature_flags["clipped"] = flags.get("clipped") is True or not complete_native
+            feature_flags["bbox_clipping_resolved_by_native_mask"] = complete_native
+        if (metadata.get("feature_pixels_reliable") is True
+                and not metadata.get("feature_mask_blockers")):
+            feature_flags["overlapping"] = False
+            feature_flags["bbox_overlap_resolved_by_exclusive_mask"] = bool(flags.get("overlapping"))
         result = analyze_surface_damage(
             rgb,
             mask if mask is not None else np.zeros(crop.shape[:2], dtype=bool),
             mask_source=str(metadata.get("source", "runtime_mask_unavailable")),
-            mask_metadata=metadata, parent_context=flags,
+            mask_metadata=metadata, parent_context=feature_flags,
         )
+        result["mask_support_status"] = "reviewed" if metadata.get("validated") is True else "estimated_exclusive_foreground"
+        result["body_region_validated"] = metadata.get("body_region_validated") is True
+        result["mask_validated_for_cracks"] = (metadata.get("validated") is True
+            and metadata.get("body_region_validated") is True and bool(metadata.get("validation_provenance"))
+            and result.get("status") != "unavailable")
+        result["severity_calibration_required"] = True
         result.update(mask_metadata=metadata, parent_track_id=parent_id, frame_id=frame_id,
                       coordinate_space="crop_local_native_pixels",
                       crop_bounds=[bounds.x1, bounds.y1, bounds.x2, bounds.y2],

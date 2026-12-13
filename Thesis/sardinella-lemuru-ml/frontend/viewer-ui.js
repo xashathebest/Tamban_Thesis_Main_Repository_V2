@@ -392,7 +392,7 @@
     const name = elements.uploadFileName;
     name.textContent = file?.name || "No media selected";
     name.title = file?.name || "";
-    $("media-file-meta").textContent = file ? `${video ? "Video" : "Image"} · ${file.size >= 1024 ** 2 ? number(file.size / 1024 ** 2, " MB", 1) : number(file.size / 1024, " KB", 1)}` : "JPG, PNG, WebP, MP4, MOV or WebM";
+    $("media-file-meta").textContent = file ? `${video ? "Video" : "Image"} · ${uploadFileSize(file.size)}` : "JPG, PNG, WebP, MP4, MOV or WebM";
     elements.selectUpload.textContent = file ? "Replace media" : "Choose media";
     $("media-remove").classList.toggle("hidden", !file);
     $("media-empty").classList.toggle("hidden", Boolean(file));

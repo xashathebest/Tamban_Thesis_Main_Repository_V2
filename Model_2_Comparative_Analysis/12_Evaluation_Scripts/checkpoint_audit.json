@@ -1,0 +1,1147 @@
+[
+  {
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\efficientnet_maskrcnn_best.pt",
+    "size_bytes": 166608335,
+    "sha256": "4a4acd713a766b0e0834bf27edea64ff7bda9712b37ed11174a8fda9ecccafa4",
+    "keys": [
+      "kind",
+      "categories",
+      "config",
+      "initialization",
+      "fingerprint",
+      "run_id",
+      "model_state",
+      "epoch",
+      "best_metric",
+      "val_metrics"
+    ],
+    "kind": "efficientnet_maskrcnn",
+    "epoch": 14,
+    "best_metric": 0.47670175408626186,
+    "categories": [
+      {
+        "id": 1,
+        "name": "Grade_A_Body"
+      },
+      {
+        "id": 2,
+        "name": "Grade_A_Head"
+      },
+      {
+        "id": 3,
+        "name": "Grade_A_Tail"
+      },
+      {
+        "id": 4,
+        "name": "Grade_B_Body"
+      },
+      {
+        "id": 5,
+        "name": "Grade_B_Head"
+      },
+      {
+        "id": 6,
+        "name": "Grade_B_Tail"
+      },
+      {
+        "id": 7,
+        "name": "Grade_C_Body"
+      },
+      {
+        "id": 8,
+        "name": "Grade_C_Head"
+      },
+      {
+        "id": 9,
+        "name": "Grade_C_Tail"
+      },
+      {
+        "id": 10,
+        "name": "Rejected_Body"
+      },
+      {
+        "id": 11,
+        "name": "Rejected_Head"
+      },
+      {
+        "id": 12,
+        "name": "Rejected_Tail"
+      }
+    ],
+    "config": {
+      "pipeline_version": "same_task_mask_comparison_v3",
+      "seed": 42,
+      "resume": true,
+      "class_aliases": {
+        "Class_C_Body": "Grade_C_Body",
+        "Class_C_Head": "Grade_C_Head",
+        "Class_C_Tail": "Grade_C_Tail"
+      },
+      "group_csv": "",
+      "max_side": 1920,
+      "detector_size": 1024,
+      "min_mask_pixels": 16,
+      "min_bbox_side": 3,
+      "drop_tiny_artifacts": false,
+      "repair_iou_min": 0.98,
+      "repair_area_diff_max": 0.02,
+      "yolo_mask_iou_min": 0.98,
+      "temporal_gap_seconds": 30,
+      "group_hash_distance": 4,
+      "split_ratios": [
+        0.7,
+        0.15,
+        0.15
+      ],
+      "split_trials": 160,
+      "max_repeat": 4,
+      "max_epochs": 400,
+      "min_epochs": 20,
+      "patience": 25,
+      "min_delta": 0.001,
+      "lr_patience": 5,
+      "min_lr": 1e-06,
+      "yolo_model": "yolo26s-seg.pt",
+      "yolo_lr": 0.001,
+      "torch_lr": 0.0001,
+      "yolo_batch": 4,
+      "torch_batch": 1,
+      "workers": 0,
+      "max_detections": 100,
+      "evaluation_confidence": 0.001,
+      "nms_iou": 0.7,
+      "report_conf": 0.25,
+      "augmentation_settings": {
+        "policy": "shared_fixed_dihedral_views",
+        "views_per_image": 2,
+        "max_views_per_image": 4,
+        "photometric": false
+      },
+      "max_train_views": 4,
+      "shared_exposure": false,
+      "marker_policy": "unknown",
+      "device": "cuda",
+      "progress": true
+    },
+    "fingerprint": "176edcd2dde731d06ee6053ed706281f71d7de1a69f6a0978121cc06db936ad9",
+    "val_metrics": {
+      "bbox": {
+        "AP": 0.4625819965938143,
+        "AP50": 0.6830260763826997,
+        "AP75": 0.5195733184070279,
+        "AP_small": 0.11666666666666663,
+        "AP_medium": 0.2829419836171629,
+        "AP_large": 0.4442041177757584,
+        "AR1": 0.25022353127552116,
+        "AR10": 0.6664763073076853,
+        "AR100": 0.6765889133149824,
+        "AR_small": 0.11666666666666667,
+        "AR_medium": 0.4184651801060882,
+        "AR_large": 0.6726401307475627,
+        "per_class_ap": {
+          "Grade_A_Body": 0.6217824057010521,
+          "Grade_A_Head": 0.4799977706652639,
+          "Grade_A_Tail": 0.4949648664937824,
+          "Grade_B_Body": 0.510084320424857,
+          "Grade_B_Head": 0.6110394226126611,
+          "Grade_B_Tail": 0.3942712984786806,
+          "Grade_C_Body": 0.4406330952847395,
+          "Grade_C_Head": 0.4855427534676873,
+          "Grade_C_Tail": 0.4690957545063321,
+          "Rejected_Body": 0.4462495687739231,
+          "Rejected_Head": 0.18648318271251615,
+          "Rejected_Tail": 0.41083952000427687
+        }
+      },
+      "segm": {
+        "AP": 0.47670175408626186,
+        "AP50": 0.6764257940200618,
+        "AP75": 0.5492934681179841,
+        "AP_small": 0.019444444444444445,
+        "AP_medium": 0.18167009209417898,
+        "AP_large": 0.5106106818644638,
+        "AR1": 0.2546506505558048,
+        "AR10": 0.6738432705064459,
+        "AR100": 0.6836518728518648,
+        "AR_small": 0.11666666666666667,
+        "AR_medium": 0.4179536442907698,
+        "AR_large": 0.6891313433991891,
+        "per_class_ap": {
+          "Grade_A_Body": 0.658506938136894,
+          "Grade_A_Head": 0.4978668796665719,
+          "Grade_A_Tail": 0.48752307924552707,
+          "Grade_B_Body": 0.5177524039691341,
+          "Grade_B_Head": 0.640091383230249,
+          "Grade_B_Tail": 0.41863249777540923,
+          "Grade_C_Body": 0.4603360258707314,
+          "Grade_C_Head": 0.5138520081324665,
+          "Grade_C_Tail": 0.4058825561712227,
+          "Rejected_Body": 0.45697616689294035,
+          "Rejected_Head": 0.23444885909171717,
+          "Rejected_Tail": 0.4285522508522791
+        }
+      },
+      "operating_point": {
+        "score_threshold": 0.25,
+        "mask_iou_threshold": 0.5,
+        "micro_precision": 0.562230437461491,
+        "micro_recall": 0.7719966159052454,
+        "micro_f1": 0.6506238859180036,
+        "macro_f1": 0.620501612179828,
+        "counts": {
+          "tp": 1825,
+          "fp": 1421,
+          "fn": 539
+        },
+        "per_class": [
+          {
+            "class_name": "Grade_A_Body",
+            "tp": 292,
+            "fp": 257,
+            "fn": 37,
+            "precision": 0.5318761384335154,
+            "recall": 0.8875379939209727,
+            "f1": 0.6651480637813212
+          },
+          {
+            "class_name": "Grade_A_Head",
+            "tp": 204,
+            "fp": 252,
+            "fn": 25,
+            "precision": 0.4473684210526316,
+            "recall": 0.8908296943231441,
+            "f1": 0.5956204379562043
+          },
+          {
+            "class_name": "Grade_A_Tail",
+            "tp": 186,
+            "fp": 139,
+            "fn": 34,
+            "precision": 0.5723076923076923,
+            "recall": 0.8454545454545455,
+            "f1": 0.6825688073394496
+          },
+          {
+            "class_name": "Grade_B_Body",
+            "tp": 296,
+            "fp": 255,
+            "fn": 86,
+            "precision": 0.5372050816696915,
+            "recall": 0.774869109947644,
+            "f1": 0.6345123258306539
+          },
+          {
+            "class_name": "Grade_B_Head",
+            "tp": 253,
+            "fp": 109,
+            "fn": 68,
+            "precision": 0.6988950276243094,
+            "recall": 0.7881619937694704,
+            "f1": 0.7408491947291364
+          },
+          {
+            "class_name": "Grade_B_Tail",
+            "tp": 248,
+            "fp": 157,
+            "fn": 82,
+            "precision": 0.6123456790123457,
+            "recall": 0.7515151515151515,
+            "f1": 0.6748299319727891
+          },
+          {
+            "class_name": "Grade_C_Body",
+            "tp": 91,
+            "fp": 62,
+            "fn": 59,
+            "precision": 0.5947712418300654,
+            "recall": 0.6066666666666667,
+            "f1": 0.6006600660066007
+          },
+          {
+            "class_name": "Grade_C_Head",
+            "tp": 64,
+            "fp": 19,
+            "fn": 71,
+            "precision": 0.7710843373493976,
+            "recall": 0.4740740740740741,
+            "f1": 0.5871559633027523
+          },
+          {
+            "class_name": "Grade_C_Tail",
+            "tp": 79,
+            "fp": 60,
+            "fn": 28,
+            "precision": 0.5683453237410072,
+            "recall": 0.7383177570093458,
+            "f1": 0.6422764227642277
+          },
+          {
+            "class_name": "Rejected_Body",
+            "tp": 59,
+            "fp": 38,
+            "fn": 24,
+            "precision": 0.6082474226804123,
+            "recall": 0.7108433734939759,
+            "f1": 0.6555555555555554
+          },
+          {
+            "class_name": "Rejected_Head",
+            "tp": 12,
+            "fp": 42,
+            "fn": 17,
+            "precision": 0.2222222222222222,
+            "recall": 0.41379310344827586,
+            "f1": 0.2891566265060241
+          },
+          {
+            "class_name": "Rejected_Tail",
+            "tp": 41,
+            "fp": 31,
+            "fn": 8,
+            "precision": 0.5694444444444444,
+            "recall": 0.8367346938775511,
+            "f1": 0.6776859504132232
+          }
+        ]
+      }
+    },
+    "history_length": 0
+  },
+  {
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\ResNet50_Best_Model.pt",
+    "size_bytes": 184142367,
+    "sha256": "1190b6633036b2d4732278551aab3542bc132620786dd6e614e49c50eb733fb8",
+    "keys": [
+      "kind",
+      "categories",
+      "config",
+      "initialization",
+      "fingerprint",
+      "run_id",
+      "model_state",
+      "epoch",
+      "best_metric",
+      "val_metrics"
+    ],
+    "kind": "resnet_maskrcnn",
+    "epoch": 2,
+    "best_metric": 0.4794998377381489,
+    "categories": [
+      {
+        "id": 1,
+        "name": "Grade_A_Body"
+      },
+      {
+        "id": 2,
+        "name": "Grade_A_Head"
+      },
+      {
+        "id": 3,
+        "name": "Grade_A_Tail"
+      },
+      {
+        "id": 4,
+        "name": "Grade_B_Body"
+      },
+      {
+        "id": 5,
+        "name": "Grade_B_Head"
+      },
+      {
+        "id": 6,
+        "name": "Grade_B_Tail"
+      },
+      {
+        "id": 7,
+        "name": "Grade_C_Body"
+      },
+      {
+        "id": 8,
+        "name": "Grade_C_Head"
+      },
+      {
+        "id": 9,
+        "name": "Grade_C_Tail"
+      },
+      {
+        "id": 10,
+        "name": "Rejected_Body"
+      },
+      {
+        "id": 11,
+        "name": "Rejected_Head"
+      },
+      {
+        "id": 12,
+        "name": "Rejected_Tail"
+      }
+    ],
+    "config": {
+      "pipeline_version": "same_task_mask_comparison_v3",
+      "seed": 42,
+      "resume": true,
+      "class_aliases": {
+        "Class_C_Body": "Grade_C_Body",
+        "Class_C_Head": "Grade_C_Head",
+        "Class_C_Tail": "Grade_C_Tail"
+      },
+      "group_csv": "",
+      "max_side": 1920,
+      "detector_size": 1024,
+      "min_mask_pixels": 16,
+      "min_bbox_side": 3,
+      "drop_tiny_artifacts": false,
+      "repair_iou_min": 0.98,
+      "repair_area_diff_max": 0.02,
+      "yolo_mask_iou_min": 0.98,
+      "temporal_gap_seconds": 30,
+      "group_hash_distance": 4,
+      "split_ratios": [
+        0.7,
+        0.15,
+        0.15
+      ],
+      "split_trials": 160,
+      "max_repeat": 4,
+      "max_epochs": 400,
+      "min_epochs": 20,
+      "patience": 25,
+      "min_delta": 0.001,
+      "lr_patience": 5,
+      "min_lr": 1e-06,
+      "yolo_model": "yolo26s-seg.pt",
+      "yolo_lr": 0.001,
+      "torch_lr": 0.0001,
+      "yolo_batch": 4,
+      "torch_batch": 1,
+      "workers": 0,
+      "max_detections": 100,
+      "evaluation_confidence": 0.001,
+      "nms_iou": 0.7,
+      "report_conf": 0.25,
+      "augmentation_settings": {
+        "policy": "shared_fixed_dihedral_views",
+        "views_per_image": 2,
+        "max_views_per_image": 4,
+        "photometric": false
+      },
+      "max_train_views": 4,
+      "shared_exposure": false,
+      "marker_policy": "unknown",
+      "device": "cuda",
+      "progress": true
+    },
+    "fingerprint": "f00ec8d5a6813016a814060299d37329b0e3f83b7b5ef229ec3e9bfacd679241",
+    "val_metrics": {
+      "bbox": {
+        "AP": 0.4556675207587695,
+        "AP50": 0.6671109675923226,
+        "AP75": 0.5316753741510022,
+        "AP_small": 0.0,
+        "AP_medium": 0.3236904942045784,
+        "AP_large": 0.4307236000522961,
+        "AR1": 0.23318863150545877,
+        "AR10": 0.6800046632726233,
+        "AR100": 0.6885086331762056,
+        "AR_small": 0.0,
+        "AR_medium": 0.47452149933854776,
+        "AR_large": 0.6931920804501639,
+        "per_class_ap": {
+          "Grade_A_Body": 0.63919023389254,
+          "Grade_A_Head": 0.5593955977632241,
+          "Grade_A_Tail": 0.4797182317717719,
+          "Grade_B_Body": 0.49664260171743585,
+          "Grade_B_Head": 0.6534174292689214,
+          "Grade_B_Tail": 0.39735087047984374,
+          "Grade_C_Body": 0.5021980369418177,
+          "Grade_C_Head": 0.4802077939622514,
+          "Grade_C_Tail": 0.39389017813942456,
+          "Rejected_Body": 0.36945194749457455,
+          "Rejected_Head": 0.20073341867337705,
+          "Rejected_Tail": 0.2958139090000509
+        }
+      },
+      "segm": {
+        "AP": 0.4794998377381489,
+        "AP50": 0.675959524189217,
+        "AP75": 0.5532566532529409,
+        "AP_small": 0.0,
+        "AP_medium": 0.1921352215651292,
+        "AP_large": 0.5061318366104035,
+        "AR1": 0.24490125832223988,
+        "AR10": 0.6984206513795269,
+        "AR100": 0.7064240289487903,
+        "AR_small": 0.0,
+        "AR_medium": 0.47549272734460624,
+        "AR_large": 0.7185325459334443,
+        "per_class_ap": {
+          "Grade_A_Body": 0.6605646624302485,
+          "Grade_A_Head": 0.60160156361437,
+          "Grade_A_Tail": 0.4791590355322998,
+          "Grade_B_Body": 0.47423363438231664,
+          "Grade_B_Head": 0.6975605259557253,
+          "Grade_B_Tail": 0.4078329015815431,
+          "Grade_C_Body": 0.5269339754032895,
+          "Grade_C_Head": 0.5519121564043392,
+          "Grade_C_Tail": 0.3734429199793506,
+          "Rejected_Body": 0.41257249812686647,
+          "Rejected_Head": 0.23142046667715208,
+          "Rejected_Tail": 0.3367637127702864
+        }
+      },
+      "operating_point": {
+        "score_threshold": 0.25,
+        "mask_iou_threshold": 0.5,
+        "micro_precision": 0.5018646776771444,
+        "micro_recall": 0.7969543147208121,
+        "micro_f1": 0.6158875449493298,
+        "macro_f1": 0.5802256509535434,
+        "counts": {
+          "tp": 1884,
+          "fp": 1870,
+          "fn": 480
+        },
+        "per_class": [
+          {
+            "class_name": "Grade_A_Body",
+            "tp": 289,
+            "fp": 235,
+            "fn": 40,
+            "precision": 0.5515267175572519,
+            "recall": 0.878419452887538,
+            "f1": 0.6776084407971864
+          },
+          {
+            "class_name": "Grade_A_Head",
+            "tp": 175,
+            "fp": 125,
+            "fn": 54,
+            "precision": 0.5833333333333334,
+            "recall": 0.7641921397379913,
+            "f1": 0.6616257088846882
+          },
+          {
+            "class_name": "Grade_A_Tail",
+            "tp": 142,
+            "fp": 87,
+            "fn": 78,
+            "precision": 0.6200873362445415,
+            "recall": 0.6454545454545455,
+            "f1": 0.6325167037861916
+          },
+          {
+            "class_name": "Grade_B_Body",
+            "tp": 310,
+            "fp": 220,
+            "fn": 72,
+            "precision": 0.5849056603773585,
+            "recall": 0.8115183246073299,
+            "f1": 0.6798245614035088
+          },
+          {
+            "class_name": "Grade_B_Head",
+            "tp": 283,
+            "fp": 152,
+            "fn": 38,
+            "precision": 0.6505747126436782,
+            "recall": 0.881619937694704,
+            "f1": 0.7486772486772486
+          },
+          {
+            "class_name": "Grade_B_Tail",
+            "tp": 259,
+            "fp": 299,
+            "fn": 71,
+            "precision": 0.46415770609318996,
+            "recall": 0.7848484848484848,
+            "f1": 0.5833333333333334
+          },
+          {
+            "class_name": "Grade_C_Body",
+            "tp": 129,
+            "fp": 271,
+            "fn": 21,
+            "precision": 0.3225,
+            "recall": 0.86,
+            "f1": 0.469090909090909
+          },
+          {
+            "class_name": "Grade_C_Head",
+            "tp": 120,
+            "fp": 204,
+            "fn": 15,
+            "precision": 0.37037037037037035,
+            "recall": 0.8888888888888888,
+            "f1": 0.5228758169934641
+          },
+          {
+            "class_name": "Grade_C_Tail",
+            "tp": 100,
+            "fp": 226,
+            "fn": 7,
+            "precision": 0.3067484662576687,
+            "recall": 0.9345794392523364,
+            "f1": 0.4618937644341801
+          },
+          {
+            "class_name": "Rejected_Body",
+            "tp": 42,
+            "fp": 19,
+            "fn": 41,
+            "precision": 0.6885245901639344,
+            "recall": 0.5060240963855421,
+            "f1": 0.5833333333333333
+          },
+          {
+            "class_name": "Rejected_Head",
+            "tp": 12,
+            "fp": 22,
+            "fn": 17,
+            "precision": 0.35294117647058826,
+            "recall": 0.41379310344827586,
+            "f1": 0.38095238095238093
+          },
+          {
+            "class_name": "Rejected_Tail",
+            "tp": 23,
+            "fp": 10,
+            "fn": 26,
+            "precision": 0.696969696969697,
+            "recall": 0.46938775510204084,
+            "f1": 0.5609756097560976
+          }
+        ]
+      }
+    },
+    "history_length": 0
+  },
+  {
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\YOLO26_Model2_V3.pt",
+    "size_bytes": 138395929,
+    "sha256": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+    "keys": [
+      "epoch",
+      "best_fitness",
+      "stopper",
+      "model",
+      "ema",
+      "updates",
+      "modelopt",
+      "optimizer",
+      "scaler",
+      "train_args",
+      "train_metrics",
+      "train_results",
+      "date",
+      "version",
+      "git",
+      "license",
+      "docs",
+      "tamban_benchmark_v3"
+    ],
+    "epoch": 16,
+    "tamban_benchmark_v3": {
+      "schema": "tamban_benchmark_v3",
+      "run_id": "8d5d2709-0ee3-48b8-937e-b844dc9dcb08",
+      "fingerprint": "60416454495fa306cc753c45f9ac8322d31eacdeccbce0971dbebb9880900dab",
+      "best": 0.569074319550492,
+      "best_epoch": 17,
+      "stable_best": 0.569074319550492,
+      "bad": 0,
+      "lr_bad": 0,
+      "lr_scale": 1.0,
+      "history": [
+        {
+          "epoch": 1,
+          "val_mask_ap": 0.4173799506127753,
+          "plateau_epochs": 0,
+          "learning_rate": 0.0003325434439178515,
+          "epoch_seconds": 330.56746574199997
+        },
+        {
+          "epoch": 2,
+          "val_mask_ap": 0.5325716283099303,
+          "plateau_epochs": 0,
+          "learning_rate": 0.0006658767772511849,
+          "epoch_seconds": 339.7066165629999
+        },
+        {
+          "epoch": 3,
+          "val_mask_ap": 0.552441863466432,
+          "plateau_epochs": 0,
+          "learning_rate": 0.0009992101105845183,
+          "epoch_seconds": 334.63928234900004
+        },
+        {
+          "epoch": 4,
+          "val_mask_ap": 0.5622334979094056,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 318.0214846070003
+        },
+        {
+          "epoch": 5,
+          "val_mask_ap": 0.5608936009463034,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 310.1070078110006
+        },
+        {
+          "epoch": 6,
+          "val_mask_ap": 0.5599036685897402,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 304.59915524700045
+        },
+        {
+          "epoch": 7,
+          "val_mask_ap": 0.5514423992387629,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 300.29412894100005
+        },
+        {
+          "epoch": 8,
+          "val_mask_ap": 0.5542255370566322,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 293.5418006629998
+        },
+        {
+          "epoch": 9,
+          "val_mask_ap": 0.5653812681839608,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 294.29191115699996
+        },
+        {
+          "epoch": 10,
+          "val_mask_ap": 0.5559475952419587,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 292.5961429649997
+        },
+        {
+          "epoch": 11,
+          "val_mask_ap": 0.5375389740124609,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 286.77221604700026
+        },
+        {
+          "epoch": 12,
+          "val_mask_ap": 0.5601722750535006,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 291.7019223890002
+        },
+        {
+          "epoch": 13,
+          "val_mask_ap": 0.5566274502616141,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 287.57261597900015
+        },
+        {
+          "epoch": 14,
+          "val_mask_ap": 0.5413080158706489,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 291.12523736599996
+        },
+        {
+          "epoch": 15,
+          "val_mask_ap": 0.5534483273903169,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 314.8332131290001
+        },
+        {
+          "epoch": 16,
+          "val_mask_ap": 0.5488853218191776,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 300.31488228599983
+        },
+        {
+          "epoch": 17,
+          "val_mask_ap": 0.569074319550492,
+          "plateau_epochs": 0,
+          "learning_rate": 0.001,
+          "epoch_seconds": 296.07330971299984
+        }
+      ],
+      "completed": false,
+      "best_metrics": {
+        "bbox": {
+          "AP": 0.570392374198583,
+          "AP50": 0.7644311694596847,
+          "AP75": 0.6537550633779402,
+          "AP_small": 0.0,
+          "AP_medium": 0.3328926346826025,
+          "AP_large": 0.5614887095251424,
+          "AR1": 0.2634778682885589,
+          "AR10": 0.6779318997238182,
+          "AR100": 0.6818508522895123,
+          "AR_small": 0.0,
+          "AR_medium": 0.45750627263164784,
+          "AR_large": 0.6832592108778994,
+          "per_class_ap": {
+            "Grade_A_Body": 0.6723807067977053,
+            "Grade_A_Head": 0.8175852678040471,
+            "Grade_A_Tail": 0.5828061554720025,
+            "Grade_B_Body": 0.5341240244206228,
+            "Grade_B_Head": 0.685672267089559,
+            "Grade_B_Tail": 0.4593794542537351,
+            "Grade_C_Body": 0.6215179442537149,
+            "Grade_C_Head": 0.6812586535322831,
+            "Grade_C_Tail": 0.5422208583327683,
+            "Rejected_Body": 0.44874602421479476,
+            "Rejected_Head": 0.3123046712441783,
+            "Rejected_Tail": 0.4867124629675849
+          }
+        },
+        "segm": {
+          "AP": 0.569074319550492,
+          "AP50": 0.7703629494798052,
+          "AP75": 0.6378948782655277,
+          "AP_small": 0.0,
+          "AP_medium": 0.2435836206957042,
+          "AP_large": 0.60748281398571,
+          "AR1": 0.25157547989726703,
+          "AR10": 0.6596115722370021,
+          "AR100": 0.6625324684542319,
+          "AR_small": 0.0,
+          "AR_medium": 0.42218442996592487,
+          "AR_large": 0.683399868826488,
+          "per_class_ap": {
+            "Grade_A_Body": 0.6812687389746919,
+            "Grade_A_Head": 0.8443665153421966,
+            "Grade_A_Tail": 0.5872800904547044,
+            "Grade_B_Body": 0.5478369280604928,
+            "Grade_B_Head": 0.6958549207518036,
+            "Grade_B_Tail": 0.45271795164466416,
+            "Grade_C_Body": 0.6353349837664982,
+            "Grade_C_Head": 0.6923179050995875,
+            "Grade_C_Tail": 0.48705961350984345,
+            "Rejected_Body": 0.4665290318534643,
+            "Rejected_Head": 0.29175509337216404,
+            "Rejected_Tail": 0.4465700617757931
+          }
+        },
+        "operating_point": {
+          "score_threshold": 0.25,
+          "mask_iou_threshold": 0.5,
+          "micro_precision": 0.7560300514037169,
+          "micro_recall": 0.8087986463620981,
+          "micro_f1": 0.7815246270181891,
+          "macro_f1": 0.7411425175216486,
+          "counts": {
+            "tp": 1912,
+            "fp": 617,
+            "fn": 452
+          },
+          "per_class": [
+            {
+              "class_name": "Grade_A_Body",
+              "tp": 272,
+              "fp": 79,
+              "fn": 57,
+              "precision": 0.7749287749287749,
+              "recall": 0.8267477203647416,
+              "f1": 0.7999999999999999
+            },
+            {
+              "class_name": "Grade_A_Head",
+              "tp": 210,
+              "fp": 56,
+              "fn": 19,
+              "precision": 0.7894736842105263,
+              "recall": 0.9170305676855895,
+              "f1": 0.8484848484848486
+            },
+            {
+              "class_name": "Grade_A_Tail",
+              "tp": 168,
+              "fp": 22,
+              "fn": 52,
+              "precision": 0.8842105263157894,
+              "recall": 0.7636363636363637,
+              "f1": 0.8195121951219512
+            },
+            {
+              "class_name": "Grade_B_Body",
+              "tp": 277,
+              "fp": 59,
+              "fn": 105,
+              "precision": 0.8244047619047619,
+              "recall": 0.725130890052356,
+              "f1": 0.7715877437325905
+            },
+            {
+              "class_name": "Grade_B_Head",
+              "tp": 278,
+              "fp": 50,
+              "fn": 43,
+              "precision": 0.8475609756097561,
+              "recall": 0.8660436137071651,
+              "f1": 0.8567026194144839
+            },
+            {
+              "class_name": "Grade_B_Tail",
+              "tp": 276,
+              "fp": 103,
+              "fn": 54,
+              "precision": 0.7282321899736148,
+              "recall": 0.8363636363636363,
+              "f1": 0.778561354019746
+            },
+            {
+              "class_name": "Grade_C_Body",
+              "tp": 128,
+              "fp": 101,
+              "fn": 22,
+              "precision": 0.5589519650655022,
+              "recall": 0.8533333333333334,
+              "f1": 0.675461741424802
+            },
+            {
+              "class_name": "Grade_C_Head",
+              "tp": 111,
+              "fp": 48,
+              "fn": 24,
+              "precision": 0.6981132075471698,
+              "recall": 0.8222222222222222,
+              "f1": 0.7551020408163266
+            },
+            {
+              "class_name": "Grade_C_Tail",
+              "tp": 97,
+              "fp": 62,
+              "fn": 10,
+              "precision": 0.610062893081761,
+              "recall": 0.9065420560747663,
+              "f1": 0.7293233082706768
+            },
+            {
+              "class_name": "Rejected_Body",
+              "tp": 47,
+              "fp": 11,
+              "fn": 36,
+              "precision": 0.8103448275862069,
+              "recall": 0.5662650602409639,
+              "f1": 0.6666666666666667
+            },
+            {
+              "class_name": "Rejected_Head",
+              "tp": 12,
+              "fp": 7,
+              "fn": 17,
+              "precision": 0.631578947368421,
+              "recall": 0.41379310344827586,
+              "f1": 0.5
+            },
+            {
+              "class_name": "Rejected_Tail",
+              "tp": 36,
+              "fp": 19,
+              "fn": 13,
+              "precision": 0.6545454545454545,
+              "recall": 0.7346938775510204,
+              "f1": 0.6923076923076923
+            }
+          ]
+        }
+      },
+      "max_epochs": 400,
+      "stop_reason": null,
+      "base_lrs": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "train_transforms": [
+        "LetterBox",
+        "Format"
+      ],
+      "shared_train_views": 1688
+    },
+    "train_args": {
+      "task": "segment",
+      "mode": "train",
+      "model": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models/yolo26_seg/last_resume.pt",
+      "data": "/content/tamban_work/tamban_mask_comparison_400_v3/prepared/datasets/data.yaml",
+      "epochs": 400,
+      "time": null,
+      "patience": 0,
+      "batch": 4,
+      "imgsz": 1024,
+      "save": true,
+      "save_period": -1,
+      "cache": false,
+      "device": "0",
+      "workers": 2,
+      "project": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models",
+      "name": "yolo_native",
+      "exist_ok": true,
+      "pretrained": true,
+      "cls_remap": true,
+      "optimizer": "AdamW",
+      "verbose": true,
+      "seed": 42,
+      "deterministic": true,
+      "single_cls": false,
+      "rect": false,
+      "cos_lr": false,
+      "close_mosaic": 0,
+      "resume": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models/yolo26_seg/last_resume.pt",
+      "amp": true,
+      "fraction": 1.0,
+      "profile": false,
+      "freeze": null,
+      "multi_scale": 0.0,
+      "compile": false,
+      "channels_last": null,
+      "overlap_mask": false,
+      "mask_ratio": 2,
+      "dropout": 0.0,
+      "val": true,
+      "split": "val",
+      "save_json": false,
+      "conf": null,
+      "iou": null,
+      "max_det": 100,
+      "quantize": null,
+      "dnn": false,
+      "plots": false,
+      "nms": null,
+      "tile": false,
+      "tile_overlap": 0.2,
+      "source": null,
+      "vid_stride": 1,
+      "stream_buffer": false,
+      "visualize": false,
+      "augment": false,
+      "agnostic_nms": false,
+      "classes": null,
+      "retina_masks": false,
+      "embed": null,
+      "show": false,
+      "save_frames": false,
+      "save_txt": false,
+      "save_conf": false,
+      "save_crop": false,
+      "show_labels": true,
+      "show_conf": true,
+      "show_boxes": true,
+      "line_width": null,
+      "format": "torchscript",
+      "optimize": false,
+      "dynamic": false,
+      "simplify": true,
+      "opset": null,
+      "workspace": null,
+      "lr0": 0.001,
+      "lrf": 1.0,
+      "momentum": 0.937,
+      "weight_decay": 0.0005,
+      "warmup_epochs": 3.0,
+      "warmup_momentum": 0.8,
+      "warmup_bias_lr": 0.1,
+      "distill_model": null,
+      "dis": 6.0,
+      "box": 7.5,
+      "cls": 0.5,
+      "cls_pw": 0.0,
+      "dfl": 1.5,
+      "pose": 12.0,
+      "kobj": 1.0,
+      "rle": 1.0,
+      "angle": 1.0,
+      "dlog": 1.0,
+      "dgrad": 0.5,
+      "dlam": 1.0,
+      "nbs": 64,
+      "hsv_h": 0.0,
+      "hsv_s": 0.0,
+      "hsv_v": 0.0,
+      "degrees": 0.0,
+      "translate": 0.0,
+      "scale": 0.0,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.0,
+      "bgr": 0.0,
+      "mosaic": 0.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "copy_paste_mode": "flip",
+      "auto_augment": "randaugment",
+      "erasing": 0.0,
+      "cfg": null,
+      "tracker": "tracktrack.yaml",
+      "augmentations": [],
+      "save_dir": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models/yolo_native"
+    },
+    "train_metrics": {
+      "metrics/precision(B)": 0.83064,
+      "metrics/recall(B)": 0.71959,
+      "metrics/mAP50(B)": 0.80285,
+      "metrics/mAP50-95(B)": 0.59227,
+      "metrics/precision(M)": 0.82993,
+      "metrics/recall(M)": 0.72291,
+      "metrics/mAP50(M)": 0.80727,
+      "metrics/mAP50-95(M)": 0.57906,
+      "val/box_loss": 0.93714,
+      "val/seg_loss": 1.17472,
+      "val/cls_loss": 0.8248,
+      "val/l1_loss": 0.00816,
+      "val/sem_loss": 0.0,
+      "fitness": 1.17133
+    },
+    "model_type": "SegmentationModel",
+    "names": {
+      "0": "Grade_A_Body",
+      "1": "Grade_A_Head",
+      "2": "Grade_A_Tail",
+      "3": "Grade_B_Body",
+      "4": "Grade_B_Head",
+      "5": "Grade_B_Tail",
+      "6": "Grade_C_Body",
+      "7": "Grade_C_Head",
+      "8": "Grade_C_Tail",
+      "9": "Rejected_Body",
+      "10": "Rejected_Head",
+      "11": "Rejected_Tail"
+    },
+    "parameters": 11444396,
+    "history_length": 0,
+    "training_result_keys": [
+      "epoch",
+      "time",
+      "train/box_loss",
+      "train/seg_loss",
+      "train/cls_loss",
+      "train/l1_loss",
+      "train/sem_loss",
+      "metrics/precision(B)",
+      "metrics/recall(B)",
+      "metrics/mAP50(B)",
+      "metrics/mAP50-95(B)",
+      "metrics/precision(M)",
+      "metrics/recall(M)",
+      "metrics/mAP50(M)",
+      "metrics/mAP50-95(M)",
+      "val/box_loss",
+      "val/seg_loss",
+      "val/cls_loss",
+      "val/l1_loss",
+      "val/sem_loss",
+      "lr/pg0",
+      "lr/pg1",
+      "lr/pg2"
+    ]
+  }
+]

@@ -79,6 +79,8 @@ def main() -> None:
                   document.querySelector('#export-form').requestSubmit(); return JSON.stringify(window.__exports[0]);
                 })()"""))
                 assert default_run["range"] == "current_session" and "session_id" not in default_run
+                assert {'feature_size_length_px','feature_crack_candidate_count','feature_color_mean_value',
+                        'feature_texture_glcm_contrast','feature_color_applied_weight'} <= set(default_run['fields'])
                 time.sleep(.1)
                 historical_run = json.loads(evaluate("""(() => {
                   document.querySelector('input[name=export-range][value=specific_session]').click();
@@ -91,6 +93,7 @@ def main() -> None:
                 selected = json.loads(evaluate("""(() => {
                   document.querySelectorAll('.export-fields input').forEach(x => x.checked = ['fish_id', 'grade'].includes(x.value));
                   document.querySelector('#export-all-evidence').checked = false;
+                  document.querySelector('#export-include-features').checked = false;
                   document.querySelector('#export-form').requestSubmit(); return JSON.stringify(window.__exports[0]);
                 })()"""))
                 assert selected["fields"] == ["fish_id", "grade"] and selected["complete_analysis"] is False

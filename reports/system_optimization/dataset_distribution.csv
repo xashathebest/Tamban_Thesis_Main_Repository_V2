@@ -1,0 +1,7 @@
+split,fish_records,unique_images,capture_groups,verified_specimens,Class A,Class B,Class C,Rejected,Ungraded,quarantined,acquisition_families,class_source_groups,lighting_labels,orientation_labels,overlap_labels,clipping_labels,defect_labels
+calibration_reference,1172,270,270,0,186,377,222,387,0,0,"{""20260823"": 785, ""20260902"": 387}","{""Class A"": 98, ""Class B"": 68, ""Class C"": 36, ""Rejected"": 69, ""Ungraded"": 0}",0,0,0,0,0
+learning_train,0,0,0,0,0,0,0,0,0,0,{},"{""Class A"": 0, ""Class B"": 0, ""Class C"": 0, ""Rejected"": 0, ""Ungraded"": 0}",0,0,0,0,0
+validation,191,41,41,0,14,17,67,93,0,0,"{""phone_gallery"": 44, ""20260823"": 54, ""20260902"": 93}","{""Class A"": 6, ""Class B"": 2, ""Class C"": 13, ""Rejected"": 20, ""Ungraded"": 0}",0,0,0,0,0
+held_out_test,100,17,17,0,0,1,43,56,0,0,"{""phone_gallery"": 11, ""20260823"": 33, ""20260902"": 56}","{""Class A"": 0, ""Class B"": 1, ""Class C"": 7, ""Rejected"": 10, ""Ungraded"": 0}",0,0,0,0,0
+unassigned,0,0,0,0,0,0,0,0,0,0,{},"{""Class A"": 0, ""Class B"": 0, ""Class C"": 0, ""Rejected"": 0, ""Ungraded"": 0}",0,0,0,0,0
+quarantine,20,4,4,0,0,16,0,4,0,20,"{""phone_gallery"": 8, ""hitl:70774cdf-949c-40f5-a514-f8cbdd65a42d"": 6, ""hitl:de7ad791-94ac-4767-94dd-88ece40caa07"": 4, ""hitl:bbcfa71d-b8b6-4342-b196-b5439855f36c"": 2}","{""Class A"": 0, ""Class B"": 4, ""Class C"": 0, ""Rejected"": 2, ""Ungraded"": 0}",0,0,0,0,0

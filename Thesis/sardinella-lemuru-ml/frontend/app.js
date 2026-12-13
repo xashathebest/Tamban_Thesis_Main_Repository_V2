@@ -40,6 +40,8 @@ const elements = {
   exportButton: $("export-button"), sidebarExport: $("sidebar-export"), exportModal: $("export-modal"), exportForm: $("export-form"), closeExport: $("close-export-button"), cancelExport: $("cancel-export-button"), dateRange: $("date-range"), exportSessionRange: $("export-session-range"), exportSession: $("export-session"), exportSessionStatus: $("export-session-status"), exportStartDate: $("export-start-date"), exportEndDate: $("export-end-date"),
   settingsButton: $("settings-button"), sidebarSettings: $("sidebar-settings"), settingsDrawer: $("settings-drawer"), closeSettings: $("close-settings-button"), scrim: $("scrim"),
   cameraCalibrationDrawer: $("camera-calibration-drawer"), closeCameraCalibration: $("close-camera-calibration-button"),
+  exposureMode: $("camera-exposure-mode"), exposureEv: $("camera-exposure-ev"), exposureValue: $("camera-exposure-value"),
+  exposureReset: $("camera-exposure-reset"), exposureSource: $("camera-exposure-source"), exposureStatus: $("camera-exposure-status"),
   cameraDeviceName: $("camera-device-name"), cameraConnection: $("camera-connection"), cameraLockBadge: $("camera-lock-badge"), cameraCaptureResolution: $("camera-capture-resolution"), cameraProcessingResolution: $("camera-processing-resolution"), cameraHardwareFps: $("camera-hardware-fps"), cameraBackend: $("camera-backend"), cameraProfileName: $("camera-profile-name"), cameraLockState: $("camera-lock-state"),
   calibrationMode: $("calibration-mode-toggle"), cameraControlNote: $("camera-control-note"), cameraControlList: $("camera-control-list"), imageStatistics: $("image-statistics-section"), statFrameBrightness: $("stat-frame-brightness"), statFishBrightness: $("stat-fish-brightness"), statBackgroundBrightness: $("stat-background-brightness"), statContrast: $("stat-contrast"), cameraConditionWarning: $("camera-condition-warning"),
   cameraReset: $("camera-reset-button"), cameraLoadProfile: $("camera-load-profile-button"), cameraSaveProfile: $("camera-save-profile-button"), cameraLock: $("camera-lock-button"), cameraCalibrationMessage: $("camera-calibration-message"),
@@ -74,6 +76,7 @@ const gradeColors = Object.fromEntries(
     .map(([name, token]) => [name, theme.getPropertyValue(token).trim()])
 );
 // The backend treats these as an exclusive partition of every counted fish.
+const maskGradeColors = Object.freeze({"Class A": "#087664", "Class B": "#175cba", "Class C": "#b54d0a", "Rejected": "#b52e40", "Ungraded": "#546c7a"});
 const sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"];
 
 let latestStatus = null;
@@ -110,6 +113,9 @@ let defaultQualityConfidence = 0.25;
 let statusRequestInFlight = false;
 let statusController = null;
 let cameraCalibrationStatus = null;
+let exposureRequestInFlight = false, exposurePending = null, exposureTimer = null;
+let exposureRevision = 0, exposureLastRefresh = 0;
+let exposureRefreshInFlight = false;
 let controlRequestInFlight = false;
 let controlRevision = 0;
 let previewImageLoadTimes = [];
@@ -228,7 +234,7 @@ function fishZoomBox(value) {
   return right > left && bottom > top ? [left, top, right, bottom] : null;
 }
 function fishZoomId(fish) { return fish?.track_id ?? fish?.id ?? fish?.fish_id ?? "?"; }
-function fishZoomGrade(fish) { return fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded"; }
+function fishZoomGrade(fish) { return typeof aiFinalGrade === "function" ? aiFinalGrade(fish) : fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded"; }
 function fishZoomConfidence(fish) { return fish?.quality_confidence ?? fish?.final_confidence ?? fish?.detector_confidence ?? fish?.current_confidence; }
 function fishZoomMedia(kind) {
   if (kind === "live") return elements.video;
@@ -244,7 +250,7 @@ function fishZoomGeometry(media, stage, nativeSource = null) {
   const leftInset = inset("borderLeftWidth") + inset("paddingLeft"), topInset = inset("borderTopWidth") + inset("paddingTop");
   const contentWidth = mediaRect.width - leftInset - inset("borderRightWidth") - inset("paddingRight");
   const contentHeight = mediaRect.height - topInset - inset("borderBottomWidth") - inset("paddingBottom");
-  const scale = Math.min(contentWidth / width, contentHeight / height);
+  const scale = (style.objectFit === "cover" ? Math.max : Math.min)(contentWidth / width, contentHeight / height);
   return scale > 0 ? {width, height, scale, left: mediaRect.left - stageRect.left + leftInset + (contentWidth - width * scale) / 2, top: mediaRect.top - stageRect.top + topInset + (contentHeight - height * scale) / 2} : null;
 }
 function fishZoomPoint(event, media, stage, nativeSource = null) {
@@ -413,6 +419,7 @@ function renderFishZoomDetails(fish) {
     const source = {width: fishZoom.nativeWidth, height: fishZoom.nativeHeight, frameId: fishZoom.frameId};
     const event = {...fish, analysis: fishZoomAnalysis(fish)};
     globalThis.ViewerUI.showEvidence(elements.fishZoomDetails, event, {source, mode: "snapshot"});
+    if (fishZoom.source === "upload") globalThis.TambanLearning?.appendAction(elements.fishZoomDetails, fish, refreshUploadLearning);
     return;
   }
   elements.fishZoomDetails.replaceChildren();
@@ -446,6 +453,15 @@ function renderFishZoomDetails(fish) {
   });
   if (typeof appendDecisionFusionPanel === "function") appendDecisionFusionPanel(elements.fishZoomDetails, {analysis: fishZoomAnalysis(fish)});
   if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(elements.fishZoomDetails, {analysis: fishZoomAnalysis(fish)});
+}
+function refreshUploadLearning() {
+  const data = resultDatasets.upload;
+  if (!data?.rows) return;
+  recentHistoryKey = null;
+  renderResultsDashboard(data.rows, {source: "upload", complete: true, metadata: data.metadata, scope: data.scope});
+  renderFishClickTargets("upload", data.rows);
+  if (uploadMaskPreview.data) renderMaskPreview();
+  if (fishZoom.detection && fishZoom.source === "upload") renderFishZoomDetails(fishZoom.detection);
 }
 function fishZoomRelativeBox(box, crop) { const value = fishZoomBox(box); return value && [value[0] - crop[0], value[1] - crop[1], value[2] - crop[0], value[3] - crop[1]]; }
 function drawFishZoomOverlay(context, fish, crop, width, height) {
@@ -513,6 +529,20 @@ function renderFishZoom() {
   context.save(); context.translate(x, y); context.scale(drawScale, drawScale); drawFishZoomOverlay(context, fishZoom.detection, fishZoom.crop, cropWidth, cropHeight); context.restore();
   elements.fishZoomLevel.textContent = `${Math.round(fishZoom.scale * 100)}%`;
 }
+function fishFocusPlan(source, bbox, viewport) {
+  const box = fishZoomBox(bbox);
+  if (!box || ![source?.width, source?.height, viewport?.width, viewport?.height].every(value => typeof value === "number" && Number.isFinite(value) && value > 0)) return null;
+  const pad = Math.max(8, Math.max(box[2] - box[0], box[3] - box[1]) * .12);
+  const bounds = [Math.max(0, box[0] - pad), Math.max(0, box[1] - pad), Math.min(source.width, box[2] + pad), Math.min(source.height, box[3] + pad)];
+  if (bounds[2] <= bounds[0] || bounds[3] <= bounds[1]) return null;
+  const base = Math.min(viewport.width / source.width, viewport.height / source.height);
+  const zoom = Math.max(1, Math.min(16, Math.min(viewport.width / (bounds[2] - bounds[0]), viewport.height / (bounds[3] - bounds[1])) * .94 / base));
+  const scale = base * zoom;
+  const maxX = Math.max(0, (source.width * scale - viewport.width) / 2), maxY = Math.max(0, (source.height * scale - viewport.height) / 2);
+  const x = (source.width / 2 - (bounds[0] + bounds[2]) / 2) * scale;
+  const y = (source.height / 2 - (bounds[1] + bounds[3]) / 2) * scale;
+  return {zoom, x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)), bounds};
+}
 function selectFishZoom(fish) {
   const id = String(fishZoomId(fish));
   if (typeof resultsSelection !== "undefined" && resultsSelection[fishZoom.source] !== id) {
@@ -523,8 +553,10 @@ function selectFishZoom(fish) {
   fishZoom.selectedCrackId = null; fishZoom.drawTransform = null;
   fishZoom.detection = displayed; const box = fishZoomBox(displayed?.bbox);
   if (!box) { fishZoom.crop = null; elements.fishZoomTitle.textContent = `Fish #${fishZoomId(fish)}`; elements.fishZoomSubtitle.textContent = "Matching mask-frame bounding box unavailable; overlay withheld"; renderFishZoomDetails(displayed); return; }
-  const width = fishZoom.nativeWidth || fishZoom.image.naturalWidth; const height = fishZoom.nativeHeight || fishZoom.image.naturalHeight; const padding = Math.max(12, Math.round(Math.max(box[2] - box[0], box[3] - box[1]) * .12));
-  fishZoom.crop = [Math.max(0, box[0] - padding), Math.max(0, box[1] - padding), Math.min(width, box[2] + padding), Math.min(height, box[3] + padding)]; fishZoom.scale = 1; fishZoom.panX = 0; fishZoom.panY = 0;
+  const width = fishZoom.nativeWidth || fishZoom.image.naturalWidth, height = fishZoom.nativeHeight || fishZoom.image.naturalHeight;
+  const viewport = elements.fishZoomViewport.getBoundingClientRect();
+  const focus = fishFocusPlan({width, height}, box, {width: Math.max(240, viewport.width), height: Math.max(220, viewport.height)});
+  fishZoom.crop = focus?.bounds || null; fishZoom.scale = 1; fishZoom.panX = 0; fishZoom.panY = 0;
   elements.fishZoomTitle.textContent = `Fish #${fishZoomId(fish)}`; elements.fishZoomSubtitle.textContent = `${fishZoom.source === "live" ? "Live frame frozen for inspection" : "Selected inspection frame"} · pipeline continues normally`;
   renderFishZoomDetails(displayed); renderFishZoom();
 }
@@ -648,8 +680,27 @@ function renderAlert(data) {
   }
 }
 
+function cameraPresentation(data) {
+  const inspection = data.inspection_status;
+  const active = ["starting", "running", "stopping"].includes(inspection);
+  const frames = data.live_frame_status;
+  const camera = frames?.camera_state || (data.camera_status === "connecting" ? "loading" : data.camera_status === "connected" ? "active" : "disconnected");
+  const reportedAi = frames?.ai_state || (inspection === "running" ? "running" : active ? "waiting" : "stopped");
+  const ai = !active ? "stopped" : camera !== "active" ? "waiting" : reportedAi;
+  const rate = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+  const cameraLabel = camera === "active" ? "Preview active" : camera === "loading" ? "Loading" : camera === "stalled" ? "No recent frames" : data.camera_status === "error" ? "Error" : "Disconnected";
+  const aiFps = active && camera === "active" && ai === "running" ? rate(frames?.processing_fps ?? data.fps) : 0;
+  const captureFps = active && camera === "active" ? rate(frames?.capture_fps) : 0;
+  const badge = inspection === "errored" ? "CAMERA / AI ERROR" : inspection === "stopping" ? "STOPPING"
+    : camera === "stalled" ? "CAMERA STALLED" : inspection === "starting" ? "CONNECTING"
+    : inspection === "running" && camera === "active" ? ai === "paused" ? "PREVIEW" : ai === "running" ? "INSPECTING" : "AI WAITING" : "STOPPED";
+  const state = inspection === "errored" ? "error" : camera === "stalled" || (active && ai === "waiting") ? "attention" : active && camera === "active" ? "healthy" : active ? "starting" : "neutral";
+  return {active, camera, ai, cameraLabel, aiFps, captureFps, badge, state, resolution: frames?.capture_resolution || data.frame_size};
+}
+
 function renderCamera(data) {
   const inspection = data.inspection_status;
+  const presentation = cameraPresentation(data);
   elements.previewMode.classList.toggle("hidden", !data.raw_preview_available);
   if (!data.raw_preview_available && rawPreview) { rawPreview = false; detachStream(); }
   elements.previewMode.textContent = rawPreview ? "View processed feed" : "View raw preview";
@@ -664,7 +715,7 @@ function renderCamera(data) {
   setCompactStatus($("connection-pill"), "Server", "Online", "ready");
   $("part-preview-banner").classList.toggle("hidden", !preview);
   elements.shell.dataset.runtimeMode = data.runtime_mode || "whole_fish";
-  setCompactStatus(elements.cameraPill, "Camera", titleCase(data.camera_status), data.camera_status);
+  setCompactStatus(elements.cameraPill, "Camera", presentation.cameraLabel, presentation.state);
   const qualityStatus = data.model_info?.quality?.status || data.segmenter_status;
   const modelState = data.model_status !== "ready" ? data.model_status : qualityStatus;
   setCompactStatus(elements.modelPill, preview ? "Part model" : "M1 / M2", preview ? titleCase(data.model_status) : `${titleCase(data.model_status)} / ${titleCase(qualityStatus)}`, preview ? data.model_status : modelState);
@@ -683,7 +734,7 @@ function renderCamera(data) {
   elements.inspectionState.classList.toggle("hidden", inspection === "stopped");
   elements.inspectionState.replaceChildren(document.createElement("i"), document.createTextNode(titleCase(inspection)));
   elements.liveBadge.className = `live-badge ${stateClass(inspection)}`;
-  elements.liveBadge.textContent = inspection === "running" ? "Live" : inspection === "errored" ? "Error" : titleCase(inspection);
+  elements.liveBadge.textContent = presentation.badge;
   elements.start.disabled = controlRequestInFlight || inspection === "stopping" || data.model_status !== "ready";
   elements.start.textContent = running ? "Stop inspection" : "Start inspection";
   elements.start.classList.toggle("danger", running);
@@ -723,9 +774,10 @@ function renderCamera(data) {
       ? cameraConnected ? "Start inspection to begin tracking fish." : "Choose a camera above and start inspection to open the live feed."
       : "Check model readiness before starting inspection.";
   }
-  const fps = Number(data.fps || 0);
+  const fps = presentation.aiFps;
+  elements.feedFps.title = `${presentation.captureFps.toFixed(1)} camera FPS · AI processing rates are measured separately`;
   elements.feedFps.textContent = running ? `${fps.toFixed(1)} AI FPS` : "— AI FPS";
-  const frameSize = data.frame_size;
+  const frameSize = presentation.resolution;
   elements.feedResolution.textContent = Array.isArray(frameSize) ? `${frameSize[0]} × ${frameSize[1]}` : "—";
   const throughput = finiteNumber(data.system_performance?.fish_per_minute);
   const rate = $("feed-throughput");
@@ -760,7 +812,9 @@ function model2BestEvidence(event) { return { grade: eventValue(event, "best_evi
 function aiFinalGrade(event) {
   const fusion = event?.analysis?.feature_fusion;
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return fusion.final_grade;
-  return String(eventValue(event, "ai_final_grade", "final_grade", "quality") || "Ungraded");
+  const grade = event?.ai_final_grade ?? event?.analysis?.ai_final_grade ?? event?.analysis?.final_grade
+    ?? event?.final_grade ?? event?.quality ?? event?.grade;
+  return ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(grade) ? grade : "Ungraded";
 }
 function manualGrade(event) { return eventValue(event, "manual_grade"); }
 function verdictStatus(event) {
@@ -877,10 +931,17 @@ function latestFeatureRows(event) {
     if (!part.present) return [region, partStatus(part), "unmeasured"];
     return [region, `${part.grade || "Unknown"} · ${scoreText(part.grade_confidence)}`, "detected"];
   });
-  const measuredBrightness = analysisFor(event).brightness || {};
+  const analysis = analysisFor(event), measuredBrightness = analysis.brightness || {};
+  const primaryColor = analysis.whole_fish_feature_measurements?.features?.color;
+  const primaryBrightness = primaryColor?.raw_measurements?.mean_value;
   const brightness = measuredBrightness.mean_brightness;
   const brightnessMeasured = measuredBrightness.status === "measured" && typeof brightness === "number" && Number.isFinite(brightness) && brightness >= 0 && brightness <= 100;
-  rows.push(["Brightness", brightnessMeasured ? `${brightness.toFixed(1)}% (HSV value; whole owned mask; ${measuredBrightness.measurement_reliability})` : `Not measured: owned whole-fish mask unavailable${measuredBrightness.reason ? ` · ${measuredBrightness.reason}` : ""}`, brightnessMeasured ? "detected" : "unmeasured"]);
+  if (primaryColor) {
+    const reliable = primaryColor.measurement_reliable === true && typeof primaryBrightness === "number" && Number.isFinite(primaryBrightness) && primaryBrightness >= 0 && primaryBrightness <= 1;
+    rows.push(["Brightness", reliable ? `${scoreText(primaryBrightness)} (HSV value)` : "Not measured", reliable ? "detected" : "unmeasured"]);
+  } else {
+    rows.push(["Brightness", brightnessMeasured ? `${brightness.toFixed(1)}% (HSV value; whole owned mask; ${measuredBrightness.measurement_reliability})` : `Not measured: owned whole-fish mask unavailable${measuredBrightness.reason ? ` · ${measuredBrightness.reason}` : ""}`, brightnessMeasured ? "detected" : "unmeasured"]);
+  }
   if (measuredBrightness.status === "measured") {
     rows.push(["Median brightness", Number.isFinite(measuredBrightness.median_brightness) ? `${measuredBrightness.median_brightness.toFixed(1)}%` : "Not measured", "detected"]);
     rows.push(["Brightness variation", Number.isFinite(measuredBrightness.brightness_std) ? `${measuredBrightness.brightness_std.toFixed(1)} percentage points` : "Not measured", "detected"]);
@@ -900,7 +961,8 @@ function latestFeatureRows(event) {
   return rows;
 }
 function surfaceDamageEvidence(event) {
-  const damage = event?.analysis?.surface_damage || {};
+  const analysis = event?.analysis || {};
+  const damage = (analysis.whole_fish_feature_measurements ? analysis.whole_fish_surface_damage : analysis.surface_damage) || {};
   const finite = (value) => typeof value === "number" && Number.isFinite(value);
   const bounds = damage.crop_bounds;
   const validBounds = bounds == null || (Array.isArray(bounds) && bounds.length === 4 && bounds.every(finite) && bounds[0] >= 0 && bounds[1] >= 0 && bounds[2] > bounds[0] && bounds[3] > bounds[1]);
@@ -1725,6 +1787,15 @@ function anatomicalAssociationRows(fish) {
   }
   return rows.length ? rows : [["No anatomical association diagnostics were recorded for this fish.", ...Array(12).fill("Not recorded")]];
 }
+function maskReliabilitySummary(fish) {
+  const analysis = fish?.analysis || fish?.quality_analysis || {}, segmentation = fish?.segmentation || analysis.segmentation || {};
+  const provenance = segmentation.validation_provenance;
+  const reviewed = Boolean(typeof provenance === "string" ? provenance.trim() : provenance && typeof provenance === "object" && Object.keys(provenance).length);
+  const reason = (Array.isArray(segmentation.reasons) ? segmentation.reasons.join("; ") : segmentation.reason || "").replaceAll("_", " ");
+  if (segmentation.ownership_validated === true && reviewed) return {status: "Validated", reason: reason || "Expert ownership validation and provenance recorded."};
+  if (segmentation.engineering_checks_passed === true && segmentation.ownership_status === "checks_passed_unvalidated") return {status: "Estimated", reason: reason || "Engineering checks passed; ownership is not independently validated."};
+  return {status: "Requires Review", reason: reason || "A reliable, validated mask was not recorded. This does not change the final grade."};
+}
 function appendResultCard(parent, event) {
   const grade = automaticResultGrade(event); const details = document.createElement("details"); details.className = "result-fish-card";
   const key = resultIdentity(event, resultDatasets[resultsSource].scope); const expanded = resultDisclosureStates.get(resultsSource) || new Set();
@@ -1733,14 +1804,28 @@ function appendResultCard(parent, event) {
   const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`;
   const support = document.createElement("b"); support.textContent = `Final support: ${scoreText(weightedFinalSupport(event))}`;
   const status = document.createElement("span"); status.textContent = grade; summary.append(title, status, support); details.append(summary);
+  const mask = maskReliabilitySummary(event);
+  const maskStatus = document.createElement("span");
+  maskStatus.textContent = `Mask: ${mask.status}`;
+  maskStatus.title = mask.reason;
+  summary.append(maskStatus);
   if (decisionFusionEvidence(event)) summary.append(decisionFusionBadge(event));
   let built = false;
   const populate = () => {
     if (!details.open || built) return; built = true;
     const body = document.createElement("div"); body.className = "result-fish-details";
     if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(body, event);
+    if (event._inspection_source === "upload") globalThis.TambanLearning?.appendAction(body, event, refreshUploadLearning);
     lazyResultSection(body, "A. Grading Evidence", `${key}:A`, (section) => {
       appendResultTable(section, ["Evidence", "Recorded value"], resultEvidenceRows(event));
+      const directRejection = event.analysis?.model1_direct_rejection;
+      if (directRejection?.established || directRejection?.observations) {
+        appendResultTable(section, ["Model 1 rejection evidence", "Recorded value"], [
+          ["Qualifying observations", directRejection.observations],
+          ["Minimum confidence", scoreText(directRejection.minimum_confidence)],
+          ["Rejection threshold", scoreText(directRejection.threshold)],
+        ]);
+      }
       const scores = event.analysis?.geometric_support?.original_scores || event.analysis?.weighted_scores || {};
       appendResultTable(section, ["Class", "Original weighted support (0–1)"], sessionGradeBuckets.filter((name) => name !== "Ungraded").map((name) => [name, scores[name]]));
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Detection confidence, part confidence, weighted support and geometric points describe different evidence; support is not measured accuracy."}));
@@ -1769,6 +1854,12 @@ function appendResultCard(parent, event) {
     }, expanded);
     lazyResultSection(body, "D. Final Grading Explanation", `${key}:D`, (section) => {
       appendDecisionFusionPanel(section, event);
+      if (event.analysis?.supporting_feature_fusion?.components && window.TambanFeatureMonitor) {
+        const monitor = document.createElement("div");
+        monitor.className = "feature-monitor-fish";
+        window.TambanFeatureMonitor.renderFish(monitor, event, {disclosurePrefix: key});
+        section.append(monitor);
+      }
       appendResultTable(section, ["Decision stage", "Recorded result"], finalExplanationRows(event, {includeManual: false}));
       const metadata = document.createElement("details"); const heading = document.createElement("summary"); heading.textContent = "Model, source and threshold configuration"; metadata.append(heading);
       metadata.addEventListener("toggle", () => {
@@ -1843,9 +1934,18 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
     .filter(Boolean).join(" · ");
   if (elements.resultsSummary.textContent !== summary) elements.resultsSummary.textContent = summary;
   renderFeatureCounters();
+  const legacyRows = dataset.rows.filter(event => event.analysis?.supporting_feature_fusion?.components);
+  const legacyMonitor = $("legacy-supporting-feature-monitor");
+  legacyMonitor.classList.toggle("hidden", !legacyRows.length);
+  const legacyDisclosure = $("feature-legacy");
+  if (legacyRows.length) legacyDisclosure.classList.remove("hidden");
+  $("results-export-research").disabled = !dataset.rows.length || researchExportInFlight;
   const projected = visible.slice(0, resultsPageSize).map(({event, ...entry}) => entry);
   const key = JSON.stringify([resultsSource, dataset.scope, visible.length, resultsEvidence?.id, resultsSelection[resultsSource], projected]);
   if (key === recentHistoryKey && elements.resultsGroups.childElementCount) return;
+  if (legacyRows.length && legacyDisclosure.open) {
+    globalThis.TambanFeatureMonitor?.renderOverview(legacyMonitor, legacyRows, {source: resultsSource});
+  }
   rememberResultsDisclosures();
   renderedResultsSource = resultsSource;
   recentHistoryKey = key;
@@ -1868,6 +1968,7 @@ function mountResultsDashboard(inUpload = false) {
   if (inUpload) {
     elements.uploadResults.append(elements.resultsDashboard);
     elements.resultsDashboard.querySelector(".results-source-label").after(elements.resultsCounts);
+    elements.uploadResults.classList.toggle("hidden", !resultDatasets.upload.scope);
   } else {
     resultsHomeAnchor.after(elements.resultsDashboard);
     $("live-grade-mount").append(elements.resultsCounts);
@@ -2096,7 +2197,8 @@ function resultExportRecord(event) {
     anatomyRecord[`${region} recorded anatomical supporting evidence`] = summary;
     anatomyRecord[`${region} recorded anatomical supporting evidence (JSON)`] = JSON.stringify(records);
   }
-  return {...record, ...(typeof surfaceFeatureExport === "function" ? surfaceFeatureExport(event) : {}), ...flattenResultData(event, "record"),
+  return {
+    ...globalThis.TambanFeatureMonitor?.exportColumns(event),...record, ...(typeof surfaceFeatureExport === "function" ? surfaceFeatureExport(event) : {}), ...flattenResultData(event, "record"),
     ...anatomyRecord,
     "Estimated fish length (px; sampled mask)": estimatedNumber(candidates.fish_length_px),
     "Estimated maximum body width (px; sampled mask)": estimatedNumber(candidates.max_body_width_px),
@@ -2184,6 +2286,57 @@ async function exportResultsCsv() {
   const lines = [headers.map(csvEscape).join(","), ...records.map((record) => headers.map((field) => csvEscape(record[field])).join(","))];
   const blob = new Blob([`\ufeff${lines.join("\r\n")}`], {type: "text/csv;charset=utf-8"}); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `fish-inspection-${resultsSource}-${resultsFilter.toLowerCase().replaceAll(" ", "-")}.csv`; link.click(); URL.revokeObjectURL(link.href);
 }
+let researchExportInFlight = false;
+async function exportResearchDataset(fromHistory = false) {
+  if (researchExportInFlight) return;
+  const status = $(fromHistory ? "export-feedback" : "results-research-status");
+  const buttons = [$("results-export-research"), $("export-research-button")].filter(Boolean);
+  let payload;
+  try {
+    if (fromHistory) {
+      const range = selectedExportRange();
+      if (range === "specific_session" && !elements.exportSession.value) throw new Error("Choose an inspection run.");
+      payload = {range: range === "specific_session" ? "current_session" : range,
+        start_date: elements.exportStartDate.value || null, end_date: elements.exportEndDate.value || null};
+      if (range === "specific_session") payload.session_id = elements.exportSession.value;
+    } else {
+      const rows = selectedResultEvents();
+      if (!rows.length) throw new Error("No fish are selected. Use the inspection export dialog for an empty session snapshot.");
+      const observationIds = rows.map(row => row.learning?.observation_id);
+      if (observationIds.every(Boolean)) payload = {observation_ids: [...new Set(observationIds)]};
+      else if (resultsSource === 'upload' && resultDatasets.upload.metadata.video_job_id) {
+        payload = {video_job_id: resultDatasets.upload.metadata.video_job_id, fish_ids: rows.map(row => row.id ?? row.track_id)};
+      }
+      else if (resultsSource === "live") {
+        const sessions = [...new Set(rows.map(row => row.session_id).filter(Boolean))];
+        if (sessions.length !== 1 || !rows.every(row => row.session_id === sessions[0] && Number.isInteger(row.track_id)))
+          throw new Error("Choose a saved inspection run in the export dialog to export these history records.");
+        payload = {session_id: sessions[0], track_ids: rows.map(row => row.track_id), range: "current_session"};
+      } else throw new Error("Retained source evidence is unavailable for these results. Analyze the original photo again to create saved observations, then export.");
+    }
+    researchExportInFlight = true;
+    buttons.forEach(button => { button.disabled = true; });
+    status.textContent = "Preparing research ZIP with source pixels, feature evidence and split audit…";
+    const response = await fetch("/api/export/research", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || `HTTP ${response.status}`);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "fish-research-dataset.zip";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status.textContent = "Research ZIP downloaded. Read manifest.json and provenance/split_audit.json before calibration; missing evidence is listed explicitly.";
+  } catch (error) {
+    status.textContent = `Research export unavailable: ${error instanceof Error ? error.message : String(error)}`;
+  } finally {
+    researchExportInFlight = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
 function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatasets[resultsSource].metadata, filter = resultsFilter, gradeFor = resultGrade} = {}) {
   const htmlEscape = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
   const table = (headers, values) => `<table><thead><tr>${headers.map((header) => `<th>${htmlEscape(header)}</th>`).join("")}</tr></thead><tbody>${values.map((row) => `<tr>${row.map((value) => `<td>${htmlEscape(value == null || value === "" ? "Not recorded" : value)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -2207,7 +2360,11 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
       ? `<h4>G. Experimental Fish Mask</h4><p>Candidate masks and shadow ownership do not change the active verdict. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
     const fusionHtml = typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unused evidence weight returns to Model 2. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
     const anatomyHtml = typeof anatomicalVerificationRows === "function" ? `<h4>Head / Body anatomical verification</h4>${table(["Anatomical evidence", "Recorded result"], anatomicalVerificationRows(event))}` : "";
-    return article.replace("</article>", `${anatomyHtml}${segmentationHtml}${fusionHtml}</article>`);
+    const nativeFeatures = globalThis.TambanFeatureMonitor?.exportRows(event) || [];
+    const nativeFeatureHtml = nativeFeatures.length
+      ? `<h4>Feature Measurements and Grading Contributions</h4><p>Values, weights and contributions come from the recorded evidence. Surface candidates are not confirmed cracks.</p>${nativeFeatures.map(feature => `<h4>${htmlEscape(feature.label)}</h4>${table(["Feature measurement / evidence", "Recorded value"], Object.entries(feature.fields))}`).join("")}`
+      : "";
+    return article.replace("</article>", `${anatomyHtml}${segmentationHtml}${fusionHtml}${nativeFeatureHtml}</article>`);
   }).join("")}</section>`).join("");
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
@@ -2575,6 +2732,21 @@ function syncSettings(data) {
   if (elements.liveDisplayMasks) elements.liveDisplayMasks.checked = display.fish_masks === true;
   if (elements.liveDisplayBoxes) elements.liveDisplayBoxes.checked = display.fish_masks !== true;
   renderGradingSettings(data);
+  const support = data.supporting_features || data.grading_rules?.supporting_features;
+  const featureSettings = $("supporting-feature-settings");
+  featureSettings.classList.toggle("hidden", !support?.mode);
+  if (support?.mode) {
+    const mode = $("feature-fusion-mode");
+    const profile = $("feature-measurement-profile");
+    mode.value = support.mode;
+    profile.value = support.measurement_profile;
+    mode.disabled = policyLocked;
+    profile.disabled = policyLocked || !support.measurement_profile;
+    const approved = Object.entries(support.calibration_approved || {}).filter(([, value]) => value).map(([name]) => name);
+    $("feature-mode-status").textContent = support.mode === "experimental"
+      ? "Experimental scoring is active. Review the recorded evidence and applied weights for each fish."
+      : approved.length ? "Validated components: " + approved.join(", ") : "";
+  }
 }
 
 function render(data) {
@@ -2582,7 +2754,7 @@ function render(data) {
   const alertKey = JSON.stringify([data.model_status, data.segmenter_status, data.inspection_status, data.runtime_mode, data.message, data.segmenter_message, data.upload_analysis_available]);
   if (alertKey !== alertRenderKey) { renderAlert(data); alertRenderKey = alertKey; }
   const previewImageLoadFps = browserPreviewImageLoadFps();
-  const cameraKey = JSON.stringify([data.inspection_status, data.camera_status, data.model_status, data.segmenter_status, data.runtime_mode, data.model_info?.quality?.status, data.model_info?.detector?.device, data.fps, data.frame_size, data.message, data.raw_preview_available, data.upload_analysis_available, Boolean(selectedUpload), uploadInFlight, streamReady, streamAttached, previewImageLoadFps == null ? null : previewImageLoadFps.toFixed(1), controlRequestInFlight]);
+  const cameraKey = JSON.stringify([data.inspection_status, data.camera_status, data.live_frame_status, data.model_status, data.segmenter_status, data.runtime_mode, data.model_info?.quality?.status, data.model_info?.detector?.device, data.fps, data.frame_size, data.message, data.raw_preview_available, data.upload_analysis_available, Boolean(selectedUpload), uploadInFlight, streamReady, streamAttached, previewImageLoadFps == null ? null : previewImageLoadFps.toFixed(1), controlRequestInFlight]);
   if (cameraKey !== cameraRenderKey) { renderCamera(data); cameraRenderKey = cameraKey; }
   if (selectedView === "live") {
     renderFishClickTargets("live", data.active_tracks || []);
@@ -2598,7 +2770,11 @@ function render(data) {
   }
   if (selectedView === "model") renderModel(data);
   if (activePanel === elements.settingsDrawer) syncSettings(data);
+  if (activePanel === elements.cameraCalibrationDrawer && performance.now() - exposureLastRefresh >= 3000) {
+    void refreshCameraExposure();
+  }
   if (data.runtime_diagnostics?.enabled) fetch("/api/debug/frontend-metrics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ render_ms: performance.now() - renderStarted }) }).catch(() => {});
+  globalThis.TambanAnalytics?.onStatus?.(data);
   const reviewCount = Number(data.review_queue_count || 0);
   $("review-count").textContent = String(reviewCount);
   $("review-count").classList.toggle("hidden", reviewCount === 0);
@@ -2749,10 +2925,39 @@ function showView(view) {
   if (view === "review") loadReviewQueue(true);
   if (view === "model") { void loadModelSelector(); void loadModelSupportingStatus(); }
   if (view === "analytics" && typeof loadSavedAnalytics === "function") void loadSavedAnalytics();
+  syncAdvancedAnalytics();
   if (latestStatus) render(latestStatus);
   document.querySelector(".app-main").scrollTop = 0;
   window.scrollTo({ top: 0, behavior: motionPreference() });
 }
+function syncAdvancedAnalytics() {
+  const panel = $("advanced-saved-analytics");
+  const analytics = window.TambanAnalytics;
+  if (!panel || !analytics) return;
+  if (selectedView === "analytics" && panel.open) {
+    analytics.mount({target: $("advanced-saved-analytics-root"), embedded: true, onRecords: openAnalyticsHistory});
+    void analytics.onView("analytics");
+  } else {
+    void analytics.onView("");
+  }
+}
+
+function openAnalyticsHistory(filters, scope) {
+  advancedHistoryScope = {
+    start_date: scope.start_date,
+    end_date: scope.end_date,
+    grade: filters.grade,
+    track_id: filters.track_id,
+  };
+  elements.historySession.value = filters.session_id || scope.session_id || "";
+  elements.historyGrade.value = filters.grade || "";
+  elements.historySearch.value = filters.track_id == null ? "" : String(filters.track_id);
+  elements.historyFeature.value = "";
+  elements.historyConfidence.value = "";
+  elements.historyVerdict.value = "";
+  showView("history");
+}
+
 function motionPreference() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
 function updateScrim() {
   const uploadOpen = !elements.uploadWorkspace.classList.contains("hidden");
@@ -2815,6 +3020,88 @@ document.addEventListener("keydown", (event) => {
 function cameraNumber(value) { return value == null || Number.isNaN(Number(value)) ? "-" : String(Number(value)); }
 function setCameraCalibrationMessage(message, error = false) { elements.cameraCalibrationMessage.textContent = message; elements.cameraCalibrationMessage.classList.toggle("error", error); }
 function cameraEditable(status) { return Boolean(status?.available && status?.calibration_mode && !status?.locked); }
+function exposureEvText(value) {
+  const ev = Number(value);
+  return `${ev >= 0 ? "+" : ""}${ev.toFixed(1)} EV`;
+}
+function setExposureMessage(message, error = false) {
+  elements.exposureStatus.textContent = message;
+  elements.exposureStatus.classList.toggle("error", error);
+}
+function renderCameraExposure(status) {
+  const exposure = status?.exposure || {};
+  const available = Boolean(status?.available && status.exposure && exposure.available !== false);
+  const busy = exposureRequestInFlight || exposurePending !== null || exposureTimer !== null;
+  if (!busy) {
+    elements.exposureMode.value = exposure.mode === "manual" ? "manual" : "auto";
+    const ev = finiteNumber(exposure.ev) ?? 0;
+    elements.exposureEv.value = String(ev);
+    elements.exposureValue.textContent = exposureEvText(ev);
+  }
+  elements.exposureMode.disabled = !available;
+  elements.exposureEv.disabled = !available || elements.exposureMode.value !== "manual";
+  elements.exposureReset.disabled = !available;
+  elements.exposureSource.textContent = !available ? "Start inspection to adjust"
+    : exposure.source === "native" ? "Native camera exposure"
+    : exposure.source === "software" ? "Preview adjustment"
+    : "Automatic / default";
+  if (!busy) {
+    const summary = exposure.source === "software" ? "Preview adjusted; original frames are used for grading."
+      : exposure.source === "native" ? "Native exposure applied in Calibration Mode."
+      : "Default preview exposure.";
+    setExposureMessage(available ? [summary, exposure.reason].filter(Boolean).join(" ") : "Start inspection to adjust exposure.");
+  }
+}
+async function refreshCameraExposure() {
+  if (exposureRefreshInFlight || exposureRequestInFlight || exposurePending !== null || exposureTimer !== null) return;
+  exposureRefreshInFlight = true;
+  exposureLastRefresh = performance.now();
+  const revision = exposureRevision;
+  try {
+    const response = await fetch("/api/camera/settings");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Exposure settings unavailable.");
+    if (revision === exposureRevision && !exposureRequestInFlight) {
+      cameraCalibrationStatus = data;
+      renderCameraExposure(data);
+    }
+  } catch (error) {
+    if (revision === exposureRevision) setExposureMessage(error instanceof Error ? error.message : "Exposure settings unavailable.", true);
+  } finally { exposureRefreshInFlight = false; }
+}
+function queueCameraExposure(payload, debounce = false) {
+  exposureRevision += 1;
+  exposurePending = payload;
+  clearTimeout(exposureTimer);
+  exposureTimer = null;
+  setExposureMessage("Applying exposure…");
+  if (debounce) exposureTimer = setTimeout(() => { exposureTimer = null; void sendCameraExposure(); }, 140);
+  else void sendCameraExposure();
+}
+async function sendCameraExposure() {
+  if (exposureRequestInFlight || exposureTimer !== null || exposurePending === null) return;
+  const payload = exposurePending;
+  exposurePending = null;
+  exposureRequestInFlight = true;
+  let errorMessage = null;
+  try {
+    const response = await fetch("/api/camera/exposure", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const data = await response.json();
+    if (response.ok && (data.camera || data.exposure)) renderCameraCalibration(data.camera || {...cameraCalibrationStatus, exposure: data.exposure});
+    if (!response.ok || data.success === false) throw new Error(data.detail || data.exposure?.reason || "Exposure adjustment was not accepted.");
+  } catch (error) {
+    errorMessage = error instanceof Error ? error.message : "Exposure adjustment failed.";
+  } finally {
+    exposureRequestInFlight = false;
+    exposureLastRefresh = performance.now();
+    if (exposurePending !== null) {
+      if (exposureTimer === null) void sendCameraExposure();
+    } else if (exposureTimer === null) {
+      renderCameraExposure(cameraCalibrationStatus);
+      if (errorMessage) setExposureMessage(errorMessage, true);
+    }
+  }
+}
 function fillCameraField(input, value) { if (input && !input.value.trim() && value != null) input.value = String(value); }
 function researchInstallationPayload() {
   return {
@@ -2918,11 +3205,15 @@ function renderCameraCalibration(status) {
   elements.cameraRecordFishReference.disabled = !editable;
   elements.cameraConfirmProfile.disabled = !editable;
   renderCameraControls(status);
+  renderCameraExposure(status);
 }
 
 async function loadCameraCalibration() {
+  const revision = exposureRevision;
+  exposureLastRefresh = performance.now();
   try {
     const response = await fetch("/api/camera/settings"); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Camera settings unavailable.");
+    if (revision !== exposureRevision) data.exposure = cameraCalibrationStatus?.exposure;
     renderCameraCalibration(data);
   } catch (error) { setCameraCalibrationMessage(error instanceof Error ? error.message : "Camera settings unavailable.", true); }
   void loadCameraDevices();
@@ -3051,11 +3342,12 @@ async function loadExportSessions(preferred = null) {
     }
   }
 }
+let advancedHistoryScope = {};
 async function loadHistory(resetPage = false) {
   if (resetPage) historyState.page = 1;
   if (document.hidden || selectedView !== "history") return;
   const dataRevision = analyticsVersion(latestStatus);
-  const requestKey = JSON.stringify([historyState.page, elements.historySession.value, elements.historySearch.value, elements.historyGrade.value, elements.historyFeature.value, elements.historyConfidence.value, elements.historyVerdict?.value, dataRevision]);
+  const requestKey = JSON.stringify([historyState.page, elements.historySession.value, elements.historySearch.value, elements.historyGrade.value, elements.historyFeature.value, elements.historyConfidence.value, elements.historyVerdict?.value, advancedHistoryScope, dataRevision]);
   if (historyRequestKey === requestKey) return;
   historyController?.abort();
   const controller = new AbortController(); historyController = controller;
@@ -3071,6 +3363,10 @@ async function loadHistory(resetPage = false) {
       renderHistoryPage(pageItems); historyLoadedRevision = dataRevision; return;
     }
     const query = new URLSearchParams({ page: String(historyState.page), page_size: "25" }); if (elements.historySession.value) query.set("session_id", elements.historySession.value); if (elements.historySearch.value.trim()) query.set("search", elements.historySearch.value.trim()); if (elements.historyGrade.value) query.set("grade", elements.historyGrade.value); if (elements.historyFeature.value) query.set("feature", elements.historyFeature.value); if (elements.historyConfidence.value) query.set("min_confidence", elements.historyConfidence.value);
+    for (const [key, value] of Object.entries(advancedHistoryScope)) {
+      if (value != null && value !== "" && !query.has(key)) query.set(key, value);
+    }
+    if (advancedHistoryScope.start_date || advancedHistoryScope.end_date) query.set("range_name", "custom");
     const response = await fetch(`/api/history?${query}`, { signal: controller.signal }); const data = await response.json(); if (version !== historyRequestVersion || selectedView !== "history") return; if (!response.ok) throw new Error(data.detail || "History unavailable"); historyState.totalPages = data.total_pages || 1; historyState.page = data.page || 1; elements.historyPage.textContent = `Page ${historyState.page} of ${historyState.totalPages}`; elements.historyPrev.disabled = historyState.page <= 1; elements.historyNext.disabled = historyState.page >= historyState.totalPages;
     renderHistoryPage(data.items || []); historyLoadedRevision = dataRevision;
   } catch (error) {
@@ -3128,7 +3424,14 @@ function setLiveVisualizationMode(mode) {
   postSettings({display_settings: {outlines: !masks, fish_masks: masks}});
 }
 function uploadAnalysisAvailable() { return Boolean(latestStatus?.upload_analysis_available); }
-function maskPreviewColor(index) { return `hsl(${Math.round((index * 137.508 + 165) % 360)} 78% 53%)`; }
+function maskPreviewColor(identity, grade = "Ungraded") {
+  const base = maskGradeColors[grade] || maskGradeColors.Ungraded;
+  const index = Number.isFinite(Number(identity)) ? Math.abs(Math.trunc(Number(identity)))
+    : [...String(identity)].reduce((total, char, offset) => total + char.charCodeAt(0) * (offset + 1), 0);
+  const tint = (index * .61803398875 % 1) * .24;
+  // Lightness differences identify neighbors without changing grade hue.
+  return `#${[1, 3, 5].map(offset => Math.round(parseInt(base.slice(offset, offset + 2), 16) * (1 - tint) + 255 * tint).toString(16).padStart(2, "0")).join("")}`;
+}
 function maskPreviewSource(data) {
   const source = data?.source || {};
   const width = source.frame_width_px, height = source.frame_height_px;
@@ -3142,14 +3445,14 @@ function maskPreviewEntries(data) {
   // On-demand mask generation has a separate source and must keep its own evidence.
   const completed = typeof uploadMaskPreview !== "undefined" && uploadMaskPreview.analysisFile === uploadMaskPreview.file
     && uploadMaskPreview.analysis?.segmentation_preview === data ? uploadMaskPreview.analysis : null;
-  const recorded = new Map((completed?.fish || []).map(fish => [String(fishZoomId(fish)), fish.analysis]));
+  const recorded = new Map((completed?.fish || []).map(fish => [String(fishZoomId(fish)), fish]));
   const seen = new Set();
   const identityMap = data.source?.fish_id_mapping;
   const mappingComplete = identityMap && typeof identityMap === "object" && !Array.isArray(identityMap)
     && (Array.isArray(data.fish) ? data.fish : []).every(fish => String(identityMap[fish.source_parent_id ?? fish.id]) === String(fish.id))
     && new Set(Object.values(identityMap).map(String)).size === Object.keys(identityMap).length;
   const validBox = box => Array.isArray(box) && box.length === 4 && box.every(value => typeof value === "number" && Number.isFinite(value)) && box[0] >= 0 && box[1] >= 0 && box[2] > box[0] && box[3] > box[1] && box[2] <= source.width && box[3] <= source.height;
-  return (Array.isArray(data.fish) ? data.fish : []).flatMap((fish, index) => {
+  return (Array.isArray(data.fish) ? data.fish : []).flatMap(fish => {
     const id = fish?.id;
     if (!Number.isInteger(id) || seen.has(id) || !validBox(fish.bbox)) return [];
     seen.add(id);
@@ -3172,14 +3475,16 @@ function maskPreviewEntries(data) {
       && (!part.association_status || part.association_status === "ASSIGNED")) : [];
     const review = segmentation.ownership_status !== "checks_passed_unvalidated" || segmentation.engineering_checks_passed !== true;
     const reasons = Array.isArray(segmentation.reasons) ? segmentation.reasons.filter(value => typeof value === "string" && value).join("; ") : "";
-    const savedEvidence = recorded.get(String(id));
+    const savedFish = recorded.get(String(id));
+    const savedEvidence = savedFish?.analysis;
+    const grade = aiFinalGrade(savedFish || fish);
     const analysis = fish.analysis || {};
     const inspection = analysis.inspection_evidence || savedEvidence?.inspection_evidence;
     return [{id, sourceParentId, sourceIdNamespace: sourceNamespace,
       associationIdMap: mappingComplete ? identityMap : null,
       sourceIdentityVerified,
       bbox: fish.bbox, parts, analysis: inspection ? {...analysis, inspection_evidence: inspection} : analysis, segmentation, contours: overlay.contours, conflictContours: overlay.conflict_contours || [],
-      review, reason: reasons || overlay.reason, color: maskPreviewColor(index), frameMatches: overlay.frame_matches}];
+      review, grade, gradeColor: maskGradeColors[grade], reason: reasons || overlay.reason, color: maskPreviewColor(id, grade), frameMatches: overlay.frame_matches}];
   });
 }
 function inspectionFishEvidenceEntry(fish, frameMatches = true) {
@@ -3813,7 +4118,7 @@ function renderMaskPreview() {
   }
   const line = Math.max(1.5, source.width / 750), font = Math.max(12, source.width / 75);
   for (const entry of entries) {
-    context.save(); context.strokeStyle = entry.color; context.fillStyle = entry.color; context.lineWidth = line;
+    context.save(); context.strokeStyle = entry.gradeColor || entry.color; context.fillStyle = entry.color; context.lineWidth = line;
     if (showMasks && entry.contours.length) {
       maskPreviewPolygons(context, entry.contours);
       context.globalAlpha = opacity; context.fill("evenodd"); context.globalAlpha = .95;
@@ -4164,8 +4469,19 @@ async function inspectUploadMasks({viewMode = null} = {}) {
     elements.maskPreview?.setAttribute("aria-busy", "false"); elements.maskPreviewCancel?.classList.add("hidden"); updateUploadControls();
   }
 }
+function uploadFileSize(bytes) {
+  const size = Math.max(0, Number(bytes) || 0);
+  if (!Number.isFinite(size)) return "Size unavailable";
+  if (size < 1024) return `${Math.round(size)} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
+function uploadWorkspaceState() {
+  return {hasMedia: Boolean(selectedUpload), hasResults: Boolean(selectedUpload && resultDatasets.upload.scope), processing: Boolean(uploadInFlight)};
+}
 function updateUploadControls() {
-  const canAnalyze = Boolean(selectedUpload && uploadAnalysisAvailable() && !uploadInFlight);
+  const state = uploadWorkspaceState();
+  const canAnalyze = state.hasMedia && uploadAnalysisAvailable() && !state.processing;
   elements.analyze.disabled = !canAnalyze;
   elements.selectUpload.disabled = uploadInFlight;
   elements.uploadInput.disabled = uploadInFlight;
@@ -4390,6 +4706,35 @@ elements.segmentationOptions?.addEventListener("toggle", async () => {
 elements.closeUpload.addEventListener("click", () => toggleUpload(false));
 elements.selectUpload.addEventListener("click", () => { if (!uploadInFlight) elements.uploadInput.click(); });
 elements.uploadInput.addEventListener("change", () => setUploadSelection(elements.uploadInput.files?.[0] || null));
+for (const eventName of ["dragenter", "dragover"]) {
+  elements.uploadMediaStage.addEventListener(eventName, (event) => {
+    if (!Array.from(event.dataTransfer?.types || []).includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = uploadInFlight ? "none" : "copy";
+    elements.uploadMediaStage.classList.toggle("is-dragging", !uploadInFlight);
+  });
+}
+elements.uploadMediaStage.addEventListener("dragleave", (event) => {
+  if (!elements.uploadMediaStage.contains(event.relatedTarget)) {
+    elements.uploadMediaStage.classList.remove("is-dragging");
+  }
+});
+elements.uploadMediaStage.addEventListener("drop", (event) => {
+  event.preventDefault();
+  elements.uploadMediaStage.classList.remove("is-dragging");
+  if (uploadInFlight) return;
+  const files = event.dataTransfer?.files;
+  if (!files?.length) return;
+  if (files.length > 1) {
+    elements.uploadStatus.textContent = "Select one image or video at a time.";
+    return;
+  }
+  if (!/\.(jpe?g|png|webp|mp4|mov|webm)$/i.test(files[0].name)) {
+    elements.uploadStatus.textContent = "Choose JPG, PNG, WebP, MP4, MOV or WebM media.";
+    return;
+  }
+  setUploadSelection(files[0]);
+});
 elements.uploadImage.addEventListener("load", () => renderFishClickTargets("upload", resultDatasets.upload.rows));
 elements.video.addEventListener("load", () => renderFishClickTargets("live", Array.isArray(latestStatus?.active_tracks) ? latestStatus.active_tracks : []));
 function refreshFishInspectionLayout() {
@@ -4466,7 +4811,13 @@ elements.analyze.addEventListener("click", async () => {
   try {
     const response = await fetch(videoUpload ? "/api/analyze-video" : "/api/analyze-image", {
       method: "POST",
-      headers: { "Content-Type": upload.type || "application/octet-stream", "X-Filename": upload.name, ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}) },
+      headers: {
+        "Content-Type": upload.type || "application/octet-stream",
+        "X-Filename": upload.name,
+        "X-Dataset-Split": $("learning-dataset-split").value,
+        ...($("learning-capture-group").value.trim() ? {"X-Capture-Group": $("learning-capture-group").value.trim()} : {}),
+        ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}),
+      },
       body: upload,
       signal: uploadController.signal,
     });
@@ -4488,7 +4839,7 @@ elements.analyze.addEventListener("click", async () => {
       elements.uploadImage.alt = `Annotated analysis result: ${upload.name}`;
       elements.uploadImage.classList.remove("hidden");
     }
-    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, counting: analysis.counting || analysis.source_metadata?.counting || null, segmentation_backend_requested: requestedSegmentationBackend};
+    const resultMetadata = {source_name: upload.name, analyzed_at: analysis.analyzed_at || analysis.source_metadata?.analyzed_at || "", analysis_mode: analysis.analysis_mode || "whole_fish", model_info: latestStatus?.model_info, performance: analysis.performance || analysis.source_metadata?.performance || {}, counting: analysis.counting || analysis.source_metadata?.counting || null, segmentation_backend_requested: requestedSegmentationBackend, video_job_id: videoUpload ? payload.job_id : null};
     let fish = isPartPreview ? [] : analysis.fish;
     let normalizationError = null;
     if (!isPartPreview) {
@@ -4541,6 +4892,12 @@ function pixelBoxText(box) {
 }
 
 ensureAnatomicalExportFields();
+$("advanced-saved-analytics").addEventListener("toggle", syncAdvancedAnalytics);
+$("history-filters").addEventListener("submit", () => { advancedHistoryScope = {}; });
+$("history-session-list").addEventListener("click", () => { advancedHistoryScope = {}; }, {capture: true});
+$("feature-fusion-mode").addEventListener("change", (event) => postSettings({feature_fusion_mode: event.target.value}));
+$("feature-measurement-profile").addEventListener("change", (event) => postSettings({feature_measurement_profile: event.target.value}));
+window.TambanInspection = {openHistoricalAnalysis: openHistoryAnalysis};
 bindHistoryAnalytics(); elements.historyPrev.addEventListener("click", () => { if (historyState.page > 1) { historyState.page -= 1; loadHistory(); } }); elements.historyNext.addEventListener("click", () => { if (historyState.page < historyState.totalPages) { historyState.page += 1; loadHistory(); } });
 elements.resultsSource.addEventListener("change", () => selectResultsSource(elements.resultsSource.value));
 for (const grade of ["All", ...sessionGradeBuckets]) $("results-grade-filter").add(new Option(grade === "All" ? "All grades" : grade, grade));
@@ -4555,12 +4912,34 @@ for (const [id, event] of [["results-search", "input"], ["results-status-filter"
 $("feature-monitor").addEventListener("toggle", renderFeatureCounters);
 $("feature-legacy").addEventListener("toggle", () => {
   featureMonitorKey = "";
-  renderFeatureCounters();
+  recentHistoryKey = null;
+  renderResultsDashboard(null, {renderOnly: true});
 });
+$("results-export-research").addEventListener("click", () => exportResearchDataset());
+$("export-research-button").addEventListener("click", () => exportResearchDataset(true));
 elements.resultsExportCsv.addEventListener("click", exportResultsCsv); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
 elements.reviewPrev.addEventListener("click", () => { if (reviewState.page > 1) { reviewState.page -= 1; loadReviewQueue(); } }); elements.reviewNext.addEventListener("click", () => { if (reviewState.page < reviewState.totalPages) { reviewState.page += 1; loadReviewQueue(); } });
 elements.settingsButton.addEventListener("click", openSettings); elements.sidebarSettings.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
 elements.exportButton.addEventListener("click", openExport); elements.sidebarExport.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
+$("open-camera-controls").addEventListener("click", openCameraCalibration);
+elements.exposureMode.addEventListener("change", () => {
+  const manual = elements.exposureMode.value === "manual";
+  elements.exposureEv.disabled = !manual;
+  if (!manual) { elements.exposureEv.value = "0"; elements.exposureValue.textContent = exposureEvText(0); }
+  queueCameraExposure({mode: manual ? "manual" : "auto", ev: manual ? Number(elements.exposureEv.value) : 0});
+});
+elements.exposureEv.addEventListener("input", () => {
+  elements.exposureValue.textContent = exposureEvText(elements.exposureEv.value);
+  queueCameraExposure({mode: "manual", ev: Number(elements.exposureEv.value)}, true);
+});
+elements.exposureEv.addEventListener("change", () => queueCameraExposure({mode: "manual", ev: Number(elements.exposureEv.value)}));
+elements.exposureReset.addEventListener("click", () => {
+  elements.exposureMode.value = "auto";
+  elements.exposureEv.value = "0";
+  elements.exposureEv.disabled = true;
+  elements.exposureValue.textContent = exposureEvText(0);
+  queueCameraExposure({reset: true});
+});
 elements.calibrationMode.addEventListener("change", () => postCameraSettings({ calibration_mode: elements.calibrationMode.checked }));
   elements.cameraReset.addEventListener("click", () => cameraRequest("/api/camera/reset")); elements.cameraLoadProfile.addEventListener("click", () => cameraRequest("/api/camera/profile/load")); elements.cameraSaveProfile.addEventListener("click", () => cameraRequest("/api/camera/profile/save", undefined, "Inspection profile saved. Record references and explicitly confirm when the physical setup is reviewed.")); elements.cameraLock.addEventListener("click", () => cameraRequest("/api/camera/lock", { locked: !Boolean(cameraCalibrationStatus?.locked) }));
   elements.cameraRecordEmptyReference.addEventListener("click", () => cameraRequest("/api/camera/reference", { scene_type: "empty_conveyor" }, "Empty-conveyor reference recorded. Save the profile before confirmation."));

@@ -1,0 +1,13 @@
+class,support
+Grade_A_Body,310
+Grade_A_Head,230
+Grade_A_Tail,210
+Grade_B_Body,244
+Grade_B_Head,236
+Grade_B_Tail,251
+Grade_C_Body,136
+Grade_C_Head,137
+Grade_C_Tail,109
+Rejected_Body,89
+Rejected_Head,27
+Rejected_Tail,60

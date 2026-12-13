@@ -1,8 +1,8 @@
-"""Local Model 1 adapter for the registered Model 1 V2 checkpoint.
+"""Local Model 1 adapter for the registered whole-fish checkpoint.
 
-The supplied checkpoint is an Ultralytics YOLO detection model.  It is a
-single-class whole-fish detector, so it deliberately owns location and
-persistent IDs only; grading is delegated to ``YoloQualityModel``.
+The current Ultralytics checkpoint detects Fish and Rejected whole fish.
+Both labels share one tracking class. The original label is available to
+the inspection verifier as evidence for direct rejection.
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ from typing import Any, Callable
 
 import numpy as np
 
-from src.api.domain import Detection
+from src.api.domain import Detection, TrackingConfig
+from src.inference.candidate_verification import CandidateFishIdentities, CandidateVerificationConfig
 from src.inference.fish_detector import FISH_CLASS_ID, FISH_CLASS_NAME, _ByteTrackInput, _default_tracker_factory
 from src.inference.track_identity import ConfirmedFishIdentities
 from src.inference.model_traceability import full_sha256
@@ -69,6 +70,17 @@ class FishDetection:
     confidence: float
     source_class_name: str | None = None
     rejected_evidence: bool = False
+    source_class_id: int = FISH_CLASS_ID
+
+
+def fish_detection_label(detection: FishDetection, class_names: tuple[str, ...]) -> str:
+    if getattr(detection, "rejected_evidence", False):
+        return "Rejected"
+    source_id = getattr(detection, "source_class_id", FISH_CLASS_ID)
+    if len(class_names) == 2 and 0 <= source_id < len(class_names):
+        if class_names[source_id].strip().casefold() == "rejected":
+            return "Rejected"
+    return "Fish"
 
 
 def _iou(first: tuple[float, float, float, float], second: tuple[float, float, float, float]) -> float:
@@ -205,9 +217,10 @@ def resolve_yolo_fish_detector_model_path(repo_root: Path, explicit_path: str | 
         candidate = Path(explicit_path).expanduser()
         return (candidate if candidate.is_absolute() else repo_root / candidate).resolve()
     weights = repo_root / "models" / "fish_detector" / "weights"
-    preferred = weights / "model1_v2_yolo26s_best.pt"
-    if preferred.is_file():
-        return preferred.resolve()
+    for filename in ("model1_v4_best.pt", "model1_v3_finetuned_best.pt", "model1_v2_yolo26s_best.pt"):
+        preferred = weights / filename
+        if preferred.is_file():
+            return preferred.resolve()
     if not weights.is_dir():
         return None
     candidates = sorted(path.resolve() for path in weights.iterdir() if path.is_file() and path.suffix.casefold() in SUPPORTED_CHECKPOINT_SUFFIXES)
@@ -224,12 +237,10 @@ def _ordered_names(class_names: dict[int, str] | list[str] | tuple[str, ...]) ->
 
 
 def validate_yolo_fish_detector_class_mapping(class_names: dict[int, str] | list[str] | tuple[str, ...]) -> tuple[str, ...]:
-    """Validate the real single-class checkpoint mapping without relabelling it.
+    """Accept the legacy single class or V4's two whole-fish labels.
 
-    The supplied model stores ``item`` as its class name, while its supplied
-    training-pool YAML identifies the one semantic class as ``Fish``.  The
-    runtime records the checkpoint label and exposes the semantic Fish contract
-    to tracking; it never treats Model 1's label as a quality grade.
+    Both V4 labels share the same tracking class. Preserve the trained label
+    separately so that quality evidence can be gated after fish verification.
     """
 
     labels = _ordered_names(class_names)
@@ -258,6 +269,8 @@ class YoloFishDetector:
         model_factory: Callable[[str], Any] | None = None,
         tracker_factory: Callable[[str], Any] | None = None,
         track_confirmation_frames: int = 2,
+        candidate_config: CandidateVerificationConfig | None = None,
+        conveyor: TrackingConfig | None = None,
     ) -> None:
         if not 0.0 <= confidence_threshold <= 1.0:
             raise ValueError("FISH_DETECTION_CONFIDENCE must be between 0 and 1.")
@@ -280,7 +293,8 @@ class YoloFishDetector:
         self._tracker_factory = tracker_factory or _default_tracker_factory
         self.model: Any | None = None
         self._tracker: Any | None = None
-        self._fish_identities = ConfirmedFishIdentities(track_confirmation_frames)
+        self._fish_identities = (CandidateFishIdentities(candidate_config, conveyor or TrackingConfig())
+                                 if candidate_config is not None else ConfirmedFishIdentities(track_confirmation_frames))
         self.device: str | int = self.compute.device
         self.fp16 = self.compute.fp16_enabled
         self.error: str | None = None
@@ -297,11 +311,25 @@ class YoloFishDetector:
     @property
     def name(self) -> str:
         checkpoint = self.model_path.name if self.model_path else "checkpoint unresolved"
-        return f"Model 1 V2 — YOLO26s Fish Detector ({checkpoint})"
+        version = {
+            "model1_v4_best.pt": " V4",
+            "model1_v3_finetuned_best.pt": " V3",
+            "model1_v2_yolo26s_best.pt": " V2",
+            "model1_fish_parent_detector.pt": " V1",
+            "model1_v1_backup.pt": " V1",
+        }.get(checkpoint, "")
+        return f"Model 1{version} — YOLO Fish Detector ({checkpoint})"
 
     @property
     def weights_path(self) -> Path | None:
         return self.model_path
+
+    @property
+    def rejection_threshold(self) -> float | None:
+        verifier = self.candidate_verification
+        if verifier is None:
+            return self.confidence_threshold
+        return verifier.config.rejection_threshold(self.confidence_threshold)
 
     def _resolve_device(self) -> str | int:
         requested = self.requested_device.strip().lower()
@@ -322,7 +350,7 @@ class YoloFishDetector:
         if self.model is not None:
             return True
         if self.model_path is None:
-            self.error = "Model 1 V2 checkpoint is unresolved. Place model1_v2_yolo26s_best.pt in models/fish_detector/weights/ or set FISH_DETECTOR_MODEL_PATH."
+            self.error = "Model 1 checkpoint is unresolved. Place model1_v4_best.pt in models/fish_detector/weights/ or set FISH_DETECTOR_MODEL_PATH."
             return False
         if not self.model_path.is_file():
             self.error = f"Model 1 checkpoint was not found: {self.model_path}. Set FISH_DETECTOR_MODEL_PATH to an existing local checkpoint."
@@ -336,8 +364,8 @@ class YoloFishDetector:
             if strict_integrity:
                 from src.inference.model_registry import get_model_registry
                 registry = get_model_registry()
-                entry = registry.get_model(registry.get_default_model1_id())
-                if entry is None or registry.resolve_checkpoint_path(entry) != self.model_path.resolve():
+                entry = registry.find_model_by_checkpoint_path(self.model_path, role="model1_fish_detector")
+                if entry is None:
                     raise YoloFishDetectorLoadError("Strict model integrity requires the registered Model 1 checkpoint path.")
                 expected = getattr(entry, "sha256", None)
                 if not isinstance(expected, str) or len(expected.strip()) != 64 or checksum != expected.strip().lower():
@@ -400,18 +428,20 @@ class YoloFishDetector:
         return True
 
     @staticmethod
-    def _raw_detections(result: Any, width: int, height: int, threshold: float, class_names=()) -> list[FishDetection]:
+    def _raw_detections(
+        result: Any, width: int, height: int, threshold: float,
+        class_names: tuple[str, ...] = (),
+    ) -> list[FishDetection]:
         boxes = getattr(result, "boxes", None)
         if boxes is None:
             return []
         values: list[FishDetection] = []
+        class_ids = tuple(range(len(class_names))) if class_names else (FISH_CLASS_ID,)
         for box in boxes:
             try:
                 class_id = float(box.cls.item())
                 confidence = float(box.conf.item())
-                explicit = len(class_names) == 2 and {v.lower().strip() for v in class_names} == {"fish", "rejected"}
-                valid_class = class_id.is_integer() and 0 <= class_id < 2 if explicit else class_id == FISH_CLASS_ID
-                if not valid_class or not np.isfinite(confidence) or not 0.0 <= confidence <= 1.0 or confidence < threshold:
+                if class_id not in class_ids or not np.isfinite(confidence) or not 0.0 <= confidence <= 1.0 or confidence < threshold:
                     continue
                 xyxy = np.asarray(box.xyxy[0].tolist(), dtype=float).reshape(-1)
                 if xyxy.size != 4:
@@ -420,8 +450,12 @@ class YoloFishDetector:
             except (AttributeError, IndexError, TypeError, ValueError, OverflowError):
                 continue
             if bounded is not None:
-                label = class_names[int(class_id)] if class_names else None
-                values.append(FishDetection(bounded, confidence, label, explicit and label.lower().strip() == "rejected"))
+                source_id = int(class_id)
+                label = class_names[source_id] if class_names else None
+                values.append(FishDetection(
+                    bounded, confidence, label, len(class_names) == 2 and label is not None
+                    and label.strip().casefold() == "rejected", source_id,
+                ))
         return values
 
     def detect(self, frame_bgr: Any) -> list[FishDetection]:
@@ -448,6 +482,8 @@ class YoloFishDetector:
                     "device": self.device,
                     "verbose": False,
                 }
+                if len(self.class_names) == 2:
+                    options["agnostic_nms"] = True
                 if self.fp16:
                     options["half"] = True
                 results = self.model.predict(**options)
@@ -458,7 +494,7 @@ class YoloFishDetector:
         except Exception as exc:
             raise YoloFishDetectorInferenceError(f"Model 1 YOLO inference failed: {exc}") from exc
 
-    def predict(self, frame_bgr: Any) -> list[Detection]:
+    def predict(self, frame_bgr: Any, *, timestamp: float | None = None) -> list[Detection]:
         if self._tracker is None:
             raise YoloFishDetectorInferenceError(self.error or "Model 1 tracker is not initialized.")
         if self.tracker_backend == "ByteTrack":
@@ -481,7 +517,8 @@ class YoloFishDetector:
                 missing_limit = getattr(self._tracker, "max_frames_lost",
                                         getattr(self._tracker, "max_time_lost",
                                                 getattr(self._tracker, "max_missing_frames", 30)))
-                if isinstance(missing_limit, int) and not isinstance(missing_limit, bool) and missing_limit >= 0:
+                if (isinstance(self._fish_identities, ConfirmedFishIdentities)
+                        and isinstance(missing_limit, int) and not isinstance(missing_limit, bool) and missing_limit >= 0):
                     self._fish_identities.max_missing_frames = missing_limit
                 if self.tracker_backend == "ByteTrack":
                     tracker_args = getattr(self._tracker, "args", None)
@@ -561,11 +598,26 @@ class YoloFishDetector:
                     ambiguous_sources.update(source_indices)
             return {index: track_id for index, track_id in matched.items() if index not in ambiguous_sources}
 
+        def as_detection(source: FishDetection, native_id: int | None) -> Detection:
+            label = fish_detection_label(source, self.class_names)
+            return Detection(
+                FISH_CLASS_ID, FISH_CLASS_NAME, source.confidence, source.bbox, native_id,
+                model1_label=label, model1_rejected=label == "Rejected",
+                model1_source_class=source.source_class_name,
+            )
+
         matched = assignments(tracks, current_track_ids)
+        if isinstance(self._fish_identities, CandidateFishIdentities):
+            observed = assignments(observed_rows) if observed_rows is not None else {}
+            current = [
+                as_detection(source, matched.get(index, observed.get(index)))
+                for index, source in enumerate(raw)
+            ]
+            with self._lock:
+                return self._fish_identities.observe(current, (frame_bgr.shape[1], frame_bgr.shape[0]),
+                                                     minimum_confidence=self.confidence_threshold, timestamp=timestamp)
         detections = [
-            Detection(FISH_CLASS_ID, FISH_CLASS_NAME, source.confidence, source.bbox,
-                      matched.get(index), model1_rejected=source.rejected_evidence,
-                      model1_source_class=source.source_class_name)
+            as_detection(source, matched.get(index))
             for index, source in enumerate(raw)
             if source.confidence >= self.confidence_threshold
         ]
@@ -575,12 +627,12 @@ class YoloFishDetector:
             # weak observations only retain an already confirmed identity.
             # Neither is published as a tracked fish by this separate seam.
             observed_tracks = [
-                Detection(FISH_CLASS_ID, FISH_CLASS_NAME, raw[index].confidence, raw[index].bbox, track_id)
+                as_detection(raw[index], track_id)
                 for index, track_id in assignments(observed_rows).items()
             ]
         with self._lock:
             return self._fish_identities.update(
-                detections, minimum_confidence=self.confidence_threshold, observed_tracks=observed_tracks,
+                detections, minimum_confidence=self.confidence_threshold, observed_tracks=observed_tracks, timestamp=timestamp,
             )
 
     def reset_tracker(self) -> None:
@@ -588,6 +640,12 @@ class YoloFishDetector:
             with self._lock:
                 self._tracker.reset()
                 self._fish_identities.reset()
+
+    @property
+    def candidate_verification(self) -> CandidateFishIdentities | None:
+        if isinstance(self._fish_identities, CandidateFishIdentities):
+            return self._fish_identities
+        return None
 
     def diagnostics(self) -> dict[str, float | str | int | None]:
         return {

@@ -11,6 +11,7 @@ for(const name of ["inspectionFishEvidenceEntry","inspectionEvidenceScope","crac
 global.networkCalls=0;global.fetch=()=>{networkCalls++;throw new Error("Overlays must reuse recorded evidence");};
 const calls=[],context={setTransform:(...args)=>calls.push(["transform",...args]),fillRect(){},
   drawImage:(_image,...args)=>calls.push(["image",...args]),save(){},restore(){},
+  beginPath(){},rect:(...args)=>calls.push(["clipRect",...args]),clip(){},
   translate:(...args)=>calls.push(["translate",...args]),scale:(...args)=>calls.push(["scale",...args])};
 global.elements={fishZoomCanvas:{style:{},getContext:()=>context,
   getBoundingClientRect:()=>({left:40,top:25,width:400,height:250})},
@@ -46,7 +47,8 @@ console.log(JSON.stringify({first,transform:t,width:elements.fishZoomCanvas.widt
     assert actual["first"][1] == ["image", 250, 100, 200, 100, -203, -76, 1260, 630]
     assert actual["first"][2] == ["translate", -203, -76]
     assert actual["first"][3] == ["scale", 1.575, 1.575]
-    assert actual["first"][4] == ["overlay", [1000, 400, 1800, 800], 800, 400]
+    assert actual["first"][4] == ["clipRect", 0, 0, 800, 400]
+    assert actual["first"][5] == ["overlay", [1000, 400, 1800, 800], 800, 400]
     assert actual["selected"] == "1:0" and actual["detailRenders"] == 1
     assert actual["networkCalls"] == 0
 

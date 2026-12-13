@@ -1,0 +1,1349 @@
+[
+  {
+    "path": "Fish_Annotations_Cleaned.zip",
+    "members": 356,
+    "uncompressed_bytes": 377660226,
+    "annotation_members": [
+      "provenance.json",
+      "clean_bbox_only.json",
+      "review_annotations.json",
+      "master_all_annotations.json",
+      "cleaning_report.json",
+      "unlabeled_images.json",
+      "clean_segmentation.json",
+      "all_bbox_annotations.json"
+    ],
+    "sample": [
+      "provenance.json",
+      "clean_bbox_only.json",
+      "review_annotations.json",
+      "master_all_annotations.json",
+      "cleaning_report.json",
+      "unlabeled_images.json"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/notebooks/tamban_dataset_corrected.coco.zip",
+    "members": 1093,
+    "uncompressed_bytes": 836840581,
+    "annotation_members": [
+      "train/_annotations.coco.json",
+      "test/_annotations.coco.json",
+      "valid/_annotations.coco.json"
+    ],
+    "sample": [
+      "train/WIN_20261113_18_40_29_Pro_jpg.rf.5650c73a71ff6a3543ee9dc8b50f6880.jpg",
+      "train/WIN_20261113_19_02_10_Pro_jpg.rf.15066ba5f6a4279103ea3d1fab83c867.jpg",
+      "test/WIN_20261112_15_27_59_Pro_jpg.rf.8c67b4ea7d076ead6e3d2307070253d3.jpg",
+      "train/WIN_20261113_18_44_23_Pro_jpg.rf.61eb8f8606089f975f63e386092aec4e.jpg",
+      "train/WIN_20261112_18_11_17_Pro_jpg.rf.f30309c00a5a51da5fe9158effef69b9.jpg",
+      "test/WIN_20261113_17_57_11_Pro_jpg.rf.f4d1ea731e7777d56142357c87b2c6b0.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/notebooks/version-1-(auto-label-argon).coco.zip",
+    "members": 1093,
+    "uncompressed_bytes": 834789061,
+    "annotation_members": [
+      "train/_annotations.coco.json",
+      "test/_annotations.coco.json",
+      "valid/_annotations.coco.json"
+    ],
+    "sample": [
+      "train/WIN_20261113_18_40_29_Pro_jpg.rf.5650c73a71ff6a3543ee9dc8b50f6880.jpg",
+      "train/WIN_20261113_19_02_10_Pro_jpg.rf.15066ba5f6a4279103ea3d1fab83c867.jpg",
+      "test/WIN_20261112_15_27_59_Pro_jpg.rf.8c67b4ea7d076ead6e3d2307070253d3.jpg",
+      "train/WIN_20261113_18_44_23_Pro_jpg.rf.61eb8f8606089f975f63e386092aec4e.jpg",
+      "train/WIN_20261112_18_11_17_Pro_jpg.rf.f30309c00a5a51da5fe9158effef69b9.jpg",
+      "test/WIN_20261113_17_57_11_Pro_jpg.rf.f4d1ea731e7777d56142357c87b2c6b0.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/additional/baseline_source.zip",
+    "members": 294,
+    "uncompressed_bytes": 5007827,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/structural_features.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml",
+      "baseline_manifest.json"
+    ],
+    "sample": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-complete/test_exports_preserve_original0/new-captures/exports/4d6b46d6af8b40428e53107d5999b424_7ad773c664344456a87ae9f1e1fcf221.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_4d6b46d6af8b40428e53107d5999b424_000001_da67df5945e84d23b52285cbad9dfa14.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-complete/test_metadata_review_media_and0/capture/exports/65b7f6b3c30f4e74ae624f64bf43b045_53fb9c66ed0d4339bb32fd46d596b076.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_65b7f6b3c30f4e74ae624f64bf43b045_000001_88056c697a934c3c9725e4c297d11d54.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-final1/test_exports_preserve_original0/new-captures/exports/890fd63844304b67a514550aab4b6e66_f01f9d287f304155afcc5fd3ae9c8bfb.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_890fd63844304b67a514550aab4b6e66_000001_5e1d63b937b642bbbf64bf8207688ad7.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-final1/test_metadata_review_media_and0/capture/exports/051449ac35154bd5918b6d0a250d172b_fd9f9203e1ad4370bd30dd42a2c391a1.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_051449ac35154bd5918b6d0a250d172b_000001_df7e90da225b4ea682d8eb5bc5d392b5.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-tests/test_exports_preserve_original0/new-captures/exports/80c01a8a36f74f2f95b4c315bac30025_dcb246df84374ff2bb35fcee0b73d1ad.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_80c01a8a36f74f2f95b4c315bac30025_000001_91324ae766694c90ad13cd8bac22c6c5.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_audit/pytest-tests/test_metadata_review_media_and0/capture/exports/c8e71061af194729b134697dd2a4cfd5_b831c30666c5456c807aae5a683d9b35.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_c8e71061af194729b134697dd2a4cfd5_000001_1b5d56d4b09e42b9b7f5e852ac35622f.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_live_20261116/pytest-full/test_exports_preserve_original0/new-captures/exports/71a4797b7c054e9da1c4324838350772_855cf3e44e974d74811db681c8b34b0f.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_71a4797b7c054e9da1c4324838350772_000001_802ec8dd5fe246f5b59a23bdc9c056a4.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/csv20_live_20261116/pytest-full/test_metadata_review_media_and0/capture/exports/354bafa4ec224fc5a24f9ca159c260e0_46b7284d8dde4a13af75c0ecc619bc7f.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_354bafa4ec224fc5a24f9ca159c260e0_000001_e34b5c16deab4fc08e199c3b3fdc2b6a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/feature_exports_20261115/pytest-full/test_exports_preserve_original0/new-captures/exports/c01917306f6342968b7c60db7dead6ab_499b0eeb6f3e4e658784e221b1243f6a.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_c01917306f6342968b7c60db7dead6ab_000001_d6aea516d43d47f9afc40c7469d4be12.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/feature_exports_20261115/pytest-full/test_metadata_review_media_and0/capture/exports/f8d15837a6a94662a6b806c15452cd9f_786eaf4811764f279eef73af0ebeb244.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_f8d15837a6a94662a6b806c15452cd9f_000001_76209171454344b7b0b6f39bef8b9558.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/feature_exports_20261115/pytest-full-final/test_exports_preserve_original0/new-captures/exports/beb2253e1e154edb8084bd9fcfeb937d_5dda8a847e1d4fecaeb233fc5ba58ddf.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_beb2253e1e154edb8084bd9fcfeb937d_000001_a56bc89cd6b04ab8a44998b932221eca.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/feature_exports_20261115/pytest-full-final/test_metadata_review_media_and0/capture/exports/d6f9c39832de44db985fdfdd2ce0296e_9aabf9a87a614bea9ae02016d9becf1d.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_d6f9c39832de44db985fdfdd2ce0296e_000001_9b5263758a15462584983411a85fd8eb.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full/test_exports_preserve_original0/new-captures/exports/8b1fbfb1866249738b4760606e4fdc77_31c262b4ff794576b427d69d498a153a.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_8b1fbfb1866249738b4760606e4fdc77_000001_5de189a701ea4cb39500a367438df9ce.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full/test_metadata_review_media_and0/capture/exports/56d029b5e3c949c8bd5b6b9b5e69a6eb_28ef94895948438cbfdd8f41c599fe7e.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_56d029b5e3c949c8bd5b6b9b5e69a6eb_000001_6214c58858174072816f73344ca06a04.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full-final/test_exports_preserve_original0/new-captures/exports/0f1cb82aed44455181aa83fd4234734e_565767bc4bb94990b83dee153b58b9d1.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_0f1cb82aed44455181aa83fd4234734e_000001_9e392daa11dd40a399f843e8737b2197.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full-final/test_metadata_review_media_and0/capture/exports/15000869bdbe41049379f25bb3239af2_ecfa2d3a2a0c49b3bea558706e8645be.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_15000869bdbe41049379f25bb3239af2_000001_0c191860bc8d4b3b965983abbeab3023.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full2/test_exports_preserve_original0/new-captures/exports/07aa63f8fa9b4c54a368451115fea952_8d0cc56e7af54782a435e0807649013d.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_07aa63f8fa9b4c54a368451115fea952_000001_0763ac741c3341a6954b62c3d62ef980.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full2/test_metadata_review_media_and0/capture/exports/be7b7d548ab94217910982ae586abf62_0279b73e7af54ffe87f19ea513186d79.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_be7b7d548ab94217910982ae586abf62_000001_c8ca105f12694039b24c41d919a56a5a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full3/test_exports_preserve_original0/new-captures/exports/1bbd4d8efad74ca3a533b4f1ebae8758_6dab0de7a96041128a344fb67bae80c7.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_1bbd4d8efad74ca3a533b4f1ebae8758_000001_928b69dbfcbf4075aaca29dc82323ef6.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/features1_20261115/pytest-full3/test_metadata_review_media_and0/capture/exports/cdcac36f151d4dce8dd3681c7fb03636_a28d8bd863d7416fb2d7d6ad83cccbf2.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_cdcac36f151d4dce8dd3681c7fb03636_000001_c0e7a2f60e4548fab7710bc50a501c20.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/fixbody/baseline_source.zip",
+    "members": 132,
+    "uncompressed_bytes": 4526576,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/head_integrity_crowding_stage2/baseline_source.zip",
+    "members": 162,
+    "uncompressed_bytes": 2655945,
+    "annotation_members": [
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/head_integrity.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/structural_features.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "src/__init__.py",
+      "src/api/__init__.py",
+      "src/api/__main__.py",
+      "src/api/app.py",
+      "src/api/camera.py",
+      "src/api/camera_controls.py"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/mobilesam/baseline_source.zip",
+    "members": 261,
+    "uncompressed_bytes": 4541284,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/qualitycheck/baseline_source.zip",
+    "members": 252,
+    "uncompressed_bytes": 4410496,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/research_export_20261117/csv23_research_dataset.zip",
+    "members": 238,
+    "uncompressed_bytes": 181655345,
+    "annotation_members": [
+      "provenance/split_audit.json",
+      "provenance/sessions.json",
+      "learning/bank_snapshot.json",
+      "learning/review_audit.json",
+      "calibration/snapshots/configs__supporting_feature_calibration.json",
+      "calibration/snapshots/configs__weighted_support.yaml",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__whole_fish_calibration_report.json",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__collection_audit.json",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__learning_collection_audit.json",
+      "ground_truth/calibration_reference/reference_records.json",
+      "ground_truth/calibration_reference/learning_case_index.json",
+      "ground_truth/learning_train/reference_records.json",
+      "ground_truth/learning_train/learning_case_index.json",
+      "ground_truth/validation/reference_records.json",
+      "ground_truth/validation/learning_case_index.json",
+      "ground_truth/held_out_test/reference_records.json",
+      "ground_truth/held_out_test/learning_case_index.json",
+      "ground_truth/unassigned/reference_records.json",
+      "ground_truth/unassigned/learning_case_index.json",
+      "ground_truth/quarantine/reference_records.json",
+      "ground_truth/quarantine/learning_case_index.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/identity.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/recorded_ai_event.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/features.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/head_orientation_occlusion.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/model_predictions.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/grading_decision.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/learning.json",
+      "ground_truth/quarantine/ab4a3232-e901-555e-aaaa-574930360391.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/recorded_geometry.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/contours.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/derived_geometry.json",
+      "fish/ab4a3232-e901-555e-aaaa-574930360391/pixel_distributions.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/identity.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/recorded_ai_event.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/features.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/head_orientation_occlusion.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/model_predictions.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/grading_decision.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/learning.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/recorded_geometry.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/contours.json",
+      "fish/a9e503cd-c149-5b71-9bff-02b47fe96429/pixel_distributions.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/identity.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/recorded_ai_event.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/features.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/head_orientation_occlusion.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/model_predictions.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/grading_decision.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/learning.json",
+      "ground_truth/quarantine/499592cc-cc05-5cec-8078-eac2c8861f8a.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/recorded_geometry.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/contours.json",
+      "fish/499592cc-cc05-5cec-8078-eac2c8861f8a/pixel_distributions.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/identity.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/recorded_ai_event.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/features.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/head_orientation_occlusion.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/model_predictions.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/grading_decision.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/learning.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/recorded_geometry.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/contours.json",
+      "fish/90107cd8-98a6-5117-8063-c7011f98d932/pixel_distributions.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/identity.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/recorded_ai_event.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/features.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/head_orientation_occlusion.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/model_predictions.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/grading_decision.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/learning.json",
+      "ground_truth/quarantine/1e6f624a-cd14-5b0f-85d0-e21584ffc631.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/recorded_geometry.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/contours.json",
+      "fish/1e6f624a-cd14-5b0f-85d0-e21584ffc631/pixel_distributions.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/identity.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/recorded_ai_event.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/features.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/head_orientation_occlusion.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/model_predictions.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/grading_decision.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/learning.json",
+      "ground_truth/quarantine/51492c7b-b7b1-543a-a566-7412f2231270.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/recorded_geometry.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/contours.json",
+      "fish/51492c7b-b7b1-543a-a566-7412f2231270/pixel_distributions.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/identity.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/recorded_ai_event.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/features.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/head_orientation_occlusion.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/model_predictions.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/grading_decision.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/learning.json",
+      "ground_truth/quarantine/1cbfba3d-1b65-54e4-851d-50f6edd756c7.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/recorded_geometry.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/contours.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/derived_geometry.json",
+      "fish/1cbfba3d-1b65-54e4-851d-50f6edd756c7/pixel_distributions.json",
+      "provenance/identities.json",
+      "provenance/selected_sources.json",
+      "manifest.json",
+      "artifact_manifest.json"
+    ],
+    "sample": [
+      "README.txt",
+      "provenance/split_audit.json",
+      "provenance/sessions.json",
+      "learning/bank_snapshot.json",
+      "learning/review_audit.json",
+      "calibration/snapshots/configs__supporting_feature_calibration.json"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/research_export_20261117/one_fish.zip",
+    "members": 54,
+    "uncompressed_bytes": 90462989,
+    "annotation_members": [
+      "provenance/split_audit.json",
+      "provenance/sessions.json",
+      "learning/bank_snapshot.json",
+      "learning/review_audit.json",
+      "calibration/snapshots/configs__supporting_feature_calibration.json",
+      "calibration/snapshots/configs__weighted_support.yaml",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__whole_fish_calibration_report.json",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__collection_audit.json",
+      "calibration/snapshots/results__qa__features1_execution_20261117__reference__learning_collection_audit.json",
+      "ground_truth/calibration_reference/reference_records.json",
+      "ground_truth/learning_train/reference_records.json",
+      "ground_truth/validation/reference_records.json",
+      "ground_truth/held_out_test/reference_records.json",
+      "ground_truth/unassigned/reference_records.json",
+      "ground_truth/quarantine/reference_records.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/identity.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/recorded_ai_event.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/features.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/head_orientation_occlusion.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/model_predictions.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/grading_decision.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/learning.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/recorded_geometry.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/contours.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/derived_geometry.json",
+      "fish/4f90a61b-7db7-5ab0-929d-ce95e3c1b57b/pixel_distributions.json",
+      "provenance/identities.json",
+      "provenance/selected_sources.json",
+      "manifest.json",
+      "artifact_manifest.json"
+    ],
+    "sample": [
+      "README.txt",
+      "provenance/split_audit.json",
+      "provenance/sessions.json",
+      "learning/bank_snapshot.json",
+      "learning/review_audit.json",
+      "calibration/snapshots/configs__supporting_feature_calibration.json"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/runtime_e2e/baseline_source.zip",
+    "members": 149,
+    "uncompressed_bytes": 2772554,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/structural_features.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml",
+      "baseline_manifest.json"
+    ],
+    "sample": [
+      "src/__init__.py",
+      "src/api/__init__.py",
+      "src/api/__main__.py",
+      "src/api/app.py",
+      "src/api/camera.py",
+      "src/api/camera_controls.py"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/sam_features/baseline_source.zip",
+    "members": 241,
+    "uncompressed_bytes": 3268747,
+    "annotation_members": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "configs/active_model.json",
+      "configs/bc_color_experiment.json",
+      "configs/bc_texture_experiment.json",
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/silver_neighbor/baseline_source.zip",
+    "members": 165,
+    "uncompressed_bytes": 2705786,
+    "annotation_members": [
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml",
+      "configs/head_integrity.yaml",
+      "configs/part_fusion.yaml",
+      "configs/preprocessing.yaml",
+      "configs/structural_features.yaml",
+      "configs/v7_source_mapping.yaml",
+      "configs/yolo_parts.yaml",
+      "configs/yolo_segmentation.yaml",
+      "configs/yolov8.yaml"
+    ],
+    "sample": [
+      "configs/body_width.yaml",
+      "configs/camera_settings.yaml",
+      "configs/classes.yaml",
+      "configs/dataset.yaml",
+      "configs/fish_geometry.yaml",
+      "configs/grading_engine.yaml"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-complete/test_exports_preserve_original0/new-captures/exports/9c68576ac78e4d61b12f45f42afd8618_5da477fedb1f46278081bf48a7d3d8fc.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_9c68576ac78e4d61b12f45f42afd8618_000001_fa3f249974614a1794c4f6f399193d48.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-complete/test_metadata_review_media_and0/capture/exports/10754b6b94c14a9d99e6445295116b5d_c7e58c4a67a34d538454b7490a5ef3d8.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_10754b6b94c14a9d99e6445295116b5d_000001_96babae9d1f44906950f34e685a2f58a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-final/test_exports_preserve_original0/new-captures/exports/b2382356c98146618b861595864b78fc_f450d92746b5478d88850d0d807d787b.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_b2382356c98146618b861595864b78fc_000001_e7c11a6ea2b24bb1919412200f0d5182.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-final/test_metadata_review_media_and0/capture/exports/df3aa50505d04ca2a3d0b073caa926e6_4fd9556123a2447e9cf1e06916ae9eea.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_df3aa50505d04ca2a3d0b073caa926e6_000001_d02b1eb4e5e0456b927d4f195e6b74a0.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-full/test_exports_preserve_original0/new-captures/exports/1884895510cc4687a304ee605e1dcea2_4749b579c19b4276ab5638eb448585b7.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_1884895510cc4687a304ee605e1dcea2_000001_434953f1407047238fa31bacb3c70124.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/results/qa/whole_fish_overlays_20261116/pytest-full/test_metadata_review_media_and0/capture/exports/df327caf8e81428ea912dbed81c669a3_1e54005173864f738c11225c34056bcc.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_df327caf8e81428ea912dbed81c669a3_000001_8facb006447d4f24a6c3ee601cd06f5b.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/continuation_full/test_exports_preserve_original0/new-captures/exports/9a0fa6a0e1de4e9e9e9737dc64b65184_0d84b2f3a64a4311b051a39c380f6ed3.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_9a0fa6a0e1de4e9e9e9737dc64b65184_000001_9743f08f60604146a47f2ee740ecbcdc.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/continuation_full/test_metadata_review_media_and0/capture/exports/e83a5fa572c740b3a7187fd7dbf3dd67_01bb61107c2f4501b8d5c4f754976f21.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_e83a5fa572c740b3a7187fd7dbf3dd67_000001_aa84c2ba036043ddafca7178734378a4.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/continuation_full2/test_exports_preserve_original0/new-captures/exports/c26db4b10e994bb6a0cba25542678980_1b7e5eada65e4b8eb66cc055c0a8a6b3.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_c26db4b10e994bb6a0cba25542678980_000001_2b9530262407446795b34d1e21c438cf.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/continuation_full2/test_metadata_review_media_and0/capture/exports/a0e0f6dafb174bc79ccb6eb2d6064e70_1ec6763218aa4c89b8af6d5ee69bca33.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_a0e0f6dafb174bc79ccb6eb2d6064e70_000001_7139a537ca7f47969817b3bbec4588af.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/feature_monitor_full/test_exports_preserve_original0/new-captures/exports/a98efaec8c8e449480be8cff6d14e344_83ee2d395c574cff8540576b488c8bbf.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_a98efaec8c8e449480be8cff6d14e344_000001_d663bb294dab4023945f62c6d6534bc9.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/feature_monitor_full/test_metadata_review_media_and0/capture/exports/5d1e4aa7bd114c55b05990025956a84d_4bc33273958b48bdaede0fa549e021e5.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_5d1e4aa7bd114c55b05990025956a84d_000001_392a6b3842274b0d8d4132944be786c2.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/full_pytest2/test_exports_preserve_original0/new-captures/exports/1e9a9daee53f44f787b757f39cb1d6ee_5ec13d5ef7a946d2b6cfc5b69037ab1b.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_1e9a9daee53f44f787b757f39cb1d6ee_000001_cab009a1adfc4ab09db0d70ce886a28a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/full_pytest2/test_metadata_review_media_and0/capture/exports/c11a608b77d04d67a2efe966761c5678_ce265c763d2448da8b3b70b831c1a9ff.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_c11a608b77d04d67a2efe966761c5678_000001_46d6d8b50b5a43dc81eca11464f3f9f6.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/monitor_final/test_exports_preserve_original0/new-captures/exports/8053f9ed775b4f0da513796d7f5a1c44_753e35f6206142cbaf55cc3e70c10e23.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_8053f9ed775b4f0da513796d7f5a1c44_000001_088a683c9f9f43439d3f39b21254bfb3.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/monitor_final/test_metadata_review_media_and0/capture/exports/d99e710f9e6a454eb73ef68a7985da01_3a7292f836f64dc7a5e406f91a7f32c7.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_d99e710f9e6a454eb73ef68a7985da01_000001_b9fcc1ac08204996840be8adad61e6fa.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/native_v3_full/test_exports_preserve_original0/new-captures/exports/13df8ddcf3ad4b4a85a862251c76cbef_a8c838aa47864114adbd0939fffa538f.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_13df8ddcf3ad4b4a85a862251c76cbef_000001_83da879564ed4ffe9401f66ed449ab6c.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/native_v3_full/test_metadata_review_media_and0/capture/exports/e4df29c1dca74ce3b66f96a24e51fe56_db9356afb89e438a9bc38f6db38974fa.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_e4df29c1dca74ce3b66f96a24e51fe56_000001_e2cd34da74214f0b85809ac0ea37941a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/viewer_full/test_exports_preserve_original0/new-captures/exports/b025bfd9390649d38b06b55f9f2ca7da_9c3b1f33527949efb1bfe89c59efc342.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_b025bfd9390649d38b06b55f9f2ca7da_000001_8f34931b4e96492498e7478dd4d1332d.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/body_features/viewer_full/test_metadata_review_media_and0/capture/exports/b59f642a186c4fc38d8287adc5476fb7_6835a762cf354dac9a2b924d4b54823f.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_b59f642a186c4fc38d8287adc5476fb7_000001_17a9c1069d214f409b0ba096466c9f32.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/features1_execution_full_20261117/test_exports_preserve_original0/new-captures/exports/adf2dcaadf004fbe9cfdec665a675454_51b7dd11096942c99dc0a1d0594a4f3e.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_adf2dcaadf004fbe9cfdec665a675454_000001_e4d63251aa144b49ac6968de2eae72d4.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/features1_execution_full_20261117/test_metadata_review_media_and0/capture/exports/b5e3f55736be4c6787d037aa863d6d27_b81e349cfca2419dae1b4380c751371b.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_b5e3f55736be4c6787d037aa863d6d27_000001_45aa252aa02e418db98601563623b6e2.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_final_20261117/test_exports_preserve_original0/new-captures/exports/714a33a6935749938890ec94b962b397_5fde570210434030b2eb32e01cc6a159.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_714a33a6935749938890ec94b962b397_000001_cb011162e92c40b3946c6894706cff8a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_final_20261117/test_metadata_review_media_and0/capture/exports/6a685acf9a504471827dd0cbea917300_1900f652684f46c5a7871fbf236b776d.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_6a685acf9a504471827dd0cbea917300_000001_e81c03bef4e742a09ed339aeba4caaf8.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_full_20261117/test_exports_preserve_original0/new-captures/exports/33a810d9267446aca242179efd55e6c9_c5d9ec890fa94c789144524daa3598d4.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_33a810d9267446aca242179efd55e6c9_000001_0ad28b2d0ae04543b01624ec53f11a83.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_full_20261117/test_metadata_review_media_and0/capture/exports/260a591906a549429aad32a17a9ab59d_46af8c0b8d76499f98a0760e0a8648df.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_260a591906a549429aad32a17a9ab59d_000001_2e1506bd4747415a93bf6b20d3204c40.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_verified_20261117/test_exports_preserve_original0/new-captures/exports/884ef66d3d5048e890441b835dd0235f_2e5f8f827bea4bb0ab2d480c24eae060.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_884ef66d3d5048e890441b835dd0235f_000001_42a8a86d37f943e4b2754801afac7d6a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/inspection_clarity_verified_20261117/test_metadata_review_media_and0/capture/exports/ca1b51ae86834c31b8cfd2354656a8d0_812f5b45d92e4cc79e2ed899004008b5.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_ca1b51ae86834c31b8cfd2354656a8d0_000001_38e8c0ae3c3b4cbc84ae004245d837e8.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/research_export_final_20261117/test_exports_preserve_original0/new-captures/exports/5c25aa9815374064bcc267e9176e6659_1392ddddc7cb40dabf677d11a54e1054.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_5c25aa9815374064bcc267e9176e6659_000001_ae83a7964d5c4769a24c4ea28a473c29.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/research_export_final_20261117/test_metadata_review_media_and0/capture/exports/2d4e2b1fd683450183cd844f820c551c_c546aa6d698345beaafa19bc70c17890.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_2d4e2b1fd683450183cd844f820c551c_000001_d7f0faf3fad34bd89e4b1fdeeafe40da.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/research_export_full_20261117/test_exports_preserve_original0/new-captures/exports/055f2d4f46d342248a89751111dfa19a_9fa32acc2af64f7198c8aa20dea25b03.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_055f2d4f46d342248a89751111dfa19a_000001_c2c2df1793c64e3bbff0aab23e9dbd07.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/research_export_full_20261117/test_metadata_review_media_and0/capture/exports/98fb31bd9cab4c099c5a1ef5c535c2ed_a76e54bbc8b846399475e3a7dde9d046.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_98fb31bd9cab4c099c5a1ef5c535c2ed_000001_d9f487b1d82f4f89b13728fe5d6ecdf9.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/speed_check/pytest_legacy_full/test_exports_preserve_original0/new-captures/exports/cda2947322694000b4a5ea29eb439781_555904fcd80c43139c28257611b3cb7a.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_cda2947322694000b4a5ea29eb439781_000001_6943c698ba1f4077acf29e043df83678.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/speed_check/pytest_legacy_full/test_metadata_review_media_and0/capture/exports/cbe4cb31758048dea2f7539eee68507d_d38d7e2dd88f404c83239833ed619a69.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_cbe4cb31758048dea2f7539eee68507d_000001_f7ec23456bfd42a8b053fe6ff170055e.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/speed_check/pytest_speed_final/test_exports_preserve_original0/new-captures/exports/e8da88ba3b44476ca2da014d7e587437_b4b2d318285f42bfbdb1eb43b77b63ef.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_e8da88ba3b44476ca2da014d7e587437_000001_05982a408c5a418397c87b4c86afb148.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/speed_check/pytest_speed_final/test_metadata_review_media_and0/capture/exports/0db684e7ad5340cc9b8ee48d39f3623d_9ee8374d26b84a79978152a646b2dab5.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_0db684e7ad5340cc9b8ee48d39f3623d_000001_d557e542756d4b459c7502124228e610.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_release_suite_20261117/test_exports_preserve_original0/new-captures/exports/c2ab56dc98da4eb3988f764ca5422c46_10e4a67cb0084eea8647b854c333eeab.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_c2ab56dc98da4eb3988f764ca5422c46_000001_0099100ff24241bf9a01adc40fae1caa.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_release_suite_20261117/test_metadata_review_media_and0/capture/exports/a694ec8ac5f141d091eb3babec7e037d_f38c40320693460eb17cc5095fd154ca.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_a694ec8ac5f141d091eb3babec7e037d_000001_1e2e7aa5f25f48af8ab88708ea7080d7.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_suite_final_20261117/test_exports_preserve_original0/new-captures/exports/3e72f5845a214840a4f1f72cd581afd6_f51433fe89a946f886691062238c0679.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_3e72f5845a214840a4f1f72cd581afd6_000001_184d2f6f5f624e1bb6b75d27962859cc.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_suite_final_20261117/test_metadata_review_media_and0/capture/exports/3d776e6988674750ab74f2390ffe8e10_c7f4ba30acd64d41946b1968b1b76a6f.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_3d776e6988674750ab74f2390ffe8e10_000001_04a87abc73144f58bd4dac3f0c18dae0.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_verified_suite_20261117/test_exports_preserve_original0/new-captures/exports/80f548ff8414438984978abded95bafc_61d77fb5c737478288018c3eb74490c1.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_80f548ff8414438984978abded95bafc_000001_f05e4353ea664fc29edf41fb1892b374.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_fish_verified_suite_20261117/test_metadata_review_media_and0/capture/exports/6e08475ce84e44a6b8e185563d64e0a2_b6e26f0f5bd54959a0a56a0ff9d89262.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_6e08475ce84e44a6b8e185563d64e0a2_000001_ab755869327942e591c16ef2d6250592.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_full_20261117/test_exports_preserve_original0/new-captures/exports/c3c804c3cb9d435393d4607937956306_03a33f90b92f42719106667d1a3c4103.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_c3c804c3cb9d435393d4607937956306_000001_43b0e79d45a14c19bd4b26b4bfb10dff.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_full_20261117/test_metadata_review_media_and0/capture/exports/66cf7be5473745afbc502463333ff19d_149bfe7e15c04c55ac6672566e186f79.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_66cf7be5473745afbc502463333ff19d_000001_b25b4cfadde54f03bbf8bd7f2df4be15.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_qa_final_20261117/test_exports_preserve_original0/new-captures/exports/a99d67342ed640c0bcd84884412fca63_0b8030fba1ec47c88f225a2fe213db42.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_a99d67342ed640c0bcd84884412fca63_000001_123c5c517d9c4dd496c9be7cee8b435a.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_qa_final_20261117/test_metadata_review_media_and0/capture/exports/e9688c8a2e584a1bafca1315c2209dd0_ade9a6360b424c42bf3d128866be5b18.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_e9688c8a2e584a1bafca1315c2209dd0_000001_04fbd75a86e1487b9706bd465958267f.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_qa_full_20261117/test_exports_preserve_original0/new-captures/exports/d8c839c763374dcb953d814c87cd0bc2_68aab2da405e46149521ab9af909f8cd.zip",
+    "members": 3,
+    "uncompressed_bytes": 10255,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261106T000000000000Z_d8c839c763374dcb953d814c87cd0bc2_000001_9d56a657ca994c52bdd0c9ad6cc2773b.jpg"
+    ]
+  },
+  {
+    "path": "Thesis/sardinella-lemuru-ml/tmp/whole_strategy_qa_full_20261117/test_metadata_review_media_and0/capture/exports/45f935485f7c413e8a4a456e42288c3e_357fdc3c872445ee9ab6f37d4b1848f6.zip",
+    "members": 3,
+    "uncompressed_bytes": 4525,
+    "annotation_members": [
+      "manifest.json"
+    ],
+    "sample": [
+      "manifest.json",
+      "manifest.csv",
+      "raw/20261105T120000000000Z_45f935485f7c413e8a4a456e42288c3e_000001_02a5d41579f94fe9a173a59dc339ef2f.jpg"
+    ]
+  }
+]

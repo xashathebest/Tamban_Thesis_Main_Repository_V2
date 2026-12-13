@@ -1,0 +1,3801 @@
+{
+  "status": "passed",
+  "checks": 948,
+  "figure_sets": 63,
+  "workbook_sheets": 109,
+  "source_changes_since_fingerprint": [],
+  "checks_detail": [
+    {
+      "check": "Perfect detection AP/precision/recall/F1 equal one",
+      "passed": true
+    },
+    {
+      "check": "Absent truth class remains unavailable",
+      "passed": true
+    },
+    {
+      "check": "No prediction on supported class is measured zero",
+      "passed": true
+    },
+    {
+      "check": "High-scoring false positive reduces AP to one half",
+      "passed": true
+    },
+    {
+      "check": "Precision denominator includes unmatched prediction",
+      "passed": true
+    },
+    {
+      "check": "Detection confusion has TP/FP and undefined TN",
+      "passed": true
+    },
+    {
+      "check": "Required folder 01_Model_1_Comparison/V1",
+      "passed": true
+    },
+    {
+      "check": "Required folder 01_Model_1_Comparison/V2",
+      "passed": true
+    },
+    {
+      "check": "Required folder 01_Model_1_Comparison/V3",
+      "passed": true
+    },
+    {
+      "check": "Required folder 01_Model_1_Comparison/Comparative_Graphs",
+      "passed": true
+    },
+    {
+      "check": "Required folder 02_Model_2_Comparison/EfficientNet",
+      "passed": true
+    },
+    {
+      "check": "Required folder 02_Model_2_Comparison/RCNN",
+      "passed": true
+    },
+    {
+      "check": "Required folder 02_Model_2_Comparison/YOLO",
+      "passed": true
+    },
+    {
+      "check": "Required folder 02_Model_2_Comparison/Comparative_Graphs",
+      "passed": true
+    },
+    {
+      "check": "Required folder 03_Training_Analysis",
+      "passed": true
+    },
+    {
+      "check": "Required folder 04_Feature_Analysis/Anatomical_Features",
+      "passed": true
+    },
+    {
+      "check": "Required folder 04_Feature_Analysis/Morphological_Features",
+      "passed": true
+    },
+    {
+      "check": "Required folder 04_Feature_Analysis/Color_Features",
+      "passed": true
+    },
+    {
+      "check": "Required folder 04_Feature_Analysis/Defect_Features",
+      "passed": true
+    },
+    {
+      "check": "Required folder 04_Feature_Analysis/Feature_Correlation",
+      "passed": true
+    },
+    {
+      "check": "Required folder 05_Dataset_Analysis",
+      "passed": true
+    },
+    {
+      "check": "Required folder 06_Final_Grading_Evaluation",
+      "passed": true
+    },
+    {
+      "check": "Required folder 07_Ablation_Study",
+      "passed": true
+    },
+    {
+      "check": "Required folder 08_Error_Analysis",
+      "passed": true
+    },
+    {
+      "check": "Required folder 09_Computational_Performance",
+      "passed": true
+    },
+    {
+      "check": "Required folder 10_Summary_Tables",
+      "passed": true
+    },
+    {
+      "check": "Required folder 11_Thesis_Ready_Figures",
+      "passed": true
+    },
+    {
+      "check": "Required folder 12_Raw_Evaluation_Data",
+      "passed": true
+    },
+    {
+      "check": "Required folder 13_Reproducible_Scripts",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 1.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 1.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 1.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 1.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 1.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 1.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 1.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 1.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 1",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 1",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 1",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 2.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 2.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 2.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 2.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 2.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 2.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 2.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 2.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 2",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 2",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 2",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 3.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 3.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 3.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 3.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 3.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 3.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 3.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 3.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 3",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 3",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 3",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 4.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 4.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 4.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 4.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 4.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 4.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 4.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 4.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 4",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 4",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 4",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 5.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 5.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 5.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 5.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 5.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 5.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 5.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 5.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 5",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 5",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 5",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 6.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 6.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 6.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 6.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 6.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 6.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 6.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 6.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 6",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 6",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 6",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 7.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 7.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 7.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 7.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 7.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 7.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 7.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 7.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 7",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 7",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 7",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 8.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 8.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 8.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 8.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 8.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 8.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 8.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 8.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 8",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 8",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 8",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 9.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 9.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 9.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 9.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 9.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 9.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 9.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 9.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 9",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 9",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 9",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 10.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 10.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 10.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 10.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 10.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 10.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 10.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 10.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 10",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 10",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 10",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 11.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 11.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 11.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 11.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 11.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 11.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 11.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 11.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 11",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 11",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 11",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 12.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 12.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 12.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 12.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 12.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 12.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 12.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 12.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 12",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 12",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 12",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 13.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 13.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 13.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 13.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 13.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 13.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 13.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 13.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 13",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 13",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 13",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 14.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 14.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 14.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 14.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 14.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 14.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 14.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 14.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 14",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 14",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 14",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 15.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 15.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 15.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 15.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 15.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 15.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 15.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 15.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 15",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 15",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 15",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 16.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 16.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 16.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 16.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 16.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 16.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 16.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 16.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 16",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 16",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 16",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 17.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 17.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 17.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 17.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 17.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 17.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 17.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 17.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 17",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 17",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 17",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 18.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 18.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 18.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 18.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 18.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 18.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 18.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 18.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 18",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 18",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 18",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 19.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 19.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 19.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 19.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 19.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 19.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 19.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 19.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 19",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 19",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 19",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 20.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 20.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 20.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 20.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 20.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 20.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 20.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 20.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 20",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 20",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 20",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 21.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 21.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 21.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 21.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 21.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 21.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 21.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 21.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 21",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 21",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 21",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 22.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 22.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 22.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 22.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 22.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 22.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 22.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 22.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 22",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 22",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 22",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 23.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 23.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 23.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 23.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 23.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 23.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 23.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 23.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 23",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 23",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 23",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 24.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 24.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 24.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 24.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 24.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 24.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 24.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 24.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 24",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 24",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 24",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 25.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 25.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 25.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 25.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 25.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 25.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 25.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 25.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 25",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 25",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 25",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 26.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 26.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 26.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 26.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 26.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 26.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 26.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 26.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 26",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 26",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 26",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 27.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 27.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 27.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 27.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 27.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 27.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 27.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 27.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 27",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 27",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 27",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 28.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 28.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 28.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 28.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 28.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 28.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 28.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 28.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 28",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 28",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 28",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 29.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 29.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 29.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 29.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 29.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 29.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 29.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 29.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 29",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 29",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 29",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 30.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 30.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 30.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 30.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 30.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 30.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 30.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 30.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 30",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 30",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 30",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 31.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 31.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 31.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 31.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 31.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 31.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 31.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 31.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 31",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 31",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 31",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 32.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 32.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 32.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 32.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 32.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 32.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 32.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 32.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 32",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 32",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 32",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 33.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 33.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 33.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 33.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 33.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 33.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 33.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 33.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 33",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 33",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 33",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 34.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 34.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 34.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 34.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 34.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 34.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 34.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 34.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 34",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 34",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 34",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 35.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 35.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 35.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 35.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 35.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 35.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 35.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 35.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 35",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 35",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 35",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 36.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 36.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 36.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 36.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 36.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 36.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 36.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 36.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 36",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 36",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 36",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 37.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 37.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 37.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 37.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 37.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 37.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 37.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 37.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 37",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 37",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 37",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 38.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 38.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 38.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 38.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 38.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 38.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 38.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 38.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 38",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 38",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 38",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 39.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 39.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 39.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 39.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 39.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 39.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 39.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 39.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 39",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 39",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 39",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 40.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 40.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 40.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 40.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 40.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 40.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 40.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 40.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 40",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 40",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 40",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 41.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 41.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 41.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 41.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 41.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 41.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 41.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 41.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 41",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 41",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 41",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 42.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 42.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 42.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 42.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 42.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 42.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 42.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 42.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 42",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 42",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 42",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 43.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 43.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 43.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 43.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 43.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 43.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 43.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 43.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 43",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 43",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 43",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 44.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 44.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 44.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 44.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 44.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 44.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 44.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 44.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 44",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 44",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 44",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 45.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 45.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 45.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 45.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 45.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 45.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 45.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 45.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 45",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 45",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 45",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 46.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 46.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 46.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 46.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 46.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 46.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 46.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 46.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 46",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 46",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 46",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 47.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 47.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 47.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 47.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 47.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 47.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 47.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 47.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 47",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 47",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 47",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 48.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 48.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 48.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 48.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 48.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 48.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 48.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 48.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 48",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 48",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 48",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 49.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 49.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 49.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 49.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 49.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 49.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 49.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 49.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 49",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 49",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 49",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 50.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 50.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 50.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 50.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 50.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 50.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 50.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 50.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 50",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 50",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 50",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 51.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 51.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 51.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 51.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 51.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 51.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 51.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 51.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 51",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 51",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 51",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 52.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 52.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 52.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 52.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 52.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 52.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 52.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 52.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 52",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 52",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 52",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 53.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 53.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 53.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 53.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 53.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 53.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 53.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 53.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 53",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 53",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 53",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 54.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 54.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 54.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 54.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 54.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 54.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 54.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 54.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 54",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 54",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 54",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 55.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 55.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 55.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 55.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 55.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 55.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 55.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 55.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 55",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 55",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 55",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 56.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 56.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 56.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 56.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 56.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 56.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 56.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 56.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 56",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 56",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 56",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 57.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 57.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 57.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 57.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 57.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 57.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 57.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 57.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 57",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 57",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 57",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 58.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 58.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 58.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 58.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 58.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 58.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 58.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 58.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 58",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 58",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 58",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 59.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 59.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 59.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 59.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 59.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 59.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 59.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 59.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 59",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 59",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 59",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 60.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 60.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 60.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 60.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 60.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 60.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 60.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 60.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 60",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 60",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 60",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 61.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 61.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 61.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 61.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 61.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 61.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 61.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 61.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 61",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 61",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 61",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 62.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 62.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 62.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 62.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 62.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 62.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 62.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 62.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 62",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 62",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 62",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 63.png",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 63.png",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 63.svg",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 63.svg",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 63.csv",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 63.csv",
+      "passed": true
+    },
+    {
+      "check": "Figure artifact 63.caption.md",
+      "passed": true
+    },
+    {
+      "check": "Numbered copy matches 63.caption.md",
+      "passed": true
+    },
+    {
+      "check": "300 DPI figure 63",
+      "passed": true
+    },
+    {
+      "check": "SVG parses 63",
+      "passed": true
+    },
+    {
+      "check": "Figure CSV row count 63",
+      "passed": true
+    },
+    {
+      "check": "Excel includes figure index and request ledger",
+      "passed": true
+    },
+    {
+      "check": "Nonempty report README.md",
+      "passed": true
+    },
+    {
+      "check": "No unexpected control characters in README.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link EXECUTIVE_SUMMARY.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link MODEL_COMPARISON_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link DATA_AVAILABILITY_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link FIGURE_INDEX.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link 11_Thesis_Ready_Figures",
+      "passed": true
+    },
+    {
+      "check": "Local report link 10_Summary_Tables/THESIS_NUMERICAL_RESULTS.xlsx",
+      "passed": true
+    },
+    {
+      "check": "Local report link 10_Summary_Tables/requested_output_coverage.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 12_Raw_Evaluation_Data",
+      "passed": true
+    },
+    {
+      "check": "Local report link 13_Reproducible_Scripts",
+      "passed": true
+    },
+    {
+      "check": "Nonempty report EXECUTIVE_SUMMARY.md",
+      "passed": true
+    },
+    {
+      "check": "No unexpected control characters in EXECUTIVE_SUMMARY.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link 10_Summary_Tables/THESIS_NUMERICAL_RESULTS.xlsx",
+      "passed": true
+    },
+    {
+      "check": "Local report link FIGURE_INDEX.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link MODEL_COMPARISON_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link DATA_AVAILABILITY_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Nonempty report MODEL_COMPARISON_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "No unexpected control characters in MODEL_COMPARISON_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Nonempty report DATA_AVAILABILITY_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "No unexpected control characters in DATA_AVAILABILITY_REPORT.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link 10_Summary_Tables/requested_output_coverage.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 10_Summary_Tables/ablation_evidence_status.csv",
+      "passed": true
+    },
+    {
+      "check": "Nonempty report FIGURE_INDEX.md",
+      "passed": true
+    },
+    {
+      "check": "No unexpected control characters in FIGURE_INDEX.md",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v1_v2_ap.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v1_v2_ap.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v1_v2_ap.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v2_v3_metrics.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v2_v3_metrics.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/historical_v2_v3_metrics.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_historical_detection_errors.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_historical_detection_errors.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_historical_detection_errors.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_historical_detection_matrix.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_historical_detection_matrix.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_historical_detection_matrix.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_historical_detection_matrix.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_historical_detection_matrix.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_historical_detection_matrix.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_capture_date_recall.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_capture_date_recall.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_capture_date_recall.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/counting_confidence_sensitivity.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/counting_confidence_sensitivity.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/counting_confidence_sensitivity.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_common_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_common_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_common_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_common_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_common_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_common_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_common_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_common_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_common_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/three_version_common_metrics.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/three_version_common_metrics.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/three_version_common_metrics.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_confidence_f1.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_confidence_f1.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_confidence_f1.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_precision_recall.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_precision_recall.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/Comparative_Graphs/model1_common_precision_recall.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_training_losses.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_training_losses.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_training_losses.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_epoch_validation.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_epoch_validation.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V1/v1_epoch_validation.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_training_losses.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_training_losses.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_training_losses.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_epoch_validation.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_epoch_validation.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V2/v2_epoch_validation.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_training_losses.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_training_losses.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_training_losses.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_epoch_validation.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_epoch_validation.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 01_Model_1_Comparison/V3/v3_epoch_validation.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_training_losses.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_training_losses.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_training_losses.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_epoch_validation.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_epoch_validation.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_epoch_validation.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 03_Training_Analysis/model1_convergence_context.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 03_Training_Analysis/model1_convergence_context.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 03_Training_Analysis/model1_convergence_context.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/checkpoint_file_sizes.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/checkpoint_file_sizes.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/checkpoint_file_sizes.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/EfficientNet/efficientnet_part_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/EfficientNet/efficientnet_part_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/EfficientNet/efficientnet_part_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/RCNN/rcnn_part_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/RCNN/rcnn_part_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/RCNN/rcnn_part_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_part_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_part_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/YOLO/yolo_part_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_valid_metrics.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_valid_metrics.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_valid_metrics.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_metrics.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_metrics.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_metrics.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_cpu_adapter_latency.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_cpu_adapter_latency.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_cpu_adapter_latency.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_per_class_f1.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_per_class_f1.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_per_class_f1.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_confidence_f1.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_confidence_f1.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_confidence_f1.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_precision_recall.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_precision_recall.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 02_Model_2_Comparison/Comparative_Graphs/model2_test_precision_recall.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_split_counts.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_split_counts.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_split_counts.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_class_split_distribution.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_class_split_distribution.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/v7_class_split_distribution.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/recent_export_annotation_views.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/recent_export_annotation_views.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/recent_export_annotation_views.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/model1_dataset_evolution.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/model1_dataset_evolution.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/model1_dataset_evolution.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/polygon_geometry_audit.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/polygon_geometry_audit.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/polygon_geometry_audit.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/historical_training_exposure.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/historical_training_exposure.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 05_Dataset_Analysis/historical_training_exposure.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/yellow_candidate_ratio_by_grade.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/yellow_candidate_ratio_by_grade.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/yellow_candidate_ratio_by_grade.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/lab_b_mean_by_grade.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/lab_b_mean_by_grade.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/lab_b_mean_by_grade.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/glcm_contrast_by_grade.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/glcm_contrast_by_grade.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/glcm_contrast_by_grade.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/edge_density_proxy_by_grade.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/edge_density_proxy_by_grade.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/edge_density_proxy_by_grade.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Feature_Correlation/historical_feature_spearman.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Feature_Correlation/historical_feature_spearman.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Feature_Correlation/historical_feature_spearman.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/historical_body_geometry.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/historical_body_geometry.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/historical_body_geometry.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/active_feature_validation_intervals.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/active_feature_validation_intervals.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/active_feature_validation_intervals.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_reference_width_length.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_reference_width_length.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_reference_width_length.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Anatomical_Features/tail_weight_redistribution.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Anatomical_Features/tail_weight_redistribution.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Anatomical_Features/tail_weight_redistribution.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_fish_level_confusion.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_fish_level_confusion.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_fish_level_confusion.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_pipeline_before_after.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_pipeline_before_after.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_pipeline_before_after.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_grade_distributions.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_grade_distributions.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/historical_grade_distributions.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/operational_history_grade_distribution.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/operational_history_grade_distribution.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 06_Final_Grading_Evaluation/operational_history_grade_distribution.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/corrected_feature_availability.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/corrected_feature_availability.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/corrected_feature_availability.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_fish_length_px.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_fish_length_px.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_fish_length_px.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_max_perpendicular_width_px.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_max_perpendicular_width_px.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_max_perpendicular_width_px.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_silhouette_area_px.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_silhouette_area_px.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/corrected_native_size_silhouette_area_px.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/corrected_normalized_color_yellow_ratio_proxy.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/corrected_normalized_color_yellow_ratio_proxy.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Color_Features/corrected_normalized_color_yellow_ratio_proxy.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_crack_normalized_crack_count_density.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_crack_normalized_crack_count_density.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_crack_normalized_crack_count_density.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_texture_normalized_glcm_entropy.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_texture_normalized_glcm_entropy.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Defect_Features/corrected_normalized_texture_normalized_glcm_entropy.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/bbox_vs_mask_area_readouts.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/bbox_vs_mask_area_readouts.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 04_Feature_Analysis/Morphological_Features/bbox_vs_mask_area_readouts.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 07_Ablation_Study/same_mask_width_repair.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 07_Ablation_Study/same_mask_width_repair.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 07_Ablation_Study/same_mask_width_repair.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_parameter_counts.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_parameter_counts.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model2_parameter_counts.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model1_cpu_adapter_latency.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model1_cpu_adapter_latency.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 09_Computational_Performance/model1_cpu_adapter_latency.csv",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_box_overlap_proxy_recall.png",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_box_overlap_proxy_recall.svg",
+      "passed": true
+    },
+    {
+      "check": "Local report link 08_Error_Analysis/model1_box_overlap_proxy_recall.csv",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/fish_detector/weights/model1_v1_backup.pt",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/fish_detector/weights/model1_v2_yolo26s_best.pt",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/fish_detector/weights/model1_v3_finetuned_best.pt",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/efficientnet/model2_tamban_effnetv2m_retinanet_partdet_r03_devbest.pth",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/faster_rcnn/model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth",
+      "passed": true
+    },
+    {
+      "check": "Principal checkpoint preserved Thesis/sardinella-lemuru-ml/models/yolov26/model2_tamban_yolo26m_partdet_r03_devbest.pt",
+      "passed": true
+    },
+    {
+      "check": "Three completed checkpoints common_model1_results.json",
+      "passed": true
+    },
+    {
+      "check": "Post-inference hashes unchanged common_model1_results.json",
+      "passed": true
+    },
+    {
+      "check": "Three completed checkpoints common_model2_results.json",
+      "passed": true
+    },
+    {
+      "check": "Post-inference hashes unchanged common_model2_results.json",
+      "passed": true
+    },
+    {
+      "check": "Fingerprinted source/evidence files preserved",
+      "passed": true
+    }
+  ]
+}

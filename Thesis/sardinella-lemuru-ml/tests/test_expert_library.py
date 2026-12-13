@@ -13,6 +13,12 @@ TOKEN = "synthetic-test-token-0123456789-abcdef"
 def library(tmp_path, monkeypatch):
     media = tmp_path / "private_media"; media.mkdir()
     manifest = tmp_path / "private_manifest.json"
+    # The private store must be outside the application repository. Test-runner
+    # basetemp may itself live inside the real checkout, so model that boundary
+    # explicitly instead of weakening the production path restriction.
+    repository = tmp_path / "application_repository"
+    repository.mkdir()
+    monkeypatch.setattr('src.api.expert_library.REPO_ROOT', repository)
     clip = {"id": "dummy", "rule_id": "R0", "title": "DUMMY TEST", "category": "body_weighting",
         "research_question": "Synthetic only", "consultation_date": "2000-01-01", "original_filename": "dummy-original.mp4",
         "original_start_seconds": 10, "original_end_seconds": 20, "clipped_filename": "dummy.mp4", "clipped_length_seconds": 10,
@@ -83,3 +89,9 @@ def test_empty_manifest_has_no_fabricated_examples(library):
     client, manifest, _, _ = library
     manifest.write_text('{"schema_version":"expert-library-v1","clips":[]}', encoding="utf-8")
     assert client.get("/api/expert-library/clips", headers=auth()).json() == {"clips": []}
+
+
+def test_private_media_inside_repository_is_denied(library, monkeypatch):
+    client, _, media, _ = library
+    monkeypatch.setattr('src.api.expert_library.REPO_ROOT', media.parent)
+    assert client.get('/api/expert-library/clips', headers=auth()).status_code == 404

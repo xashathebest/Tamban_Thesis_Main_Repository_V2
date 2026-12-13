@@ -1,0 +1,29 @@
+{
+  "sha256": "c84ba8ac06c6bec0fdbdf9631278faa2140afab530d711797ad9780486312409",
+  "inputs": {
+    "seed": 42,
+    "max_side": 1280,
+    "min_mask_pixels": 16,
+    "min_bbox_side": 3,
+    "repair_iou_min": 0.98,
+    "repair_area_diff_max": 0.02,
+    "drop_tiny_artifacts": false,
+    "temporal_gap_seconds": 30,
+    "group_hash_distance": 4,
+    "split_ratios": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "split_trials": 320,
+    "max_repeat": 1,
+    "yolo_mask_iou_min": 0.98,
+    "preprocessing": "standard",
+    "rcnn_kind": "maskrcnn",
+    "augmentation_probability": 0.5,
+    "marker_policy": "unknown",
+    "marker_evidence": "",
+    "input_sha256": "10acac00e9c321a9b4ceb1c72ce1d7d8b71714084a0246b86a099e87f1192644",
+    "group_csv_sha256": null
+  }
+}

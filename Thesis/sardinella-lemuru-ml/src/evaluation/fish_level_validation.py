@@ -462,6 +462,7 @@ class EvaluationRules:
             "frame_quality", "best_frame", "hsv_adjustment", "storage",
             "weights", "part_weights", "rejected_override", "temporal",
             "body_width", "structural_features", "decision_fusion", "experimental_body_features",
+            "supporting_features", "color_support",
         }
         metadata_keys = {"name", "id", "description", "notes", "metadata", "config_version", "dataset_split"}
         source_allowed = direct_keys | (metadata_keys if source is values else set())
@@ -469,7 +470,11 @@ class EvaluationRules:
         if unknown:
             raise FishLevelValidationError(f"Unknown evaluation rule configuration key(s): {', '.join(unknown)}.")
         if source is not values:
-            root_unknown = sorted(str(key) for key in values if key not in metadata_keys | {"grading", "storage", "body_width", "structural_features", "decision_fusion", "experimental_body_features"})
+            wrapper_runtime_keys = {
+                "grading", "storage", "body_width", "structural_features", "decision_fusion",
+                "experimental_body_features", "supporting_features", "color_support",
+            }
+            root_unknown = sorted(str(key) for key in values if key not in metadata_keys | wrapper_runtime_keys)
             if root_unknown:
                 raise FishLevelValidationError(f"Unknown evaluation rule wrapper key(s): {', '.join(root_unknown)}.")
         weight_unknown = sorted(str(key) for key in weights if key not in {"body", "head", "tail", "Body", "Head", "Tail"})

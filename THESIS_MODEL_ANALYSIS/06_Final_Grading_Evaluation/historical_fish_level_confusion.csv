@@ -1,0 +1,25 @@
+﻿row,column,value
+Class A,Class A,0.0
+Class A,Class B,0.0
+Class A,Class C,0.0
+Class A,Rejected,0.0
+Class A,Ungraded,0.0
+Class A,Undetected,0.0
+Class B,Class A,0.0
+Class B,Class B,0.0
+Class B,Class C,0.0
+Class B,Rejected,0.0
+Class B,Ungraded,0.0
+Class B,Undetected,1.0
+Class C,Class A,0.0
+Class C,Class B,0.0
+Class C,Class C,18.0
+Class C,Rejected,0.0
+Class C,Ungraded,11.0
+Class C,Undetected,14.0
+Rejected,Class A,0.0
+Rejected,Class B,0.0
+Rejected,Class C,0.0
+Rejected,Rejected,27.0
+Rejected,Ungraded,13.0
+Rejected,Undetected,16.0

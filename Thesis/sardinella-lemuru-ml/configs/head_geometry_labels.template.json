@@ -1,0 +1,26 @@
+{
+  "method": "skeleton_native_terminal_plane_v1",
+  "examples": [],
+  "required_row_fields": [
+    "label",
+    "split",
+    "verified",
+    "reviewer",
+    "mask_ownership_verified",
+    "orientation_verified",
+    "method",
+    "specimen_id",
+    "image_sha256",
+    "capture_session_id",
+    "features"
+  ],
+  "feature_names": [
+    "anterior_to_body_width_ratio",
+    "anterior_taper_ratio",
+    "endpoint_flatness",
+    "contour_curvature",
+    "abrupt_body_termination",
+    "normalized_anterior_shape_deviation"
+  ],
+  "instructions": "Use independently reviewed intact/headless masks. Keep capture sessions, images and specimens disjoint across reference/calibration/test. Do not treat detector predictions as ground truth."
+}

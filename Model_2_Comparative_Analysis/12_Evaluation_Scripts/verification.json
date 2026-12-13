@@ -1,0 +1,37 @@
+[
+  {
+    "check": "checkpoint SHA-256 unchanged",
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\efficientnet_maskrcnn_best.pt",
+    "passed": true
+  },
+  {
+    "check": "checkpoint SHA-256 unchanged",
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\ResNet50_Best_Model.pt",
+    "passed": true
+  },
+  {
+    "check": "checkpoint SHA-256 unchanged",
+    "file": "C:\\Users\\User\\Downloads\\Tamban_Thesis_Main_Repository\\Models _matrix\\YOLO26_Model2_V3.pt",
+    "passed": true
+  },
+  {
+    "check": "150 unique test images; class supports, matrix and micro-metrics consistent",
+    "model": "YOLO26",
+    "passed": true
+  },
+  {
+    "check": "150 unique test images; class supports, matrix and micro-metrics consistent",
+    "model": "ResNet50",
+    "passed": true
+  },
+  {
+    "check": "150 unique test images; class supports, matrix and micro-metrics consistent",
+    "model": "EfficientNet",
+    "passed": true
+  },
+  {
+    "check": "workbook opens; PNG/SVG graph counts match",
+    "passed": true,
+    "figure_pairs": 45
+  }
+]

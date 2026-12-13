@@ -1,0 +1,29 @@
+[
+  {
+    "family": "efficientnet",
+    "variant": "EfficientNetV2-S",
+    "pretrained_parameters": 21458488,
+    "published_GFLOPs": 8.366,
+    "run_input_size": 384,
+    "weights_url": "https://download.pytorch.org/models/efficientnet_v2_s-dd5fe13b.pth",
+    "complexity_note": "Official pretrained reference only; detector size and instance count affect actual FLOPs. EfficientNet cost is per crop."
+  },
+  {
+    "family": "rcnn",
+    "variant": "maskrcnn",
+    "pretrained_parameters": 46359409,
+    "published_GFLOPs": 333.577,
+    "run_input_size": 768,
+    "weights_url": "https://download.pytorch.org/models/maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth",
+    "complexity_note": "Official pretrained reference only; detector size and instance count affect actual FLOPs. EfficientNet cost is per crop."
+  },
+  {
+    "family": "yolo",
+    "variant": "yolo26s-seg.pt",
+    "pretrained_parameters": 10400000,
+    "published_GFLOPs": 34.5,
+    "run_input_size": 768,
+    "complexity_note": "Official YOLO26s-seg reference at 640 px; replace with measured target-head count after training.",
+    "weights_url": "https://docs.ultralytics.com/models/yolo26/"
+  }
+]

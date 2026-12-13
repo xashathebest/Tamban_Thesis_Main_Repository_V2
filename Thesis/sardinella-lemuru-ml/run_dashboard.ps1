@@ -1,15 +1,15 @@
 [CmdletBinding()]
-param()
+param([string]$PythonPath)
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = $PSScriptRoot
-$python = Join-Path $projectRoot '.venv\Scripts\python.exe'
+$python = if ($PythonPath) { $PythonPath } else { Join-Path $PSScriptRoot '.venv\Scripts\python.exe' }
 
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
-    throw "Project Python was not found at '$python'. Create it and install requirements.txt before starting the dashboard."
+    throw "Python executable '$python' was not found. Create the project .venv or pass -PythonPath with an existing environment's python.exe."
 }
+$python = (Resolve-Path -LiteralPath $python).Path
 
-Push-Location $projectRoot
+Push-Location $PSScriptRoot
 try {
     if (-not $env:FISH_STRICT_MODEL_INTEGRITY) {
         $env:FISH_STRICT_MODEL_INTEGRITY = '1'

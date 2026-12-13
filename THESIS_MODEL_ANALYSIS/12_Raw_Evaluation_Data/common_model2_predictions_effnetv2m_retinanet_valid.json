@@ -1,0 +1,226 @@
+[
+  {
+    "image": "1000094991_jpg.rf.b2c64f6c6c411e1bdf05c280db4b6363.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2489.054699999542
+  },
+  {
+    "image": "1000094981_jpg.rf.f925c58c0f5f2a7a354ab159950af0c5.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2662.8928999998607
+  },
+  {
+    "image": "WIN_20260902_18_40_58_Pro_jpg.rf.92ea377c674b004a98176908ec99ce06.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2942.847399999664
+  },
+  {
+    "image": "WIN_20260823_22_09_52_Pro_jpg.rf.f756dad30f4eaab3d8f1e97800981dd0.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2602.793700001712
+  },
+  {
+    "image": "WIN_20260902_18_10_22_Pro_jpg.rf.b81daced5787550072d63c7da8d52264.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2553.1154999989667
+  },
+  {
+    "image": "WIN_20260823_21_51_13_Pro_jpg.rf.64d93c7aa9a922ef1a9cac067e1f6080.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2696.258599999055
+  },
+  {
+    "image": "WIN_20260823_22_04_49_Pro_jpg.rf.b8fd842aa5e623b9375b65511d3e7263.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2669.133800000054
+  },
+  {
+    "image": "WIN_20260902_18_10_30_Pro_jpg.rf.558438aa94d634f115be230b94293c7c.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2653.673400000116
+  },
+  {
+    "image": "WIN_20260902_18_12_46_Pro_jpg.rf.790fd6ded13e7129850d3c160b24320d.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2777.476299999762
+  },
+  {
+    "image": "WIN_20260902_18_12_01_Pro_jpg.rf.20d7213101a79f273c57e9905199c695.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2590.378299999429
+  },
+  {
+    "image": "WIN_20260902_19_05_30_Pro_jpg.rf.3698c51dc9f3a7c5df2c021af622410a.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2653.785099999368
+  },
+  {
+    "image": "WIN_20260823_21_50_59_Pro_jpg.rf.bb66a3cdfec04ae9b010c6f52d931350.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2564.3708999996306
+  },
+  {
+    "image": "WIN_20260823_22_08_55_Pro_jpg.rf.9c478d909ad955d9230a2d97426d3ca4.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2836.3685000003898
+  },
+  {
+    "image": "WIN_20260823_21_50_49_Pro_jpg.rf.150c53dc39e3a7b0367b64ae37b3ffc8.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2604.5491000004404
+  },
+  {
+    "image": "WIN_20260902_18_24_44_Pro_jpg.rf.6d7d87547334d75b65ca5d8f95a2986c.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2580.1506000007066
+  },
+  {
+    "image": "WIN_20260823_22_09_57_Pro_jpg.rf.0487151c3979be5116388907aca9e1eb.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2629.7912999998516
+  },
+  {
+    "image": "WIN_20260902_18_25_02_Pro_jpg.rf.1c95c362b732bb420efe403b7a3d9659.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2677.6810999999725
+  },
+  {
+    "image": "WIN_20260902_18_56_41_Pro_jpg.rf.114a556e99c83872ee6cd830a5b9cad2.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2660.596699999587
+  },
+  {
+    "image": "WIN_20260902_18_08_00_Pro_jpg.rf.d3347cb17a2e7f7513f0007dccaddfbb.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2607.784799998626
+  },
+  {
+    "image": "WIN_20260902_18_07_14_Pro_jpg.rf.2d5bf49f683e17bbfa3279c411204417.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2511.6670000006707
+  },
+  {
+    "image": "WIN_20260902_18_25_23_Pro_jpg.rf.2853a3b2ab8e31beb5289e4ab70f9d29.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2516.92120000007
+  },
+  {
+    "image": "WIN_20260902_18_13_59_Pro_jpg.rf.49b76bc26998fde3270c6e816e3586f7.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2586.16450000045
+  },
+  {
+    "image": "WIN_20260823_21_51_06_Pro_jpg.rf.9eb7e4f502be70a6654ae2de16e2c415.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2588.740699999107
+  },
+  {
+    "image": "WIN_20260902_18_10_13_Pro_jpg.rf.c5568182498e48338f7730386c383274.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2546.8736000002536
+  },
+  {
+    "image": "WIN_20260823_22_10_45_Pro_jpg.rf.acc45881221b969061ede686100f400a.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2496.9883000012487
+  },
+  {
+    "image": "WIN_20260902_19_11_20_Pro_jpg.rf.c5743b49b9141442bfe8ddf4ef623d1f.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2744.4680999997217
+  },
+  {
+    "image": "WIN_20260902_18_14_59_Pro_jpg.rf.6fe07e88c01197b20a2abd85a970b4d0.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2596.661099998528
+  },
+  {
+    "image": "WIN_20260902_19_09_28_Pro_jpg.rf.84f99b883caf79a6a4514c7a2559074d.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2558.3416000008583
+  },
+  {
+    "image": "WIN_20260823_22_03_45_Pro_jpg.rf.91366fccd7b13d49fa582c4d44c10109.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2645.234999999957
+  },
+  {
+    "image": "WIN_20260902_18_06_06_Pro_jpg.rf.36e93bbf2b8f7b900621d6501a30a2bd.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2544.3522999994457
+  },
+  {
+    "image": "WIN_20260902_19_08_35_Pro_jpg.rf.5e1b5b34823343e9a924e381a4c2a081.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2603.697000000466
+  },
+  {
+    "image": "WIN_20260902_18_24_55_Pro_jpg.rf.1481b899504ad2f48f24ae64b3f54fe5.jpg",
+    "boxes": [],
+    "labels": [],
+    "scores": [],
+    "adapter_wall_ms": 2593.9364999994723
+  }
+]

@@ -1,0 +1,5 @@
+﻿row,column,value
+Fish truth,Fish prediction,1613.0
+Fish truth,Background / missed,888.0
+Background / unmatched,Fish prediction,45.0
+Background / unmatched,Background / missed,

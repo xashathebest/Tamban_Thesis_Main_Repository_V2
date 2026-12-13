@@ -1,6 +1,7 @@
 """Live event coordinates stay aligned while renderer inputs remain local."""
 
 from copy import deepcopy
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -105,9 +106,13 @@ def test_legacy_binary_masks_are_not_treated_as_polygon_vertices(service):
 def test_counted_live_event_and_export_consumer_receive_original_frame_parts_once(service):
     result = _observation()
     for when, x in ((1.0, 105), (1.1, 215)):
+        # The decision snapshot uses the frame that first passes validation.
+        observation = (replace(result, quality=None, quality_confidence=None,
+                               analysis={**result.analysis, "final_grade": "Ungraded"})
+                       if when == 1.0 else result)
         detection = Detection(0, "Fish", .95, (x + 5, 75, x + 75, 105), 7)
         service._record_quality_observation(
-            detection, result, CropBounds(x, 70, x + 80, 110), (40, 80, 3), [],
+            detection, observation, CropBounds(x, 70, x + 80, 110), (40, 80, 3), [],
         )
         service.state.tracking.update(
             [detection], (400, 240), timestamp=when, grades=service._track_grades,

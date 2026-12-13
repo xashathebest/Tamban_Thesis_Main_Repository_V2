@@ -7,6 +7,12 @@ import cv2
 import numpy as np
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def historical_structural_policy(monkeypatch):
+    """Do not stack legacy structural transfers with the newer evidence mixture."""
+    monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '0')
+
 from src.features.damage import analyze_surface_damage
 from src.inference.feature_fusion import (
     StructuralFusionConfig, assess_structural_evidence, load_structural_fusion_config,

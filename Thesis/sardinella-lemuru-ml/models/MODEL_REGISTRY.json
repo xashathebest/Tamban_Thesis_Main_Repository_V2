@@ -7,6 +7,75 @@
     {
       "id": "fish_parent_detector",
       "role": "model1_fish_detector",
+      "display_name": "Model 1 V4 — YOLO26n Fish Detector",
+      "name": "model1_v4_best.pt",
+      "path": "models/fish_detector/weights/model1_v4_best.pt",
+      "sha256": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+      "size_bytes": 5440709,
+      "architecture": "YOLO26n",
+      "framework": "ultralytics",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 2,
+      "class_names": {
+        "0": "Fish",
+        "1": "Rejected"
+      },
+      "semantic_class": "Fish (whole-fish parent detector)",
+      "env_var": "FISH_DETECTOR_MODEL_PATH",
+      "default_conf": 0.5,
+      "counting_confidence": 0.7,
+      "nms_iou": 0.7,
+      "max_detections": 132,
+      "model_version": "V4",
+      "test_metrics": {},
+      "adapter": "yolo_detection",
+      "is_default_model1": true,
+      "is_default_model2": false,
+      "is_compatible_grading": false,
+      "compatible_workflows": [
+        "model1_whole_fish_detection"
+      ],
+      "availability": "available",
+      "notes": "V4 selected on internal whole-fish development validation. Fish and Rejected are mapped to whole-fish detections with class-agnostic NMS; this does not assign a quality grade. See Model_1_Four_Version_Comparison for results and limitations. V3 remains available for rollback."
+    },
+    {
+      "id": "fish_parent_detector_v3",
+      "role": "model1_fish_detector",
+      "display_name": "Model 1 V3 Fine-tuned YOLO26s Fish Detector",
+      "name": "model1_v3_finetuned_best.pt",
+      "path": "models/fish_detector/weights/model1_v3_finetuned_best.pt",
+      "sha256": "b5b9032f48b95b72385ada7242d0ecc604b45195e817ce458b9f5d89c5b3d4fc",
+      "size_bytes": 20299013,
+      "architecture": "YOLO26s",
+      "framework": "ultralytics",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 1,
+      "class_names": {
+        "0": "Fish"
+      },
+      "semantic_class": "Fish (whole-fish parent detector)",
+      "env_var": "FISH_DETECTOR_MODEL_PATH",
+      "default_conf": 0.5,
+      "counting_confidence": 0.7,
+      "nms_iou": 0.7,
+      "max_detections": 132,
+      "model_version": "V3",
+      "test_metrics": {},
+      "adapter": "yolo_detection",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": false,
+      "compatible_workflows": [
+        "model1_whole_fish_detection"
+      ],
+      "availability": "available",
+      "notes": "V2 fine-tuned on the deduplicated development dataset. See the comparison report for results and limits."
+    },
+    {
+      "id": "fish_parent_detector_v2",
+      "role": "model1_fish_detector",
       "display_name": "Model 1 V2 — YOLO26s Fish Detector",
       "name": "model1_v2_yolo26s_best.pt",
       "path": "models/fish_detector/weights/model1_v2_yolo26s_best.pt",
@@ -34,12 +103,48 @@
         "map50_95": 0.8568
       },
       "adapter": "yolo_detection",
-      "is_default_model1": true,
+      "is_default_model1": false,
       "is_default_model2": false,
       "is_compatible_grading": false,
-      "compatible_workflows": ["model1_whole_fish_detection"],
+      "compatible_workflows": [
+        "model1_whole_fish_detection"
+      ],
       "availability": "available",
-      "notes": "Single-class whole-fish detector locating dried fish on the conveyor or in uploaded frames."
+      "notes": "Archived V2 whole-fish detector from the original YOLO26s training run. Available for strict-integrity rollback."
+    },
+    {
+      "id": "fish_parent_detector_v1",
+      "role": "model1_fish_detector",
+      "display_name": "Model 1 V1 Fish Detector",
+      "name": "model1_fish_parent_detector.pt",
+      "path": "models/fish_detector/weights/model1_fish_parent_detector.pt",
+      "sha256": "87498c748ceceb6ae2198b3216cff79471d08648133e704317bdf25cb3abd60a",
+      "size_bytes": 20338245,
+      "architecture": "YOLO detection (Ultralytics)",
+      "framework": "ultralytics",
+      "task": "detect",
+      "input_size": 768,
+      "classes": 1,
+      "class_names": {
+        "0": "Fish"
+      },
+      "semantic_class": "Fish (whole-fish parent detector)",
+      "env_var": "FISH_DETECTOR_MODEL_PATH",
+      "default_conf": 0.5,
+      "counting_confidence": 0.7,
+      "nms_iou": 0.7,
+      "max_detections": 132,
+      "model_version": "V1",
+      "test_metrics": {},
+      "adapter": "yolo_detection",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": false,
+      "compatible_workflows": [
+        "model1_whole_fish_detection"
+      ],
+      "availability": "available",
+      "notes": "Original whole-fish detector. The archived model1_v1_backup.pt has identical bytes."
     },
     {
       "id": "yolo26m_partdet",
@@ -74,7 +179,11 @@
       "is_default_model1": false,
       "is_default_model2": true,
       "is_compatible_grading": true,
-      "compatible_workflows": ["model2_grading", "analyze_image", "live_inspection"],
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
       "availability": "available",
       "notes": "Default Model 2 12-class part-quality detector trained in round 03 with imgsz=768."
     },
@@ -111,7 +220,11 @@
       "is_default_model1": false,
       "is_default_model2": false,
       "is_compatible_grading": true,
-      "compatible_workflows": ["model2_grading", "analyze_image", "live_inspection"],
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
       "availability": "available",
       "notes": "12-class part detection model. Previous default runtime checkpoint."
     },
@@ -148,7 +261,11 @@
       "is_default_model1": false,
       "is_default_model2": false,
       "is_compatible_grading": true,
-      "compatible_workflows": ["model2_grading", "analyze_image", "live_inspection"],
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
       "availability": "available",
       "notes": "Two-stage 12-class part detector from Tamban training round 03. High precision and recall on fish crops."
     },
@@ -185,7 +302,12 @@
       "is_default_model1": false,
       "is_default_model2": false,
       "is_compatible_grading": true,
-      "compatible_workflows": ["part_preview", "model2_grading", "analyze_image", "live_inspection"],
+      "compatible_workflows": [
+        "part_preview",
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
       "availability": "available",
       "notes": "12-class part segmentation model producing both polygon masks and bounding boxes."
     },
@@ -226,6 +348,126 @@
       "compatible_workflows": [],
       "availability": "incompatible",
       "notes": "Discovered checkpoint from round 03; incompatible with active grading due to zero convergence."
+    },
+    {
+      "id": "yolo26_v3_seg",
+      "role": "model2_part_quality",
+      "display_name": "YOLO26 V3 Segmentation",
+      "name": "YOLO26_Model2_V3.pt",
+      "path": "models/model2_v3/YOLO26_Model2_V3.pt",
+      "sha256": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+      "size_bytes": 138395929,
+      "architecture": "YOLO26 V3 Segmentation",
+      "framework": "ultralytics",
+      "task": "segment",
+      "input_size": 1024,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "yolo_segmentation",
+      "model_version": "V3",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": true,
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
+      "availability": "available",
+      "notes": "V3 segmentation checkpoint; outputs are used as part evidence for the existing grading pipeline."
+    },
+    {
+      "id": "resnet50_maskrcnn_v3",
+      "role": "model2_part_quality",
+      "display_name": "ResNet50 Mask R-CNN V3",
+      "name": "resnet50_maskrcnn_v3.pt",
+      "path": "models/model2_v3/resnet50_maskrcnn_v3.pt",
+      "sha256": "483f7b850588dd04d0c89b94ff1de4faf7017662886b7b09843399528ab7a7b1",
+      "size_bytes": 184142367,
+      "architecture": "ResNet50 Mask R-CNN V3",
+      "framework": "torchvision",
+      "task": "segment",
+      "input_size": 1024,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "torchvision_maskrcnn_v3",
+      "model_version": "V3",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": true,
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
+      "availability": "available",
+      "notes": "V3 segmentation checkpoint; outputs are used as part evidence for the existing grading pipeline."
+    },
+    {
+      "id": "efficientnet_maskrcnn_v3",
+      "role": "model2_part_quality",
+      "display_name": "EfficientNet Mask R-CNN V3",
+      "name": "efficientnet_maskrcnn_v3.pt",
+      "path": "models/model2_v3/efficientnet_maskrcnn_v3.pt",
+      "sha256": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+      "size_bytes": 166608335,
+      "architecture": "EfficientNet Mask R-CNN V3",
+      "framework": "torchvision",
+      "task": "segment",
+      "input_size": 1024,
+      "classes": 12,
+      "class_names": {
+        "0": "Grade_A_Body",
+        "1": "Grade_A_Head",
+        "2": "Grade_A_Tail",
+        "3": "Grade_B_Body",
+        "4": "Grade_B_Head",
+        "5": "Grade_B_Tail",
+        "6": "Grade_C_Body",
+        "7": "Grade_C_Head",
+        "8": "Grade_C_Tail",
+        "9": "Rejected_Body",
+        "10": "Rejected_Head",
+        "11": "Rejected_Tail"
+      },
+      "adapter": "torchvision_maskrcnn_v3",
+      "model_version": "V3",
+      "is_default_model1": false,
+      "is_default_model2": false,
+      "is_compatible_grading": true,
+      "compatible_workflows": [
+        "model2_grading",
+        "analyze_image",
+        "live_inspection"
+      ],
+      "availability": "available",
+      "notes": "V3 segmentation checkpoint; outputs are used as part evidence for the existing grading pipeline."
     }
   ]
 }

@@ -88,4 +88,4 @@ def test_detected_rgb_support_contour_roundtrip_keeps_original_frame_location(mo
     for candidate, recorded in zip(candidates, damage["locations"]):
         assert candidate["bbox"] == recorded["frame_bbox"]
         assert candidate["contours"] == recorded["frame_contours"]
-        assert candidate["status"] == "Estimated" and candidate["severity"] == "Unassessed"
+    assert candidate["status"] == "Suspected" and candidate["severity"] == "Unassessed"

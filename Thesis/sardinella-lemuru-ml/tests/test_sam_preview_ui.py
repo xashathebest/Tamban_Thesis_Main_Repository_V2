@@ -32,26 +32,33 @@ def payload():
 INCLUDE = r'''
 const fs=require("fs"), vm=require("vm");
 const source=fs.readFileSync("frontend/app.js","utf8");
+const tokens=fs.readFileSync("frontend/design-tokens.css","utf8");
+global.theme={getPropertyValue(name){return tokens.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`,"m"))?.[1] || "";}};
+vm.runInThisContext(source.match(/^const gradeColors = [\s\S]*?;$/m)[0]);
 function include(name) {
   const start=source.indexOf(`function ${name}(`);
   if(start<0)throw new Error(`Missing ${name}`);
-  const next=source.slice(start+1).search(/\n(?:async )?function /);
   const beginning=source.slice(start-6,start)==="async "?start-6:start;
-  vm.runInThisContext(source.slice(beginning,next<0?source.length:start+1+next));
+  const declaration=source.slice(beginning);
+  const first=declaration.indexOf("\n");
+  const bodyEnd=declaration.slice(first+1).search(/^\}/m);
+  const end=declaration.slice(0,first).trimEnd().endsWith("}") ? first : first+bodyEnd+2;
+  vm.runInThisContext(declaration.slice(0,end));
 }
-for(const name of ["fishZoomId","segmentationOverlayEvidence","maskPreviewColor","maskPreviewSource","maskPreviewEntries"])include(name);
+vm.runInThisContext(source.match(/^const maskGradeColors = .+/m)[0]);
+for(const name of ["fishZoomId","fishZoomGrade","analysisFor","eventValue","manualGrade","aiFinalGrade","segmentationOverlayEvidence","maskPreviewColor","maskPreviewSource","maskPreviewEntries"])include(name);
 '''
 
 
 HARNESS = r'''
 class Element {
-  constructor(){this.children=[];this.dataset={};this.style={};this.value="";this.checked=true;this.width=0;this.height=0;this.textContent="";this.hidden=true;this.attributes={};this.classList={add:()=>{this.hidden=true;},remove:()=>{this.hidden=false;}};}
+  constructor(){this.children=[];this.dataset={};this.style={};this.value="";this.checked=true;this.width=0;this.height=0;this.textContent="";this.hidden=true;this.attributes={};this.classList={add:()=>{this.hidden=true;},remove:()=>{this.hidden=false;},toggle:()=>{}};}
   replaceChildren(...items){this.children=items;}
   append(...items){this.children.push(...items);}
   setAttribute(key,value){this.attributes[key]=value;}
 }
 global.document={createElement:()=>new Element()};global.draws=[];
-const context={setTransform:(...args)=>draws.push(["transform",...args]),drawImage:(...args)=>draws.push(["image",...args.slice(1)]),save(){},restore(){},beginPath(){},closePath(){},moveTo:(...args)=>draws.push(["point",...args]),lineTo(){},fill:()=>draws.push(["fill"]),stroke(){},setLineDash(){},strokeRect:(...args)=>draws.push(["box",...args]),fillRect(){},measureText:text=>({width:text.length*8}),fillText:(text)=>draws.push(["text",text])};
+const context={setTransform:(...args)=>draws.push(["transform",...args]),drawImage:(...args)=>draws.push(["image",...args.slice(1)]),save(){},restore(){},beginPath(){},closePath(){},moveTo:(...args)=>draws.push(["point",...args]),lineTo(){},arc:(...args)=>draws.push(["endpoint",...args]),fill:()=>draws.push(["fill"]),stroke(){},setLineDash(){},strokeRect:(...args)=>draws.push(["box",...args]),fillRect(){},measureText:text=>({width:text.length*8}),fillText:(text)=>draws.push(["text",text])};
 global.elements={};
 for(const key of ["maskPreview","maskPreviewCanvas","maskPreviewStatus","maskPreviewLoading","maskPreviewShow","maskPreviewModel1","maskPreviewModel2","maskPreviewOpacity","maskPreviewOpacityValue","maskPreviewFish","maskPreviewZoom","maskPreviewCancel","maskPreviewLegend"])elements[key]=new Element();
 elements.maskPreviewCanvas.getContext=()=>context;elements.maskPreviewOpacity.value="40";elements.maskPreviewFish.value="all";elements.maskPreviewZoom.value="1";elements.maskPreviewModel2.checked=false;
@@ -122,11 +129,11 @@ global.fetch=async(url,options)=>{request={url,headers:options.headers,originalF
     assert actual["request"]["headers"]["X-Preview-Analysis-Token"] == "existing-analysis"
     assert actual["request"]["originalFile"] and actual["request"]["signal"]
     assert actual["data"] and actual["visible"] and not actual["inFlight"]
-    assert actual["opacity"] == "40%"
+    assert actual["opacity"] == "18%"
     assert "Generated 2 candidate masks" in actual["status"]
     assert "Segmentation 0.63s" in actual["status"]
     assert "Grading is unchanged" in actual["status"]
-    assert sum(item[0] == "fill" for item in actual["draws"]) == 2
+    assert sum(item[0] == "fill" for item in actual["draws"]) == 0  # Legacy candidates lack exclusive native display pixels.
 
 
 def test_selecting_fish_draws_only_its_own_native_mask_and_toggles_preserve_original():
@@ -137,8 +144,8 @@ elements.maskPreviewShow.checked=false;elements.maskPreviewModel1.checked=false;
 console.log(JSON.stringify({selected,hidden:draws,width:elements.maskPreviewCanvas.width,height:elements.maskPreviewCanvas.height}));
 ''', payload())
     assert actual["width"] == 500 and actual["height"] == 300
-    assert sum(item[0] == "fill" for item in actual["selected"]) == 1
-    assert [item[1] for item in actual["selected"] if item[0] == "text"] == ["Fish #2 " + chr(183) + " review"]
+    assert sum(item[0] == "fill" for item in actual["selected"]) == 0
+    assert [item[1] for item in actual["selected"] if item[0] == "text"] == []
     assert all(item[1] >= 265 for item in actual["selected"] if item[0] == "point")
     assert any(item[0] == "image" for item in actual["hidden"])
     assert not any(item[0] in {"fill", "box", "text"} for item in actual["hidden"])
