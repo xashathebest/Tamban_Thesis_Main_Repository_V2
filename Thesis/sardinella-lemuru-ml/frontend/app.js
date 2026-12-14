@@ -296,19 +296,37 @@ function renderFishClickTargets(kind, detections) {
       target.type = "button";
       target.className = "fish-click-target";
       target.dataset.fishId = id;
-      target.setAttribute("aria-label", `Inspect fish ${id}`);
-      target.addEventListener("click", (event) => {
+      const zoom = event => {
         event.stopPropagation();
         if (kind === "upload" && typeof openMaskPreviewFishZoom === "function" && uploadMaskPreview.file === selectedUpload) {
           const entry = maskPreviewEntries(uploadMaskPreview.data).find(item => String(item.id) === id);
           if (entry && uploadMaskPreview.image) { void openMaskPreviewFishZoom(entry); return; }
         }
         void openFishZoom(kind, target.inspectionPeers, target.inspectionFish);
+      };
+      target.addEventListener("click", (event) => {
+        if (kind === "live") { zoom(event); return; }
+        event.stopPropagation();
+        selectInspectionFish(fishZoomId(target.inspectionFish), {revealCard: true});
       });
+      if (kind === "upload") {
+        target.addEventListener("dblclick", zoom);
+        target.addEventListener("keydown", event => {
+          if ((event.shiftKey && event.key === "Enter") || event.key.toLowerCase() === "z") {
+            event.preventDefault();
+            zoom(event);
+          }
+        });
+      }
       targetLayer.append(target);
     }
     target.inspectionPeers = detections;
     target.inspectionFish = fish;
+    const grade = fishZoomGrade(fish);
+    target.dataset.grade = grade;
+    target.dataset.label = `Fish #${id} · ${grade}`;
+    target.style.borderColor = gradeColors[grade] || gradeColors.Ungraded;
+    target.setAttribute("aria-label", `Inspect ${target.dataset.label}`);
     const [left, top, right, bottom] = box;
     target.style.left = `${geometry.left + left * geometry.scale}px`; target.style.top = `${geometry.top + top * geometry.scale}px`;
     target.style.width = `${Math.max(18, (right - left) * geometry.scale)}px`; target.style.height = `${Math.max(18, (bottom - top) * geometry.scale)}px`;
@@ -526,7 +544,10 @@ function renderFishZoom() {
   const sourceScaleY = fishZoom.image.naturalHeight / (fishZoom.nativeHeight || fishZoom.image.naturalHeight);
   if (elements.fishZoomOriginal.checked) context.drawImage(fishZoom.image, left * sourceScaleX, top * sourceScaleY, cropWidth * sourceScaleX, cropHeight * sourceScaleY, x, y, drawWidth, drawHeight);
   else { context.fillStyle = "#172b29"; context.fillRect(x, y, drawWidth, drawHeight); }
-  context.save(); context.translate(x, y); context.scale(drawScale, drawScale); drawFishZoomOverlay(context, fishZoom.detection, fishZoom.crop, cropWidth, cropHeight); context.restore();
+  context.save(); context.translate(x, y); context.scale(drawScale, drawScale);
+  context.beginPath(); context.rect(0, 0, cropWidth, cropHeight); context.clip();
+  drawFishZoomOverlay(context, fishZoom.detection, fishZoom.crop, cropWidth, cropHeight);
+  context.restore();
   elements.fishZoomLevel.textContent = `${Math.round(fishZoom.scale * 100)}%`;
 }
 function fishFocusPlan(source, bbox, viewport) {
@@ -567,6 +588,7 @@ function selectFishZoomCrackPoint(event) {
   if (!bounds.width || !bounds.height || transform.scale <= 0) return;
   const x = fishZoom.crop[0] + ((event.clientX - bounds.left) * transform.viewWidth / bounds.width - transform.x) / transform.scale;
   const y = fishZoom.crop[1] + ((event.clientY - bounds.top) * transform.viewHeight / bounds.height - transform.y) / transform.scale;
+  if (x < fishZoom.crop[0] || x > fishZoom.crop[2] || y < fishZoom.crop[1] || y > fishZoom.crop[3]) return;
   const source = {width: fishZoom.nativeWidth, height: fishZoom.nativeHeight, frameId: fishZoom.frameId};
   const evidence = crackOverlayEvidence(inspectionFishEvidenceEntry(fishZoom.detection), source);
   const tolerance = 5 * Math.max(transform.viewWidth / bounds.width, transform.viewHeight / bounds.height) / transform.scale;
@@ -1453,11 +1475,18 @@ function finalExplanationRows(event, {includeManual = true} = {}) {
   const fusion = analysis.feature_fusion || {}; const structural = fusion.structural || {}; const eligibility = fusion.eligibility || {};
   const structuralValidated = structural.status === "confirmed" && structural.severity_validated === true && structural.source_bound === true && Boolean(structural.validation_provenance && Object.keys(structural.validation_provenance).length);
   const reason = verdictReason(event);
+  const development = fusion.development_support;
   return [
     ...(fusion.decision_fusion ? decisionFusionSummaryRows(event) : []),
     ["Original weighted grade", fusion.primary_anatomical?.grade || fusion.original_grade || geometry.original_grade || "Not recorded"],
     ["Geometric support", typeof geometry.class_c_points === "number" ? `${resultValue(geometry.class_c_points)} / 10 points` : width.score_status || "Unavailable"],
     ["Geometric contribution", String(geometry.contribution_reason || width.contribution_reason || "Not recorded").replaceAll("_", " ")],
+    ...(development ? [
+      ["Development feature contribution", `${Number(development.total_score_shift || 0).toFixed(4)} normalized support; provisional thresholds, calibration pending.`],
+      ...Object.entries(development.features || {}).map(([name, feature]) => [
+        `Provisional ${name} contribution`, `${Number(feature.applied_shift || 0).toFixed(4)} normalized support; ${String(feature.reason || "unavailable").replaceAll("_", " ")}`,
+      ]),
+    ] : []),
     ["Structural contribution", structuralValidated && structural.used_for_grading === true ? `${structural.severity || "Reviewed damage"}: ${String(structural.contribution_reason || "Validated policy applied").replaceAll("_", " ")}` : String(structural.contribution_reason || "No validated structural grading contribution").replaceAll("_", " ")],
     ["Class A eligibility", structuralValidated && eligibility.rule_applied === true && eligibility.class_a_eligible === false ? `Restricted: ${eligibility.reason || "Validated structural eligibility rule"}` : "No validated structural eligibility restriction recorded"],
     ["Final combined AI grade", aiFinalGrade(event)],
@@ -2077,6 +2106,20 @@ function flattenResultData(value, prefix = "", output = {}) {
 }
 function resultExportRecord(event) {
   const analysis = event.analysis || {}; const geometry = analysis.geometric_support || {};
+  const overall = analysis.supporting_feature_fusion || {};
+  const overallApplied = overall.contribution_applied === true;
+  const originalModel2 = overall.original_model2_decision || {};
+  const appliedWeight = {}, actualContribution = {};
+  for (const [name, component] of Object.entries(overall.components || {})) {
+    const originalUsed = name === "model2" && originalModel2.used === true;
+    const used = overallApplied && component.eligible !== false && component.used_in_final_decision !== false;
+    appliedWeight[name] = originalUsed ? originalModel2.applied_weight ?? 0
+      : used ? component.applied_weight ?? component.effective_weight ?? 0 : 0;
+    const recorded = originalUsed ? originalModel2.actual_weighted_contribution
+      : component.actual_weighted_contribution || component.weighted_contribution;
+    actualContribution[name] = Object.fromEntries(Object.entries(recorded || {})
+      .map(([grade, score]) => [grade, originalUsed || used ? score : 0]));
+  }
   const segmentation = analysis.segmentation || {};
   const segmentationTimings = segmentation.timings || {};
   const segmentationOverlay = segmentation.mask_overlay || {};
@@ -2098,6 +2141,9 @@ function resultExportRecord(event) {
   const {damage, validated: damageValidated, suspected: damageSuspected, state: damageState} = surfaceDamageEvidence(event);
   const texture = analysis.supporting_image_measurements?.texture || {};
   const record = {
+    "Overall weighted mixture applied": overallApplied,
+    "Overall applied feature weights": JSON.stringify(appliedWeight),
+    "Overall actual weighted contributions": JSON.stringify(actualContribution),
     "Fish ID": event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`,
     "Unique identity": resultIdentity(event, resultDatasets[resultsSource].scope),
     "Source": resultDatasets[resultsSource].metadata.source_name || resultsSource,
@@ -4336,14 +4382,14 @@ async function openMaskPreviewFishZoom(entry) {
   selectInspectionFish(entry.id, {revealCard: true});
   await openFishZoom("upload", snapshots, selected, {source: {image, frameId: source.frameId, width: source.width, height: source.height}, layers});
 }
-function selectMaskPreviewPoint(event) {
+function selectMaskPreviewPoint(event, {ignoreCracks = false} = {}) {
   const source = maskPreviewSource(uploadMaskPreview.data), canvas = elements.maskPreviewCanvas;
   if (!source || !canvas) return;
   const bounds = canvas.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const x = (event.clientX - bounds.left) * source.width / bounds.width;
   const y = (event.clientY - bounds.top) * source.height / bounds.height;
-  if (elements.maskPreviewCracks?.checked) {
+  if (!ignoreCracks && elements.maskPreviewCracks?.checked) {
     const selection = elements.maskPreviewFish?.value || "all";
     for (const entry of maskPreviewEntries(uploadMaskPreview.data).filter(item => selection === "all" || String(item.id) === selection)) {
       const candidate = crackCandidateAtPoint(crackOverlayEvidence(entry, source).candidates, x, y, 5 * source.width / bounds.width);
@@ -4360,14 +4406,14 @@ function selectMaskPreviewPoint(event) {
   };
   const selection = elements.maskPreviewFish?.value || "all";
   const masks = elements.maskPreviewMasks?.checked === true;
-  const entries = maskPreviewEntries(uploadMaskPreview.data).filter(entry => selection === "all" || String(entry.id) === selection);
+  const entries = maskPreviewEntries(uploadMaskPreview.data);
   let hits = masks ? entries.filter(entry => entry.contours.reduce((inside, polygon) => inside !== polygonContains(polygon), false)) : [];
   if (!hits.length && (!masks || elements.maskPreviewBoxes?.checked || elements.maskPreviewModel1?.checked)) hits = entries.filter(entry => x >= entry.bbox[0] && x <= entry.bbox[2] && y >= entry.bbox[1] && y <= entry.bbox[3]);
   hits.sort((a, b) => Math.hypot(x - (a.bbox[0] + a.bbox[2]) / 2, y - (a.bbox[1] + a.bbox[3]) / 2)
     - Math.hypot(x - (b.bbox[0] + b.bbox[2]) / 2, y - (b.bbox[1] + b.bbox[3]) / 2));
   if (hits.length) {
-    if (globalThis.ViewerUI) selectInspectionFish(hits[0].id, {revealCard: true});
-    else void openMaskPreviewFishZoom(hits[0]);
+    selectInspectionFish(hits[0].id, {revealCard: true});
+    return hits[0];
   } else if (globalThis.ViewerUI && selection !== "all") selectInspectionFish("all");
 }
 function stopMaskPreviewTimer() {
@@ -4704,6 +4750,10 @@ elements.maskPreviewBoxes?.addEventListener("change", () => { if (elements.maskP
 elements.maskPreviewMasks?.addEventListener("change", () => { if (elements.maskPreviewMasks.checked) void setMainViewerMode("masks"); });
 elements.maskPreviewFish?.addEventListener("input", () => selectInspectionFish(elements.maskPreviewFish.value, {revealCard: true}));
 elements.maskPreviewCanvas?.addEventListener("click", selectMaskPreviewPoint);
+elements.maskPreviewCanvas?.addEventListener("dblclick", event => {
+  const fish = selectMaskPreviewPoint(event);
+  if (fish) void openMaskPreviewFishZoom(fish);
+});
 elements.maskPreviewCancel?.addEventListener("click", cancelMaskPreview);
 elements.liveDisplayBoxes?.addEventListener("input", () => setLiveVisualizationMode("boxes"));
 elements.liveDisplayMasks?.addEventListener("input", () => setLiveVisualizationMode("masks"));
@@ -4826,13 +4876,15 @@ elements.analyze.addEventListener("click", async () => {
   updateUploadTimer(videoUpload ? "Uploading video" : "Analyzing");
   updateUploadControls();
   try {
+    const datasetSplit = $("learning-dataset-split")?.value;
+    const captureGroup = $("learning-capture-group")?.value.trim();
     const response = await fetch(videoUpload ? "/api/analyze-video" : "/api/analyze-image", {
       method: "POST",
       headers: {
         "Content-Type": upload.type || "application/octet-stream",
         "X-Filename": upload.name,
-        "X-Dataset-Split": $("learning-dataset-split").value,
-        ...($("learning-capture-group").value.trim() ? {"X-Capture-Group": $("learning-capture-group").value.trim()} : {}),
+        ...(datasetSplit ? {"X-Dataset-Split": datasetSplit} : {}),
+        ...(captureGroup ? {"X-Capture-Group": captureGroup} : {}),
         ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}),
       },
       body: upload,

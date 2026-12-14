@@ -11,6 +11,7 @@ import subprocess
 
 import numpy as np
 import pytest
+from test_sam_preview_ui import INCLUDE
 
 
 @pytest.fixture(autouse=True)
@@ -163,18 +164,17 @@ def test_frontend_reads_the_feature_final_grade_support_and_explanation():
     final = run(observation, damage, metadata)
     event = {'quality': final.quality, 'quality_confidence': final.quality_confidence, 'analysis': final.analysis}
     root = Path(__file__).resolve().parents[1]
-    script = r"""
-const fs=require('fs'),source=fs.readFileSync('frontend/app.js','utf8');
-for(const name of ['weightedFinalSupport','aiFinalGrade','finalExplanationRows']){
- const start=source.indexOf('function '+name+'('),end=source.indexOf('\nfunction ',start+1);
- eval(source.slice(start,end));
-}
+    script = INCLUDE + r"""
+for(const name of ['weightedFinalSupport','finalExplanationRows','decisionFusionEvidence','decisionFusionState',
+  'decisionFusionSummaryRows','anatomicalReviewHeld','finiteNumber','asFraction','scoreText']) include(name);
+global.formatPercent=String;
 global.manualGrade=()=>null;global.verdictReason=event=>({text:event.analysis.verdict_reason_text});global.resultValue=String;
 const event=JSON.parse(fs.readFileSync(0,'utf8'));
 console.log(JSON.stringify({grade:aiFinalGrade(event),support:weightedFinalSupport(event),rows:finalExplanationRows(event)}));
 """
     result = subprocess.run([shutil.which('node'), '-e', script], input=json.dumps(event), cwd=root,
-        capture_output=True, text=True, check=True)
+        capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
     output = json.loads(result.stdout)
     assert output['grade'] == 'Class C' and output['support'] == pytest.approx(.51)
     rows = dict(output['rows'])

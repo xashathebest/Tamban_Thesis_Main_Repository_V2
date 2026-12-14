@@ -130,5 +130,5 @@ console.log(JSON.stringify({style:target.style,opens,selections,stopped,hits,lab
     assert actual["opens"] == [] and actual["stopped"]
     assert actual["selections"] == [{"id": 1, "revealCard": True}]
     assert actual["label"] == "Fish #1 · Ungraded"
-    assert actual["style"]["borderColor"] == "#546c7a"
+    assert actual["style"]["borderColor"] == "#526275"
     assert actual["hits"] == [1]

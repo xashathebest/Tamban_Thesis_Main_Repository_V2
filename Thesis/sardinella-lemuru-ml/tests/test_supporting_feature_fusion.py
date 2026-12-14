@@ -14,6 +14,7 @@ from src.inference.supporting_feature_fusion import (
 )
 from src.inference.grading_policy import GradingPolicy
 from test_development_feature_support import inputs
+from test_sam_preview_ui import INCLUDE
 
 SOURCE = {'source_id': 'fixture-camera', 'frame_pixels_sha256': 'a'*64}
 METRICS = {'size': ('anatomical_width_to_length_ratio', .4), 'crack': ('candidate_length_to_fish_length', .1),
@@ -248,21 +249,19 @@ def test_browser_reads_actual_weighted_grade_and_per_feature_contributions():
     final = apply(original, damage, metadata)
     event = {'quality': final.quality, 'analysis': final.analysis}
     root = Path(__file__).resolve().parents[1]
-    script = r"""
-const fs=require('fs'),source=fs.readFileSync('frontend/app.js','utf8');
-for(const name of ['weightedFinalSupport','aiFinalGrade','supportingFeatureRows']){
- const a=source.indexOf('function '+name+'('),b=source.indexOf('\nfunction ',a+1);eval(source.slice(a,b));
-}
+    script = INCLUDE + r"""
+include('weightedFinalSupport');
+const monitor=require('./frontend/feature-monitor.js');
 const event=JSON.parse(fs.readFileSync(0,'utf8'));
-console.log(JSON.stringify({grade:aiFinalGrade(event),support:weightedFinalSupport(event),rows:supportingFeatureRows(event)}));
+console.log(JSON.stringify({grade:aiFinalGrade(event),support:weightedFinalSupport(event),features:monitor.stateForFish(event).features}));
 """
     output = json.loads(subprocess.run([shutil.which('node'), '-e', script], cwd=root, input=json.dumps(event), text=True,
         capture_output=True, check=True).stdout)
     assert output['grade'] == 'Class C' and output['support'] == pytest.approx(.615)
-    rows = dict(output['rows'])
-    assert rows['Model 2 weight'] == '70% configured; 70% effective'
-    assert rows['Size / anatomy weight'] == '15% configured; 15% effective'
-    assert 'Size / anatomy actual influence' in rows and 'Texture weighted class evidence' in rows
+    features = {feature['name']: feature for feature in output['features']}
+    assert features['model2']['configuredWeight'] == features['model2']['effectiveWeight'] == .7
+    assert features['size']['configuredWeight'] == features['size']['effectiveWeight'] == .15
+    assert features['size']['influence']['used'] and features['texture']['actualContribution']
 
 
 @pytest.mark.parametrize('protocol', ['legacy', 'whole'])
