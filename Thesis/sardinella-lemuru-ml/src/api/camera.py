@@ -10,7 +10,7 @@ import logging
 import os
 from pathlib import Path
 from threading import Event, Lock, RLock, Thread, Thread as FinalizerThread, current_thread
-from time import monotonic
+from time import monotonic, perf_counter
 from typing import Any, Mapping
 
 import numpy as np
@@ -94,7 +94,8 @@ class CameraInspectionService:
         self.quality_roi_padding = quality_roi_padding
         self.quality_inference_mode = quality_inference_mode
         self.segmentation_backend = segmentation_backend
-        self.performance_profile = performance_profile or os.getenv("FISH_LIVE_PERFORMANCE_PROFILE", "realtime")
+        self._feature_measurement_profile = performance_profile or os.getenv("FISH_LIVE_PERFORMANCE_PROFILE")
+        self.performance_profile = self._feature_measurement_profile or "realtime"
         if self.performance_profile not in {"realtime", "research"}:
             raise ValueError("FISH_LIVE_PERFORMANCE_PROFILE must be realtime or research.")
         from src.inference.segmentation_schedule import AdaptiveSegmentationSchedule
@@ -1002,13 +1003,13 @@ class CameraInspectionService:
                 # With Model 2, rendering never schedules foreground work on
                 # interval/finalized frames or reuses another frame's evidence.
                 _, damage_bounds = crop_fish(frame, detection.bbox, padding=0)
-                standalone_started = monotonic()
+                standalone_started = perf_counter()
                 damage = parent_damage(
                     frame, damage_bounds, parent_id,
                     mask_context=self._diagnostic_masks(frame), frame_id=self._frame_index,
                     parent_context=self._damage_flags(frame, detection, detections),
                 )
-                self._frame_standalone_damage_seconds += monotonic() - standalone_started
+                self._frame_standalone_damage_seconds += perf_counter() - standalone_started
             elif cached is not None:
                 damage, damage_bounds = cached
             else:
@@ -1662,6 +1663,8 @@ class CameraInspectionService:
                         frame, parents, frame_id=self._frame_index,
                         grade_track_ids={int(item.track_id) for item in eligible},
                         source_context={"source_id": f"camera:{self.camera_index}", "performance_profile": self.performance_profile,
+                            **({"feature_measurement_profile": self._feature_measurement_profile}
+                               if self._feature_measurement_profile is not None else {}),
                             "model1_detections": {d.track_id:{'predicted_label':d.model1_label, 'confidence':d.confidence,
                                 'bbox':list(d.bbox)} for d in detections if d.track_id is not None}},
                         mask_context=self._frame_mask_context,
@@ -1704,7 +1707,11 @@ class CameraInspectionService:
                                     "width_context": {
                                     "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
                                     "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
-                                    "source_context": {"source_id": f"camera:{self.camera_index}"},
+                                    "source_context": {
+                                        "source_id": f"camera:{self.camera_index}",
+                                        **({"feature_measurement_profile": self._feature_measurement_profile}
+                                           if self._feature_measurement_profile is not None else {}),
+                                    },
                                 }},
                                 fish_mask=fish_mask,
                                 fish_mask_metadata=mask_metadata,
@@ -1839,7 +1846,7 @@ class CameraInspectionService:
                     # Representative crop saving is optional; never lose a
                     # count or AI result because it failed after finalization.
                     self.state.set_segmenter("error", self.quality_model.name, str(self.quality_model.weights_path), f"Best-frame finalization failed: {exc}")
-        overlay_started = monotonic()
+        overlay_started = perf_counter()
         # Preserve the last real Model 2 boxes for each still-active track
         # between scheduled Model 2 frames. Previously ``fresh`` made boxes
         # vanish for the interval gap even when the UI control was enabled.
@@ -1848,7 +1855,7 @@ class CameraInspectionService:
         overlays = [(observation, bounds) for track_id, (observation, bounds, _frame_id) in self._latest_part_overlays.items() if track_id in visible_ids]
         label_rects: list[tuple[int, int, int, int]] = []
         annotated = self._annotate_quality(self._annotate(frame, detections, cv2, label_rects), overlays, cv2, label_rects)
-        annotation_seconds = monotonic() - overlay_started
+        annotation_seconds = perf_counter() - overlay_started
         final_seconds = monotonic() - processing_started
         self._last_frame_performance = self._frame_timing_snapshot(final_seconds * 1000)
         self._last_frame_performance.update(

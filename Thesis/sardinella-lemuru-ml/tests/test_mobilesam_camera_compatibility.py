@@ -123,7 +123,8 @@ def test_live_neighbor_without_track_id_competes_for_masks_without_being_graded(
     assert report["used_for_grading"] is False
 
 
-def test_live_optional_sam_cannot_change_weighted_grade(build, fake_sam):
+def test_live_measure_only_sam_cannot_change_weighted_grade(build, fake_sam, monkeypatch):
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
     baseline, _ = build("geometry_only")
     baseline.process_frame(scene("clean"), cv2)
     expected = baseline._track_grades[7]

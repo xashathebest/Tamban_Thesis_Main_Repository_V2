@@ -4,6 +4,7 @@ import argparse
 import cProfile
 import io
 import json
+from hashlib import sha256
 from pathlib import Path
 import pstats
 from time import perf_counter
@@ -18,7 +19,7 @@ from src.inference.yolo_quality_model import YoloQualityModel
 from src.inference.inspection_evidence import utilization_totals
 
 
-def run(archive,output,device="auto",profile=False,baseline=False):
+def run(archive,output,device="auto",profile=False,baseline=False,baseline_ref="8f647b0"):
     root=Path(__file__).resolve().parents[2]
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     registry=ModelRegistry(root)
@@ -30,7 +31,7 @@ def run(archive,output,device="auto",profile=False,baseline=False):
         for name in ("surface_evidence","yolo_quality_model"):
             module_name=f"src.inference._benchmark_original_{name}"
             module=types.ModuleType(module_name);module.__file__=str(root/"src/inference"/(name+".py"));sys.modules[module_name]=module
-            source=subprocess.check_output(["git","show",f"HEAD:Thesis/sardinella-lemuru-ml/src/inference/{name}.py"],cwd=root).decode("utf-8")
+            source=subprocess.check_output(["git","show",f"{baseline_ref}:Thesis/sardinella-lemuru-ml/src/inference/{name}.py"],cwd=root).decode("utf-8")
             exec(compile(source,module.__file__,"exec"),module.__dict__)
             if name=="surface_evidence":
                 import src.inference.surface_evidence as active_surface
@@ -51,9 +52,16 @@ def run(archive,output,device="auto",profile=False,baseline=False):
         result=analyzer.analyze(frame,frame_id=f"operational-qa-{repeat}",segmentation_backend="mobilesam_experimental")
         if profile:profiler.disable()
         elapsed=(perf_counter()-start)*1000
+        serialized_started=perf_counter()
+        encoded=json.dumps(result,separators=(",",":"),allow_nan=False).encode("utf-8")
+        serialization_ms=(perf_counter()-serialized_started)*1000
         rows=result.get("fish",[])
         samples.append({"repeat":repeat,"latency_ms":elapsed,"fish_count":len(rows),"model1_id":first,"model2_id":second,
-            "requested_device":device,"profiler_enabled":profile,"baseline_quality_and_surface_from_git_head":baseline,
+            "requested_device":device,"profiler_enabled":profile,"baseline_quality_and_surface_ref":baseline_ref if baseline else None,
+            "source_pixel_sha256":sha256(frame.tobytes()).hexdigest(),"image_shape":list(frame.shape),
+            "model1_checkpoint_sha256":detector.checkpoint_sha256,"model2_checkpoint_sha256":quality.checkpoint_sha256_full,
+            "json_serialization_ms":serialization_ms,"response_bytes":len(encoded),
+            "latency_scope":"Decoded frame through inference, pixels, overlays and normalized payload; excludes HTTP, browser and database writes.",
             "performance":result.get("performance"),"utilization":utilization_totals(rows),
             "fish":[{"id":e["id"],"grade":e.get("quality"),"scope":e.get("analysis",{}).get("inspection_evidence",{}).get("geometry",{}).get("measurement_scope"),
                      "inspection_error":e.get("analysis",{}).get("inspection_evidence_error"),"segmentation":{k:v for k,v in e.get("analysis",{}).get("segmentation",{}).items() if k in {"provenance","timings","status"}}} for e in rows]})
@@ -68,4 +76,5 @@ def run(archive,output,device="auto",profile=False,baseline=False):
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("archive");parser.add_argument("output");parser.add_argument("--device",default="auto");parser.add_argument("--profile",action="store_true")
     parser.add_argument("--baseline",action="store_true")
-    args=parser.parse_args();run(args.archive,args.output,args.device,args.profile,args.baseline)
+    parser.add_argument("--baseline-ref",default="8f647b0")
+    args=parser.parse_args();run(args.archive,args.output,args.device,args.profile,args.baseline,args.baseline_ref)

@@ -12,6 +12,12 @@ from src.evaluation.fixbody_benchmark import PARENT, quality, scene
 from src.inference.yolo_fish_detector import FishDetection
 
 
+@pytest.fixture(autouse=True)
+def measurement_only_policy(monkeypatch):
+    """Isolation tests retain the original model policy; fusion has separate tests."""
+    monkeypatch.setenv("TAMBAN_SUPPORTING_MODE", "measure_only")
+
+
 def _failed_foreground(monkeypatch):
     calls = []
 

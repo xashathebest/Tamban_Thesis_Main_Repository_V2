@@ -24,6 +24,7 @@ from src.inference.yolo_quality_model import FishQualityObservation, YoloQuality
 from src.inference.association import ParentAnchor
 from src.inference.body_width import BodyWidthConfig, boxes_overlap
 from src.inference.inspection_results import normalize_inspection_results
+from src.inference.inspection_runtime import TrackMeasurements
 from src.inference.frame_diagnostics import parent_damage, draw_damage, draw_geometry
 from src.inference.stage_metrics import TIMING_RELATIONSHIPS, gpu_memory_snapshot, mask_stage_metrics, milliseconds
 from src.inference.part_types import PartDetection
@@ -731,9 +732,13 @@ class VideoUploadAnalyzer:
                     previous_direct = previous.get("analysis", {}).get("verdict_source") == MODEL1_DIRECT_REJECTION
                     current_is_graded = fish.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
                     selected_is_graded = previous.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
-                    if (direct, current_is_graded, float(fish.get("detector_confidence") or 0)) > (
-                        previous_direct, selected_is_graded, float(previous.get("detector_confidence") or 0)
-                    ):
+                    current_geometry = TrackMeasurements.rank(fish.get("analysis", {}).get("inspection_evidence", {}))
+                    selected_geometry = TrackMeasurements.rank(previous.get("analysis", {}).get("inspection_evidence", {}))
+                    current_rank = (direct, fish.get("quality") == "Rejected", current_is_graded,
+                                    current_geometry, float(fish.get("detector_confidence") or 0))
+                    selected_rank = (previous_direct, previous.get("quality") == "Rejected", selected_is_graded,
+                                     selected_geometry, float(previous.get("detector_confidence") or 0))
+                    if current_rank > selected_rank:
                         match["fish"] = dict(fish)
                         match["fish"]["id"] = track_index + 1
                         match["fish"]["source_detection_id"] = fish["id"]

@@ -60,6 +60,9 @@ def sync_inspection_evidence(analysis):
         prior=inspection.get("positive_damage_observation") or {}
         if name == "crack" and entry.get("evidence_frame_id") is not None and prior.get("crack",{}).get("frame_id") == entry["evidence_frame_id"]:
             producer=prior["crack"]
+        if entry.get("measurement_source") in {"recorded_decision_fusion","existing_body_texture_reference"} and entry.get("used_in_final_decision") and name!="model2":
+            producer={"calculated":entry.get("calculated"),"values":entry.get("raw_measurements",{}),
+                      "measurement_source":entry["measurement_source"],"frame_id":entry.get("evidence_frame_id")}
         calculated = producer.get("calculated", entry.get("calculated", bool(entry.get("raw_measurements"))))
         if name == "model2":
             calculated = bool(analysis.get("weighted_scores") or entry.get("class_evidence"))
@@ -70,6 +73,7 @@ def sync_inspection_evidence(analysis):
             measurements=producer.get("values", producer.get("raw_measurements", entry.get("raw_measurements", {}))),
             contributions=entry.get("actual_weighted_contribution", {}))
         usage[name]["evidence_frame_id"] = producer.get("frame_id")
+        usage[name]["measurement_source"] = producer.get("measurement_source","visible_owned_pixels")
         if name != "model2":
             producer.update(eligible=usage[name]["eligible"],applied=usage[name]["applied"],used_for_grading=usage[name]["applied"],
                             grading_exclusion_reason=usage[name]["reason"])
@@ -80,6 +84,9 @@ def sync_inspection_evidence(analysis):
         reason="Mask support only; no independent grade weight.")
     geometry.update(eligible=usage["size"]["eligible"], applied=usage["size"]["applied"],
                     used_for_grading=usage["size"]["applied"], grading_exclusion_reason=usage["size"]["reason"])
+    if usage["size"].get("measurement_source")=="recorded_decision_fusion":
+        geometry.update(eligible=False,applied=False,used_for_grading=False,
+            grading_exclusion_reason="Displayed visible geometry differs from the recorded calibrated size protocol; see grading evidence for applied measurements.")
     inspection.update(schema_version="inspection_evidence_v1", geometry=geometry, utilization=usage,
                       final_grade=analysis.get("final_grade", "Ungraded"), grading_mode=fusion.get("mode", inspection.get("grading_mode", "historical")))
     analysis["inspection_evidence"] = inspection

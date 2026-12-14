@@ -18,16 +18,17 @@ from src.features.scoped_geometry import measure_visible_geometry, VERSION
 
 
 def capture_group(image):
-    return str(image.get("extra",{}).get("name") or image["file_name"].split(".rf.")[0])
+    return str(image.get("extra",{}).get("name") or image["file_name"].split(".rf.")[0]).replace("_jpg",".jpg").replace("_png",".png").casefold()
 
 
-def build_references(dataset, output, *, diagnostic_hashes=()):
+def build_references(dataset, output, *, diagnostic_hashes=(), diagnostic_groups=()):
     dataset=Path(dataset)
     documents={name:json.loads((dataset/name/"_annotations.coco.json").read_text(encoding="utf-8"))
                for name in ("train","valid","test") if (dataset/name/"_annotations.coco.json").exists()}
     groups={name:{capture_group(i) for i in doc["images"]} for name,doc in documents.items()}
     excluded=set().union(*(g for name,g in groups.items() if name!="train"))
     conflicts=sorted(groups.get("train",set()) & excluded)
+    excluded.update(capture_group({"file_name":name}) for name in diagnostic_groups)
     held_hashes=set(diagnostic_hashes)
     for name,doc in documents.items():
         if name=="train":continue
@@ -65,6 +66,7 @@ def build_references(dataset, output, *, diagnostic_hashes=()):
             body=np.pad(mask[y:y+h,x:x+w],2)
             geometry=measure_visible_geometry(body,body_mask=body,metadata={"body_complete":True})
             if not geometry["calculated"]:skipped["unmeasurable"]+=1;continue
+            if geometry["partial"]:skipped["partial_geometry_requires_visibility_specific_reference"]+=1;continue
             records.append({"protocol":geometry["measurement_protocol"],"ratio":geometry["values"]["robust_width_to_length_ratio"],
                 "capture_group":group,"image_sha256":digest,"annotation_id":a["id"],"grade_label":categories[a["category_id"]],
                 "fit_role":"calibration_reference","mask_manually_reverified":False})
@@ -80,7 +82,8 @@ def build_references(dataset, output, *, diagnostic_hashes=()):
             "calibration_validated":False,"approved_class_c_width_criterion":False,"grade_counts":dict(Counter(r["grade_label"] for r in rows)),
             "scope":"complete_anatomical_body_only","physical_specimen_independence_established":False}
     report={"schema_version":"visible_geometry_references_v1","extractor_version":VERSION,"protocols":protocols,
-        "calibration_validated":False,"diagnostic_samples_used":False,"cross_split_groups_excluded":conflicts,
+        "calibration_validated":False,"diagnostic_samples_used":False,"diagnostic_groups_excluded":list(diagnostic_groups),
+        "diagnostic_hashes_excluded":list(diagnostic_hashes),"cross_split_groups_excluded":conflicts,
         "skipped":dict(skipped),"records":records,"dataset":str(dataset),
         "limitations":["Provisional relative width reference; not a validated Class C cutoff.",
                        "Annotation labels are not new verified defect ground truth.",
@@ -93,5 +96,13 @@ def build_references(dataset, output, *, diagnostic_hashes=()):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("dataset");parser.add_argument("output")
-    args=parser.parse_args();report=build_references(args.dataset,args.output)
+    parser.add_argument("--diagnostic-archive")
+    args=parser.parse_args();hashes=[];groups=[]
+    if args.diagnostic_archive:
+        import zipfile
+        with zipfile.ZipFile(args.diagnostic_archive) as archive:
+            sources=json.loads(archive.read("provenance/selected_sources.json"))
+            hashes=[r["content_sha256"] for r in sources]
+            groups=[r["metadata"]["name"] for r in sources]
+    report=build_references(args.dataset,args.output,diagnostic_hashes=hashes,diagnostic_groups=groups)
     print(json.dumps({"protocols":report["protocols"],"cross_split_groups_excluded":len(report["cross_split_groups_excluded"]),"skipped":report["skipped"]},indent=2))

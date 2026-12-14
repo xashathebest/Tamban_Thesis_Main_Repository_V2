@@ -59,8 +59,8 @@ def test_overlay_rejects_stale_frames_foreign_fish_and_unreliable_support(change
 
 def test_photo_and_camera_have_visible_feature_controls_and_brightness_is_display_only():
     html=(ROOT/'frontend/index.html').read_text(encoding='utf-8')
-    assert 'data-viewer-features="upload"' in html and 'data-viewer-features="live"' in html
-    assert 'id="upload-mask-brightness"' in html and 'id="fish-zoom-brightness"' in html
+    assert 'id="upload-brightness-view"' in html and 'id="live-snapshot-fish"' in html
+    assert 'id="fish-zoom-measurements"' in html and 'id="fish-zoom-cracks"' in html
     script=(ROOT/'frontend/viewer-features.js').read_text(encoding='utf-8')
     assert 'Math.max(pixels.data[i],pixels.data[i+1],pixels.data[i+2])' in script
     assert 'context.clip(\'evenodd\')' in script

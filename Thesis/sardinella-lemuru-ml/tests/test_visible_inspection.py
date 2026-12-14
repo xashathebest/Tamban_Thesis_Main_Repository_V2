@@ -350,3 +350,25 @@ def test_research_ablation_excludes_quarantine_calibration_and_manual_decisions(
     assert report["results"]["all"]["count"]==1
     assert report["excluded"]=={"calibration_overlap":1,"quarantined_or_conflicting_split":1,"original_automatic_snapshot_missing":1}
     assert evaluate([{"analysis":analysis_fixture()}])["results"]["all"]["accuracy"] is None
+
+
+def test_existing_texture_reference_support_is_bounded_and_not_double_counted():
+    a=analysis_fixture("Class B")
+    a["inspection_evidence"]["crack"]["accepted_candidate_count"]=0
+    a["feature_fusion"]={"experimental_body_features":{"features":{"texture":{"used_for_grading":True,
+        "class_support":{"Class A":.1,"Class B":.8,"Class C":.05,"Rejected":.05}}}}}
+    result=apply_inspection_policy(a)
+    use=result["inspection_evidence"]["utilization"]["texture"]
+    assert use["applied"] and 0<use["effective_weight"]<=.05
+    a["inspection_evidence"]["crack"]["accepted_candidate_count"]=1
+    assert not apply_inspection_policy(a)["inspection_evidence"]["utilization"]["texture"]["applied"]
+
+
+def test_retained_calibrated_policy_reports_actual_model2_contribution():
+    from src.inference.inspection_policy import retain_recorded_policy
+    a=analysis_fixture("Class B")
+    contribution={"Class A":.1,"Class B":.5,"Class C":.05,"Rejected":.05}
+    a["feature_fusion"]={"decision_fusion":{"effective_weights":{"model2":.7},
+        "per_source_class_contributions":{"model2":contribution}}}
+    result=retain_recorded_policy(a,a["inspection_evidence"],"calibrated_fusion")
+    assert result["inspection_evidence"]["utilization"]["model2"]["actual_weighted_contribution"]==contribution

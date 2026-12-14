@@ -43,10 +43,10 @@ console.log(JSON.stringify({hidden,shaded,annotated:draws,zoom:elements.maskPrev
   settings:{show:elements.maskPreviewShow.checked,model1:elements.maskPreviewModel1.checked,model2:elements.maskPreviewModel2.checked,fish:elements.maskPreviewFish.value},networkCalls}));
 ''',payload())
     assert not any(row[0] in {"fill","box"} for row in actual["hidden"])
-    assert sum(row[0]=="fill" for row in actual["shaded"])==0  # Unsafe legacy support stays outline-only.
+    assert sum(row[0]=="fill" for row in actual["shaded"])==1  # The selected legacy polygon is shaded as a candidate.
     assert not any(row[0]=="box" for row in actual["shaded"])
     assert sum(row[0]=="box" for row in actual["annotated"])==2
-    assert actual["zoom"]=="200%" and actual["opacity"]=="18%"
+    assert actual["zoom"]=="200%" and actual["opacity"]=="40%"
     assert actual["settings"]=={"show":True,"model1":True,"model2":True,"fish":"2"}
     assert actual["networkCalls"]==0
 

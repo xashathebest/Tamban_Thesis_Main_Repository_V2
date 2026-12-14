@@ -804,12 +804,16 @@ function eventValue(event, ...keys) {
 }
 function model1Confidence(event) { const model1 = analysisFor(event).model1_detection; return model1 && typeof model1 === "object" && model1.confidence != null ? model1.confidence : eventValue(event, "model1_detection_confidence", "detection_confidence", "final_confidence", "confidence_percent"); }
 function weightedFinalSupport(event) {
+  const active = event?.analysis?.supporting_feature_fusion;
+  if (active && Object.prototype.hasOwnProperty.call(active,"final_support")) return Number.isFinite(active.final_support) ? active.final_support : null;
   const fusion = event?.analysis?.feature_fusion;
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return typeof fusion.final_support === "number" && Number.isFinite(fusion.final_support) ? fusion.final_support : null;
   return eventValue(event, "final_score", "provisional_score", "best_evidence_score", "quality_confidence");
 }
 function model2BestEvidence(event) { return { grade: eventValue(event, "best_evidence_class", "provisional_grade", "quality"), score: eventValue(event, "best_evidence_score", "provisional_score", "quality_confidence") }; }
 function aiFinalGrade(event) {
+  const active = event?.analysis?.inspection_evidence;
+  if (active?.schema_version === "inspection_evidence_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(active.final_grade)) return active.final_grade;
   const fusion = event?.analysis?.feature_fusion;
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return fusion.final_grade;
   const grade = event?.ai_final_grade ?? event?.analysis?.ai_final_grade ?? event?.analysis?.final_grade
@@ -822,6 +826,8 @@ function verdictStatus(event) {
   return String(eventValue(event, "verdict_status") || "NOT_AVAILABLE").toUpperCase();
 }
 function anatomicalReviewHeld(event) {
+  const analysis = analysisFor(event);
+  if (analysis.inspection_evidence?.schema_version === "inspection_evidence_v1" && analysis.verdict_status === "AUTO_GRADED" && analysis.inspection_evidence.final_grade !== "Ungraded") return false;
   const verification = analysisFor(event).anatomical_verification;
   if (verification?.status === "UNCERTAIN") return true;
   if (verification?.status === "MISSING" && verification.automatic_rejection === true) return false;
@@ -2357,8 +2363,9 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
     const article = `<article><h3>${htmlEscape(event.fish_label || `Fish #${event.track_id ?? event.id ?? "?"}`)} · ${htmlEscape(gradeFor(event))} · Final support ${htmlEscape(scoreText(weightedFinalSupport(event)))}</h3><h4>A. Grading Evidence</h4>${table(["Evidence", "Value"], resultEvidenceRows(event, gradeFor(event)))}${table(["Class", "Original weighted support", "Final combined support"], scores)}${detections.length ? table(["Model 2 label", "Region", "Class", "Confidence (0–1)", "Original bbox (px)"], detections) : "<p>Model 2 detections: Not Detected</p>"}<h4>B. Body Width and Geometric Analysis</h4>${table(["Measurement", "Value"], bodyWidthRows(event))}<h4>C. Image Features and Measurements</h4>${measurements}${table(["Texture evidence", "Value"], [["Status", texture.status || "unavailable"], ["Unavailable reason", texture.missing_value_reason || (texture.status === "measured" ? "" : "Texture analysis was not recorded")], ["Recorded texture evidence", JSON.stringify(texture)]])}<h4>D. Final Grading Explanation</h4>${table(["Decision stage", "Result"], finalExplanationRows(event))}<h4>E. Structural Damage Evidence</h4>${table(["Damage evidence", "Value"], damageRows)}<h4>F. Processing and Hardware</h4><p>Fish-observation timings and shared frame costs have separate scopes. Grading can enclose color and texture work; do not sum nested stages or repeated frame totals. GPU memory is a recorded process observation, not this fish's allocation. CUDA model inference does not imply GPU GrabCut.</p>${jsonTable({fish_observation_performance: analysis.performance || {}, shared_frame_performance: analysis.frame_performance || {}, fish_mask: analysis.fish_mask || {}, mask_context_snapshot: analysis.mask_context || {}})}<h4>Model, source and threshold configuration</h4>${jsonTable({session_id: event.session_id || null, timestamp: recordedResultTimestamp(event, metadata) || null, inspection_source: analysis.inspection_source || {}, traceability: analysis.traceability || {}, grading_config: gradingConfig, width_threshold_configuration: analysis.body_width?.threshold_configuration || {}})}</article>`;
     const segmentation = analysis.segmentation || {};
     const segmentationHtml = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true
-      ? `<h4>G. Experimental Fish Mask</h4><p>Candidate masks and shadow ownership do not change the active verdict. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
-    const fusionHtml = typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unused evidence weight returns to Model 2. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
+      ? `<h4>G. Experimental Fish Mask</h4><p>Mask support has no independent grade weight. Its measured pixels can support the recorded grading policy after ownership checks. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
+    const activeEvidence = analysis.inspection_evidence;
+    const fusionHtml = activeEvidence?.utilization ? `<h4>H. Recorded measurement and grading evidence</h4><p>${htmlEscape(activeEvidence.geometry?.label || "Measurements unavailable")}. Mode: ${htmlEscape(activeEvidence.grading_mode)}.</p>${jsonTable(activeEvidence.geometry?.values || {})}${table(["Feature", "Calculated", "Partial", "Eligible", "Applied", "Policy weight", "Applied weight", "Contributions", "Reason"], Object.entries(activeEvidence.utilization).map(([name,u]) => [name,u.calculated,u.partial,u.eligible,u.applied,u.policy_weight,u.effective_weight,JSON.stringify(u.actual_weighted_contribution),u.reason]))}` : typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unused evidence weight returns to Model 2. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
     const anatomyHtml = typeof anatomicalVerificationRows === "function" ? `<h4>Head / Body anatomical verification</h4>${table(["Anatomical evidence", "Recorded result"], anatomicalVerificationRows(event))}` : "";
     const nativeFeatures = globalThis.TambanFeatureMonitor?.exportRows(event) || [];
     const nativeFeatureHtml = nativeFeatures.length
@@ -2369,7 +2376,7 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
   const countingNote = metadata.counting?.scope === "sampled_video_detections" ? String(metadata.counting.note || "Estimated unique fish from analyzed frames.") : "";
-  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(filter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 combines independently graded Body / Head / Tail evidence. Each fish records its original part weights, effective weights and acceptance safeguards; historical records retain their original policy. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Silhouette measurements remain excluded from grading; uncalibrated or unreliable width cannot contribute. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(filter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 combines independently graded Body / Head / Tail evidence. Each fish records its original part weights, effective weights and acceptance safeguards; historical records retain their original policy. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Visible measurements remain displayable when partial or excluded. Size grading requires a matching measurement protocol and reference; physical size requires camera calibration. The recorded evidence table identifies actual applied contributions. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
 }
 async function exportResultsPdf() {
   const report = window.open("", "_blank"); if (!report) return;
@@ -3516,6 +3523,11 @@ function measurementOverlayEvidence(entry, source) {
     return {status, reason: [active.label, ...(active.limitations || [])].filter(Boolean).join(". "), lines,
       values: {...v, fish_length_px: v.visible_fish_length_px || v.length_px, max_body_width_px: v.max_width_px}, geometry: active};
   }
+  const bodyProfile = entry.analysis?.body_feature_measurements?.features?.size;
+  if (bodyProfile?.measurement_reliable === false) {
+    return {status: "Unavailable", reason: String(bodyProfile.measurement_reason || "Body profile unavailable").replaceAll("_", " "),
+      lines: [], values: bodyProfile.raw_measurements || {}, geometry: {}};
+  }
   const geometry = entry.analysis?.fish_geometry || {}, sampling = geometry.sampling || {};
   const estimated = sampling.estimated === true || geometry.status !== "measured";
   const visualization = estimated ? geometry.candidate_visualization || {} : geometry.visualization || {};
@@ -3695,7 +3707,7 @@ function renderSurfaceVisualization(context, entries, source, line, font) {
   const oiliness = !cracks && elements.brightnessView?.value === "oiliness";
   const color = !cracks && elements.brightnessView?.value === "color";
   const comparing = cracks || globalThis.ViewerUI?.comparing() === true;
-  const overlay = elements.crackRedOverlay?.checked === true || pixelInspection;
+  const overlay = elements.crackRedOverlay?.checked === true;
   elements.crackOriginalFigure?.classList.toggle("hidden", !comparing);
   elements.surfaceComparison?.classList.toggle("is-comparing", comparing);
   const comparisonCaption = globalThis.document?.getElementById?.("media-comparison-caption");
@@ -3824,8 +3836,16 @@ function renderFeatureCoverage(data, source) {
   container.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: "Every fish is included in each total. Unavailable measurements stay visible and are not treated as zero. Crack assessment counts fish checked, including those with no retained candidates. " + (video ? "Totals cover all video tracks using their saved observations. The image and surface cards show one recorded frame; open a fish's Image Features and Measurements in the grouped results for its saved features." : "Highlighting a fish changes the image view; these totals and cards cover all fish.")}));
 }
 function crackOverlayEvidence(entry, source) {
-  const damage = entry.analysis?.surface_damage || {};
-  const unavailable = reason => ({candidates: [], reason, damage});
+  const analysis = entry.analysis || {};
+  const bodyFeature = analysis.body_feature_measurements?.features?.crack;
+  const wholeFeature = analysis.whole_fish_feature_measurements?.features?.crack;
+  const selectedFeature = wholeFeature || bodyFeature;
+  const damage = (wholeFeature ? analysis.whole_fish_surface_damage
+    : bodyFeature ? analysis.body_surface_damage : analysis.surface_damage) || {};
+  const unavailable = reason => ({candidates: [], reason, damage, calculated: false});
+  if (selectedFeature?.measurement_reliable === false) {
+    return unavailable(String(selectedFeature.measurement_reason || "Surface measurement unavailable").replaceAll("_", " "));
+  }
   const scope = inspectionEvidenceScope(damage, entry, source);
   if (scope) return unavailable(scope);
   if (!["suspected", "validated"].includes(damage.status) && !Array.isArray(damage.candidates)) return unavailable(damage.reason || (Array.isArray(damage.reasons) ? damage.reasons.join("; ") : "") || "No reliable crack evidence was recorded.");
@@ -3840,8 +3860,8 @@ function crackOverlayEvidence(entry, source) {
   const reviewed = Boolean(typeof provenance === "string" ? provenance.trim() : provenance && typeof provenance === "object" && Object.keys(provenance).length);
   const validated = damage.validation_status === "validated" && damage.mask_validated_for_cracks === true && reviewed;
   const candidates = (Array.isArray(damage.candidates) ? damage.candidates : Array.isArray(damage.locations) ? damage.locations : []).slice(0, 256).flatMap((location, index) => {
-    if (location.owner_fish_id != null && String(location.owner_fish_id) !== String(entry.sourceIdNamespace ? entry.sourceParentId : entry.id)) return [];
     if (!location || ![location.x, location.y, location.width, location.height].every(finite) || location.x < 0 || location.y < 0 || location.width <= 0 || location.height <= 0) return [];
+    if (location.owner_fish_id != null && String(location.owner_fish_id) !== String(entry.sourceIdNamespace ? entry.sourceParentId : entry.id)) return [];
     const bbox = [location.x + offset[0], location.y + offset[1], location.x + offset[0] + location.width, location.y + offset[1] + location.height];
     if (bbox[2] > source.width || bbox[3] > source.height || (cropValid && (bbox[0] < bounds[0] || bbox[1] < bounds[1] || bbox[2] > bounds[2] || bbox[3] > bounds[3]))) return [];
     const point = p => Array.isArray(p) && p.length === 2 && p.every(finite) && p[0] + offset[0] >= bbox[0] && p[1] + offset[1] >= bbox[1] && p[0] + offset[0] <= bbox[2] && p[1] + offset[1] <= bbox[3];
@@ -3853,28 +3873,25 @@ function crackOverlayEvidence(entry, source) {
   });
   return {candidates, reason: candidates.length ? "Recorded surface-discontinuity candidates; review does not establish a biological fracture." : "No source-matched native crack locations were recorded.", damage};
 }
-function drawInspectionMeasurements(context, evidence, source, line, font) {
-  if (!evidence.lines.length) return;
-  const labels = evidence.lines.map(measurement => {
-    let label = `${measurement.label}: ${Number(measurement.value.toFixed(2))} px · ${evidence.status}`;
-    if (measurement.key === "length" && typeof evidence.values.relative_width_ratio === "number" && Number.isFinite(evidence.values.relative_width_ratio)) label += ` · W/L ${Number(evidence.values.relative_width_ratio.toFixed(4))}`;
-    return label;
-  });
-  context.save(); context.font = `600 ${font * .75}px system-ui`;
-  const textWidths = labels.map(label => context.measureText(label).width); context.restore();
-  const points = evidence.lines.flatMap(measurement => measurement.points);
-  const rowHeight = font + line * 4;
-  const labelX = Math.max(0, Math.min(source.width - Math.max(...textWidths) - line * 4, Math.max(...points.map(point => point[0])) + line * 3));
-  const labelY = Math.max(font, Math.min(source.height - (evidence.lines.length - 1) * rowHeight - line * 3, Math.max(...points.map(point => point[1])) + font));
-  for (const [index, measurement] of evidence.lines.entries()) {
-    const colors = {length: "#d9ff88", maximum: "#65e6ff", representative: "#ffc6ff"};
-    context.save(); context.globalAlpha = 1; context.lineWidth = line * 1.3; context.strokeStyle = colors[measurement.key];
+function drawInspectionMeasurements(context, evidence, source, line) {
+  const colors = {length: "#d9ff88", maximum: "#65e6ff", representative: "#ffc6ff"};
+  for (const measurement of evidence.lines) {
+    context.save();
+    context.globalAlpha = 1;
+    context.lineWidth = line * 1.3;
+    context.strokeStyle = colors[measurement.key];
     context.setLineDash(evidence.status === "Validated" ? [] : [line * 4, line * 2]);
-    context.beginPath(); measurement.points.forEach((point, index) => index ? context.lineTo(...point) : context.moveTo(...point)); context.stroke(); context.setLineDash([]);
-    context.font = `600 ${font * .75}px system-ui`;
-    const y = labelY + index * rowHeight;
-    context.fillStyle = "rgb(7 29 43 / 90%)"; context.fillRect(labelX, y - font * .8, textWidths[index] + line * 4, font + line * 2);
-    context.fillStyle = colors[measurement.key]; context.fillText(labels[index], labelX + line * 2, y); context.restore();
+    context.beginPath();
+    measurement.points.forEach((point, index) => index ? context.lineTo(...point) : context.moveTo(...point));
+    context.stroke();
+    context.setLineDash([]);
+    for (const point of [measurement.points[0], measurement.points.at(-1)]) {
+      if (typeof context.arc !== "function") continue;
+      context.beginPath();
+      context.arc(...point, line * 1.8, 0, Math.PI * 2);
+      context.stroke();
+    }
+    context.restore();
   }
 }
 function crackCandidateAtPoint(candidates, x, y, tolerance = 0) {
@@ -3952,7 +3969,7 @@ function overlayPreviewFeedback(entries, source) {
     const evidence = entries.map(entry => ({entry, result: measurementOverlayEvidence(entry, source)}));
     const count = evidence.reduce((total, item) => total + item.result.lines.length, 0), shown = evidence.filter(item => item.result.lines.length).length;
     const missing = evidence.filter(item => !item.result.lines.length).map(({entry, result}) => [entry.id, result.reason]);
-    messages.push(count ? `Measurements: showing ${count} supported line${count === 1 ? "" : "s"} on ${shown} fish. Check the individual analyzer for measurement scope and reliability.` : "No source-matched measurement lines can be drawn in this view. Any calculated visible measurements remain in the individual analyzer.");
+    messages.push(count ? `Measurements: showing ${count} supported line${count === 1 ? "" : "s"} on ${shown} fish. Estimated lines are not independently validated; check the individual analyzer for scope and reliability.` : "Measurement overlay unavailable: no source-matched endpoints for this view. Any calculated visible measurements remain in the individual analyzer.");
     if (missing.length) messages.push(summarize(missing));
     if (evidence.some(({result}) => Object.keys(result.geometry).length && !result.geometry.candidate_visualization && !result.geometry.visualization)) messages.push("This result has no recorded measurement endpoints. After the updated backend is running, run analysis once to record them; checkbox changes never rerun models.");
   }

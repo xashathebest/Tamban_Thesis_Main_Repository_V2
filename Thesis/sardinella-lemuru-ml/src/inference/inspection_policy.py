@@ -21,19 +21,24 @@ def _support(a=0., b=0., c=0., rejected=0.):
 def retain_recorded_policy(analysis, inspection, mode):
     """Project the existing decision without treating display pixels as a new rule."""
     result=dict(analysis)
-    decision=analysis.get("feature_fusion",{}).get("decision_fusion",{})
+    decision = (analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
+    recorded_features = decision.get("features") or {}
+    recorded_weights = decision.get("effective_weights") or {}
+    recorded_contributions = decision.get("per_source_class_contributions") or {}
     components={}
     for name,weight in WEIGHTS.items():
         key="cracks" if name=="crack" else name
-        original=decision.get("features",{}).get(key,{})
+        original = recorded_features.get(key) or {}
         used=bool(original.get("used_for_grading"))
         if name=="model2":used=analysis.get("final_grade") in GRADES
         components[name]={"configured_weight":weight,"calculated":original.get("extracted",False),
             "eligible":used or original.get("eligible",False),"used_in_final_decision":used,
-            "applied_weight":decision.get("effective_weights",{}).get(key,1. if name=="model2" and used else 0.),
-            "actual_weighted_contribution":original.get("weighted_class_contributions",{}),
-            "exclusion_reason":"Recorded validated policy retained." if used else "Visible measurement only; recorded policy retained.",
+            "applied_weight":recorded_weights.get(key,1. if name=="model2" and used else 0.),
+            "actual_weighted_contribution":recorded_contributions.get(key,
+                original.get("weighted_class_contributions",analysis.get("weighted_scores",{}) if name=="model2" else {})),
+            "exclusion_reason":"Recorded grading policy retained." if used else "Visible measurement only; recorded policy retained.",
             "measurement_source":"recorded_decision_fusion"}
+        components[name]["raw_measurements"]=original.get("measurements",{})
     result["inspection_evidence"]={**inspection,"grading_mode":mode}
     result["supporting_feature_fusion"]={"schema_version":"recorded_policy_projection_v1","mode":mode,"components":components,
         "final_grade":analysis.get("final_grade"),"final_support":analysis.get("final_support",analysis.get("final_score"))}
@@ -45,7 +50,7 @@ def apply_inspection_policy(analysis, *, size_references=None):
     inspection = deepcopy(analysis.get("inspection_evidence") or {})
     if not inspection or inspection.get("historical_projection"):
         return result
-    decision=analysis.get("feature_fusion",{}).get("decision_fusion",{})
+    decision = (analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
     if decision.get("mode")=="calibrated_fusion":
         return retain_recorded_policy(analysis,inspection,"calibrated_fusion")
     if os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() == "measure_only" or inspection.get("policy_enabled") is False:
@@ -63,7 +68,7 @@ def apply_inspection_policy(analysis, *, size_references=None):
     prior_damage=(inspection.get("positive_damage_observation") or {}).get("crack",{})
     if prior_damage.get("assessment_reliable") and prior_damage.get("accepted_candidate_count",0)>0:
         damage=prior_damage
-    anatomy = analysis.get("feature_fusion", {}).get("anatomical_verification", {})
+    anatomy = analysis.get("anatomical_verification") or analysis.get("feature_fusion", {}).get("anatomical_verification", {})
     parts = analysis.get("part_results") or {}
     reason_codes = analysis.get("reason_codes") or []
     blocking = [r for r in reason_codes if str(r).startswith("UG_") and r not in {"UG_LOW_GRADE_SUPPORT", "UG_LOW_MARGIN", "UG_WEIGHTED_SUPPORT_UNCERTAIN"}]
@@ -117,12 +122,23 @@ def apply_inspection_policy(analysis, *, size_references=None):
                                   reliability=color["measurement_reliability"], exclusion_reason=None)
     # Descriptive texture is retained; no invented class-specific reference.
     components["texture"]["exclusion_reason"] = "Texture measured outside candidate damage; class calibration pending."
+    body_reference=analysis.get("feature_fusion",{}).get("experimental_body_features",{})
+    existing_texture=body_reference.get("features",{}).get("texture",{})
+    texture_support=existing_texture.get("class_support") or {}
+    if (existing_texture.get("used_for_grading") is True and not accepted_damage
+            and all(finite(texture_support.get(g)) and 0<=texture_support[g]<=1 for g in GRADES)):
+        components["texture"].update(eligible=True,class_evidence=dict(texture_support),reliability=.75,exclusion_reason=None,
+            measurement_source="existing_body_texture_reference",
+            raw_measurements=analysis.get("frame_quality",{}).get("latest",{}).get("body_feature_evidence",{}).get("values",{}),
+            evidence_frame_id=body_reference.get("measurement_frame_id"))
+    elif existing_texture.get("used_for_grading") is True and accepted_damage:
+        components["texture"]["exclusion_reason"]="Existing Body texture support withheld to avoid penalizing the same suspected damage twice."
     components["model2"].update(eligible=model_used, class_evidence=scores, reliability=1., exclusion_reason=None if model_used else "; ".join(blocking))
     effective_model = 1.
     for name in ("size","crack","color","texture"):
         entry = components[name]
         producer = geometry if name=="size" else inspection.get(name) or {}
-        entry["calculated"] = producer.get("calculated",False)
+        entry["calculated"] = producer.get("calculated",False) or entry.get("measurement_source")=="existing_body_texture_reference"
         if entry["eligible"] and model_used:
             weight = WEIGHTS[name]*max(0., min(1., entry.get("reliability",0)))
             effective_model -= weight

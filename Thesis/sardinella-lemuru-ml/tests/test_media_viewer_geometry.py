@@ -1,7 +1,7 @@
 """Fit/Fill hit testing and canvas placement preserve source coordinates."""
 import pytest
 
-from test_sam_preview_ui import HARNESS, INCLUDE, node, payload
+from test_sam_preview_ui import INCLUDE, node
 
 
 @pytest.mark.parametrize("mode,rect,expected", [
@@ -28,25 +28,27 @@ console.log(JSON.stringify({geometry,point}));
     assert result["point"] == [320, 240]
 
 
-@pytest.mark.parametrize("mode,zoom,pan,expected", [
-    ("contain", 1, [900, -900], [0, 0, 60, 0, 300, 180]),
-    ("contain", 2, [900, -900], [90, -90, 0, -180, 600, 360]),
-    ("cover", 1, [900, -900], [0, -36, 0, -72, 420, 252]),
-    ("cover", 2, [-900, 900], [-210, 162, -420, 0, 840, 504]),
+@pytest.mark.parametrize("drag,scroll", [
+    ([-180, -120], [280, 200]),
+    ([45, 55], [55, 25]),
+    ([2, 3], None),
 ])
-def test_canvas_pan_reaches_source_edges_without_stretching_or_internal_scroll(mode, zoom, pan, expected):
-    result = node(INCLUDE + HARNESS + r'''
-const input=JSON.parse(fs.readFileSync(0,"utf8"));
-uploadMaskPreview.data=input.data;uploadMaskPreview.image={};uploadMaskPreview.file=selectedUpload;
-elements.maskPreviewViewport=new Element();
-elements.maskPreviewViewport.clientWidth=420;elements.maskPreviewViewport.clientHeight=180;
-elements.maskPreviewZoom.value=String(input.zoom);
-global.viewerFitMode=()=>input.mode;global.viewerTransforms={upload:{x:input.pan[0],y:input.pan[1]}};
-const before=JSON.stringify(uploadMaskPreview.data);
-global.fetch=()=>{throw new Error("Display transforms must not request inference");};
-renderMaskPreview();
-const css=elements.maskPreviewCanvas.style;
-console.log(JSON.stringify({position:[viewerTransforms.upload.x,viewerTransforms.upload.y,...["left","top","width","height"].map(key=>parseFloat(css[key]))],unchanged:before===JSON.stringify(uploadMaskPreview.data)}));
-''', {"data": payload(), "mode": mode, "zoom": zoom, "pan": pan})
-    assert result["position"] == pytest.approx(expected)
-    assert result["unchanged"]
+def test_zoomed_canvas_pans_by_scrolling_the_actual_viewport(drag, scroll):
+    result = node(INCLUDE + r"""
+const viewer=fs.readFileSync("frontend/viewer-ui.js","utf8");
+const start=viewer.indexOf("  let drag = null, suppressClick = false;");
+const stop=viewer.indexOf('  viewport.addEventListener("wheel"',start);
+const listeners=new Map();
+global.viewport={classList:{contains:()=>true,add(){},remove(){}},scrollLeft:100,scrollTop:80,
+ addEventListener(type,callback){listeners.set(type,callback);},setPointerCapture(){},
+ scrollTo(...values){this.position=values;}};
+vm.runInThisContext(viewer.slice(start,stop));
+const [dx,dy]=JSON.parse(fs.readFileSync(0,"utf8"));
+global.fetch=()=>{throw new Error("Panning must never run inference");};
+listeners.get("pointerdown")({button:0,target:{tagName:"CANVAS"},pointerId:7,clientX:50,clientY:60});
+listeners.get("pointermove")({pointerId:8,clientX:0,clientY:0});
+listeners.get("pointermove")({pointerId:7,clientX:50+dx,clientY:60+dy});
+listeners.get("pointercancel")();
+console.log(JSON.stringify({position:viewport.position||null}));
+""", drag)
+    assert result["position"] == scroll

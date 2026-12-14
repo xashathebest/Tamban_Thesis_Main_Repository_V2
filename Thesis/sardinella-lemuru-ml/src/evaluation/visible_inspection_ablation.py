@@ -48,6 +48,9 @@ def evaluate(rows, *, calibration_specimens=(), calibration_hashes=()):
                         key="geometry" if feature=="size" else feature
                         analysis["inspection_evidence"][key]={"calculated":False}
                         if feature=="crack":analysis["inspection_evidence"].pop("positive_damage_observation",None)
+                        if feature=="texture":
+                            existing=analysis.get("feature_fusion",{}).get("experimental_body_features",{}).get("features",{}).get("texture",{})
+                            existing["used_for_grading"]=False
                 prediction=apply_inspection_policy(analysis,size_references=refs)["final_grade"]
             truth=row["verified_ground_truth"]["grade"]
             confusion[truth+" -> "+prediction]+=1;correct+=prediction==truth;graded+=prediction!="Ungraded"

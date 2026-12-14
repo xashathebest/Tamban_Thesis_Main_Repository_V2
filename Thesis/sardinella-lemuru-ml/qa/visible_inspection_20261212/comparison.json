@@ -17,8 +17,8 @@
     "scoped_body_calculated": 8
   },
   "after": {
-    "geometry_calculated": 10,
-    "partial_geometry": 7
+    "geometry_calculated": 9,
+    "partial_geometry": 9
   },
   "before_recorded_frame_latency_ms": {
     "annotation_rendering_ms": 6.458,
@@ -39,8 +39,8 @@
     "texture_processing_ms": 0.0,
     "total_processing_ms": 52752.646
   },
-  "after_pixel_feature_ms": 8254.897500002699,
-  "after_replay_including_visualization_ms": 11797.676800000772,
+  "after_pixel_feature_ms": 7896.150900021894,
+  "after_replay_including_visualization_ms": 16861.557600001106,
   "latency_comparability": "Pixel replay excludes neural inference, ownership validation, database and UI; not an end-to-end FPS claim.",
   "after_feature_utilization": {
     "model2": {
@@ -52,44 +52,44 @@
       "unavailable": 0
     },
     "size": {
-      "calculated": 10,
-      "partial": 7,
-      "eligible": 3,
-      "applied": 2,
-      "excluded": 8,
-      "unavailable": 0
+      "calculated": 9,
+      "partial": 9,
+      "eligible": 0,
+      "applied": 0,
+      "excluded": 9,
+      "unavailable": 1
     },
     "crack": {
-      "calculated": 10,
+      "calculated": 9,
       "partial": 0,
-      "eligible": 10,
+      "eligible": 9,
       "applied": 6,
-      "excluded": 4,
-      "unavailable": 0
+      "excluded": 3,
+      "unavailable": 1
     },
     "color": {
+      "calculated": 9,
+      "partial": 0,
+      "eligible": 9,
+      "applied": 6,
+      "excluded": 3,
+      "unavailable": 1
+    },
+    "texture": {
+      "calculated": 9,
+      "partial": 0,
+      "eligible": 0,
+      "applied": 0,
+      "excluded": 9,
+      "unavailable": 1
+    },
+    "mobilesam": {
       "calculated": 10,
       "partial": 0,
-      "eligible": 10,
+      "eligible": 9,
       "applied": 6,
       "excluded": 4,
       "unavailable": 0
-    },
-    "texture": {
-      "calculated": 10,
-      "partial": 0,
-      "eligible": 0,
-      "applied": 0,
-      "excluded": 10,
-      "unavailable": 0
-    },
-    "mobilesam": {
-      "calculated": 0,
-      "partial": 0,
-      "eligible": 0,
-      "applied": 0,
-      "excluded": 0,
-      "unavailable": 10
     }
   },
   "fish": [
@@ -101,16 +101,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 1342.855022867549,
+      "visible_length_px": 1257.7298903240808,
       "width_px": 369.00000000000006,
       "damage_candidates": 19,
       "linear_crack_candidates": 17,
       "damage_coverage_percent": 2.1828508665601296,
       "performance": {
-        "geometry_ms": 243.36160000530072,
-        "damage_ms": 604.0401999998721,
-        "color_texture_ms": 238.67890000110492,
-        "total_ms": 1086.089100004756,
+        "geometry_ms": 1033.7254000041867,
+        "damage_ms": 727.3219999915455,
+        "color_ms": 197.1341000025859,
+        "texture_ms": 348.85969999595545,
+        "color_texture_ms": 546.0189000004902,
+        "total_ms": 2307.070199996815,
         "models_rerun": false
       },
       "utilization": {
@@ -131,7 +133,9 @@
             "Class B": 0.16269817985594268,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -145,36 +149,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1744.3196519429976,
+            "visible_fish_length_px": 1488.3533162625279,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1342.855022867549,
+            "visible_body_length_px": 1257.7298903240808,
             "visible_silhouette_area_px": 404242,
             "anatomical_body_area_px": 347056,
-            "length_px": 1342.855022867549,
-            "centerline_length_px": 1342.855022867549,
+            "length_px": 1257.7298903240808,
+            "centerline_length_px": 1257.7298903240808,
             "max_width_px": 369.00000000000006,
-            "mean_width_px": 293.7142857142857,
-            "median_width_px": 323.99999999999994,
-            "width_p85_px": 356.5,
-            "height_to_width_ratio": 3.639173503706094,
-            "width_to_height_ratio": 0.27478766785414627,
-            "robust_width_to_length_ratio": 0.26547914252033367,
+            "mean_width_px": 292.10869565217394,
+            "median_width_px": 327.5,
+            "width_p85_px": 357.25000000000006,
+            "height_to_width_ratio": 3.4084820875991344,
+            "width_to_height_ratio": 0.2933857283974697,
+            "robust_width_to_length_ratio": 0.28404349991868844,
             "visible_height_px": 1265,
             "visible_width_px": 612,
             "area_px": 347056,
             "measured_component_area_px": 347056,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.19246036322539278,
+            "centerline_continuity_fraction": 0.9375,
+            "area_to_length_squared": 0.2193940234213396,
             "orientation_degrees": 70.49210581310842,
             "axis_eigenvalue_ratio": 13.077847480773926,
-            "centerline_arc_to_chord_ratio": 1.0064347283386248,
+            "centerline_arc_to_chord_ratio": 1.0057568091675835,
             "width_distribution_px": [
-              305.5,
-              311.5000000000001,
-              317.50000000000006,
-              322.49999999999994,
-              325.49999999999994,
-              327.5,
               329.0,
               331.00000000000006,
               333.5,
@@ -275,7 +274,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -310,7 +311,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -345,7 +348,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -391,26 +396,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -422,16 +424,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 1283.5637234654828,
+      "visible_length_px": 1211.9420569245658,
       "width_px": 351.00000000000006,
       "damage_candidates": 9,
       "linear_crack_candidates": 9,
       "damage_coverage_percent": 2.2718346809938352,
       "performance": {
-        "geometry_ms": 221.91120000206865,
-        "damage_ms": 797.5009000001592,
-        "color_texture_ms": 287.3048999972525,
-        "total_ms": 1306.7268000013428,
+        "geometry_ms": 195.27569999627303,
+        "damage_ms": 635.6560999993235,
+        "color_ms": 184.89230000704993,
+        "texture_ms": 53.114199996343814,
+        "color_texture_ms": 238.03000000771135,
+        "total_ms": 1068.9660999923944,
         "models_rerun": false
       },
       "utilization": {
@@ -452,7 +456,9 @@
             "Class B": 0.0,
             "Class C": 0.40167844101786615,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -466,35 +472,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1923.8523795969913,
+            "visible_fish_length_px": 1726.5258619511512,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1283.5637234654828,
+            "visible_body_length_px": 1211.9420569245658,
             "visible_silhouette_area_px": 445587,
             "anatomical_body_area_px": 330126,
-            "length_px": 1283.5637234654828,
-            "centerline_length_px": 1283.5637234654828,
+            "length_px": 1211.9420569245658,
+            "centerline_length_px": 1211.9420569245658,
             "max_width_px": 351.00000000000006,
-            "mean_width_px": 280.98039215686276,
-            "median_width_px": 316.25,
-            "width_p85_px": 336.925,
-            "height_to_width_ratio": 3.6568767050298647,
-            "width_to_height_ratio": 0.2734574011271822,
-            "robust_width_to_length_ratio": 0.26249183725007363,
+            "mean_width_px": 278.91237113402065,
+            "median_width_px": 315.49999999999994,
+            "width_p85_px": 337.30000000000007,
+            "height_to_width_ratio": 3.4528263730044606,
+            "width_to_height_ratio": 0.28961780639142154,
+            "robust_width_to_length_ratio": 0.27831363560064526,
             "visible_height_px": 1077,
             "visible_width_px": 926,
             "area_px": 330126,
             "measured_component_area_px": 330126,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.20037561159435305,
+            "centerline_continuity_fraction": 0.9453125,
+            "area_to_length_squared": 0.22475844380126123,
             "orientation_degrees": 49.71774260462204,
             "axis_eigenvalue_ratio": 13.407215118408203,
-            "centerline_arc_to_chord_ratio": 1.0026028005877183,
+            "centerline_arc_to_chord_ratio": 1.0019290902083309,
             "width_distribution_px": [
-              316.0,
-              319.0,
-              321.0,
-              322.49999999999994,
-              327.0,
               329.5,
               329.0,
               331.0,
@@ -600,7 +602,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -635,7 +639,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -670,7 +676,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -716,26 +724,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -744,19 +749,21 @@
       "before_grade": "Class C",
       "replayed_grade": "Ungraded",
       "before_scoped_available": true,
-      "measurement_scope": "complete_anatomical_body",
+      "measurement_scope": "partial_visible_body",
       "calculated": true,
-      "partial": false,
-      "visible_length_px": 1275.7992722274296,
+      "partial": true,
+      "visible_length_px": 1185.2325612698812,
       "width_px": 362.5,
       "damage_candidates": 11,
       "linear_crack_candidates": 11,
       "damage_coverage_percent": 3.3117041853044733,
       "performance": {
-        "geometry_ms": 206.61760000075446,
-        "damage_ms": 666.4280999975745,
-        "color_texture_ms": 121.85129999852506,
-        "total_ms": 994.9022000000696,
+        "geometry_ms": 182.779800001299,
+        "damage_ms": 478.83149998961017,
+        "color_ms": 100.65640001266729,
+        "texture_ms": 18.734900004346855,
+        "color_texture_ms": 119.41350001143292,
+        "total_ms": 781.0284000006504,
         "models_rerun": false
       },
       "utilization": {
@@ -770,50 +777,53 @@
           "status": "applied",
           "reason": null,
           "policy_weight": 0.7,
-          "effective_weight": 0.7825157091067148,
+          "effective_weight": 0.9249999999999999,
           "measurements": {},
           "actual_weighted_contribution": {
             "Class A": 0.0,
-            "Class B": 0.08126256415991456,
-            "Class C": 0.5074346802058927,
+            "Class B": 0.09605924963951111,
+            "Class C": 0.5998308707773684,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
-          "partial": false,
-          "eligible": true,
-          "applied": true,
-          "excluded": false,
+          "partial": true,
+          "eligible": false,
+          "applied": false,
+          "excluded": true,
           "unavailable": false,
-          "status": "applied",
-          "reason": "Visible owned pixels measured; completeness and grading eligibility are assessed separately.",
+          "status": "partial",
+          "reason": "Matching geometry protocol reference is unavailable; visible values remain available.",
           "policy_weight": 0.15,
-          "effective_weight": 0.14248429089328515,
+          "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1714.8255289941965,
+            "visible_fish_length_px": 1672.5750435642578,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1275.7992722274296,
+            "visible_body_length_px": 1185.2325612698812,
             "visible_silhouette_area_px": 466346,
             "anatomical_body_area_px": 317491,
-            "length_px": 1275.7992722274296,
-            "centerline_length_px": 1275.7992722274296,
+            "length_px": 1185.2325612698812,
+            "centerline_length_px": 1185.2325612698812,
             "max_width_px": 362.5,
-            "mean_width_px": 280.3627450980392,
-            "median_width_px": 302.5,
-            "width_p85_px": 354.5000000000001,
-            "height_to_width_ratio": 3.5194462682135987,
-            "width_to_height_ratio": 0.28413560651050374,
-            "robust_width_to_length_ratio": 0.2778650276082031,
+            "mean_width_px": 277.17894736842106,
+            "median_width_px": 290.5,
+            "width_p85_px": 355.40000000000003,
+            "height_to_width_ratio": 3.269607065572086,
+            "width_to_height_ratio": 0.305847149197125,
+            "robust_width_to_length_ratio": 0.29985676365422964,
             "visible_height_px": 1235,
             "visible_width_px": 386,
             "area_px": 317491,
             "measured_component_area_px": 317456,
             "component_fraction": 0.9998897606546328,
-            "area_to_length_squared": 0.1950378224990411,
+            "centerline_continuity_fraction": 0.9296875,
+            "area_to_length_squared": 0.22598332354283845,
             "orientation_degrees": -80.61880085845013,
             "axis_eigenvalue_ratio": 13.163508415222168,
-            "centerline_arc_to_chord_ratio": 1.0010426255614076,
+            "centerline_arc_to_chord_ratio": 1.0009543277749997,
             "width_distribution_px": [
               138.99999999999997,
               146.00000000000003,
@@ -909,23 +919,18 @@
               333.99999999999994,
               336.0,
               335.5,
-              339.5,
-              337.0,
-              337.5,
-              337.49999999999994,
-              335.5,
-              309.99999999999994,
-              303.5,
-              303.99999999999994
+              339.5
             ],
             "anatomical_body_region": true
           },
           "actual_weighted_contribution": {
-            "Class A": 0.12111164725929238,
-            "Class B": 0.08549057453597109,
-            "Class C": 0.028496858178657034,
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -960,7 +965,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -995,7 +1002,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -1041,26 +1050,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -1072,16 +1078,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 1059.8022307688752,
+      "visible_length_px": 984.1370428438217,
       "width_px": 346.0,
       "damage_candidates": 20,
       "linear_crack_candidates": 19,
       "damage_coverage_percent": 5.725783935767889,
       "performance": {
-        "geometry_ms": 144.5305000015651,
-        "damage_ms": 475.64520000014454,
-        "color_texture_ms": 147.52909999515396,
-        "total_ms": 767.7088999989792,
+        "geometry_ms": 147.41409999260213,
+        "damage_ms": 496.4267000032123,
+        "color_ms": 93.6230999941472,
+        "texture_ms": 48.72579999209847,
+        "color_texture_ms": 142.3722000035923,
+        "total_ms": 786.2170999869704,
         "models_rerun": false
       },
       "utilization": {
@@ -1102,7 +1110,9 @@
             "Class B": 0.2191925704479217,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -1116,37 +1126,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1386.254531664713,
+            "visible_fish_length_px": 1342.0531652545683,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1059.8022307688752,
+            "visible_body_length_px": 984.1370428438217,
             "visible_silhouette_area_px": 354589,
             "anatomical_body_area_px": 276586,
-            "length_px": 1059.8022307688752,
-            "centerline_length_px": 1059.8022307688752,
+            "length_px": 984.1370428438217,
+            "centerline_length_px": 984.1370428438217,
             "max_width_px": 346.0,
-            "mean_width_px": 299.5980392156863,
-            "median_width_px": 319.75000000000006,
-            "width_p85_px": 342.35,
-            "height_to_width_ratio": 3.0630122276557086,
-            "width_to_height_ratio": 0.3264760065177261,
-            "robust_width_to_length_ratio": 0.3230319677206461,
+            "mean_width_px": 298.5473684210526,
+            "median_width_px": 324.99999999999994,
+            "width_p85_px": 342.5,
+            "height_to_width_ratio": 2.84432671342145,
+            "width_to_height_ratio": 0.35157705170834497,
+            "robust_width_to_length_ratio": 0.34802063644539927,
             "visible_height_px": 886,
             "visible_width_px": 766,
             "area_px": 276586,
             "measured_component_area_px": 276586,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.24625243575717384,
+            "centerline_continuity_fraction": 0.9296875,
+            "area_to_length_squared": 0.28557424397337056,
             "orientation_degrees": 47.59266566492692,
             "axis_eigenvalue_ratio": 8.3391752243042,
-            "centerline_arc_to_chord_ratio": 1.0061825033054093,
+            "centerline_arc_to_chord_ratio": 1.0059717444449554,
             "width_distribution_px": [
-              306.5,
-              307.0,
-              311.5,
-              314.0,
-              316.5,
-              318.5,
-              323.0,
               326.5,
               329.49999999999994,
               332.0,
@@ -1250,7 +1254,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -1285,7 +1291,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -1320,7 +1328,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -1366,26 +1376,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -1394,19 +1401,21 @@
       "before_grade": "Ungraded",
       "replayed_grade": "Ungraded",
       "before_scoped_available": false,
-      "measurement_scope": "partial_visible_body",
-      "calculated": true,
-      "partial": true,
-      "visible_length_px": 1308.3453984800747,
-      "width_px": 331.0,
-      "damage_candidates": 24,
-      "linear_crack_candidates": 23,
-      "damage_coverage_percent": 4.538693343403905,
+      "measurement_scope": null,
+      "calculated": false,
+      "partial": false,
+      "visible_length_px": null,
+      "width_px": null,
+      "damage_candidates": 0,
+      "linear_crack_candidates": 0,
+      "damage_coverage_percent": null,
       "performance": {
-        "geometry_ms": 185.04760000359965,
-        "damage_ms": 553.5103000001982,
-        "color_texture_ms": 225.29750000103377,
-        "total_ms": 963.8616000011098,
+        "geometry_ms": 1.4522999990731478,
+        "damage_ms": 34.4945000106236,
+        "color_ms": 0.0,
+        "texture_ms": 0.0,
+        "color_texture_ms": 0.08549999620299786,
+        "total_ms": 36.036400008015335,
         "models_rerun": false
       },
       "utilization": {
@@ -1418,7 +1427,7 @@
           "excluded": true,
           "unavailable": false,
           "status": "excluded",
-          "reason": "UG_MISSING_PART_EVIDENCE; UG_INSUFFICIENT_REGIONS",
+          "reason": "Visible measurement only; recorded policy retained.",
           "policy_weight": 0.7,
           "effective_weight": 0.0,
           "measurements": {},
@@ -1427,270 +1436,11 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
-          "calculated": true,
-          "partial": true,
-          "eligible": false,
-          "applied": false,
-          "excluded": true,
-          "unavailable": false,
-          "status": "partial",
-          "reason": "Matching geometry protocol reference is unavailable; visible values remain available.",
-          "policy_weight": 0.15,
-          "effective_weight": 0.0,
-          "measurements": {
-            "visible_fish_length_px": 1725.7618293845198,
-            "complete_fish_length_px": null,
-            "visible_body_length_px": 1308.3453984800747,
-            "visible_silhouette_area_px": 389253,
-            "anatomical_body_area_px": 309040,
-            "length_px": 1308.3453984800747,
-            "centerline_length_px": 1308.3453984800747,
-            "max_width_px": 331.0,
-            "mean_width_px": 277.5353535353535,
-            "median_width_px": 309.0,
-            "width_p85_px": 325.42499999999995,
-            "height_to_width_ratio": 3.952705131359742,
-            "width_to_height_ratio": 0.2529912975461433,
-            "robust_width_to_length_ratio": 0.2487301903442709,
-            "visible_height_px": 1021,
-            "visible_width_px": 899,
-            "area_px": 309040,
-            "measured_component_area_px": 309040,
-            "component_fraction": 1.0,
-            "area_to_length_squared": 0.18053851775537336,
-            "orientation_degrees": 52.821144060030385,
-            "axis_eigenvalue_ratio": 13.622457504272461,
-            "centerline_arc_to_chord_ratio": 1.0042139828168866,
-            "width_distribution_px": [
-              114.00000000000003,
-              116.00000000000001,
-              120.5,
-              125.50000000000003,
-              133.5,
-              140.5,
-              150.49999999999997,
-              157.49999999999997,
-              162.00000000000003,
-              170.0,
-              174.5,
-              175.49999999999997,
-              182.00000000000003,
-              186.50000000000003,
-              192.00000000000003,
-              193.49999999999997,
-              198.99999999999997,
-              201.0,
-              203.00000000000003,
-              206.49999999999997,
-              212.00000000000003,
-              214.99999999999997,
-              221.49999999999997,
-              229.5,
-              235.50000000000003,
-              244.0,
-              251.0,
-              254.99999999999997,
-              262.0,
-              270.99999999999994,
-              279.0,
-              281.99999999999994,
-              285.0,
-              289.0,
-              293.99999999999994,
-              296.0,
-              295.5,
-              298.50000000000006,
-              304.5,
-              308.50000000000006,
-              309.0,
-              312.0,
-              319.49999999999994,
-              328.5,
-              331.0,
-              327.99999999999994,
-              324.0,
-              321.50000000000006,
-              321.49999999999994,
-              321.0,
-              319.5,
-              319.5,
-              319.49999999999994,
-              320.4999999999999,
-              320.00000000000006,
-              320.00000000000006,
-              321.00000000000006,
-              319.99999999999994,
-              319.9999999999999,
-              322.5,
-              324.00000000000006,
-              324.50000000000006,
-              323.5,
-              322.0,
-              319.0,
-              317.0,
-              315.5,
-              313.9999999999999,
-              317.00000000000006,
-              319.49999999999994,
-              322.5,
-              323.99999999999994,
-              324.5,
-              325.5,
-              325.00000000000006,
-              327.5,
-              328.0,
-              329.0,
-              328.0000000000001,
-              329.5,
-              327.5,
-              325.49999999999994,
-              325.99999999999994,
-              328.5,
-              330.0,
-              329.5,
-              327.00000000000006,
-              323.50000000000006,
-              316.0,
-              309.00000000000006,
-              306.50000000000006,
-              305.0,
-              302.49999999999994,
-              302.4999999999999,
-              304.49999999999994,
-              306.5,
-              304.0000000000001,
-              301.50000000000006,
-              290.50000000000006
-            ],
-            "anatomical_body_region": true
-          },
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
-        },
-        "crack": {
-          "calculated": true,
-          "partial": false,
-          "eligible": true,
-          "applied": false,
-          "excluded": true,
-          "unavailable": false,
-          "status": "excluded",
-          "reason": "Calculated and eligible; final grading held by original evidence gates.",
-          "policy_weight": 0.05,
-          "effective_weight": 0.0,
-          "measurements": {
-            "accepted_candidate_count": 24,
-            "accepted_crack_candidate_count": 23,
-            "total_crack_pixel_area": 17563,
-            "dark_damage_coverage_percent": 4.538693343403905,
-            "crack_coverage_percent": 4.5119755017944625,
-            "uncertain_coverage_percent": 7.314522945230994,
-            "total_crack_length_px": 5100.986,
-            "maximum_crack_length_px": 844.517,
-            "mean_crack_width_px": 2.7478260869565214,
-            "regional_distribution": {
-              "Body": 9314,
-              "Head": 0,
-              "Body_edge_unoriented_belly_candidate": 0,
-              "unresolved": 8353
-            }
-          },
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
-        },
-        "color": {
-          "calculated": true,
-          "partial": false,
-          "eligible": true,
-          "applied": false,
-          "excluded": true,
-          "unavailable": false,
-          "status": "excluded",
-          "reason": "Calculated and eligible; final grading held by original evidence gates.",
-          "policy_weight": 0.05,
-          "effective_weight": 0.0,
-          "measurements": {
-            "circular_mean_hue_deg": 43.25191270067168,
-            "median_hue_deg": 59.999088287353516,
-            "mean_saturation": 0.16771671175956726,
-            "median_saturation": 0.08888885378837585,
-            "mean_value": 0.38359346985816956,
-            "median_value": 0.40392157435417175,
-            "yellow_ratio_proxy": 0.13205807020112884,
-            "brown_ratio_proxy": 0.08134041356135983,
-            "dark_patch_ratio_proxy": 0.14781902772746774,
-            "discoloration_coverage_proxy": 0.28898171626166014,
-            "specular_ratio_proxy": 0.0,
-            "yellow_coverage_percent": 13.205807020112884,
-            "brown_coverage_percent": 8.134041356135983,
-            "specular_coverage_percent": 0.0,
-            "valid_fish_pixels": 389253
-          },
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
-        },
-        "texture": {
-          "calculated": true,
-          "partial": false,
-          "eligible": false,
-          "applied": false,
-          "excluded": true,
-          "unavailable": false,
-          "status": "excluded",
-          "reason": "Texture measured outside candidate damage; class calibration pending.",
-          "policy_weight": 0.05,
-          "effective_weight": 0.0,
-          "measurements": {
-            "texture_fish_pixels": 98251,
-            "glcm_valid_pair_count": 384763,
-            "glcm_contrast": 0.4673110460205373,
-            "glcm_homogeneity": 0.8186979434113537,
-            "glcm_energy": 0.09707865059292277,
-            "glcm_entropy": 4.16791391068391,
-            "glcm_correlation": 0.926489499312637,
-            "lbp_valid_pixel_count": 91701,
-            "lbp_uniform_bin_0": 0.03971603363104001,
-            "lbp_uniform_bin_1": 0.06595347924232015,
-            "lbp_uniform_bin_2": 0.08324881953304762,
-            "lbp_uniform_bin_3": 0.13131808813426243,
-            "lbp_uniform_bin_4": 0.1799326070599012,
-            "lbp_uniform_bin_5": 0.13243039879608728,
-            "lbp_uniform_bin_6": 0.0824854690788541,
-            "lbp_uniform_bin_7": 0.06929041122779468,
-            "lbp_uniform_bin_8": 0.04465600157032094,
-            "lbp_uniform_bin_nonuniform": 0.17096869172637158,
-            "lbp_entropy": 3.157935110014756,
-            "lbp_nonuniform_ratio": 0.17096869172637158,
-            "texture_interior_pixel_count": 91701,
-            "edge_density_proxy": 0.005125353049585064,
-            "mean_gradient_proxy": 0.026264557895034093,
-            "gradient_std_proxy": 0.022711152842018363,
-            "gradient_p90_proxy": 0.05656623701594579,
-            "local_edge_variance_proxy": 0.0005157964634135188
-          },
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
-        },
-        "mobilesam": {
           "calculated": false,
           "partial": false,
           "eligible": false,
@@ -1698,6 +1448,90 @@
           "excluded": false,
           "unavailable": true,
           "status": "unavailable",
+          "reason": "Visible measurement only; recorded policy retained.",
+          "policy_weight": 0.15,
+          "effective_weight": 0.0,
+          "measurements": {},
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
+        },
+        "crack": {
+          "calculated": false,
+          "partial": false,
+          "eligible": false,
+          "applied": false,
+          "excluded": false,
+          "unavailable": true,
+          "status": "unavailable",
+          "reason": "Visible measurement only; recorded policy retained.",
+          "policy_weight": 0.05,
+          "effective_weight": 0.0,
+          "measurements": {},
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
+        },
+        "color": {
+          "calculated": false,
+          "partial": false,
+          "eligible": false,
+          "applied": false,
+          "excluded": false,
+          "unavailable": true,
+          "status": "unavailable",
+          "reason": "Visible measurement only; recorded policy retained.",
+          "policy_weight": 0.05,
+          "effective_weight": 0.0,
+          "measurements": {},
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
+        },
+        "texture": {
+          "calculated": false,
+          "partial": false,
+          "eligible": false,
+          "applied": false,
+          "excluded": false,
+          "unavailable": true,
+          "status": "unavailable",
+          "reason": "Visible measurement only; recorded policy retained.",
+          "policy_weight": 0.05,
+          "effective_weight": 0.0,
+          "measurements": {},
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
+        },
+        "mobilesam": {
+          "calculated": true,
+          "partial": false,
+          "eligible": false,
+          "applied": false,
+          "excluded": true,
+          "unavailable": false,
+          "status": "excluded",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
@@ -1716,19 +1550,21 @@
       "before_grade": "Ungraded",
       "replayed_grade": "Ungraded",
       "before_scoped_available": true,
-      "measurement_scope": "complete_anatomical_body",
+      "measurement_scope": "partial_visible_body",
       "calculated": true,
-      "partial": false,
-      "visible_length_px": 1167.3810201240392,
+      "partial": true,
+      "visible_length_px": 1065.9105527909599,
       "width_px": 331.50000000000006,
       "damage_candidates": 17,
       "linear_crack_candidates": 16,
       "damage_coverage_percent": 2.5731657132890575,
       "performance": {
-        "geometry_ms": 166.47160000138683,
-        "damage_ms": 481.84000000037486,
-        "color_texture_ms": 128.94309999683173,
-        "total_ms": 777.2598000010476,
+        "geometry_ms": 154.68170000531245,
+        "damage_ms": 477.41320000204723,
+        "color_ms": 99.4388999970397,
+        "texture_ms": 22.67149998806417,
+        "color_texture_ms": 122.1324999933131,
+        "total_ms": 754.2308000120101,
         "models_rerun": false
       },
       "utilization": {
@@ -1742,57 +1578,54 @@
           "status": "applied",
           "reason": null,
           "policy_weight": 0.7,
-          "effective_weight": 0.7825,
+          "effective_weight": 0.9249999999999999,
           "measurements": {},
           "actual_weighted_contribution": {
-            "Class A": 0.19893916688859462,
-            "Class B": 0.28606353172659876,
+            "Class A": 0.23516770526766775,
+            "Class B": 0.33815816849470137,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
-          "partial": false,
-          "eligible": true,
-          "applied": true,
-          "excluded": false,
+          "partial": true,
+          "eligible": false,
+          "applied": false,
+          "excluded": true,
           "unavailable": false,
-          "status": "applied",
-          "reason": "Visible owned pixels measured; completeness and grading eligibility are assessed separately.",
+          "status": "partial",
+          "reason": "Matching geometry protocol reference is unavailable; visible values remain available.",
           "policy_weight": 0.15,
-          "effective_weight": 0.1425,
+          "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1763.0953041420496,
+            "visible_fish_length_px": 1665.4500585978324,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1167.3810201240392,
+            "visible_body_length_px": 1065.9105527909599,
             "visible_silhouette_area_px": 366941,
             "anatomical_body_area_px": 271527,
-            "length_px": 1167.3810201240392,
-            "centerline_length_px": 1167.3810201240392,
+            "length_px": 1065.9105527909599,
+            "centerline_length_px": 1065.9105527909599,
             "max_width_px": 331.50000000000006,
-            "mean_width_px": 277.7204301075269,
-            "median_width_px": 308.0,
-            "width_p85_px": 328.42499999999995,
-            "height_to_width_ratio": 3.5215113729231944,
-            "width_to_height_ratio": 0.28396898209358995,
-            "robust_width_to_length_ratio": 0.2813348806759796,
+            "mean_width_px": 275.9597701149425,
+            "median_width_px": 310.5,
+            "width_p85_px": 328.5,
+            "height_to_width_ratio": 3.2154164488415073,
+            "width_to_height_ratio": 0.31100170566095514,
+            "robust_width_to_length_ratio": 0.30818721058710025,
             "visible_height_px": 1159,
             "visible_width_px": 419,
             "area_px": 271527,
             "measured_component_area_px": 271527,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.19924515299454745,
+            "centerline_continuity_fraction": 0.9140625,
+            "area_to_length_squared": 0.23898547019027533,
             "orientation_degrees": 79.11261302673131,
             "axis_eigenvalue_ratio": 10.458016395568848,
-            "centerline_arc_to_chord_ratio": 1.0010036218084823,
+            "centerline_arc_to_chord_ratio": 1.0007301085837776,
             "width_distribution_px": [
-              302.5,
-              303.5,
-              304.0,
-              302.5,
-              303.00000000000006,
-              304.0,
               306.0,
               308.0,
               309.0,
@@ -1884,11 +1717,13 @@
             "anatomical_body_region": true
           },
           "actual_weighted_contribution": {
-            "Class A": 0.12112499999999998,
-            "Class B": 0.08549999999999999,
-            "Class C": 0.028499999999999998,
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -1923,7 +1758,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -1958,7 +1795,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -2004,26 +1843,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -2035,16 +1871,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 1112.8675333957012,
+      "visible_length_px": 1016.2908086544653,
       "width_px": 339.0,
       "damage_candidates": 16,
       "linear_crack_candidates": 16,
       "damage_coverage_percent": 4.189604591091319,
       "performance": {
-        "geometry_ms": 163.85409999929834,
-        "damage_ms": 510.059000000183,
-        "color_texture_ms": 124.28209999779938,
-        "total_ms": 798.2004000004963,
+        "geometry_ms": 142.15420000255108,
+        "damage_ms": 439.4495000015013,
+        "color_ms": 90.10220000345726,
+        "texture_ms": 35.95330000098329,
+        "color_texture_ms": 126.07860000571236,
+        "total_ms": 707.6858000073116,
         "models_rerun": false
       },
       "utilization": {
@@ -2065,7 +1903,9 @@
             "Class B": 0.7084493754431604,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -2079,35 +1919,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1416.1314171751087,
+            "visible_fish_length_px": 1336.4646305000201,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1112.8675333957012,
+            "visible_body_length_px": 1016.2908086544653,
             "visible_silhouette_area_px": 342228,
             "anatomical_body_area_px": 278562,
-            "length_px": 1112.8675333957012,
-            "centerline_length_px": 1112.8675333957012,
+            "length_px": 1016.2908086544653,
+            "centerline_length_px": 1016.2908086544653,
             "max_width_px": 339.0,
-            "mean_width_px": 288.2319587628866,
-            "median_width_px": 319.5,
-            "width_p85_px": 335.42499999999995,
-            "height_to_width_ratio": 3.2827950837631303,
-            "width_to_height_ratio": 0.3046184652054739,
-            "robust_width_to_length_ratio": 0.301406043337894,
+            "mean_width_px": 285.7717391304348,
+            "median_width_px": 316.75,
+            "width_p85_px": 335.6,
+            "height_to_width_ratio": 2.997907990131166,
+            "width_to_height_ratio": 0.33356594108021553,
+            "robust_width_to_length_ratio": 0.3302204419661367,
             "visible_height_px": 1036,
             "visible_width_px": 654,
             "area_px": 278562,
             "measured_component_area_px": 278562,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.22492354862663846,
+            "centerline_continuity_fraction": 0.9140625,
+            "area_to_length_squared": 0.2697030614488934,
             "orientation_degrees": 62.42486414042102,
             "axis_eigenvalue_ratio": 9.212945938110352,
-            "centerline_arc_to_chord_ratio": 1.001497736520588,
+            "centerline_arc_to_chord_ratio": 1.0012083254613562,
             "width_distribution_px": [
-              332.0,
-              333.5000000000001,
-              335.0000000000001,
-              333.5,
-              333.49999999999994,
               332.0000000000001,
               328.5,
               327.5,
@@ -2208,7 +2044,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -2243,7 +2081,9 @@
             "Class B": 0.029749999999999995,
             "Class C": 0.0052499999999999995,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -2278,7 +2118,9 @@
             "Class B": 0.03600000000000001,
             "Class C": 0.012000000000000002,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -2324,26 +2166,23 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
-          "applied": false,
+          "eligible": true,
+          "applied": true,
           "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "unavailable": false,
+          "status": "applied",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
           "measurements": {},
-          "actual_weighted_contribution": {
-            "Class A": 0.0,
-            "Class B": 0.0,
-            "Class C": 0.0,
-            "Rejected": 0.0
-          }
+          "actual_weighted_contribution": null
         }
       }
     },
@@ -2355,16 +2194,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 900.5114807012523,
+      "visible_length_px": 846.9103672162657,
       "width_px": 236.00000000000006,
       "damage_candidates": 15,
       "linear_crack_candidates": 4,
       "damage_coverage_percent": 1.8273534635879218,
       "performance": {
-        "geometry_ms": 78.23439999629045,
-        "damage_ms": 362.9424000027939,
-        "color_texture_ms": 67.44449999678181,
-        "total_ms": 508.62499999493593,
+        "geometry_ms": 68.84069999796338,
+        "damage_ms": 328.54290000977926,
+        "color_ms": 36.46499999740627,
+        "texture_ms": 29.454600007738918,
+        "color_texture_ms": 65.94020000193268,
+        "total_ms": 463.3273000072222,
         "models_rerun": false
       },
       "utilization": {
@@ -2385,7 +2226,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -2399,31 +2242,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 916.5320744200106,
+            "visible_fish_length_px": 869.2907647511762,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 900.5114807012523,
+            "visible_body_length_px": 846.9103672162657,
             "visible_silhouette_area_px": 140750,
             "anatomical_body_area_px": 137889,
-            "length_px": 900.5114807012523,
-            "centerline_length_px": 900.5114807012523,
+            "length_px": 846.9103672162657,
+            "centerline_length_px": 846.9103672162657,
             "max_width_px": 236.00000000000006,
-            "mean_width_px": 170.13235294117646,
-            "median_width_px": 183.25000000000003,
-            "width_p85_px": 222.35,
-            "height_to_width_ratio": 3.8157266131408987,
-            "width_to_height_ratio": 0.2620732828594485,
-            "robust_width_to_length_ratio": 0.24691523069406082,
+            "mean_width_px": 170.3298969072165,
+            "median_width_px": 185.0,
+            "width_p85_px": 223.70000000000002,
+            "height_to_width_ratio": 3.588603250916379,
+            "width_to_height_ratio": 0.2786599493116554,
+            "robust_width_to_length_ratio": 0.26413657059753093,
             "visible_height_px": 777,
             "visible_width_px": 453,
             "area_px": 137889,
             "measured_component_area_px": 137889,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.17004000689859555,
+            "centerline_continuity_fraction": 0.9453125,
+            "area_to_length_squared": 0.19224485407526148,
             "orientation_degrees": -67.05618953496436,
             "axis_eigenvalue_ratio": 15.6092529296875,
-            "centerline_arc_to_chord_ratio": 1.0146574112101023,
+            "centerline_arc_to_chord_ratio": 1.0112510301901383,
             "width_distribution_px": [
-              96.50000000000004,
               96.5,
               96.5,
               98.0,
@@ -2520,11 +2363,7 @@
               231.99999999999997,
               231.5,
               219.50000000000003,
-              208.5,
-              199.5,
-              189.49999999999997,
-              178.00000000000003,
-              168.0
+              208.5
             ],
             "anatomical_body_region": true
           },
@@ -2533,7 +2372,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -2568,7 +2409,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -2603,7 +2446,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -2649,16 +2494,18 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
+          "eligible": true,
           "applied": false,
-          "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "excluded": true,
+          "unavailable": false,
+          "status": "excluded",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
@@ -2680,16 +2527,18 @@
       "measurement_scope": "partial_visible_body",
       "calculated": true,
       "partial": true,
-      "visible_length_px": 821.1985186724696,
+      "visible_length_px": 782.7980430093656,
       "width_px": 340.0,
       "damage_candidates": 28,
       "linear_crack_candidates": 15,
       "damage_coverage_percent": 1.7375966759914432,
       "performance": {
-        "geometry_ms": 93.54590000293683,
-        "damage_ms": 311.3255999996909,
-        "color_texture_ms": 87.0682000022498,
-        "total_ms": 491.94580000039423,
+        "geometry_ms": 92.38469999399967,
+        "damage_ms": 264.59030000842176,
+        "color_ms": 38.56139999697916,
+        "texture_ms": 30.920799996238202,
+        "color_texture_ms": 69.5043000014266,
+        "total_ms": 426.4829000021564,
         "models_rerun": false
       },
       "utilization": {
@@ -2710,7 +2559,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
@@ -2724,32 +2575,31 @@
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 821.2085830087477,
+            "visible_fish_length_px": 782.8049999119332,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 821.1985186724696,
+            "visible_body_length_px": 782.7980430093656,
             "visible_silhouette_area_px": 194464,
             "anatomical_body_area_px": 194457,
-            "length_px": 821.1985186724696,
-            "centerline_length_px": 821.1985186724696,
+            "length_px": 782.7980430093656,
+            "centerline_length_px": 782.7980430093656,
             "max_width_px": 340.0,
-            "mean_width_px": 281.91089108910893,
-            "median_width_px": 304.5,
-            "width_p85_px": 330.5,
-            "height_to_width_ratio": 2.415289760801381,
-            "width_to_height_ratio": 0.41402899818869143,
-            "robust_width_to_length_ratio": 0.40246054088636035,
+            "mean_width_px": 286.0927835051546,
+            "median_width_px": 307.00000000000006,
+            "width_p85_px": 330.8,
+            "height_to_width_ratio": 2.3023471853216635,
+            "width_to_height_ratio": 0.4343393587098328,
+            "robust_width_to_length_ratio": 0.42258664665062556,
             "visible_height_px": 589,
             "visible_width_px": 628,
             "area_px": 194457,
             "measured_component_area_px": 194457,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.2883548541986366,
+            "centerline_continuity_fraction": 0.9609375,
+            "area_to_length_squared": 0.31733948956602626,
             "orientation_degrees": -50.80088346573353,
             "axis_eigenvalue_ratio": 4.577710151672363,
-            "centerline_arc_to_chord_ratio": 1.0460704708552597,
+            "centerline_arc_to_chord_ratio": 1.0410103742207004,
             "width_distribution_px": [
-              237.5,
-              239.50000000000003,
               243.5,
               244.50000000000003,
               246.50000000000003,
@@ -2846,9 +2696,7 @@
               156.50000000000003,
               149.5,
               141.0,
-              133.5,
-              126.49999999999999,
-              118.5
+              133.5
             ],
             "anatomical_body_region": true
           },
@@ -2857,7 +2705,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -2892,7 +2742,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -2927,7 +2779,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -2973,16 +2827,18 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
+          "eligible": true,
           "applied": false,
-          "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "excluded": true,
+          "unavailable": false,
+          "status": "excluded",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,
@@ -3001,19 +2857,21 @@
       "before_grade": "Ungraded",
       "replayed_grade": "Ungraded",
       "before_scoped_available": true,
-      "measurement_scope": "complete_anatomical_body",
+      "measurement_scope": "partial_visible_body",
       "calculated": true,
-      "partial": false,
-      "visible_length_px": 1024.3071792316975,
+      "partial": true,
+      "visible_length_px": 982.4223059510414,
       "width_px": 317.50000000000006,
       "damage_candidates": 20,
       "linear_crack_candidates": 17,
       "damage_coverage_percent": 6.059331552207847,
       "performance": {
-        "geometry_ms": 97.56140000536107,
-        "damage_ms": 322.28480000048876,
-        "color_texture_ms": 139.7281999961706,
-        "total_ms": 559.5778999995673,
+        "geometry_ms": 97.56940000806935,
+        "damage_ms": 325.82820000243373,
+        "color_ms": 115.41719999513589,
+        "texture_ms": 26.266899993061088,
+        "color_texture_ms": 141.70550000562798,
+        "total_ms": 565.1059000083478,
         "models_rerun": false
       },
       "utilization": {
@@ -3034,48 +2892,47 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": null,
+          "measurement_source": "visible_owned_pixels"
         },
         "size": {
           "calculated": true,
-          "partial": false,
-          "eligible": true,
+          "partial": true,
+          "eligible": false,
           "applied": false,
           "excluded": true,
           "unavailable": false,
-          "status": "excluded",
-          "reason": "Calculated and eligible; final grading held by original evidence gates.",
+          "status": "partial",
+          "reason": "Matching geometry protocol reference is unavailable; visible values remain available.",
           "policy_weight": 0.15,
           "effective_weight": 0.0,
           "measurements": {
-            "visible_fish_length_px": 1024.7586543708246,
+            "visible_fish_length_px": 991.3157441445551,
             "complete_fish_length_px": null,
-            "visible_body_length_px": 1024.3071792316975,
+            "visible_body_length_px": 982.4223059510414,
             "visible_silhouette_area_px": 209231,
             "anatomical_body_area_px": 207414,
-            "length_px": 1024.3071792316975,
-            "centerline_length_px": 1024.3071792316975,
+            "length_px": 982.4223059510414,
+            "centerline_length_px": 982.4223059510414,
             "max_width_px": 317.50000000000006,
-            "mean_width_px": 237.7549019607843,
-            "median_width_px": 244.0,
-            "width_p85_px": 305.9,
-            "height_to_width_ratio": 3.226164344036842,
-            "width_to_height_ratio": 0.3099656103534756,
-            "robust_width_to_length_ratio": 0.29864088254213594,
+            "mean_width_px": 242.91237113402062,
+            "median_width_px": 247.99999999999997,
+            "width_p85_px": 307.4,
+            "height_to_width_ratio": 3.094243483310366,
+            "width_to_height_ratio": 0.32318077274583235,
+            "robust_width_to_length_ratio": 0.3129000615498231,
             "visible_height_px": 938,
             "visible_width_px": 424,
             "area_px": 207414,
             "measured_component_area_px": 207414,
             "component_fraction": 1.0,
-            "area_to_length_squared": 0.1976867828227743,
+            "centerline_continuity_fraction": 0.9609375,
+            "area_to_length_squared": 0.21490258415268956,
             "orientation_degrees": 67.32931318662838,
             "axis_eigenvalue_ratio": 9.41193962097168,
-            "centerline_arc_to_chord_ratio": 1.0146896263157041,
+            "centerline_arc_to_chord_ratio": 1.0131372563782206,
             "width_distribution_px": [
-              132.00000000000003,
-              139.0,
-              146.49999999999997,
-              153.99999999999997,
               162.5,
               169.49999999999997,
               177.00000000000003,
@@ -3172,8 +3029,7 @@
               127.49999999999997,
               124.50000000000001,
               121.00000000000001,
-              119.49999999999999,
-              116.99999999999996
+              119.49999999999999
             ],
             "anatomical_body_region": true
           },
@@ -3182,7 +3038,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "crack": {
           "calculated": true,
@@ -3217,7 +3075,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "color": {
           "calculated": true,
@@ -3252,7 +3112,9 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "texture": {
           "calculated": true,
@@ -3298,16 +3160,18 @@
             "Class B": 0.0,
             "Class C": 0.0,
             "Rejected": 0.0
-          }
+          },
+          "evidence_frame_id": "diagnostic-replay",
+          "measurement_source": "visible_owned_pixels"
         },
         "mobilesam": {
-          "calculated": false,
+          "calculated": true,
           "partial": false,
-          "eligible": false,
+          "eligible": true,
           "applied": false,
-          "excluded": false,
-          "unavailable": true,
-          "status": "unavailable",
+          "excluded": true,
+          "unavailable": false,
+          "status": "excluded",
           "reason": "Mask support only; no independent grade weight.",
           "policy_weight": 0.0,
           "effective_weight": 0.0,

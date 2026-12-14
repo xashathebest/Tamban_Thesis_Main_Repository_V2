@@ -820,7 +820,7 @@ class YoloQualityModel:
                 or self._grading_engine.body_width_config.reference_metric == "body_width_to_fish_length_ratio"):
             anatomical = analyze_anatomical_body_width(geometry, config=self._grading_engine.body_width_config)
             width = {**width, **anatomical, "bbox_proxy": dict(width), "anatomical_evidence": dict(anatomical)}
-        if supporting_enabled and (defer_diagnostics or not work_plan["research"]):
+        if defer_diagnostics or (supporting_enabled and not work_plan["research"]):
             quality_payload["optional_measurements_deferred"] = True
         grading_started = perf_counter()
         quality_payload["fusion_geometry"] = geometry
@@ -1028,6 +1028,11 @@ class YoloQualityModel:
         color_seconds = feature_timings.get("color_processing_seconds")
         texture_seconds = feature_timings.get("texture_processing_seconds")
         feature_seconds = feature_timings.get("feature_processing_seconds")
+        if inspection is not None:
+            pixel_timing=inspection.get("performance",{})
+            color_seconds=(color_seconds or 0.)+pixel_timing.get("color_ms",0)/1000
+            texture_seconds=(texture_seconds or 0.)+pixel_timing.get("texture_ms",0)/1000
+            feature_seconds=(feature_seconds or 0.)+pixel_timing.get("total_ms",0)/1000
         analysis["performance"] = {
             "model2_inference_ms": round(self.last_inference_seconds * 1000, 3) if self.last_inference_seconds is not None else None,
             "model2_crop_retry_ms": (association.get('crop_recovery') or {}).get('inference_ms',0.),
@@ -1153,6 +1158,10 @@ class YoloQualityModel:
             inspection["policy_enabled"] = bool(self._grading_engine.config.image_diagnostics_enabled
                 and self._grading_engine.fusion_config.enabled and feature_source.get("apply_visible_grading", True))
             analysis["inspection_evidence"] = inspection
+            performance = analysis.setdefault("performance", {})
+            measurement_timings = inspection.get("performance", {})
+            performance["supporting_measurement_ms"] = measurement_timings.get("total_ms")
+            performance["masked_damage_ms"] = measurement_timings.get("damage_ms")
             if not supporting_enabled:
                 analysis = apply_inspection_policy(analysis, size_references=load_size_references())
             # Keep all downstream grade consumers aligned with this decision.

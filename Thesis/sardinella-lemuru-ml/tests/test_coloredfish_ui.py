@@ -175,7 +175,7 @@ def test_detected_crack_contour_translates_crop_origin_once_and_stays_unvalidate
     assert actual["unchanged"] and len(candidates) == 1
     assert candidates[0]["bbox"] == [85., 68., 135., 72.]
     assert candidates[0]["contours"] == [[[85., 68.], [134., 68.], [134., 71.], [85., 71.]]]
-    assert candidates[0]["status"] == "Suspected" and candidates[0]["severity"] == "Unassessed"
+    assert candidates[0]["status"] == "Estimated" and candidates[0]["severity"] == "Unassessed"
 
 
 @pytest.mark.parametrize("fault", ["frame", "parent", "dimensions", "space", "negative_local", "outside_crop", "no_candidates"])
@@ -200,7 +200,7 @@ def test_unvalidated_severity_does_not_color_or_reclassify_a_candidate():
     damage["severity"] = "major"
     damage["locations"][0]["severity"] = "minor"
     actual = node(CRACKS, value)["result"]["candidates"][0]
-    assert actual["severity"] == "Unassessed" and actual["status"] == "Suspected"
+    assert actual["severity"] == "Unassessed" and actual["status"] == "Estimated"
 
 
 def test_reviewed_fish_level_severity_is_not_borrowed_by_individual_candidates():

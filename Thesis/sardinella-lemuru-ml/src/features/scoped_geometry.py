@@ -76,6 +76,16 @@ def _profile(mask, offset=(0, 0)):
     transect_widths = np.linalg.norm(endpoints[1]-endpoints[0], axis=1)+1
     if np.count_nonzero(center_valid) < .8*len(path):
         return None  # A fold, branch or gap is not a measurable anatomical axis.
+    starts=np.flatnonzero(np.diff(np.r_[False,center_valid,False].astype(np.int8))==1)
+    stops=np.flatnonzero(np.diff(np.r_[False,center_valid,False].astype(np.int8))==-1)
+    segment=int(np.argmax(stops-starts));first_index,last_index=int(starts[segment]),int(stops[segment])
+    continuity=(last_index-first_index)/len(path)
+    if last_index-first_index<8:
+        return None
+    path=path[first_index:last_index]
+    endpoints=[p[first_index:last_index] for p in endpoints]
+    transect_widths=transect_widths[first_index:last_index]
+    center_valid=center_valid[first_index:last_index]
     arc = np.linalg.norm(np.diff(path, axis=0), axis=1)
     length = float(arc.sum()+1)
     central = (np.linspace(0, 1, len(path)) >= .1) & (np.linspace(0, 1, len(path)) <= .9) & center_valid
@@ -99,6 +109,7 @@ def _profile(mask, offset=(0, 0)):
         "visible_height_px": int(ys.max()-ys.min()+1), "visible_width_px": int(xs.max()-xs.min()+1),
         "area_px": int(binary.sum()), "measured_component_area_px": pixels,
         "component_fraction": pixels/max(1, int(binary.sum())),
+        "centerline_continuity_fraction":continuity,
         "area_to_length_squared": pixels/length**2,
         "orientation_degrees": float(np.degrees(np.arctan2(axis[1], axis[0]))),
         "axis_eigenvalue_ratio": float(eigen[0, 0]/max(eigen[1, 0], 1e-6)),
@@ -130,7 +141,7 @@ def measure_visible_geometry(owned_mask, *, body_mask=None, metadata=None, offse
     excluded = int(metadata.get("ambiguous_pixel_count", 0) or 0) + int(metadata.get("shared_pixels_excluded", 0) or 0)
     whole = _profile(mask, offset)
     if whole:
-        complete = bool(metadata.get("whole_fish_complete") and not clipped and not excluded and whole["component_fraction"] >= .98)
+        complete = bool(metadata.get("whole_fish_complete") and not clipped and not excluded and whole["component_fraction"] >= .98 and whole["centerline_continuity_fraction"] >= .98)
         whole.update(scope="complete_whole_fish" if complete else "partial_visible_fish", complete=complete)
         result["protocols"]["whole_fish"] = whole
     anatomical = body_mask is not None
@@ -140,7 +151,7 @@ def measure_visible_geometry(owned_mask, *, body_mask=None, metadata=None, offse
     body_profile = _profile(body, offset)
     if body_profile:
         complete_body = bool(anatomical and metadata.get("body_complete") and not metadata.get("body_clipped")
-                             and body_profile["component_fraction"] >= .98)
+                             and body_profile["component_fraction"] >= .98 and body_profile["centerline_continuity_fraction"] >= .98)
         body_profile.update(scope="complete_anatomical_body" if complete_body else "partial_visible_body" if anatomical else "partial_visible_fish",
                             complete=complete_body, anatomical_body_region=anatomical)
         result["protocols"]["body"] = body_profile
@@ -148,7 +159,7 @@ def measure_visible_geometry(owned_mask, *, body_mask=None, metadata=None, offse
     if whole and whole["complete"]:
         primary = dict(whole)
         if body_profile:
-            for key in ("max_width_px", "mean_width_px", "median_width_px", "width_p85_px", "width_distribution"):
+            for key in ("max_width_px", "mean_width_px", "median_width_px", "width_p85_px", "width_distribution_px"):
                 if key in body_profile:
                     primary[key] = body_profile[key]
             primary["height_to_width_ratio"] = primary["length_px"]/primary["max_width_px"]

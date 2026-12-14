@@ -129,11 +129,11 @@ global.fetch=async(url,options)=>{request={url,headers:options.headers,originalF
     assert actual["request"]["headers"]["X-Preview-Analysis-Token"] == "existing-analysis"
     assert actual["request"]["originalFile"] and actual["request"]["signal"]
     assert actual["data"] and actual["visible"] and not actual["inFlight"]
-    assert actual["opacity"] == "18%"
+    assert actual["opacity"] == "40%"
     assert "Generated 2 candidate masks" in actual["status"]
     assert "Segmentation 0.63s" in actual["status"]
     assert "Grading is unchanged" in actual["status"]
-    assert sum(item[0] == "fill" for item in actual["draws"]) == 0  # Legacy candidates lack exclusive native display pixels.
+    assert sum(item[0] == "fill" for item in actual["draws"]) == 2
 
 
 def test_selecting_fish_draws_only_its_own_native_mask_and_toggles_preserve_original():
@@ -144,8 +144,8 @@ elements.maskPreviewShow.checked=false;elements.maskPreviewModel1.checked=false;
 console.log(JSON.stringify({selected,hidden:draws,width:elements.maskPreviewCanvas.width,height:elements.maskPreviewCanvas.height}));
 ''', payload())
     assert actual["width"] == 500 and actual["height"] == 300
-    assert sum(item[0] == "fill" for item in actual["selected"]) == 0
-    assert [item[1] for item in actual["selected"] if item[0] == "text"] == []
+    assert sum(item[0] == "fill" for item in actual["selected"]) == 1
+    assert [item[1] for item in actual["selected"] if item[0] == "text"] == ["Fish #2 " + chr(183) + " review"]
     assert all(item[1] >= 265 for item in actual["selected"] if item[0] == "point")
     assert any(item[0] == "image" for item in actual["hidden"])
     assert not any(item[0] in {"fill", "box", "text"} for item in actual["hidden"])
