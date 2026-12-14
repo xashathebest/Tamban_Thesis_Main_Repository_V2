@@ -137,8 +137,11 @@ class CaptureStore:
 
     def _path(self, relative: str) -> Path:
         path = self.root / relative
-        resolved = path.resolve()
-        if not resolved.is_relative_to(self.root) or path.is_symlink():
+        # Another process can publish and unlink the pending leaf during a
+        # quota scan. Resolve the stable directory and reject redirected leaves.
+        is_junction = getattr(path, "is_junction", None)
+        if (path.name in {"", ".", ".."} or not path.parent.resolve().is_relative_to(self.root)
+                or path.is_symlink() or (is_junction is not None and is_junction())):
             raise CaptureError(403, "UNSAFE_PATH", "Capture path escapes its storage root.")
         return path
 
