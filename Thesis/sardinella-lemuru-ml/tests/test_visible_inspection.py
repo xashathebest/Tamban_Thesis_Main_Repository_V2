@@ -372,3 +372,14 @@ def test_retained_calibrated_policy_reports_actual_model2_contribution():
         "per_source_class_contributions":{"model2":contribution}}}
     result=retain_recorded_policy(a,a["inspection_evidence"],"calibrated_fusion")
     assert result["inspection_evidence"]["utilization"]["model2"]["actual_weighted_contribution"]==contribution
+
+
+def test_chunked_native_sharpness_preserves_values_without_float_bgr_copy():
+    from src.inference.frame_quality import _gray_for_sharpness
+    rng=np.random.default_rng(7)
+    crop=rng.integers(0,256,(517,319,4),dtype=np.uint8)
+    original=crop.copy()
+    bgr=crop[...,:3].astype(np.float64)
+    expected=.114*bgr[...,0]+.587*bgr[...,1]+.299*bgr[...,2]
+    np.testing.assert_array_equal(_gray_for_sharpness(crop),expected)
+    np.testing.assert_array_equal(crop,original)

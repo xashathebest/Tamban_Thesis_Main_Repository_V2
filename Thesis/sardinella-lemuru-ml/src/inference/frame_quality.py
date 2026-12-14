@@ -312,8 +312,17 @@ def _gray_for_sharpness(crop: np.ndarray) -> np.ndarray:
         return np.asarray(crop[..., 0], dtype=np.float64)
     # The application owns OpenCV BGR frames.  Ignore alpha when present;
     # alpha is neither a fish-pixel measurement nor Model 2 input evidence.
-    bgr = np.asarray(crop[..., :3], dtype=np.float64)
-    return 0.114 * bgr[..., 0] + 0.587 * bgr[..., 1] + 0.299 * bgr[..., 2]
+    # Keep the existing float64 luminance arithmetic and native resolution,
+    # without expanding a whole three-channel 4K crop to float64. Two bounded
+    # row temporaries replace the full BGR copy and full-plane intermediates.
+    gray = np.empty(crop.shape[:2], dtype=np.float64)
+    for start in range(0, crop.shape[0], 256):
+        rows = crop[start:start + 256]
+        target = gray[start:start + 256]
+        np.multiply(rows[..., 0], .114, out=target, dtype=np.float64)
+        target += np.multiply(rows[..., 1], .587, dtype=np.float64)
+        target += np.multiply(rows[..., 2], .299, dtype=np.float64)
+    return gray
 
 
 def laplacian_variance(crop_bgr: Any) -> float | None:
