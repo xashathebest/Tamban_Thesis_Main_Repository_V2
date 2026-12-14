@@ -13,6 +13,8 @@
 
 Both original checkouts pointed to `xashathebest/Tamban_Thesis_Main_Repository_V2` on GitHub. Their main lines diverged at `85b668b0`. The hosted branch heads were `7cfe9f9` for main and `1f71447` for the capture feature branch.
 
+The consolidated application was published to the existing V2 `main` with a normal fast-forward push at `098caf6`. GitHub accepted eight new LFS objects. The old checkout and its branch history remain available for recovery.
+
 The consolidation imports the source change set from the common ancestor before merging into V2, preserving original source history in the recovery snapshot. The unreleased source history contains 13 ordinary Git blobs above the hosting limit, including videos, dataset archives, and inspection databases. The prepared import retains original V2 paths for moved documentation, notebooks, test inputs, and dependencies. Large data and live state are provisioned locally.
 
 The recovery directory under the user profile is `Tamban_Consolidation_Backup_20261212_202021`. Its `RECOVERY.md` describes the verified Git bundle, both working snapshots, manifests, and independent copies of the subsequent V2 edits. Large files use same-volume hardlinks where needed to fit the available disk. Windows denied access to ten generated source QA and dependency directories, recorded in `source-backup.log`.
@@ -31,8 +33,11 @@ V2 also hosts an independent bare Git archive at `.research-artifacts/source-his
 | Grading experiments | Kept V2’s default policy and experiment configuration. Source weighted scoring and supporting evidence remain available for explicit experimental use. |
 | History, analytics, and exports | Preserved V2’s counts, review evidence, and session configuration exports. Added source session paging, activity time, analytics synchronization, learning, and research ZIP exports. |
 | Requirements and setup | Kept app-relative test and CUDA requirements, root dependency entry points, and strict-integrity startup. The Windows launcher accepts an existing interpreter via `-PythonPath`. |
+| Latest V2 performance refinement | Preserved the native-resolution sharpness calculation with bounded row buffers and an exact arithmetic regression test. |
 
 Git reported 23 initial conflicts. They affected the frontend shell and styles, two annotation stores sharing a module name, API lifecycle and persistence, upload and export evidence, grading and frame diagnostics, both inference entry points, and five test files. The store and route split keeps both annotation schemas usable. Shared analysis, export, and tracking contracts were reconciled at the field and workflow level.
+
+The follow-up V2 merge produced three further conflicts. Camera rendering retains shared label placement and uses the V2 timing clock. Video observation selection retains source direct rejection and applies the V2 evidence rank to comparable observations. Model 2 preserves V2 measurement timings while keeping source weighted-grading opt-in separate. The recovery directory contains `merge-preview.txt` and path-by-path inventories for both branch tips and the consolidated tree.
 
 ## Checkpoints and research data
 
@@ -55,7 +60,28 @@ The consolidated local inspection database contains 190 sessions and 140 fish re
 
 ## Validation
 
-Validation results are recorded after promotion in the verification section below. Checkpoint inference demonstrates compatibility with the saved models. The checked-in reference image is not an independent generalization study.
+| Check | Result |
+| --- | --- |
+| Original V2 isolated model-free baseline | 3,025 passed, 17 failed, 17 skipped, and 131 subtests passed |
+| Consolidated isolated regression at `61b8cd5` | 4,006 passed, 20 failed, 18 skipped, and 141 subtests passed. The full trace and JUnit results are in the recovery directory as `final-regression.log` and `final-regression.xml`. |
+| Real CPU checkpoints | Three tests plus three subtests passed, covering the retrained Model 1, all three Model 2 V3 candidates, and the older YOLO Model 2 rollback |
+| Authoritative V2 CPU application smoke | Both default checkpoint hashes verified. The reference image yielded eight fish, the three-frame video completed with eight fish, visible evidence was produced, and dashboard, annotation, capture, CSV and XLSX routes passed. |
+| CUDA application smoke retry | Passed on `cuda:0` for both models. The same image and three video frames processed with visible evidence, and the dashboard and exports passed. |
+| Focused consolidated UI run | 70 passed, covering recorded previews, geometry controls, native exports, camera freshness, and scoped features |
+| Focused camera crop and grade lock | 60 passed |
+| Latest V2 frame quality and visible inspection | 52 passed, including the 4-channel exact arithmetic and input-preservation check |
+| Follow-up capture regression | 50 passed, including concurrent save sequencing and upload claims |
+| Follow-up crop ownership and live deferral | 36 passed, including refusal to use ambiguous crop measurements for grading |
+| Follow-up viewer and exports | 50 passed, including image-space clicks, overlay bounds, source-owner remapping, automatic masks and weighted CSV fields |
+| Published application recheck at `098caf6` | 174 passed. This checkpoint-free recheck covered all 10 modules that contained failures in the isolated full run. See `verified-release-targeted.log`. |
+| Checkpoint deployment | All 21 tracked LFS paths verified by SHA-256 and materialized locally |
+| Data integrity | SQLite checks passed for the merged inspection history and research annotation store. All 4,675 research annotation references resolved. |
+
+The broad integration suite exposed regressions, and every module that failed in the final full run passed a follow-up recheck from the published application tree. The full suite ran before the follow-up fixes. The isolated run uses Python 3.14. Windows Application Control blocked a compiled scikit-learn extension in the shared Python 3.12 environment and blocked the optional ByteTrack extension in the API probes, which used the supported IoU fallback. An earlier CUDA probe hit a CUBLAS allocation failure during a low-memory period. A subsequent CUDA probe passed. Physical camera hardware and a live Google Drive account were outside the regression fixture coverage.
+
+Later V2 working edits were saved separately in `v2-later-work` and `v2-concurrent-work` under the recovery directory. The tested bounded-memory refinement was committed from the verified snapshot. Other in-flight changes remain available in the V2 working tree and recovery copies.
+
+Checkpoint inference verifies compatibility with the saved models. The checked-in reference image does not establish independent generalization.
 
 ## Open and run in VS Code
 
