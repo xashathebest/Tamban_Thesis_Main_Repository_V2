@@ -623,7 +623,7 @@ class YoloQualityModel:
         context_crop_bounds = None
         context_crop_matches = False
         source_crop_matches = False
-        crop_ownership_update_failed = False
+        crop_ownership_blockers = []
         if (
             bounds is not None and measurement_frame is not None
             and all(float(value).is_integer() for value in bounds)
@@ -648,11 +648,15 @@ class YoloQualityModel:
             parent = next((item for item in parents if item.track_id == track_id), None)
             parent_matches = (parent is not None and parent_bbox is not None
                               and np.allclose(parent.bbox, parent_bbox, rtol=0, atol=1e-9))
-            reliable_crop = (parent_matches and not width_context.get("overlapping")
-                             and not any(other.track_id != track_id and boxes_overlap(parent.bbox, other.bbox)
-                                         for other in parents)
-                             and not association.get("ambiguous")
-                             and not quality_payload.get("association_ambiguous")
+            overlapping = bool(width_context.get("overlapping")) or (
+                parent_matches and any(other.track_id != track_id and boxes_overlap(parent.bbox, other.bbox)
+                                       for other in parents)
+            )
+            if overlapping:
+                crop_ownership_blockers.append("overlapping_parent_boxes_without_instance_ownership")
+            if association.get("ambiguous") or quality_payload.get("association_ambiguous"):
+                crop_ownership_blockers.append("ambiguous_part_to_parent_association")
+            reliable_crop = (parent_matches and not crop_ownership_blockers
                              and quality_payload.get("parent_usable") is not False
                              and not quality_payload.get("parent_uncertain")
                              and quality_payload.get("usable", True))
@@ -676,12 +680,19 @@ class YoloQualityModel:
                     feature_mask, feature_mask_metadata = mask_context.get(track_id, context_crop_bounds)
                 except Exception as error:
                     LOGGER.warning("Fish %s crop ownership update failed: %s", track_id, error)
-                    crop_ownership_update_failed = True
+                    crop_ownership_blockers.append("crop_anatomical_ownership_processing_failed")
                     feature_mask, feature_mask_metadata = None, {
                         "status": "unavailable", "reason": "Crop anatomical ownership processing failed.",
                         "error_type": type(error).__name__, "parent_isolation_reliable": False,
                     }
-        if feature_mask is None and context_crop_matches and not crop_ownership_update_failed:
+        if crop_ownership_blockers:
+            fish_mask = None
+            feature_mask = None
+            feature_mask_metadata.update(
+                status="unavailable", parent_isolation_reliable=False,
+                parent_isolation_reasons=crop_ownership_blockers,
+            )
+        if feature_mask is None and context_crop_matches and not crop_ownership_blockers:
             try:
                 if inference_metadata.get("mode") == "full_frame" and parent_bbox is not None and not width_context.get("overlapping"):
                     # Full-frame mode previously had no texture mask. Derive
@@ -735,7 +746,7 @@ class YoloQualityModel:
                             part.bbox[2] - bounds[0], part.bbox[3] - bounds[1]),
                 mask=tuple((x - bounds[0], y - bounds[1]) for x, y in part.mask) if part.mask else None,
             ) for part in original_parts]
-        geometry_context_reasons = []
+        geometry_context_reasons = list(crop_ownership_blockers)
         if quality_payload.get("usable") is False:
             geometry_context_reasons.append("source_frame_unusable")
         if quality_payload.get("parent_usable") is False or quality_payload.get("parent_uncertain"):
@@ -780,7 +791,8 @@ class YoloQualityModel:
         diagnostic_mask, diagnostic_metadata = None, {}
         geometry_mask, measurement_metadata = feature_mask, dict(geometry_mask_metadata)
         geometry_overlap = bool(width_context.get("overlapping"))
-        sam_feature_path = (mask_context is not None and mask_context.backend == "mobilesam_experimental"
+        sam_feature_path = (not crop_ownership_blockers
+                            and mask_context is not None and mask_context.backend == "mobilesam_experimental"
                             and measurement_frame is not None and context_crop_matches
                             and mask_context.is_for_frame(measurement_frame))
         if sam_feature_path and (supporting_enabled or work_plan["research"]):
@@ -846,7 +858,7 @@ class YoloQualityModel:
             if measurement_frame is not None and not source_crop_matches:
                 quality_payload["source_pixels_mismatch"] = True
             secondary_mask, secondary_metadata = feature_mask, geometry_mask_metadata
-            if mask_context is not None and context_crop_matches and mask_context.backend == "mobilesam_experimental":
+            if sam_feature_path:
                 try:
                     secondary_mask, secondary_metadata = mask_context.anatomical_candidate(track_id, context_crop_bounds)
                 except Exception as error:
@@ -876,10 +888,11 @@ class YoloQualityModel:
         use_owned_region_diagnostics = sam_feature_path and (supporting_enabled or diagnostic_mask is not None)
         inspection = None
         from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
-        if os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() != "measure_only":
+        inspection_context = None if crop_ownership_blockers else mask_context
+        if not defer_diagnostics and os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() != "measure_only":
             try:
                 inspection = inspect_model_observation(crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
-                    mask_context=mask_context, track_id=track_id, frame_id=frame_id, bounds=bounds, frame_shape=frame_shape,
+                    mask_context=inspection_context, track_id=track_id, frame_id=frame_id, bounds=bounds, frame_shape=frame_shape,
                     profile="conveyor" if stabilize else "image")
                 if (not use_owned_region_diagnostics and not self._grading_engine.fusion_calibration
                         and inspection["color"]["calculated"]):
@@ -1147,10 +1160,24 @@ class YoloQualityModel:
         from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
         from src.inference.inspection_policy import apply_inspection_policy, load_size_references
         try:
-            inspection = inspection or inspect_model_observation(
-                crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
-                mask_context=mask_context, track_id=track_id, frame_id=frame_id,
-                bounds=bounds, frame_shape=frame_shape, profile="conveyor" if stabilize else "image")
+            if defer_diagnostics:
+                deferred = {
+                    "calculated": False,
+                    "reason": "Optional pixel analysis deferred by the live execution profile.",
+                }
+                inspection = {
+                    "schema_version": "inspection_evidence_v1",
+                    "execution_profile": "conveyor" if stabilize else "image",
+                    **{family: dict(deferred) for family in ("geometry", "crack", "color", "texture")},
+                    "source": {"frame_id": frame_id, "parent_track_id": track_id},
+                    "performance": {"total_ms": 0., "damage_ms": 0., "color_ms": 0., "texture_ms": 0.},
+                    "optional_measurements_deferred": True,
+                }
+            elif inspection is None:
+                inspection = inspect_model_observation(
+                    crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
+                    mask_context=inspection_context, track_id=track_id, frame_id=frame_id,
+                    bounds=bounds, frame_shape=frame_shape, profile="conveyor" if stabilize else "image")
             if stabilize:
                 if not hasattr(self, "_inspection_measurements"):
                     self._inspection_measurements = TrackMeasurements()
