@@ -1,5 +1,5 @@
 #annotation-root, #annotation-root * { box-sizing: border-box; }
-#annotation-root { --an-border: #dce2e5; --an-muted: #667782; display: grid; grid-template-rows: 46px minmax(0,1fr) 44px; height: 100%; min-height: 0; color: #263942; background: #f8fafb; font: 12px/1.4 system-ui,sans-serif; position: relative; }
+#annotation-root { --an-border: var(--border, #dce2e5); --an-muted: var(--text-muted, #667782); display: grid; grid-template-rows: 46px minmax(0,1fr) 44px; height: 100%; min-height: 0; color: var(--text-primary, #263942); background: var(--background, #f8fafb); font: 12px/1.4 var(--font-ui, system-ui), sans-serif; position: relative; }
 #annotation-root:fullscreen { width: 100vw; height: 100dvh; }
 #annotation-root button, #annotation-root input, #annotation-root select { font: inherit; }
 #annotation-root button { cursor: pointer; color: inherit; }
@@ -75,6 +75,10 @@
 #annotation-root .an-dropdown { position: absolute; right: 0; top: 35px; width: 250px; padding: 6px; border: 1px solid var(--an-border); border-radius: 5px; box-shadow: 0 8px 24px #0002; background: white; }
 #annotation-root .an-dropdown button { display: block; width: 100%; border: 0; padding: 8px; background: transparent; text-align: left; border-radius: 3px; }
 #annotation-root .an-dropdown button:hover { background: #edf3f0; }
+#annotation-root .an-workspaces .an-dropdown { left: 0; right: auto; width: 190px; }
+#annotation-root .an-workspaces a { display: flex; align-items: center; min-height: var(--control-height, 36px); padding: 4px 8px; border-radius: var(--radius-sm, 8px); color: var(--accent-text, #124b3c); font-weight: 600; text-decoration: none; }
+#annotation-root .an-workspaces a:hover { background: var(--accent-soft, #e3f2e9); text-decoration: underline; text-underline-offset: 3px; }
+#annotation-root .an-workspaces a:focus-visible { outline: 2px solid var(--accent, #176b58); outline-offset: -2px; }
 #annotation-root dialog { padding: 20px; width: min(440px, calc(100vw - 24px)); border: 1px solid var(--an-border); border-radius: 7px; color: #263942; background: white; font: inherit; max-height: 85dvh; overflow: auto; }
 #annotation-root dialog::backdrop { background: #10222d80; }
 #annotation-root dialog h2 { font-size: 16px; margin: 0 0 12px; }
@@ -103,3 +107,4 @@
 }
 
 .annotation-datasets-page, .annotation-datasets-page main { height: 100dvh; overflow: hidden; }
+.annotation-datasets-page .screen-reader-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

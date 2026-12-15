@@ -25,14 +25,15 @@ def test_upload_launcher_and_picker_have_distinct_clear_actions():
     assert 'id="upload-status" role="status" aria-live="polite"' in html
 
 
-def test_live_view_exposes_a_webcam_switch_action():
+def test_live_view_has_one_start_stop_action_and_a_camera_setup():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     javascript = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 
-    assert 'id="webcam-button"' in html
-    assert '>Use webcam</button>' in html
-    assert 'elements.webcam.addEventListener("click"' in javascript
-    assert 'postControl("/api/inspection/start")' in javascript
+    assert html.count(">Start inspection</button>") == 1
+    assert 'id="live-camera-select"' in html
+    assert 'id="camera-setup"' in html
+    assert 'elements.start.addEventListener("click"' in javascript
+    assert 'postControl(running ? "/api/inspection/stop" : "/api/inspection/start")' in javascript
 
 
 def test_upload_flow_focuses_the_picker_and_guards_selection_during_analysis():

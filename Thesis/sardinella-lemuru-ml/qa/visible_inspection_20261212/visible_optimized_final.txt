@@ -1,0 +1,122 @@
+python.exe : [TRACKER] ByteTrack is unavailable because lap is missing. IoU fallback is active; tracking results may 
+differ.
+At line:2 char:1
++ & 'C:/Users/User/tamban_env/Scripts/python.exe' -m src.evaluation.ben ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([TRACKER] ByteT...lts may differ.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+fatal   : Memory allocation failure
+Traceback (most recent call last):
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_fish_detector.py", line 
+453, in _detect
+    results = self.model.predict(**options)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\engine\model.py", line 572, in predict
+    return current.predict_cli(source, cfg=cfg) if is_cli else current(source=source, stream=stream, cfg=cfg)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\engine\predictor.py", line 308, in __call__
+    return list(self.stream_inference(source, model, *args, **kwargs))  # merge list of Results into one
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\utils\_contextlib.py", line 40, in generator_context
+    response = gen.send(None)
+               ^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\engine\predictor.py", line 468, in stream_inference
+    self.model.warmup(im=im)
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\autobackend.py", line 404, in warmup
+    self.forward(im)  # warmup model
+    ^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\autobackend.py", line 355, in forward
+    y = self.backend.forward(im, **forward_kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\backends\pytorch.py", line 98, in forward
+    return self.model(im, augment=augment, embed=embed, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\tasks.py", line 163, in forward
+    return self.predict(x, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\tasks.py", line 181, in predict
+    return self._predict_once(x, profile, embed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\tasks.py", line 205, in _predict_once
+    x = m(x)  # run
+        ^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\modules\block.py", line 1503, in forward
+    b = self.m(b)
+        ^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+            ^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\modules\block.py", line 1392, in forward
+    x = x + self.attn(x) if self.add else self.attn(x)
+            ^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\torch\nn\modules\module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\tamban_env\Lib\site-packages\ultralytics\nn\modules\block.py", line 1341, in forward
+    attn = ((q * self.scale).transpose(-2, -1) @ k).softmax(dim=-1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: unknown error
+Search for `cudaErrorUnknown' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more 
+information.
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\evaluation\benchmark_visible_ins
+pection.py", line 80, in <module>
+    args=parser.parse_args();run(args.archive,args.output,args.device,args.profile,args.baseline,args.baseline_ref)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\evaluation\benchmark_visible_ins
+pection.py", line 52, in run
+    result=analyzer.analyze(frame,frame_id=f"operational-qa-{repeat}",segmentation_backend="mobilesam_experimental")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\api\image_analysis.py", line 
+351, in analyze
+    detections: list[FishDetection] = self.detector.detect(frame)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_fish_detector.py", line 
+430, in detect
+    return self._detect(frame_bgr, self.confidence_threshold)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_fish_detector.py", line 
+459, in _detect
+    raise YoloFishDetectorInferenceError(f"Model 1 YOLO inference failed: {exc}") from exc
+src.inference.yolo_fish_detector.YoloFishDetectorInferenceError: Model 1 YOLO inference failed: CUDA error: unknown 
+error
+Search for `cudaErrorUnknown' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more 
+information.
+

@@ -88,6 +88,31 @@ def test_camera_conflict_is_honest_and_never_calls_inspection_or_camera_settings
     assert all(path.startswith("/api/capture/") for path in actual["paths"])
 
 
+def test_camera_isolation_disables_collection_hardware_but_leaves_saved_sessions_available():
+    actual = node(HARNESS + r'''
+(async () => {
+  state.camera.state = "closed";
+  state.camera.isolation_required = true;
+  state.manual_available = false;
+  await ready();
+  await el("camera-open").emit("click");
+  await flush();
+  const controls = ["camera-open", "camera-refresh", "device", "backend", "snapshot", "run-start"];
+  console.log(JSON.stringify({
+    disabled: controls.map(id => el(id).disabled),
+    sessionDisabled: el("session-select").disabled,
+    notice: el("isolation").textContent,
+    help: el("manual-help").textContent,
+    started: calls.some(call => call.path.endsWith("/camera/start")),
+  }));
+})();
+''')
+    assert all(actual["disabled"])
+    assert not actual["sessionDisabled"] and not actual["started"]
+    assert "run_capture.ps1 -IsolatedDevice" in actual["notice"]
+    assert "review or export saved photos" in actual["help"]
+
+
 def test_countdown_interval_duration_and_count_remain_distinct_and_metadata_uses_boolean_consent():
     actual = node(HARNESS + r'''
 (async()=>{await ready();el("countdown").value="10";el("interval").value="1";el("duration").value="5";el("target").value="25";await el("run-start").emit("click");el("consent").checked=true;el("session-name").value="Source coded session";await el("save-metadata").emit("click");console.log(JSON.stringify({run:calls.find(c=>c.path.endsWith("/session/start")).body,metadata:calls.find(c=>c.method==="PATCH"&&c.path.endsWith("/metadata")).body.metadata}));})();

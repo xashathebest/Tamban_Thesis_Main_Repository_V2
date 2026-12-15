@@ -1,0 +1,17 @@
+................................................F....................... [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 49%]
+........................................................................ [ 65%]
+........................................................................ [ 82%]
+........................................................................ [ 98%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+___ test_browser_reads_actual_weighted_grade_and_per_feature_contributions ____
+tests\test_supporting_feature_fusion.py:259: in test_browser_reads_actual_weighted_grade_and_per_feature_contributions
+    output = json.loads(subprocess.run([shutil.which('node'), '-e', script], cwd=root, input=json.dumps(event), text=True,
+..\..\..\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['C:\\Program Files\\nodejs\\node.EXE', '-e', "\nconst fs=require('fs'),source=fs.readFileSync('frontend/app.js','utf8');\nfor(const name of ['weightedFinalSupport','aiFinalGrade','supportingFeatureRows']){\n const a=source.indexOf('function '+name+'('),b=source.indexOf('\\nfunction ',a+1);eval(source.slice(a,b));\n}\nconst event=JSON.parse(fs.readFileSync(0,'utf8'));\nconsole.log(JSON.stringify({grade:aiFinalGrade(event),support:weightedFinalSupport(event),rows:supportingFeatureRows(event)}));\n"]' returned non-zero exit status 1.
+=========================== short test summary info ===========================
+FAILED tests/test_supporting_feature_fusion.py::test_browser_reads_actual_weighted_grade_and_per_feature_contributions
+1 failed, 437 passed in 52.99s

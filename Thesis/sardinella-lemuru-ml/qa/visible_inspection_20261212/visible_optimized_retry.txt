@@ -1,0 +1,62 @@
+python.exe : [TRACKER] ByteTrack is unavailable because lap is missing. IoU fallback is active; tracking results may 
+differ.
+At line:2 char:1
++ & 'C:/Users/User/tamban_env/Scripts/python.exe' -m src.evaluation.ben ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([TRACKER] ByteT...lts may differ.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Traceback (most recent call last):
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_quality_model.py", line 
+1326, in predict_full_frame
+    observation = self._grade_parts(
+                  ^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_quality_model.py", line 
+533, in _grade_parts
+    assessment = assess_frame_quality(
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\frame_quality.py", 
+line 431, in assess_frame_quality
+    sharpness = laplacian_variance(crop) if crop is not None else None
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\frame_quality.py", 
+line 330, in laplacian_variance
+    gray = _gray_for_sharpness(crop)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\frame_quality.py", 
+line 315, in _gray_for_sharpness
+    bgr = np.asarray(crop[..., :3], dtype=np.float64)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 39.0 MiB for an array with shape (1557, 1094, 3) and 
+data type float64
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\evaluation\benchmark_visible_ins
+pection.py", line 80, in <module>
+    args=parser.parse_args();run(args.archive,args.output,args.device,args.profile,args.baseline,args.baseline_ref)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\evaluation\benchmark_visible_ins
+pection.py", line 52, in run
+    result=analyzer.analyze(frame,frame_id=f"operational-qa-{repeat}",segmentation_backend="mobilesam_experimental")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\api\image_analysis.py", line 
+375, in analyze
+    full_frame_results = self.quality_model.predict_full_frame(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_quality_model.py", line 
+46, in wrapped
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File 
+"C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\src\inference\yolo_quality_model.py", line 
+1361, in predict_full_frame
+    raise YoloQualityModelInferenceError(f"Model 2 full-frame inference failed: {exc}") from exc
+src.inference.yolo_quality_model.YoloQualityModelInferenceError: Model 2 full-frame inference failed: Unable to 
+allocate 39.0 MiB for an array with shape (1557, 1094, 3) and data type float64

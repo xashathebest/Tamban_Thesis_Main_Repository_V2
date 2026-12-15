@@ -19,10 +19,32 @@
   border-radius: 0;
 }
 .upload-modal.open { animation-duration: var(--duration-fast, 160ms); }
+.upload-modal:has(#media-empty:not(.hidden)):not(.is-fullscreen) {
+  max-width: 680px;
+  height: min(480px, calc(100dvh - 32px));
+}
+.upload-modal:has(#media-empty:not(.hidden)) :is(#analyze-button, #media-fullscreen, .media-file-actions > details) {
+  display: none;
+}
+.upload-modal:has(#media-empty:not(.hidden)) #select-upload-button {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.upload-modal:has(#media-empty:not(.hidden)) #select-upload-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.upload-modal:not(:has(#upload-results-disclosure:not(.hidden), #upload-mask-preview:not(.hidden))) .media-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.upload-modal:not(:has(#upload-results-disclosure:not(.hidden), #upload-mask-preview:not(.hidden))) :is(#media-inspector-toggle, .media-divider, .media-inspector) {
+  display: none;
+}
 .upload-modal-head { align-items: center; margin: 0; }
 .upload-modal-head h2 { margin: 0; }
 .media-head-actions, .media-file-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .media-filebar {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -191,7 +213,8 @@
 }
 .viewer-toolbar .viewer-popover { bottom: calc(100% + 6px); display: grid; gap: 6px; }
 .viewer-popover label { display: flex; align-items: center; gap: 6px; margin: 0; }
-.media-file-actions .viewer-popover { top: calc(100% + 6px); }
+.media-file-actions > .viewer-popover-wrap { position: static; }
+.media-file-actions .viewer-popover { top: calc(100% + 6px); right: 0; }
 .media-file-actions .viewer-popover a { display: block; padding: 8px; }
 .media-file-actions details > summary { display: inline-flex; }
 .media-divider {
@@ -291,6 +314,8 @@
 }
 @media (max-width: 700px) {
   .upload-modal { inset: 8px; padding: 10px; max-height: calc(100dvh - 16px); overflow: auto; }
+  .upload-modal:has(#media-empty:not(.hidden)) .media-body { flex: 1 1 auto; }
+  .upload-modal:has(#media-empty:not(.hidden)) .media-canvas-stack { min-height: 200px; }
   .media-body { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; flex: 0 0 auto; }
   .media-canvas-stack { min-height: 340px; }
   .media-inspector { max-height: 420px; margin-top: 8px; }

@@ -20,7 +20,7 @@ from time import monotonic
 from threading import Event, RLock, Thread
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from src.api.camera import CameraInspectionService
@@ -1305,14 +1305,28 @@ def dashboard() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "index.html")
 
 
+def _integrated_workspace_page(filename: str, current_path: str) -> HTMLResponse:
+    destinations = (
+        ("/", "Live Inspection"),
+        ("/annotations", "Dataset Annotation"),
+        ("/capture", "Camera Capture"),
+        ("/annotation-workspace", "Research Annotation"),
+    )
+    links = "".join(f'<a href="{path}">{label}</a>' for path, label in destinations if path != current_path)
+    navigation = f'<nav class="workspace-links" aria-label="Other workspaces">{links}</nav>'
+    page = (FRONTEND_DIR / filename).read_text(encoding="utf-8")
+    return HTMLResponse(page.replace("<!-- integrated-workspace-links -->", navigation, 1),
+                        headers={"Cache-Control": "no-store"})
+
+
 @app.get("/annotations", include_in_schema=False)
-def annotation_workspace() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "annotations.html", headers={"Cache-Control": "no-store"})
+def annotation_workspace() -> HTMLResponse:
+    return _integrated_workspace_page("annotations.html", "/annotations")
 
 
 @app.get("/capture", include_in_schema=False)
-def capture_page() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "capture-only.html", headers={"Cache-Control": "no-store"})
+def capture_page() -> HTMLResponse:
+    return _integrated_workspace_page("capture-only.html", "/capture")
 
 
 @app.get("/annotation-workspace", include_in_schema=False)

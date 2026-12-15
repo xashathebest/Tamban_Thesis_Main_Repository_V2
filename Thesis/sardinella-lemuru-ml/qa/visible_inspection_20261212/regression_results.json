@@ -1,0 +1,47 @@
+{
+  "broad_pre_consolidation": {
+    "passed": 3037,
+    "failed": 7,
+    "skipped": 12,
+    "subtests_passed": 131,
+    "actionable_failures_later_fixed": 3,
+    "environment_blocked": [
+      "tests/test_bc_color_experiment.py::test_scaffold_evaluates_validation_and_reserves_test",
+      "tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals",
+      "tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_rejected_false_accept_is_complement_of_recall",
+      "tests/test_feature_fusion_experiment.py::test_paired_comparison_flags_regression_and_uses_group_uncertainty"
+    ],
+    "collection_excluded": "tests/test_bc_texture_experiment.py",
+    "environment_reason": "Windows Application Control blocked sklearn.utils._isfinite DLL; security policy unchanged."
+  },
+  "final_focused_current_checkout": {
+    "passed": 68,
+    "failed": 0,
+    "seconds": 38.55,
+    "log": "visible_final_regressions2.txt"
+  },
+  "node_ui_harness": "passed",
+  "javascript_syntax": "passed",
+  "full_checkpoint_final_recheck": "See runtime_recheck.json",
+  "git_revision": "2d8ae6fbf7c8147461178fed413f870ae8bdc843",
+  "uncommitted_implementation_digest": {
+    "frontend/app.js": "388fc0975e1cc64a1f44d070afe70978eaaa2183da656c5494d41c59c9b79062",
+    "src/inference/inspection_evidence.py": "79b4a1945e3c53f586b5695b0ff5e27ab202cba38bafc81480133d59a70f8f13",
+    "src/inference/yolo_quality_model.py": "bcc89a7d24f5af186e2dc78a94e46ad4c718d61445a21270d023ba8c01f4ad25",
+    "src/inference/frame_quality.py": "b8f509e798d3f4ee463bd93f3944479923f21643133c8fecfd9e24cf9695a482"
+  },
+  "extended_integration_current_checkout": {
+    "passed": 437,
+    "failed": 1,
+    "seconds": 52.99,
+    "failed_case": "test_browser_reads_actual_weighted_grade_and_per_feature_contributions",
+    "resolution": "Restored supportingFeatureRows and connected recorded supporting contributions to the current evidence panel."
+  },
+  "post_fix_ui_and_pixels": {
+    "passed": 51,
+    "failed": 0,
+    "seconds": 15.7,
+    "includes_previous_integration_failure": true
+  },
+  "counts_overlap_do_not_sum": true
+}

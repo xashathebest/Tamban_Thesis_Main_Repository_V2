@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-13",
+  "attempts": [
+    {
+      "status": "failed",
+      "stage": "Model 1 CUDA allocation",
+      "log": "visible_optimized_final.txt",
+      "latency_improvement_claim": false
+    },
+    {
+      "status": "failed",
+      "stage": "Host memory during native sharpness",
+      "log": "visible_optimized_retry.txt",
+      "latency_improvement_claim": false
+    }
+  ],
+  "cuda_tensor_recheck": "passed: torch 2.14.1+cu126, tensor([1.])",
+  "host_memory_observation_mib": {
+    "physical_available": 2963,
+    "commit_available": 4807
+  },
+  "later_fix": "Native sharpness uses row chunks with bit-identical float64 values; full checkpoint rerun after fix not completed.",
+  "registry_consolidation": "Earlier successful benchmark hashes identify the tested checkpoints; registry aliases changed during concurrent consolidation."
+}

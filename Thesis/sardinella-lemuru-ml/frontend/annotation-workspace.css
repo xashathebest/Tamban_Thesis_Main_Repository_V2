@@ -22,8 +22,19 @@
 .navigation .nav-item { padding: 8px; min-height: 40px; font-size: 13px; }
 .navigation .nav-item.active { background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 3px 0 var(--accent); }
 .navigation .nav-item:hover:not(.active) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
-.nav-footer { padding: var(--space-2); font-size: var(--font-small); }
-.nav-footer a { margin: 0; color: var(--accent); }
+.navigation .workspace-links { margin-top: auto; border-top: 1px solid var(--border); padding-top: var(--space-2); }
+.workspace-links a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 4px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-size: var(--font-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.workspace-links a:hover { background: var(--surface); text-decoration: underline; text-underline-offset: 3px; }
 .panel, .image-card, .summary-card { border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 main { margin-block: 0; padding: var(--space-5) clamp(12px, 2vw, 28px); }
 .page-header { margin-bottom: var(--space-4); }
@@ -45,7 +56,8 @@ main { margin-block: 0; padding: var(--space-5) clamp(12px, 2vw, 28px); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 850px) {
   .navigation { padding: var(--space-3); }
-  .nav-footer { display: block; margin: 0; padding: 0; }
+  .navigation .brand small { display: block; }
+  .navigation .workspace-links { flex-wrap: wrap; overflow: visible; }
 }
 @media (max-width: 640px) {
   .navigation .nav-item { font-size: var(--font-small); }

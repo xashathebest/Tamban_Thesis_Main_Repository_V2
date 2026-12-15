@@ -10,7 +10,7 @@
   const gradeOptions = grades.map(grade => `<option>${grade}</option>`).join("");
   root.innerHTML = `
     <div class="dc-workspace">
-      <header class="dc-topbar">${standalone ? "<h2>Camera Capture</h2>" : ""}<div class="dc-chips"><span class="dc-pill" id="dc-camera-state">Camera closed</span><span class="dc-pill" id="dc-drive-state">Not connected</span></div></header>
+      <header class="dc-topbar">${standalone ? "<h1>Camera Capture</h1>" : ""}<div class="dc-chips"><span class="dc-pill" id="dc-camera-state">Camera closed</span><span class="dc-pill" id="dc-drive-state">Not connected</span></div></header>
       <div class="dc-notice" id="dc-isolation" hidden></div>
       <p class="dc-feedback" id="dc-feedback" role="status" aria-live="polite"></p>
       <div class="dc-layout">
@@ -18,9 +18,9 @@
           <h3 class="dc-sr-only" id="dc-preview-title">Camera</h3>
           <div class="dc-camera-bar">
             <label class="dc-camera-select">Camera<select id="dc-device"><option value="0">Camera 0</option></select></label>
-            <div class="dc-actions"><button class="button quiet" id="dc-camera-refresh" type="button">Refresh list</button><button class="button quiet" id="dc-camera-open" type="button">Open camera</button><button class="button quiet" id="dc-camera-close" type="button" disabled>Close camera</button></div>
+            <div class="dc-actions"><button class="button quiet" id="dc-camera-refresh" type="button" disabled>Refresh list</button><button class="button quiet" id="dc-camera-open" type="button" disabled>Open camera</button><button class="button quiet" id="dc-camera-close" type="button" disabled>Close camera</button></div>
           </div>
-          <div class="dc-preview-wrap" id="dc-preview-wrap"><img class="dc-preview" id="dc-preview" alt="Live capture camera preview" hidden><div class="dc-preview-empty" id="dc-preview-empty"><strong>Camera is off</strong>Choose a camera and open it to start capturing.</div><div class="dc-grid" id="dc-grid" hidden aria-hidden="true"></div></div>
+          <div class="dc-preview-wrap" id="dc-preview-wrap"><img class="dc-preview" id="dc-preview" alt="Live capture camera preview" hidden><div class="dc-preview-empty" id="dc-preview-empty"><strong id="dc-preview-title-text">Checking camera availability</strong><span id="dc-preview-help"></span></div><div class="dc-grid" id="dc-grid" hidden aria-hidden="true"></div></div>
           <div class="dc-capture-bar"><button class="button primary dc-shutter" id="dc-snapshot" type="button" disabled aria-describedby="dc-manual-help"><span class="dc-shutter-mark" aria-hidden="true"></span>Capture Photo</button><p class="dc-hint" id="dc-manual-help">One click saves one original photo with a local timestamp.</p></div>
           <p class="dc-preview-status" id="dc-preview-state">No camera frames</p>
           <div class="dc-last-save" id="dc-last-save" hidden><img id="dc-last-thumb" alt="Last saved photo"><div><strong>Saved locally</strong><span id="dc-last-name"></span><span id="dc-last-sync"></span></div></div>
@@ -187,11 +187,14 @@
   }
   function renderControls() {
     const cameraOpen = status?.camera?.state === "open";
+    const captureRestricted = status?.camera?.isolation_required === true;
+    const cameraReady = securityReady && status && !captureRestricted;
     const manual = Boolean(status?.manual_available && sessionId && securityReady);
     el("snapshot").disabled = mutationBusy || !manual;
-    el("camera-open").disabled = mutationBusy || cameraOpen || !securityReady;
+    el("camera-open").disabled = mutationBusy || cameraOpen || !cameraReady;
+    el("camera-refresh").disabled = mutationBusy || !cameraReady;
     el("camera-close").disabled = mutationBusy || !cameraOpen;
-    for (const id of ["device", "backend", "width", "height"]) el(id).disabled = mutationBusy || cameraOpen;
+    for (const id of ["device", "backend", "width", "height"]) el(id).disabled = mutationBusy || cameraOpen || !cameraReady;
     for (const id of ["session-select", "create-session"]) el(id).disabled = mutationBusy || runActive() || !securityReady;
     el("save-metadata").disabled = mutationBusy || !sessionId || !securityReady;
     el("run-start").disabled = mutationBusy || !manual || runActive();
@@ -201,6 +204,7 @@
     for (const id of ["countdown", "interval", "duration", "target", "custom-count"]) el(id).disabled = mutationBusy || runActive();
     el("bulk-save").disabled = mutationBusy || selected.size === 0 || !sessionId;
     if (manual) text("manual-help", "One click saves one fresh original. No timer required. Space captures when you are not typing.");
+    else if (captureRestricted) text("manual-help", "You can still review or export saved photos below.");
     else text("manual-help", status?.manual_unavailable_reason || status?.camera?.error?.detail || (typeof status?.camera?.error === "string" ? status.camera.error : null) || (!sessionId ? "Create or select a collection session first. No automatic timer is required." : "Open an available capture camera with a fresh frame before taking a photo."));
     renderDriveControls();
   }
@@ -208,7 +212,10 @@
     if (!status) { renderControls(); return; }
     const camera = status.camera ?? {}, readbacks = camera.readbacks ?? {}, run = status.run ?? {}, stats = status.stats ?? {};
     const state = camera.state ?? "closed";
-    text("camera-state", `Camera ${state}`); el("camera-state").dataset.state = state;
+    const captureRestricted = camera.isolation_required === true;
+    text("camera-state", captureRestricted ? "Camera unavailable" : `Camera ${state}`); el("camera-state").dataset.state = state;
+    text("preview-title-text", captureRestricted ? "Live collection unavailable" : state === "open" ? "Waiting for the camera preview" : "Camera is off");
+    text("preview-help", captureRestricted || state === "open" ? "" : "Choose a camera and open it to start capturing.");
     text("readback-device", camera.device_index == null && readbacks.device_index == null ? "—" : `Index ${camera.device_index ?? readbacks.device_index} · ${camera.backend ?? readbacks.backend ?? "backend unavailable"}`);
     const width = camera.width ?? readbacks.width, height = camera.height ?? readbacks.height;
     text("readback-size", width && height ? `${width} × ${height} px` : "—");
@@ -227,7 +234,10 @@
     for (const [id, value] of Object.entries({frames: stats.frames ?? stats.raw_frames, manual: stats.manual ?? stats.manual_photos, reviewed: stats.reviewed ?? stats.reviewed_photos, specimens: stats.confirmed_specimens ?? stats.unique_specimens_confirmed, skipped: run.skipped ?? stats.skipped, backlog: stats.backlog ?? stats.upload_backlog})) text(`count-${id}`, value ?? 0);
     const counts = stats.provisional_grades ?? stats.specimens_per_provisional_grade;
     text("provisional-counts", counts && Object.keys(counts).length ? `Confirmed specimens by provisional tag: ${Object.entries(counts).map(([key, value]) => `${key}: ${value}`).join(" · ")}. Tags are operator notes, not expert ground truth.` : "Provisional tags are operator notes, not expert ground truth.");
-    if (camera.error || camera.isolation_note || status.last_error?.detail) { text("isolation", camera.error?.detail || (typeof camera.error === "string" ? camera.error : null) || status.last_error?.detail || camera.isolation_note); el("isolation").hidden = false; }
+    const notice = captureRestricted
+      ? "To take photos, run .\\run_capture.ps1 -IsolatedDevice on a station with a dedicated collection camera."
+      : camera.error?.detail || (typeof camera.error === "string" ? camera.error : null) || status.last_error?.detail || camera.isolation_note;
+    text("isolation", notice ?? ""); el("isolation").hidden = !notice;
     renderControls();
     if (active && state === "open" && !document.hidden) startPreview(); else stopPreview();
   }
@@ -368,6 +378,7 @@
   el("grid-toggle").addEventListener("change", () => { el("grid").hidden = !el("grid-toggle").checked; });
   el("snapshot").addEventListener("click", () => { void snapshot(); });
   el("camera-open").addEventListener("click", async () => {
+    if (el("camera-open").disabled) return;
     const payload = {device_index: Number(el("device").value), width: Number(el("width").value), height: Number(el("height").value), backend: el("backend").value};
     if (!Number.isInteger(payload.device_index) || payload.device_index < 0 || payload.device_index > 11 || !Number.isInteger(payload.width) || payload.width < 64 || payload.width > 4096 || !Number.isInteger(payload.height) || payload.height < 64 || payload.height > 4096) { feedback("Use a camera index from 0 to 11 and frame dimensions from 64 to 4096 pixels.", true); return; }
     await mutate("/camera/start", payload, "Capture camera opened. Check actual readbacks before collecting.");

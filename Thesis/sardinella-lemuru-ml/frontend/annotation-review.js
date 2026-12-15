@@ -63,6 +63,7 @@
       this.document = document;
       this.el = {};
       for (const id of ["review", "upload", "refresh", "learning-status", "message", "empty", "current", "filename", "next", "layout", "canvas", "editor", "object", "fish", "class", "redraw", "add", "remove", "remove-point", "drawing-actions", "finish", "cancel-drawing", "cancel-edit", "labels", "warnings", "approve", "edit", "decline", "reason", "reference-details", "references", "progress-values"]) this.el[id] = document.getElementById(`annotation-${id}`);
+      this.panel = this.el.review.closest("details");
       this.item = null; this.annotations = []; this.classes = []; this.classKinds = {}; this.pending = []; this.total = 0;
       for (const id of ["export-verified", "export-package", "export-message"]) this.el[id] = document.getElementById(`annotation-${id}`);
       this.selected = null; this.vertex = null; this.drag = null; this.drawing = null;
@@ -71,7 +72,9 @@
     }
     message(text, error = false) { this.el.message.textContent = text; this.el.message.dataset.error = String(error); }
     selectedAnnotation() { return this.annotations.find(item => item.id === this.selected); }
-    visible() { return !this.document.getElementById("view-review").classList.contains("hidden"); }
+    visible() {
+      return !this.document.getElementById("view-review").classList.contains("hidden") && (!this.panel || this.panel.open);
+    }
     setBusy(busy) {
       this.busy = busy; this.el.review.setAttribute("aria-busy", String(busy)); this.controls();
     }
@@ -123,6 +126,7 @@
       });
       this.document.addEventListener("keydown", event => {
         if (!this.visible() || this.busy || !this.ready || this.editing || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (this.panel && !this.panel.contains(event.target)) return;
         if (event.target.closest("input, select, textarea, [contenteditable], [role=dialog]")) return;
         if (this.document.querySelector('[role="dialog"][aria-hidden="false"]')) return;
         const key = event.key.toLowerCase();
@@ -145,7 +149,7 @@
       const queue = results[0].value; this.pending = queue.items || []; this.total = queue.total ?? this.pending.length;
       const id = this.pending.some(item => item.image_id === preferredId) ? preferredId : queue.next_image_id || this.pending[0]?.image_id;
       if (id) await this.loadItem(id);
-      else { this.item = null; this.ready = false; this.el.current.classList.add("hidden"); this.el.empty.classList.remove("hidden"); this.message("All annotation images have been reviewed. Add more images when ready."); }
+      else { this.item = null; this.ready = false; this.el.current.classList.add("hidden"); this.el.empty.classList.remove("hidden"); this.message(""); }
     }
     async loadItem(id) {
       this.ready = false;
@@ -196,7 +200,7 @@
           throw new Error("The server did not confirm the saved review revision");
         }
         this.editing = false; this.ready = false; this.item = null; this.el.current.classList.add("hidden");
-        const confirmation = action === "decline" ? `Decline saved for ${item.filename}. Source image preserved.` : `Verified annotations saved for ${item.filename} (version ${result.revision}). Available in Export all verified.`;
+        const confirmation = action === "decline" ? `Decline saved for ${item.filename}. Source image preserved.` : `Verified annotations saved for ${item.filename} (version ${result.revision}).`;
         try { await this.loadQueue(result.next_image_id); this.message(`${confirmation}${this.item ? ` Next: ${this.item.filename}.` : ""}${result.warnings?.length ? ` ${result.warnings.join(" ")}` : ""}`); }
         catch (error) { this.message(`Decision saved. Next image could not load: ${error.message}. Use Refresh to continue.`, true); }
       } catch (error) { this.message(`Save could not be confirmed: ${error.message}. Your edits are still open.`, true); }
@@ -362,8 +366,12 @@
     const view = document.getElementById("view-review"), container = document.getElementById("annotation-review");
     if (view && container) {
       const review = new Review(document);
-      new MutationObserver(() => { if (review.visible() && !review.editing && !review.busy) review.refresh(); }).observe(view, {attributes: true, attributeFilter: ["class"]});
-      if (review.visible()) review.refresh();
+      const refreshWhenVisible = () => {
+        if (review.visible() && !review.editing && !review.busy) review.refresh();
+      };
+      new MutationObserver(refreshWhenVisible).observe(view, {attributes: true, attributeFilter: ["class"]});
+      review.panel?.addEventListener("toggle", refreshWhenVisible);
+      refreshWhenVisible();
     }
   }
 })(typeof window !== "undefined" ? window : globalThis);

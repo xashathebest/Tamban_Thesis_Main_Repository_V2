@@ -52,36 +52,68 @@ function mount(config){
  let deviceZone='UTC';try{deviceZone=Intl.DateTimeFormat().resolvedOptions().timeZone;}catch(_error){}
  const zones=[...new Set(['Asia/Manila','UTC',deviceZone,state.timezone])];
  target.innerHTML=`<div class="session-workspace analytics-workspace ax-dashboard">
- <section class="ax-live-heading surface" aria-label="Analytics synchronization">
-  <div><p class="eyebrow">FINALIZED INSPECTIONS</p><h2>Inspection Analytics</h2><p id="sa-active-session">All saved inspections</p></div>
-  <div class="ax-runtime"><span id="sa-sync-state" class="ax-live-indicator" role="status">Connecting to saved results</span><span id="sa-camera-state">Camera: not reported</span><span id="sa-model-state">Models: not reported</span><span id="sa-compute-state">Compute: not reported</span><small id="sa-sync-time"></small></div>
- </section>
+ <div class="ax-session-toolbar">
+  <details class="ax-runtime">
+   <summary><span id="sa-sync-state" class="ax-live-indicator" role="status">Connecting to saved results</span></summary>
+   <div class="ax-popover surface">
+    <p id="sa-active-session">No active inspection session</p>
+    <p id="sa-camera-state">Camera: not reported</p><p id="sa-model-state">Models: not reported</p>
+    <p id="sa-compute-state">Compute: not reported</p><small id="sa-sync-time"></small>
+   </div>
+  </details>
+  <details class="ax-export-menu" id="sa-export-menu">
+   <summary class="button quiet">Export results</summary>
+   <div class="ax-popover surface">
+    <button id="sa-export-csv" type="button" class="button quiet" disabled>Download CSV</button>
+    <button id="sa-export-xlsx" type="button" class="button quiet" disabled>Download Excel</button>
+    <small id="sa-export-hint" hidden>Choose one session to enable CSV.</small>
+   </div>
+  </details>
+ </div>
  <form id="sa-filters" class="ax-filterbar surface" aria-label="Analytics scope">
   <div class="ax-session-field"><span id="sa-session-label">Inspection session</span><div class="ax-session-picker">
-   <button type="button" id="sa-session-toggle" class="ax-session-toggle" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="sa-session-label sa-session-toggle">All Sessions</button>
-   <div id="sa-session-menu" class="ax-session-menu" hidden><label>Search sessions<input id="sa-session-search" type="search" placeholder="Date or session identifier" autocomplete="off"></label><div id="sa-session-options" role="listbox" aria-label="Saved sessions"></div><nav class="ax-session-pagination" aria-label="Session result pages"><button id="sa-session-prev" type="button">Previous</button><span id="sa-session-page">Page 1</span><button id="sa-session-next" type="button">Next</button></nav></div>
+   <button type="button" id="sa-session-toggle" class="ax-session-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="sa-session-menu" aria-labelledby="sa-session-label sa-session-toggle">All Sessions</button>
+   <div id="sa-session-menu" class="ax-session-menu" role="dialog" aria-label="Choose inspection session" hidden><label>Search sessions<input id="sa-session-search" type="search" placeholder="Date or session identifier" autocomplete="off"></label><div id="sa-session-options" role="listbox" aria-label="Saved sessions"></div><nav class="ax-session-pagination" aria-label="Session result pages"><button id="sa-session-prev" type="button">Previous</button><span id="sa-session-page">Page 1</span><button id="sa-session-next" type="button">Next</button></nav></div>
    <select id="sa-session" class="ax-hidden-select" aria-hidden="true" tabindex="-1">${options()}</select>
   </div></div>
-  <label class="ax-date-label">From<input id="sa-start" type="date"></label><label class="ax-date-label">Through<input id="sa-end" type="date"></label>
+  <label class="ax-date-label">From<input id="sa-start" type="date"></label><label class="ax-date-label">To<input id="sa-end" type="date"></label>
   <label>Final grade<select id="sa-grade"><option value="">All grades</option>${GRADES.map(grade=>'<option>'+esc(grade)+'</option>').join('')}</select></label>
   <label>Timezone<select id="sa-timezone">${zones.map(zone=>'<option value="'+esc(zone)+'">'+esc(zone)+'</option>').join('')}</select></label>
-  <button type="submit" class="button primary">Apply</button><button type="button" id="sa-refresh" class="button quiet">Refresh</button>
+  <div class="ax-filter-actions"><button type="submit" class="button primary">Apply filters</button><button type="button" id="sa-refresh" class="button quiet">Refresh</button></div>
  </form>
  <p class="sw-status ax-status" id="sa-status" role="status" aria-live="polite"></p>
  <div id="sa-kpis" class="ax-kpis" aria-label="Finalized inspection totals"></div><div id="sa-operations" class="ax-operations" aria-label="Inspection operations"></div>
- <section class="ax-latest surface" aria-labelledby="sa-latest-title"><header><div><p class="eyebrow">SAVED RESULTS</p><h3 id="sa-latest-title">Latest Fish Inspections</h3><p id="sa-latest-note">The newest finalized inspections appear here automatically.</p></div><div class="ax-latest-actions"><span id="sa-new-records" role="status" aria-live="polite"></span><button type="button" class="button quiet" id="sa-records">View All</button></div></header><div class="ax-latest-scroll"><table class="ax-latest-table"><thead><tr><th scope="col">Fish ID</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Final Grade</th><th scope="col">Grading Support</th><th scope="col">Detected Parts</th><th scope="col">Session</th><th scope="col">Details</th></tr></thead><tbody id="sa-latest-body"><tr><td colspan="8">Loading saved inspections…</td></tr></tbody></table></div></section>
- <div class="ax-tabbar" role="tablist" aria-label="Analytics sections">${[['overview','Overview'],['grades','Grade Analysis'],['evidence','Model Evidence'],['performance','Performance']].map(([id,label])=>'<button type="button" role="tab" id="sa-tab-'+id+'" data-analytics-tab="'+id+'" aria-selected="'+(id==='overview')+'" tabindex="'+(id==='overview'?0:-1)+'">'+label+'</button>').join('')}</div>
- <div class="ax-chart-grid" id="sa-chart-grid"></div>
- <section class="ax-history-actions surface"><div><h3>Inspection History & Exports</h3><p>Open complete saved evidence or export the records matching these filters.</p></div><button id="sa-history-all" type="button" class="button quiet">View filtered history</button><button id="sa-export-csv" type="button" class="button quiet">Export filtered CSV</button><button id="sa-export-xlsx" type="button" class="button primary">Export filtered Excel</button></section>
+ <div class="ax-tabbar" role="tablist" aria-label="Session charts">${[['overview','Overview'],['grades','Grades'],['evidence','Model evidence'],['performance','Performance']].map(([id,label])=>'<button type="button" role="tab" id="sa-tab-'+id+'" data-analytics-tab="'+id+'" aria-controls="sa-chart-grid" aria-selected="'+(id==='overview')+'" tabindex="'+(id==='overview'?0:-1)+'">'+label+'</button>').join('')}</div>
+ <div class="ax-chart-grid" id="sa-chart-grid" role="tabpanel" aria-labelledby="sa-tab-overview"></div>
+ <section class="ax-latest surface" aria-labelledby="sa-latest-title">
+  <header><div><h3 id="sa-latest-title">Recent inspections</h3><p id="sa-latest-note"></p></div><div class="ax-latest-actions"><span id="sa-new-records" role="status" aria-live="polite"></span><button type="button" class="button quiet" id="sa-records">View filtered history</button></div></header>
+  <div class="ax-latest-scroll" role="region" aria-label="Recent inspections table" tabindex="0">
+   <table class="ax-latest-table"><thead><tr><th scope="col">Fish ID</th><th scope="col">Inspection time</th><th scope="col">Grade</th><th scope="col">Grading support</th><th scope="col">Detected parts</th><th scope="col">Session</th><th scope="col">Evidence</th></tr></thead><tbody id="sa-latest-body"><tr><td colspan="7">Loading saved inspections…</td></tr></tbody></table>
+  </div>
+ </section>
  </div>`;
  $('sa-timezone').value=state.timezone;
  for(const definition of DEFINITIONS)createChart(definition);
  $('sa-filters').addEventListener('submit',event=>{event.preventDefault();void applyScope();});
  $('sa-session').addEventListener('change',()=>{updateSessionControl();if($('sa-session').value==='custom')$('sa-start').focus();else void applyScope();});
  $('sa-refresh').addEventListener('click',()=>void refresh());
- for(const id of ['sa-records','sa-history-all'])$(id).addEventListener('click',()=>void records({}));
- $('sa-export-csv').addEventListener('click',()=>void exportSelection('csv'));$('sa-export-xlsx').addEventListener('click',()=>void exportSelection('xlsx'));
+ $('sa-records').addEventListener('click',()=>void records({}));
+ for(const format of ['csv','xlsx'])$('sa-export-'+format).addEventListener('click',()=>{
+  $('sa-export-menu').open=false;
+  $('sa-export-menu').querySelector('summary').focus();
+  void exportSelection(format);
+ });
  $('sa-session-toggle').addEventListener('click',()=>{const open=$('sa-session-menu').hidden;$('sa-session-menu').hidden=!open;$('sa-session-toggle').setAttribute('aria-expanded',String(open));if(open)$('sa-session-search').focus();});
+ $('sa-session-menu').addEventListener('keydown',event=>{
+  if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+  const choices=[...$('sa-session-options').children];
+  if(!choices.length)return;
+  const current=choices.indexOf(event.target);
+  if(current<0&&event.target!==$('sa-session-search'))return;
+  const next=event.key==='ArrowDown'?Math.min(current+1,choices.length-1):current>0?current-1:-1;
+  event.preventDefault();
+  (choices[next]||$('sa-session-search')).focus();
+ });
  let searchTimer=null;$('sa-session-search').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>void loadSessions(true),250);});state.clearSearchTimer=()=>clearTimeout(searchTimer);
  $('sa-session-prev').addEventListener('click',()=>{if(state.sessionPage>1){state.sessionPage--;void loadSessions();}});
  $('sa-session-next').addEventListener('click',()=>{if(state.sessionPage<state.sessionPages){state.sessionPage++;void loadSessions();}});
@@ -91,12 +123,21 @@ function mount(config){
  }
  state.handlers.visibility=()=>{if(document.hidden)stopPolling();else if(state.visible)void syncSaved(false,true);};
  state.handlers.fullscreen=syncFullscreen;
- state.handlers.outside=event=>{if(!$('sa-session-menu').hidden&&!event.target.closest('.ax-session-picker'))closeSessionMenu();};
- state.handlers.key=event=>{if(event.key!=='Escape')return;if(!$('sa-session-menu').hidden){closeSessionMenu();$('sa-session-toggle').focus();}const card=document.querySelector('.ax-chart-fullscreen-fallback');if(card){event.preventDefault();event.stopImmediatePropagation();card.classList.remove('ax-chart-fullscreen-fallback');syncFullscreen();}};
+ state.handlers.outside=event=>{
+  if(!$('sa-session-menu').hidden&&!event.target.closest('.ax-session-picker'))closeSessionMenu();
+  for(const popup of target.querySelectorAll('.ax-session-toolbar details[open]'))if(!popup.contains(event.target))popup.open=false;
+ };
+ state.handlers.key=event=>{
+  if(event.key!=='Escape')return;
+  if(!$('sa-session-menu').hidden){closeSessionMenu();$('sa-session-toggle').focus();}
+  const popup=event.target.closest?.('.ax-session-toolbar details[open]');
+  if(popup){popup.open=false;popup.querySelector('summary').focus();}
+  const card=document.querySelector('.ax-chart-fullscreen-fallback');
+  if(card){event.preventDefault();event.stopImmediatePropagation();card.classList.remove('ax-chart-fullscreen-fallback');syncFullscreen();}
+ };
  document.addEventListener('visibilitychange',state.handlers.visibility);document.addEventListener('fullscreenchange',state.handlers.fullscreen);document.addEventListener('click',state.handlers.outside);document.addEventListener('keydown',state.handlers.key,true);
- const resize=()=>target.querySelector('.ax-dashboard')?.style.setProperty('--analytics-filter-height',$('sa-filters').getBoundingClientRect().height+'px');
- if(typeof ResizeObserver==='function'){const filterObserver=new ResizeObserver(resize);filterObserver.observe($('sa-filters'));state.observers.push(filterObserver);let width=0;const chartObserver=new ResizeObserver(entries=>{const next=entries[0]?.contentRect.width||0;if(Math.abs(next-width)>1){width=next;if(state.data)renderCharts();}});chartObserver.observe($('sa-chart-grid'));state.observers.push(chartObserver);}else{state.handlers.resize=resize;window.addEventListener('resize',resize);}
- state.mounted=true;resize();updateSessionControl();selectTab(state.tab);
+ if(typeof ResizeObserver==='function'){let width=0;const chartObserver=new ResizeObserver(entries=>{const next=entries[0]?.contentRect.width||0;if(Math.abs(next-width)>1){width=next;if(state.data)renderCharts();}});chartObserver.observe($('sa-chart-grid'));state.observers.push(chartObserver);}else{state.handlers.resize=()=>{if(state.data)renderCharts();};window.addEventListener('resize',state.handlers.resize);}
+ state.mounted=true;updateSessionControl();selectTab(state.tab);
 }
 function closeSessionMenu(){if($('sa-session-menu'))$('sa-session-menu').hidden=true;$('sa-session-toggle')?.setAttribute('aria-expanded','false');}
 function updateSessionControl(){
@@ -104,7 +145,18 @@ function updateSessionControl(){
  if($('sa-session-toggle'))$('sa-session-toggle').textContent=name;
  const target=$('sa-session-options');if(!target)return;target.replaceChildren();
  const choices=[['','All Sessions'],['current','Current Session'],['latest','Latest Session'],...state.sessions.map(session=>[session.session_id,sessionLabel(session)])];
- for(const [value,label] of choices){const choice=button(label,()=>{$('sa-session').value=value;closeSessionMenu();$('sa-session').dispatchEvent(new Event('change',{bubbles:true}));},'ax-session-option');choice.setAttribute('role','option');choice.setAttribute('aria-selected',String(value===selected));choice.title=value||label;target.append(choice);}
+ for(const [value,label] of choices){
+  const choice=button(label,()=>{
+   $('sa-session').value=value;
+   closeSessionMenu();
+   $('sa-session-toggle').focus();
+   $('sa-session').dispatchEvent(new Event('change',{bubbles:true}));
+  },'ax-session-option');
+  choice.setAttribute('role','option');
+  choice.setAttribute('aria-selected',String(value===selected));
+  choice.title=value||label;
+  target.append(choice);
+ }
  $('sa-session-page').textContent='Page '+state.sessionPage+' of '+state.sessionPages;$('sa-session-prev').disabled=state.sessionPage<=1;$('sa-session-next').disabled=state.sessionPage>=state.sessionPages;
 }
 function createChart([id,title,description,tabs,type]){
@@ -121,7 +173,17 @@ function createChart([id,title,description,tabs,type]){
  if(id==='decision-timing'){controls.innerHTML='<label>Measure <select id="sa-decision-mode"><option value="latency">First detection to decision (ms)</option><option value="deadlines">Decision deadline outcomes (fish)</option></select></label>';$('sa-decision-mode').addEventListener('change',()=>{state.decision=$('sa-decision-mode').value;renderCharts();});}
  if(id==='comparison')controls.innerHTML='<details class="ax-comparison-picker"><summary>Choose sessions</summary><div id="sa-comparison-sessions"></div></details>';
 }
-function selectTab(tab){state.tab=tab;for(const e of document.querySelectorAll('[data-analytics-tab]')){const active=e.dataset.analyticsTab===tab;e.setAttribute('aria-selected',String(active));e.tabIndex=active?0:-1;}for(const c of state.charts.values())c.card.classList.toggle('hidden',!c.card.dataset.tabs.split(' ').includes(tab));$('sa-kpis')?.classList.toggle('ax-kpis-compact',tab!=='overview');if(state.data)renderCharts();}
+function selectTab(tab){
+ state.tab=tab;
+ for(const control of document.querySelectorAll('[data-analytics-tab]')){
+  const active=control.dataset.analyticsTab===tab;
+  control.setAttribute('aria-selected',String(active));
+  control.tabIndex=active?0:-1;
+ }
+ $('sa-chart-grid').setAttribute('aria-labelledby','sa-tab-'+tab);
+ for(const chart of state.charts.values())chart.card.classList.toggle('hidden',!chart.card.dataset.tabs.split(' ').includes(tab));
+ if(state.data)renderCharts();
+}
 async function loadSessions(reset=false){
  if(reset)state.sessionPage=1;const version=++state.sessionRequest;state.sessionController?.abort();const controller=new AbortController();state.sessionController=controller;const timeout=setTimeout(()=>controller.abort(),15000);
  const query=new URLSearchParams({page:String(state.sessionPage),page_size:'25',timezone:state.timezone});const search=$('sa-session-search')?.value.trim();if(search)query.set('search',search);
@@ -152,7 +214,9 @@ async function syncSaved(force=false,quiet=true){
  try{const response=await fetch('/api/analytics/sync?'+params,{signal:controller.signal,cache:'no-store'}),data=await response.json();if(version!==state.request)return;if(!response.ok)throw new Error(data.detail||'Saved analytics could not be loaded.');
   const previousSession=state.context.current_session_id,recovered=state.errors>0;state.context={current_session_id:data.current_session_id,active:data.session_active};state.cursor=data.cursor;state.errors=0;
   if(data.changed){const legacy=data.legacy_analytics||{};state.resolvedScope={...state.scope,session_id:data.analytics_v2?.scope?.session_id||state.scope.session_id||''};state.loaded=true;render({...legacy,analytics_v2:data.analytics_v2,latest_inspections:data.latest_inspections,latest_limit:data.latest_limit,total_inspected:data.total_inspected});syncContexts();}
-  $('sa-sync-state').textContent='Live saved results';$('sa-sync-state').classList.remove('is-reconnecting');$('sa-sync-time').textContent='Synced '+eventTime(data.server_time)+' · '+state.timezone;
+  const syncStatus=$('sa-sync-state');
+  if(syncStatus.textContent!=='Live saved results')syncStatus.textContent='Live saved results';
+  syncStatus.classList.remove('is-reconnecting');$('sa-sync-time').textContent='Synced '+eventTime(data.server_time)+' · '+state.timezone;
   if(recovered&&!data.changed)status('Connection restored; saved results are current.');
   if(previousSession!==data.current_session_id)void loadSessions();updateRuntime();
  }catch(error){if(version!==state.request)return;if(error.name==='AbortError'&&(!state.visible||document.hidden))return;state.errors++;
@@ -168,15 +232,18 @@ function updateRuntime(){
 function renderLatest(rows,total){
  const body=$('sa-latest-body');if(!body)return;body.replaceChildren();let fresh=0;
  for(const row of rows){const tr=el('tr');tr.dataset.inspectionId=row.inspection_id;const isNew=state.loaded&&state.knownLatest.size&&!state.knownLatest.has(row.inspection_id);if(isNew){tr.classList.add('ax-new-row');fresh++;}
-  const identity=el('td');const name=el('strong','',row.fish_label||'Fish #'+row.track_id);name.title=row.inspection_id;identity.append(name);if(row.thumbnail){const image=el('img','ax-inspection-thumb');image.src=row.thumbnail;image.alt='Saved inspection '+name.textContent;image.loading='lazy';identity.prepend(image);}tr.append(identity,el('td','',eventTime(row.timestamp,true)),el('td','ax-inspection-time',eventTime(row.timestamp)));
+  const identity=el('td');const name=el('strong','',row.fish_label||'Fish #'+row.track_id);name.title=row.inspection_id;identity.append(name);if(row.thumbnail){const image=el('img','ax-inspection-thumb');image.src=row.thumbnail;image.alt='';image.loading='lazy';identity.prepend(image);}
+  const timestamp=el('td','ax-inspection-time',eventTime(row.timestamp,true));
+  if(timestamp.textContent!=='Not recorded')timestamp.append(el('small','',eventTime(row.timestamp)));
+  tr.append(identity,timestamp);
   const grade=el('td'),badge=el('span','ax-grade-badge',row.final_grade||'Ungraded');badge.style.setProperty('--ax-grade',COLORS[row.final_grade]||COLORS.Ungraded);grade.append(badge);tr.append(grade,el('td','',number(row.confidence)===null?'Not recorded':fmt(Number(row.confidence)*100)+'%'));
   tr.append(el('td','',row.parts?.length?row.parts.join(' · '):row.parts_recorded?'No parts recorded present':'Not recorded'));
   const session=el('td');session.append(button(state.sessionLabels.get(row.session_id)||String(row.session_id).slice(-12),()=>void records({session_id:row.session_id}),'ax-session-link'));session.title=row.session_id||'';tr.append(session);
   const details=el('td');details.append(button('View evidence',()=>void latestEvidence(row),'button quiet ax-evidence-link'));tr.append(details);body.append(tr);state.knownLatest.add(row.inspection_id);
  }
- if(!rows.length){const tr=el('tr'),td=el('td','ax-latest-empty','No finalized inspections match these filters. Saved results will appear here automatically.');td.colSpan=8;tr.append(td);body.append(tr);}
+ if(!rows.length){const tr=el('tr'),td=el('td','ax-latest-empty','No finalized inspections match these filters.');td.colSpan=7;tr.append(td);body.append(tr);}
  if(state.knownLatest.size>500)state.knownLatest=new Set([...state.knownLatest].slice(-300));
- $('sa-latest-note').textContent='Showing '+rows.length+' of '+fmt(total)+' finalized inspections · '+state.timezone+' · newest first';$('sa-new-records').textContent=fresh?fresh+' new '+(fresh===1?'inspection':'inspections'):'';
+ $('sa-latest-note').textContent=rows.length?'Latest '+rows.length+' of '+fmt(total)+' · '+state.timezone:'';$('sa-new-records').textContent=fresh?fresh+' new '+(fresh===1?'inspection':'inspections'):'';
 }
 async function latestEvidence(row){
  try{const params=new URLSearchParams({range_name:'all',session_id:row.session_id,track_id:String(row.track_id),page_size:'1',timezone:state.timezone});const response=await fetch('/api/history?'+params,{cache:'no-store'}),data=await response.json();if(!response.ok||!data.items?.length)throw new Error(data.detail||'This saved inspection is unavailable.');
@@ -203,12 +270,15 @@ async function onView(name){
 }
 function render(data){
  state.data=data;const dashboard=data.analytics_v2||{},kpis=dashboard.kpis||{},grades=kpis.grade_distribution||data.grade_distribution||{},total=number(kpis.total_inspected??data.total_inspected)??0;
- const cards=[['Total Fish Inspected',total,'Finalized, saved inspections',''],...GRADES.map(grade=>[grade,n(grades[grade]),grade==='Ungraded'?'Included in the total':'Original final grade',grade])];
- $('sa-kpis').replaceChildren(...cards.map(([label,value,detail,grade])=>{const card=el('article','ax-kpi surface');if(grade)card.style.setProperty('--ax-grade',COLORS[grade]);card.append(el('span','',label),el('strong','',fmt(value)),el('small','',detail));return card;}));
+ const cards=[['Total Fish Inspected',total],...GRADES.map(grade=>[grade,n(grades[grade]),grade])];
+ $('sa-kpis').replaceChildren(...cards.map(([label,value,grade])=>{const card=el('article','ax-kpi surface');if(grade)card.style.setProperty('--ax-grade',COLORS[grade]);card.append(el('span','',label),el('strong','',fmt(value)));return card;}));
  const current=(dashboard.session_comparison||[]).find(session=>session.session_id===state.context.current_session_id),performance=dashboard.performance||{};
- const operations=[['Current Session Inspections',current?.fish_count??0,'Within selected filters'],['Completed Inspection Events',total,'One saved record per fish'],['Inspection Rate',performance.fish_per_minute,'fish / active minute'],['Average Processing Time',performance.average_fish_processing_time_ms,'ms / fish · recorded telemetry']];
+ const operations=[['Current session',current?.fish_count??0,'fish within filters'],['Inspection rate',performance.fish_per_minute,'fish per active minute'],['Average processing time',performance.average_fish_processing_time_ms,'ms per fish']];
  $('sa-operations').replaceChildren(...operations.map(([label,value,detail])=>{const card=el('article','ax-operation');card.append(el('span','',label),el('strong','',fmt(value)),el('small','',detail));return card;}));
- const csv=$('sa-export-csv');if(csv){csv.disabled=!(state.resolvedScope||state.scope).session_id;csv.title=csv.disabled?'Choose a session for CSV; Excel supports all sessions.':'Export the selected finalized records';}
+ const hasSession=Boolean((state.resolvedScope||state.scope).session_id);
+ $('sa-export-csv').disabled=!total||!hasSession;
+ $('sa-export-xlsx').disabled=!total;
+ $('sa-export-hint').hidden=!total||hasSession;
  renderLatest(data.latest_inspections||[],total);renderComparisonPicker();renderCharts();status(total?fmt(total)+' finalized inspections · '+fmt(kpis.session_count)+' sessions · updates automatically.':'No saved inspections match this scope.');updateRuntime();
 }
 function renderComparisonPicker(){

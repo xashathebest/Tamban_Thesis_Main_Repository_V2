@@ -77,17 +77,21 @@ def test_complete_frame_wall_is_separate_from_history_prefix_and_includes_annota
     assert final["gpu_memory"]["scope"] == "this_process_allocator"
 
 
-def test_realtime_reports_optional_stage_deferral_without_changing_the_grade(build):
+def test_realtime_reports_optional_stage_deferral_without_changing_the_grade(build, monkeypatch):
     research = build()
     realtime = build(profile="realtime")
-    for service in (research, realtime):
-        service.process_frame(scene("clean"), cv2)
+    research.process_frame(scene("clean"), cv2)
+    def forbidden(*args, **kwargs):
+        raise AssertionError("A deferred live observation must reuse evidence, not extract pixels.")
+    monkeypatch.setattr("src.inference.inspection_runtime.inspect_model_observation", forbidden)
+    realtime.process_frame(scene("clean"), cv2)
     detailed = research._track_grades[7]
     sparse = realtime._track_grades[7]
     assert sparse.quality == detailed.quality
     assert sparse.quality_votes == detailed.quality_votes
     assert sparse.analysis["measurement_execution"]["optional_measurements_deferred"] is True
     assert realtime.runtime_diagnostics()["frame_performance"]["color_processing_ms"] == 0.
+    assert "inspection_evidence_error" not in sparse.analysis
 
 
 def test_frame_aggregation_uses_each_observation_and_counts_shared_model2_once(build):

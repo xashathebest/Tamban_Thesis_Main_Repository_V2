@@ -81,7 +81,7 @@ def main():
                         time.sleep(.05)
                     raise AssertionError(expression)
                 time.sleep(3)
-                for width, height, label in ((1280, 900, "desktop"), (1366, 768, "laptop"), (1920, 1080, "wide"), (390, 844, "mobile"), (375, 812, "mobile375"), (768, 1024, "tablet")):
+                for width, height, label in ((1280, 900, "desktop"), (1366, 768, "laptop"), (1920, 1080, "wide"), (390, 844, "mobile"), (375, 812, "mobile375"), (320, 640, "mobile320"), (768, 1024, "tablet")):
                     command("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
                     evaluate("document.querySelector('.overlay-settings').open = false")
                     for view in ("history", "review", "analytics", "model", "live"):
@@ -91,23 +91,36 @@ def main():
                         assert evaluate(f"!document.getElementById('view-{view}').classList.contains('hidden')"), (label, view, evaluate("JSON.stringify({ready:document.readyState, focus:document.activeElement?.outerHTML, handler:typeof showView, inert:document.getElementById('app-shell').inert})"))
                         assert evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), (label, view)
                     for name in ("settings", "export"):
-                        header = f"{name}-button"
-                        sidebar = f"sidebar-{name}"
-                        visible = evaluate(f"[getComputedStyle(document.getElementById('{header}')).display !== 'none' && document.getElementById('{header}').getClientRects().length > 0, getComputedStyle(document.getElementById('{sidebar}')).display !== 'none' && document.getElementById('{sidebar}').getClientRects().length > 0]")
-                        assert any(visible), (label, name, visible)
-                        for target, shown in zip((header, sidebar), visible):
-                            if not shown:
-                                continue
-                            evaluate(f"document.getElementById('{target}').focus()")
-                            command("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r"})
-                            command("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
-                            panel = "settings-drawer" if name == "settings" else "export-modal"
-                            assert evaluate(f"document.getElementById('{panel}').getAttribute('aria-hidden') === 'false'"), (label, target, evaluate("document.activeElement?.id"))
-                            command("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
-                            command("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+                        target = f"{name}-button"
+                        assert evaluate(f"document.getElementById('{target}').getClientRects().length > 0"), (label, name)
+                        evaluate(f"document.getElementById('{target}').focus()")
+                        command("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r"})
+                        command("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+                        panel = "settings-drawer" if name == "settings" else "export-modal"
+                        assert evaluate(f"document.getElementById('{panel}').getAttribute('aria-hidden') === 'false'"), (label, target, evaluate("document.activeElement?.id"))
+                        command("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+                        command("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
                     assert evaluate("document.getElementById('settings-grades').closest('section').classList.contains('hidden') && !document.querySelector('.overlay-settings').open")
                     evaluate("document.querySelector('.overlay-settings').open = true")
                     assert evaluate("document.getElementById('toggle-grades').getClientRects().length > 0")
+                    evaluate("document.querySelector('.overlay-settings').open = false")
+                    assert evaluate("""(() => {
+                        const latest = document.querySelector('#result-panel').getBoundingClientRect();
+                        const totals = document.querySelector('.live-session-card').getBoundingClientRect();
+                        return latest.left === totals.left && latest.width === totals.width && latest.bottom <= totals.top;
+                    })()"""), label
+                    evaluate("document.querySelector('#camera-setup summary').click()")
+                    assert evaluate("document.querySelector('#live-camera-select').getClientRects().length > 0")
+                    evaluate("document.querySelector('#dataset-tools summary').click()")
+                    assert evaluate("""(() => {
+                        const links = document.querySelector('.dataset-links').getBoundingClientRect();
+                        return links.width > 0 && links.left >= 0 && links.right <= document.documentElement.clientWidth;
+                    })()"""), label
+                    evaluate("document.querySelector('#upload-mode-button').click()")
+                    assert evaluate("document.querySelector('#select-upload-button').getClientRects().length > 0")
+                    assert evaluate("!document.querySelector('#media-evidence-inspector').getClientRects().length")
+                    evaluate("document.querySelector('#close-upload-button').click()")
+                    evaluate("document.querySelector('#dataset-tools').open = false")
                     assert evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth"), label
                     screenshot = command("Page.captureScreenshot", {"format": "png"})["data"]
                     (output / f"13_navigation_{label}.png").write_bytes(base64.b64decode(screenshot))
@@ -151,7 +164,9 @@ def main():
                   for (const value of ['stopped', 'starting', 'running', 'stopping', 'errored']) {
                     streamAttached = true;
                     renderCamera({...latestStatus, model_status:'ready', inspection_status:value, message:'Synthetic tracker error'});
-                    results[value] = {state:elements.inspectionState.textContent.trim(), action:elements.start.textContent, disabled:elements.start.disabled, description:elements.placeholderCopy.textContent, visibleControls:[elements.start, elements.emptyStart].filter(button => button.getClientRects().length > 0).length};
+                    const actions = [...document.querySelectorAll('#view-live button')].filter(button =>
+                      /^(Start|Stop) inspection$/.test(button.textContent.trim()) && button.getClientRects().length > 0);
+                    results[value] = {state:elements.liveBadge.textContent, action:elements.start.textContent, disabled:elements.start.disabled, description:elements.placeholderCopy.textContent, visibleControls:actions.length};
                   }
                   renderCamera(latestStatus);
                   return results;
@@ -164,7 +179,7 @@ def main():
                 assert states['errored']['description'] == 'Synthetic tracker error'
                 assert all(state['visibleControls'] == 1 for state in states.values()), states
                 (output / "14_synthetic_states.json").write_text(json.dumps(states, indent=2), encoding="utf-8")
-                print("PASS: keyboard navigation, Settings/Export, saved History/Analytics and 375/390/768/1280/1366/1920 px visibility")
+                print("PASS: keyboard navigation, menus, media entry, saved History/Analytics and 320–1920 px layout")
                 print("PASS: simulated stopped/starting/running/stopping/error controls")
             try:
                 endpoint = wait_json(f"http://127.0.0.1:{cdp_port}/json/version", browser, timeout=3)

@@ -1,0 +1,96 @@
+#view-model .model-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+#view-model .model-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+}
+
+.model-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.model-card-head > div { min-width: 0; }
+#view-model .model-card-head h3 { margin-block: 3px 0; line-height: 1.3; }
+
+.model-readiness {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.model-readiness::before {
+  content: "";
+  flex: 0 0 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.model-readiness[data-state="healthy"] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.model-readiness[data-state="error"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+#view-model .model-card .model-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  margin: 0;
+}
+
+#view-model .model-card .model-metrics > div {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 3px;
+  padding: 9px 10px;
+  background: var(--surface-muted);
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+#view-model .model-card dd { color: var(--text-primary); font-size: 13px; }
+#view-model .model-selector { margin: 0; }
+#view-model .model-selector select { width: 100%; min-width: 0; }
+
+#view-model .model-card > details { border-top: 1px solid var(--border); }
+#view-model .model-selection-details > summary { min-height: 38px; padding-block: 8px; }
+#view-model .model-selection-details > p { padding-bottom: 4px; }
+#view-model .model-card .model-detail-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+#view-model .model-card .model-detail-list > div {
+  grid-template-columns: minmax(75px, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+#view-model .model-detail-list > div:last-child { border-bottom: 0; }
+
+#view-model .model-support { padding: 0 18px; }
+#view-model .model-support > summary { min-height: 48px; padding-block: 13px; font-size: 14px; color: var(--text-primary); }
+#view-model .model-support[open] { padding-bottom: 16px; }
+#view-model .model-support-list { margin-top: 0; }
+
+@media (max-width: 900px) {
+  #view-model .model-grid { grid-template-columns: minmax(0, 1fr); }
+}

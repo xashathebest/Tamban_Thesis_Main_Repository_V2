@@ -16,7 +16,7 @@ const elements = {
   pageTitle: $("page-title"), pageSubtitle: $("page-subtitle"),
   cameraPill: $("camera-pill"), modelPill: $("model-pill"), devicePill: $("device-pill"), liveModelSelector: $("live-model-selector"),
   alert: $("alert"), alertTitle: $("alert-title"), alertCopy: $("alert-copy"), alertDetails: $("alert-details"),
-  liveBadge: $("live-badge"), inspectionState: $("inspection-state"), webcam: $("webcam-button"), liveCameraSelect: $("live-camera-select"), start: $("start-button"), emptyStart: $("empty-start-button"), reset: $("reset-button"),
+  liveBadge: $("live-badge"), inspectionState: $("inspection-state"), liveCameraSelect: $("live-camera-select"), start: $("start-button"), reset: $("reset-button"),
   video: $("video-feed"), placeholder: $("video-placeholder"), placeholderTitle: $("placeholder-title"), placeholderCopy: $("placeholder-copy"), liveMediaStage: $("live-media-stage"), liveFishTargets: $("live-fish-targets"),
   feedFps: $("feed-fps"), feedResolution: $("feed-resolution"), previewMode: $("preview-mode-button"), previewDescription: $("preview-mode-description"),
   resultEmpty: $("result-empty"), resultActive: $("result-active"), resultEmptyTitle: $("result-empty-title"), resultEmptyCopy: $("result-empty-copy"),
@@ -37,8 +37,8 @@ const elements = {
   resultsDashboard: $("recent-inspections"), resultsSource: $("results-source"), resultsCounts: $("results-counts"), resultsGroups: $("results-groups"), resultsSummary: $("results-summary"), resultsExportCsv: $("results-export-csv"), resultsExportPdf: $("results-export-pdf"),
   historyEmpty: $("history-empty"), historyWrap: $("history-table-wrap"), historyBody: $("history-body"), historySession: $("history-session"), historySearch: $("history-search"), historyGrade: $("history-grade"), historyFeature: $("history-feature"), historyConfidence: $("history-confidence"), historyVerdict: $("history-verdict-status"), historyPrev: $("history-prev"), historyNext: $("history-next"), historyPage: $("history-page"),
   reviewEmpty: $("review-empty"), reviewWrap: $("review-table-wrap"), reviewBody: $("review-body"), reviewPrev: $("review-prev"), reviewNext: $("review-next"), reviewPage: $("review-page"),
-  exportButton: $("export-button"), sidebarExport: $("sidebar-export"), exportModal: $("export-modal"), exportForm: $("export-form"), closeExport: $("close-export-button"), cancelExport: $("cancel-export-button"), dateRange: $("date-range"), exportSessionRange: $("export-session-range"), exportSession: $("export-session"), exportSessionStatus: $("export-session-status"), exportStartDate: $("export-start-date"), exportEndDate: $("export-end-date"),
-  settingsButton: $("settings-button"), sidebarSettings: $("sidebar-settings"), settingsDrawer: $("settings-drawer"), closeSettings: $("close-settings-button"), scrim: $("scrim"),
+  exportButton: $("export-button"), exportModal: $("export-modal"), exportForm: $("export-form"), closeExport: $("close-export-button"), cancelExport: $("cancel-export-button"), dateRange: $("date-range"), exportSessionRange: $("export-session-range"), exportSession: $("export-session"), exportSessionStatus: $("export-session-status"), exportStartDate: $("export-start-date"), exportEndDate: $("export-end-date"),
+  settingsButton: $("settings-button"), settingsDrawer: $("settings-drawer"), closeSettings: $("close-settings-button"), scrim: $("scrim"),
   cameraCalibrationDrawer: $("camera-calibration-drawer"), closeCameraCalibration: $("close-camera-calibration-button"),
   exposureMode: $("camera-exposure-mode"), exposureEv: $("camera-exposure-ev"), exposureValue: $("camera-exposure-value"),
   exposureReset: $("camera-exposure-reset"), exposureSource: $("camera-exposure-source"), exposureStatus: $("camera-exposure-status"),
@@ -761,16 +761,7 @@ function renderCamera(data) {
   elements.start.textContent = running ? "Stop inspection" : "Start inspection";
   elements.start.classList.toggle("danger", running);
   elements.start.classList.toggle("primary", !running);
-  elements.emptyStart.disabled = elements.start.disabled;
-  elements.emptyStart.textContent = running ? "Stop inspection" : "Start inspection";
-  elements.emptyStart.classList.toggle("danger", running);
-  elements.emptyStart.classList.toggle("primary", !running);
-  elements.webcam.disabled = controlRequestInFlight || data.model_status !== "ready";
-  elements.webcam.textContent = running ? "Webcam active" : "Use webcam";
-  elements.webcam.setAttribute("aria-pressed", String(running));
-  // Keep the main control in the action row as a single start/stop toggle.
-  elements.start.classList.remove("hidden");
-  elements.emptyStart.classList.toggle("hidden", running);
+  $("live-camera-metrics").classList.toggle("hidden", !running);
   elements.reset.disabled = controlRequestInFlight || ["starting", "stopping"].includes(inspection);
   updateUploadControls();
   if (running) attachStream();
@@ -791,10 +782,10 @@ function renderCamera(data) {
     elements.placeholderTitle.textContent = "Connecting to inspection camera…";
     elements.placeholderCopy.textContent = rawPreview ? "Waiting for the first raw camera frame." : "Waiting for the first processed camera frame.";
   } else {
-    elements.placeholderTitle.textContent = cameraConnected ? "Ready for inspection" : "No camera connected";
+    elements.placeholderTitle.textContent = data.model_status === "ready" ? "Ready for inspection" : "Waiting for the inspection model";
     elements.placeholderCopy.textContent = data.model_status === "ready"
-      ? cameraConnected ? "Start inspection to begin tracking fish." : "Choose a camera above and start inspection to open the live feed."
-      : "Check model readiness before starting inspection.";
+      ? "Start inspection to open the camera and track fish."
+      : "Check system status for model availability.";
   }
   const fps = presentation.aiFps;
   elements.feedFps.title = `${presentation.captureFps.toFixed(1)} camera FPS · AI processing rates are measured separately`;
@@ -1659,16 +1650,31 @@ function appendBodyFeaturePanel(container, event) {
   });
   container.append(details);
 }
+function supportingFeatureRows(event) {
+  const components = event?.analysis?.supporting_feature_fusion?.components || {};
+  const names = {model2:"Model 2",size:"Size / anatomy",crack:"Cracks",color:"Color / HSV",texture:"Texture"};
+  const percent = value => Number.isFinite(value) ? `${Math.round(value * 100)}%` : "Unavailable";
+  return Object.entries(components).flatMap(([key, c]) => {
+    const label = names[key] || key;
+    return [[`${label} weight`, `${percent(c.configured_weight)} configured; ${percent(c.effective_weight ?? c.applied_weight)} effective`],
+      [`${label} weighted class evidence`, JSON.stringify(c.actual_weighted_contribution || c.weighted_contribution || {})],
+      [`${label} actual influence`, JSON.stringify(c.actual_influence || {used: c.used_in_final_decision === true, reason: c.exclusion_reason || null})],
+      [`${label} recorded values`, JSON.stringify(c.raw_measurements || {})]];
+  });
+}
 function appendDecisionFusionPanel(container, event) {
   globalThis.InspectionUI?.append(container, event);
   const active = event.analysis?.supporting_feature_fusion;
-  if (active?.schema_version === "attribute_support_v1") {
+  if (active?.components) {
     const panel = document.createElement("section"); panel.className = "decision-fusion-panel";
     panel.append(Object.assign(document.createElement("h3"), {textContent:"Recorded grading evidence"}));
     appendResultTable(panel,["Decision","Recorded result"],[["Model 2 / original policy",active.original_grade],["Final grade",active.final_grade],["Mode",active.mode],["Attribute checks",JSON.stringify(active.attributes)],["Unresolved evidence",(active.holds||[]).join(" · ")||"None recorded"]]);
     appendResultTable(panel,["Feature","Policy weight","Applied weight","A / B / C / Rejected support contribution","Reason"],Object.entries(active.components||{}).map(([name,c])=>[name,scoreText(c.configured_weight),scoreText(c.applied_weight),["Class A","Class B","Class C","Rejected"].map(g=>scoreText(c.actual_weighted_contribution?.[g])).join(" / "),c.exclusion_reason||"Applied"]));
     appendResultTable(panel,["Anatomy","Presence / quality"],Object.entries(active.anatomical_presence||{}).map(([region,state])=>[region,state.state]));
-    panel.append(Object.assign(document.createElement("p"),{className:"muted",textContent:active.interpretation}));
+    const details = document.createElement("details"); details.className = "result-evidence-section";
+    details.append(Object.assign(document.createElement("summary"),{textContent:"Recorded contribution details"}));
+    appendResultTable(details,["Evidence","Recorded result"],supportingFeatureRows(event)); panel.append(details);
+    panel.append(Object.assign(document.createElement("p"),{className:"muted",textContent:active.interpretation || "Recorded contributions follow this observation's configured grading policy."}));
     container.append(panel); return;
   }
   const fusion = decisionFusionEvidence(event);
@@ -2340,17 +2346,15 @@ async function exportResultsCsv() {
 }
 let researchExportInFlight = false;
 async function exportResearchDataset(fromHistory = false) {
-  if (researchExportInFlight) return;
+  if (researchExportInFlight || (fromHistory && exportInFlight)) return;
   const status = $(fromHistory ? "export-feedback" : "results-research-status");
   const buttons = [$("results-export-research"), $("export-research-button")].filter(Boolean);
   let payload;
   try {
     if (fromHistory) {
-      const range = selectedExportRange();
-      if (range === "specific_session" && !elements.exportSession.value) throw new Error("Choose an inspection run.");
-      payload = {range: range === "specific_session" ? "current_session" : range,
-        start_date: elements.exportStartDate.value || null, end_date: elements.exportEndDate.value || null};
-      if (range === "specific_session") payload.session_id = elements.exportSession.value;
+      const scope = exportScope();
+      if (scope.error) throw new Error(scope.error);
+      payload = scope.payload;
     } else {
       const rows = selectedResultEvents();
       if (!rows.length) throw new Error("No fish are selected. Use the inspection export dialog for an empty session snapshot.");
@@ -2368,6 +2372,7 @@ async function exportResearchDataset(fromHistory = false) {
     }
     researchExportInFlight = true;
     buttons.forEach(button => { button.disabled = true; });
+    if (fromHistory) updateExportSelection({ preserveFeedback: true });
     status.textContent = "Preparing research ZIP with source pixels, feature evidence and split audit…";
     const response = await fetch("/api/export/research", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     if (!response.ok) {
@@ -2386,7 +2391,8 @@ async function exportResearchDataset(fromHistory = false) {
     status.textContent = `Research export unavailable: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
     researchExportInFlight = false;
-    buttons.forEach(button => { button.disabled = false; });
+    $("results-export-research").disabled = !selectedResultEvents().length;
+    updateExportSelection({ preserveFeedback: true });
   }
 }
 function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatasets[resultsSource].metadata, filter = resultsFilter, gradeFor = resultGrade} = {}) {
@@ -2858,7 +2864,7 @@ function renderBackendUnavailable() {
   elements.placeholder.classList.remove("hidden");
   elements.placeholderTitle.textContent = "Waiting for the local server";
   elements.placeholderCopy.textContent = "The feed will reconnect when the backend is available.";
-  [elements.start, elements.emptyStart, elements.reset, elements.analyze].forEach((button) => { button.disabled = true; });
+  [elements.start, elements.reset, elements.analyze].forEach((button) => { button.disabled = true; });
 }
 async function getStatus() {
   // A slow response must never overtake the next poll and redraw stale UI.
@@ -2917,8 +2923,9 @@ async function refreshAnalytics(key) {
   }
 }
 async function postControl(path) {
+  const resetting = path.endsWith("/reset");
+  const feedback = $(resetting ? "reset-feedback" : "control-feedback");
   if (modelSelectorChanging) {
-    const feedback = $("control-feedback");
     feedback.textContent = "Wait for the selected Model 2 checkpoint to finish loading.";
     feedback.classList.remove("hidden");
     feedback.classList.remove("error");
@@ -2928,20 +2935,19 @@ async function postControl(path) {
   statusController?.abort();
   controlRequestInFlight = true;
   controlRevision += 1;
-  const feedback = $("control-feedback");
-  const activity = path.endsWith("/start") ? "Starting inspection…" : path.endsWith("/stop") ? "Stopping inspection…" : "Resetting session…";
+  const activity = resetting ? "Resetting session…" : path.endsWith("/start") ? "Starting inspection…" : "Stopping inspection…";
   feedback.textContent = activity;
   feedback.classList.remove("hidden");
   feedback.classList.remove("error");
   elements.inspectionState.setAttribute("aria-busy", "true");
-  [elements.start, elements.emptyStart, elements.reset].forEach((button) => { button.disabled = true; });
+  [elements.start, elements.reset].forEach((button) => { button.disabled = true; });
   try {
     const response = await fetch(path, { method: "POST" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
     controlRequestInFlight = false;
     render(data);
-    feedback.textContent = data.inspection_status === "errored" ? (data.message || "Inspection needs attention.") : path.endsWith("/reset") ? "New session ready. Previous records remain in local history." : path.endsWith("/stop") ? "" : "Inspection requested. Waiting for the camera.";
+    feedback.textContent = data.inspection_status === "errored" ? (data.message || "Inspection needs attention.") : resetting ? "Session reset. Previous records are in History." : "";
     feedback.classList.toggle("hidden", !feedback.textContent);
     feedback.classList.toggle("error", data.inspection_status === "errored");
   } catch (error) {
@@ -2960,8 +2966,8 @@ async function postSettings(payload) {
   catch (error) { elements.alert.classList.remove("hidden"); elements.alertTitle.textContent = "Settings not applied"; elements.alertCopy.textContent = "The active configuration could not be updated."; elements.alertDetails.textContent = error instanceof Error ? error.message : "Unknown settings error."; }
 }
 
-function showView(view) {
-  if (!viewMeta[view]) return;
+function showView(view, { focus = false } = {}) {
+  if (!Object.hasOwn(viewMeta, view)) return;
   if (selectedView !== view) {
     historyController?.abort(); reviewController?.abort();
     historyRequestVersion++; reviewRequestVersion++; historyRequestKey = null; reviewRequestKey = null;
@@ -2969,10 +2975,11 @@ function showView(view) {
   selectedView = view;
   Object.keys(viewMeta).forEach((name) => $("view-" + name).classList.toggle("hidden", name !== view));
   const [title, subtitle] = viewMeta[view]; elements.pageTitle.textContent = title; elements.pageSubtitle.textContent = subtitle;
-  document.querySelectorAll(".nav-item[data-view]").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === view);
-    if (button.dataset.view === view) button.setAttribute("aria-current", "page");
-    else button.removeAttribute("aria-current");
+  document.title = `Tamban Quality Inspection System | ${title}`;
+  document.querySelectorAll(".nav-item[data-view]").forEach((link) => {
+    link.classList.toggle("active", link.dataset.view === view);
+    if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
   if (view === "history") { loadHistorySessions(); loadHistory(true); }
   if (view === "review") loadReviewQueue(true);
@@ -2981,7 +2988,26 @@ function showView(view) {
   syncAdvancedAnalytics();
   if (latestStatus) render(latestStatus);
   document.querySelector(".app-main").scrollTop = 0;
+  if (focus) elements.pageTitle.focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: motionPreference() });
+}
+function viewFromLocation() {
+  const view = new URL(window.location.href).searchParams.get("view");
+  return Object.hasOwn(viewMeta, view) ? view : "live";
+}
+function restoreWorkspaceView(options) {
+  const view = viewFromLocation();
+  if (view !== selectedView) showView(view, options);
+}
+function navigateWorkspaceView(view) {
+  if (view !== viewFromLocation()) {
+    const url = new URL(window.location.href);
+    if (view === "live") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    url.hash = "";
+    window.history.pushState(null, "", url);
+  }
+  showView(view, { focus: true });
 }
 function syncAdvancedAnalytics() {
   const panel = $("advanced-saved-analytics");
@@ -3008,7 +3034,7 @@ function openAnalyticsHistory(filters, scope) {
   elements.historyFeature.value = "";
   elements.historyConfidence.value = "";
   elements.historyVerdict.value = "";
-  showView("history");
+  navigateWorkspaceView("history");
 }
 
 function motionPreference() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
@@ -3378,10 +3404,16 @@ async function loadExportSessions(preferred = null) {
       value: session.session_id, textContent: exportSessionLabel(session, data.current_session_id),
     })));
     const current = typeof data.current_session_id === "string" ? data.current_session_id : "";
-    elements.exportSession.value = sessions.some((session) => session.session_id === selected) ? selected
-      : sessions.some((session) => session.session_id === current) ? current : sessions[0].session_id;
+    const matched = sessions.some((session) => session.session_id === selected);
+    if (preferred && !matched) {
+      elements.exportSession.prepend(Object.assign(document.createElement("option"), { value: "", textContent: "Choose another inspection run" }));
+      elements.exportSession.value = "";
+      elements.exportSessionStatus.textContent = "The selected run is unavailable. Choose another run to export.";
+    } else {
+      elements.exportSession.value = matched ? selected : sessions.some((session) => session.session_id === current) ? current : sessions[0].session_id;
+      elements.exportSessionStatus.textContent = "Choose a durable inspection run to export its records and recorded configuration.";
+    }
     elements.exportSession.disabled = false;
-    elements.exportSessionStatus.textContent = "Choose a durable inspection run to export its records and recorded configuration.";
   } catch (error) {
     if (version !== exportSessionsRequestVersion) return;
     exportSessionsError = error instanceof Error ? error.message : "Inspection runs unavailable.";
@@ -3436,9 +3468,19 @@ function renderReviewRows(rows) {
   const key = JSON.stringify(rows); if (reviewRowsKey === key) return; reviewRowsKey = key;
   elements.reviewBody.replaceChildren();
   rows.forEach((event) => {
-    const reason = verdictReason(event); const row = document.createElement("tr"); const fish = fishHistoryCell(event);
-    const action = document.createElement("button"); action.type = "button"; action.className = "button quiet review-action"; action.textContent = "Review"; action.addEventListener("click", () => openHistoryAnalysis(event)); const actionCell = document.createElement("td"); actionCell.append(action);
-    row.append(fish, historyCell(formatTime(event.timestamp)), historyCell(aiFinalGrade(event), "grade-cell"), historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell); elements.reviewBody.append(row);
+    const reason = verdictReason(event);
+    const row = document.createElement("tr");
+    const fishLabel = event.fish_label || `Fish #${event.track_id}`;
+    const action = document.createElement("button");
+    action.type = "button";
+    action.className = "button quiet review-action";
+    action.textContent = "Review";
+    action.setAttribute("aria-label", `Review ${fishLabel}`);
+    action.addEventListener("click", () => openHistoryAnalysis(event));
+    const actionCell = document.createElement("td");
+    actionCell.append(action);
+    row.append(historyCell(fishLabel), historyCell(formatTime(event.timestamp)), historyCell(aiFinalGrade(event), "grade-cell"), historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell);
+    elements.reviewBody.append(row);
   });
   labelHistoryRows(elements.reviewBody);
 }
@@ -4690,7 +4732,12 @@ function toggleUpload(show) {
   }
 }
 
-document.querySelectorAll(".nav-item[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
+document.querySelectorAll(".nav-item[data-view]").forEach((link) => link.addEventListener("click", (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigateWorkspaceView(link.dataset.view);
+}));
+window.addEventListener("popstate", () => restoreWorkspaceView({ focus: true }));
 elements.model2Selector.addEventListener("change", () => { void selectModel2(); });
 elements.liveModelSelector?.addEventListener("change", () => { elements.model2Selector.value = elements.liveModelSelector.value; void selectModel2(); });
 $("advanced-diagnostics").addEventListener("toggle", () => { if (selectedView === "live" && $("advanced-diagnostics").open && latestStatus) render(latestStatus); });
@@ -4717,20 +4764,19 @@ elements.sidebarToggle.addEventListener("click", () => {
   applySidebarPreference(collapsed);
   try { localStorage.setItem(sidebarPreferenceKey, String(collapsed)); } catch { /* The toggle remains usable in this window. */ }
 });
-const systemStatus = $("system-status");
-document.addEventListener("click", (event) => {
-  if (systemStatus.open && !systemStatus.contains(event.target)) systemStatus.open = false;
-});
-systemStatus.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !systemStatus.open) return;
-  event.stopPropagation();
-  systemStatus.open = false;
-  systemStatus.querySelector("summary").focus();
-});
-elements.start.addEventListener("click", () => postControl(latestStatus && ["starting", "running"].includes(latestStatus.inspection_status) ? "/api/inspection/stop" : "/api/inspection/start")); elements.emptyStart.addEventListener("click", () => postControl(latestStatus && ["starting", "running"].includes(latestStatus.inspection_status) ? "/api/inspection/stop" : "/api/inspection/start"));
-elements.webcam.addEventListener("click", () => {
-  if (!latestStatus || ["starting", "running"].includes(latestStatus.inspection_status)) return;
-  postControl("/api/inspection/start");
+for (const menu of [$("system-status"), $("dataset-tools"), $("camera-setup")]) {
+  document.addEventListener("click", (event) => {
+    if (!activePanel && menu.open && !menu.contains(event.target) && event.target !== elements.scrim) menu.open = false;
+  });
+  menu.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  });
+}
+elements.start.addEventListener("click", () => {
+  const running = ["starting", "running"].includes(latestStatus?.inspection_status);
+  postControl(running ? "/api/inspection/stop" : "/api/inspection/start");
 });
 elements.previewMode.addEventListener("click", () => { rawPreview = !rawPreview; detachStream(); if (latestStatus) renderCamera(latestStatus); });
 elements.reset.addEventListener("click", () => { if (!hasEvents(latestStatus) || window.confirm("Reset this session? Live counters will reset. Saved inspection records will remain in the local database.")) postControl("/api/session/reset"); });
@@ -4988,8 +5034,8 @@ $("results-export-research").addEventListener("click", () => exportResearchDatas
 $("export-research-button").addEventListener("click", () => exportResearchDataset(true));
 elements.resultsExportCsv.addEventListener("click", exportResultsCsv); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
 elements.reviewPrev.addEventListener("click", () => { if (reviewState.page > 1) { reviewState.page -= 1; loadReviewQueue(); } }); elements.reviewNext.addEventListener("click", () => { if (reviewState.page < reviewState.totalPages) { reviewState.page += 1; loadReviewQueue(); } });
-elements.settingsButton.addEventListener("click", openSettings); elements.sidebarSettings.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
-elements.exportButton.addEventListener("click", openExport); elements.sidebarExport.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
+elements.settingsButton.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
+elements.exportButton.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
 $("open-camera-controls").addEventListener("click", openCameraCalibration);
 elements.exposureMode.addEventListener("change", () => {
   const manual = elements.exposureMode.value === "manual";
@@ -5059,43 +5105,53 @@ function syncExportRangeControls() {
   updateExportSelection();
 }
 document.querySelectorAll("input[name=export-range]").forEach((input) => input.addEventListener("change", syncExportRangeControls));
+function exportScope() {
+  const range = selectedExportRange();
+  const custom = range === "custom";
+  const specificSession = range === "specific_session";
+  const start = custom ? elements.exportStartDate.value || null : null;
+  const end = custom ? elements.exportEndDate.value || null : null;
+  const payload = { range: specificSession ? "current_session" : range, start_date: start, end_date: end };
+  if (start && end && start > end) return { error: "Start date must be on or before end date." };
+  if (specificSession) {
+    if (exportSessionsLoading) return { error: "Loading inspection runs…" };
+    if (exportSessionsError || elements.exportSession.disabled || !elements.exportSession.value) {
+      return { error: exportSessionsError || "Choose an inspection run." };
+    }
+    payload.session_id = elements.exportSession.value;
+  }
+  return { payload };
+}
 function updateExportSelection({ preserveFeedback = false } = {}) {
   const hasFields = $("export-all-evidence").checked || Boolean(document.querySelector(".export-fields input:checked"));
-  const range = selectedExportRange(); const custom = range === "custom"; const specificSession = range === "specific_session";
-  const start = elements.exportStartDate.value, end = elements.exportEndDate.value;
-  const datesValid = !custom || !start || !end || start <= end;
-  const sessionValid = !specificSession || (!exportSessionsLoading && !exportSessionsError && !elements.exportSession.disabled && Boolean(elements.exportSession.value));
-  $("confirm-export-button").disabled = exportInFlight || !hasFields || !datesValid || !sessionValid;
+  const { error } = exportScope();
+  const unavailable = exportInFlight || researchExportInFlight || Boolean(error);
+  $("confirm-export-button").disabled = unavailable || !hasFields;
+  $("export-research-button").disabled = unavailable;
   $("export-fields-error").classList.toggle("hidden", hasFields);
-  if (!preserveFeedback) $("export-feedback").textContent = !datesValid ? "Start date must be on or before end date."
-    : !sessionValid ? (exportSessionsLoading ? "Loading inspection runs…" : exportSessionsError || "Choose an inspection run.") : "";
+  if (!preserveFeedback && !exportInFlight && !researchExportInFlight) $("export-feedback").textContent = error || "";
 }
 elements.exportForm.addEventListener("change", updateExportSelection);
 elements.exportForm.addEventListener("input", updateExportSelection);
 elements.exportForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (exportInFlight) return;
-  const button = $("confirm-export-button");
+  if (exportInFlight || researchExportInFlight) return;
   const fields = [...document.querySelectorAll(".export-fields input:checked")].map((input) => input.value);
   if (fields.includes("anatomical_verification")) fields.push(...anatomicalVerificationExportFields().filter(field => !fields.includes(field)));
   const completeAnalysis = $("export-all-evidence").checked;
   const invalidSelection = !completeAnalysis && !fields.length;
   $("export-fields-error").classList.toggle("hidden", !invalidSelection);
   if (invalidSelection) return;
-  const exportRange = selectedExportRange(); const isCustom = exportRange === "custom"; const specificSession = exportRange === "specific_session";
-  if (specificSession && (exportSessionsLoading || exportSessionsError || elements.exportSession.disabled || !elements.exportSession.value)) { updateExportSelection(); return; }
-  if (isCustom && elements.exportStartDate.value && elements.exportEndDate.value && elements.exportStartDate.value > elements.exportEndDate.value) { updateExportSelection(); return; }
+  const scope = exportScope();
+  if (scope.error) { updateExportSelection(); return; }
   const payload = {
+    ...scope.payload,
     format: document.querySelector("input[name=export-format]:checked").value,
-    range: specificSession ? "current_session" : exportRange,
     fields,
     complete_analysis: completeAnalysis,
-    start_date: elements.exportStartDate.value || null,
-    end_date: elements.exportEndDate.value || null,
   };
-  if (specificSession) payload.session_id = elements.exportSession.value;
-  button.disabled = true;
   exportInFlight = true;
+  updateExportSelection({ preserveFeedback: true });
   $("export-feedback").textContent = "Preparing export…";
   try {
     const response = await fetch("/api/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -5124,7 +5180,11 @@ $("lan-login-form").addEventListener("submit", async (event) => {
     const response = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) });
     const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Sign-in failed.");
     lanCsrf = data.csrf_token; $("lan-login-message").textContent = ""; $("lan-login-dialog").close();
-    $("lan-logout").textContent = `Sign out (${data.role})`; $("lan-logout").classList.remove("hidden"); getStatus();
+    $("lan-logout").textContent = `Sign out (${data.role})`; $("lan-logout").classList.remove("hidden");
+    restoreWorkspaceView();
+    void loadModelSelector();
+    void loadCameraDevices();
+    getStatus();
   } catch (error) { $("lan-login-message").textContent = error instanceof Error ? error.message : "Sign-in failed."; }
 });
 $("lan-logout").addEventListener("click", async () => {
@@ -5143,8 +5203,12 @@ async function initializeLanSecurity() {
       if (sessionResponse.ok) { const session = await sessionResponse.json(); lanCsrf = session.csrf_token; $("lan-logout").textContent = `Sign out (${session.role})`; $("lan-logout").classList.remove("hidden"); }
       else showLanLogin();
     }
-    void loadModelSelector();
+    if (!lanEnabled || lanCsrf) {
+      restoreWorkspaceView();
+      void loadModelSelector();
+      void loadCameraDevices();
+    }
     getStatus();
   } catch (_) { lanReady = false; setTimeout(initializeLanSecurity, 3000); }
 }
-initializeLanSecurity(); void loadModelSelector(); void loadResultsDashboard(); void loadCameraDevices(); setInterval(getStatus, 900); setInterval(loadResultsDashboard, 2500);
+initializeLanSecurity(); setInterval(getStatus, 900); setInterval(loadResultsDashboard, 2500);

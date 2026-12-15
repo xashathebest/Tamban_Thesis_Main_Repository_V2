@@ -1,15 +1,18 @@
 # Run the Tamban inspection dashboard
 
-From PowerShell, start the dashboard with the project launcher:
+From PowerShell, open the V2 application folder and start the dashboard.
 
 ```powershell
-Set-Location 'C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml'
+Set-Location "$env:USERPROFILE\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml"
 .\run_dashboard.ps1
 ```
 
 Open <http://127.0.0.1:8000>. The launcher uses the project `.venv`. If the
 optional `lap` package is unavailable, fish tracking continues with the IoU
 fallback and the technical warning is written to backend logs.
+
+Pass `-PythonPath` to use an existing environment. For example,
+`.\run_dashboard.ps1 -PythonPath "$env:USERPROFILE\tamban_env\Scripts\python.exe"`.
 
 If port 8000 is already occupied, stop that existing backend before restarting
 with the command above. Do not run two backends on port 8000.
@@ -68,3 +71,14 @@ When a feed is running, Runtime Diagnostics also shows the current browser's
 five-second MJPEG image-load rate. It is an observed browser event rate, not a
 network/paint measurement; capture-to-display latency remains explicitly
 unmeasured.
+
+## Run Camera Capture independently
+
+Camera Capture uses its own collection sessions and starts without loading
+the inspection models. From the same V2 application folder, run
+`.\run_capture.ps1` and open <http://127.0.0.1:8002/capture>. The launcher
+accepts `-PythonPath` and `-Port`.
+
+On a capture station with a camera dedicated to collection, run
+`.\run_capture.ps1 -IsolatedDevice` to enable camera access. Otherwise, open
+Camera Capture to review or export saved collection sessions.

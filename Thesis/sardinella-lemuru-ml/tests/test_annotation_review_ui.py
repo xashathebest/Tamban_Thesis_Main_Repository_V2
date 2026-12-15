@@ -132,6 +132,23 @@ doc.events.keydown(event("a",true));r.editing=true;doc.events.keydown(event("a")
     assert result == ["approve"]
 
 
+def test_keyboard_shortcuts_require_focus_in_the_open_annotation_panel():
+    result = node(r'''
+let actions = [];
+r.review = action => actions.push(action);
+r.panel = {open: false, contains: target => target.inPanel};
+const keydown = inPanel => doc.events.keydown({
+  key: "a", target: {inPanel, closest: () => null}, preventDefault() {},
+});
+keydown(true);
+r.panel.open = true;
+keydown(false);
+keydown(true);
+console.log(JSON.stringify(actions));
+''')
+    assert result == ["approve"]
+
+
 def test_complex_masks_render_all_rings_with_holes_and_no_truncated_handles():
     result = node(r'''
 r.annotations=[{...part,mask:null,mask_complete:false,contours:[[[10,10],[80,10],[80,80]],[[20,20],[30,20],[30,30]]]}];r.selected=part.id;r.editing=true;r.renderCanvas();console.log(JSON.stringify(r.el.canvas.children.map(node=>node.attributes)));

@@ -1258,9 +1258,12 @@ class YoloQualityModel:
             observation = self._fuse_supporting_evidence(observation, damage, owned_metadata, source, stabilize=stabilize)
             observation.analysis["performance"]["supporting_fusion_ms"] = milliseconds(perf_counter()-fusion_started)
         if observation.analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING":
-            return observation
+            from src.inference.inspection_evidence import sync_inspection_evidence
+            return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
         from src.inference.anatomical_resolution import apply_physical_rejection
-        return apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
+        from src.inference.inspection_evidence import sync_inspection_evidence
+        observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
+        return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
 
     def _gate_live_anatomical_rejection(self, track_id, frame_id, pixel_digest, grade, analysis):
         """Require repeated owned geometry independently of Head grading readiness."""

@@ -43,12 +43,24 @@ function selectHistorySession(id) {
   void loadHistory(true);
 }
 
+function showFilterCount(element, values) {
+  const count = values.filter(Boolean).length;
+  element.textContent = count ? `(${count} set)` : "";
+}
+
+function updateHistoryFilterCount() {
+  showFilterCount($("history-record-filter-count"), [
+    elements.historyFeature.value, elements.historyConfidence.value, elements.historyVerdict.value,
+  ]);
+}
+
 function renderHistorySessions() {
   const list = $("history-session-list");
   const selected = elements.historySession.value;
   const query = $("history-session-search").value.trim().toLocaleLowerCase();
   const date = $("history-session-date").value;
   const includeEmpty = $("history-session-empty-toggle").checked;
+  showFilterCount($("history-session-filter-count"), [date, includeEmpty]);
   const visible = savedHistory.sessions.filter((session) => {
     const started = reportDate(session.started_at);
     if (!includeEmpty && session.fish_count === 0) return false;
@@ -146,12 +158,11 @@ function renderHistoryRows(rows) {
   const records = rows.map((event) => {
     const row = document.createElement("tr");
     const identity = fishHistoryCell(event);
+    const evidence = identity.firstElementChild;
+    evidence.classList.add("history-evidence-button", "history-fish-id");
+    evidence.setAttribute("aria-label", `View evidence for ${evidence.textContent}`);
     const image = savedFishThumbnail(event);
-    if (image) {
-      const cell = reportElement("div", null, "history-fish-id");
-      cell.append(image, identity.firstElementChild);
-      identity.append(cell);
-    }
+    if (image) evidence.prepend(image);
     const grade = aiFinalGrade(event);
     const gradeCell = historyCell(null, "grade-cell");
     gradeCell.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
@@ -160,14 +171,8 @@ function renderHistoryRows(rows) {
     const time = reportDate(event.timestamp);
     const timestamp = historyCell(time ? formatTime(event.timestamp) : null);
     if (time) timestamp.title = time.toLocaleString();
-    const actions = document.createElement("td");
-    const action = reportElement("button", "View evidence", "text-button history-evidence-button");
-    action.type = "button";
-    action.setAttribute("aria-label", `View evidence for ${event.fish_label || `fish ${event.track_id}`}`);
-    action.addEventListener("click", () => openHistoryAnalysis(event));
-    actions.append(action);
     row.append(identity, gradeCell, historyCell(scoreText(weightedFinalSupport(event))),
-      historyCell(anatomy.length ? anatomy.join(" · ") : "Unavailable"), timestamp, actions);
+      historyCell(anatomy.length ? anatomy.join(" · ") : "Unavailable"), timestamp);
     return row;
   });
   elements.historyBody.replaceChildren(...records);
@@ -175,6 +180,7 @@ function renderHistoryRows(rows) {
 }
 
 function renderHistoryPage(rows) {
+  updateHistoryFilterCount();
   const filtered = [elements.historySearch, elements.historyGrade, elements.historyFeature, elements.historyConfidence, elements.historyVerdict]
     .some((control) => control.value.trim());
   const empty = rows.length === 0;
@@ -502,10 +508,16 @@ async function loadSavedAnalytics() {
 }
 
 function bindHistoryAnalytics() {
-  $("history-filters").addEventListener("submit", (event) => {
+  const form = $("history-filters");
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     void loadHistory(true);
   });
+  form.addEventListener("input", updateHistoryFilterCount);
+  form.addEventListener("invalid", (event) => {
+    const filters = event.target.closest("details");
+    if (filters) filters.open = true;
+  }, true);
   const filterSessions = () => {
     savedHistory.limit = sessionDisplayStep;
     renderHistorySessions();
@@ -529,5 +541,5 @@ function bindHistoryAnalytics() {
   $("analytics-range").addEventListener("change", loadSavedAnalytics);
   $("analytics-refresh").addEventListener("click", loadSavedAnalytics);
   $("analytics-research").addEventListener("toggle", renderAnalyticsResearch);
-  $("analytics-review").addEventListener("click", () => showView("review"));
+  $("analytics-review").addEventListener("click", () => navigateWorkspaceView("review"));
 }

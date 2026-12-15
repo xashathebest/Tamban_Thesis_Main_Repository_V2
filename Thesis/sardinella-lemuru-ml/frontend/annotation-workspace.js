@@ -31,13 +31,20 @@
   const button=(id,name,title)=>'<button type="button" class="an-icon" id="an-'+id+'" title="'+title+'" aria-label="'+title+'">'+icon(name)+'</button>';
   root.innerHTML=`
     <header class="an-topbar">
-      ${button("nav","nav","Return to inspection")}
+      <details class="an-menu an-workspaces" id="an-nav">
+        <summary class="an-text-button" aria-label="Other workspaces" title="Other workspaces">${icon("nav")}<span class="an-label">Workspaces</span></summary>
+        <nav class="an-dropdown" aria-label="Other workspaces">
+          <a href="/">Live Inspection</a>
+          <a href="/annotations">Dataset Annotation</a>
+          <a href="/capture">Camera Capture</a>
+        </nav>
+      </details>
       ${button("browser","browser","Image browser")}
       <select id="an-dataset" title="Dataset selection" aria-label="Dataset selection"><option value="raw">NEW DATASET</option><option value="baseline" selected>Cleaned baseline</option><option value="all">All local images</option></select>
       <button type="button" class="an-text-button" id="an-import" title="Import images">${icon("import")}<span class="an-label">Import</span></button>
       <button type="button" class="an-text-button an-primary" id="an-process" title="Auto annotate selected pilot images · limit 50">${icon("auto")}<span class="an-label">Auto Annotate</span></button>
       <span class="an-separator"></span>${button("prev","prev","Previous image · J")}<span class="an-index" id="an-index">0 / 0</span>${button("next","next","Next image · K")}
-      <span class="an-filename" id="an-filename">Dataset Annotation</span>
+      <span class="an-filename" id="an-filename">Research Annotation</span>
       <span class="an-models" id="an-models"><b title="Checking local model availability">Models…</b></span>
       ${button("fullscreen","fullscreen","Full screen")}${button("panel","panel","Toggle annotation properties")}
       <details class="an-menu" id="an-menu"><summary class="an-icon" title="More options" aria-label="More options">${icon("more")}</summary>
@@ -232,7 +239,7 @@
     $("undo").disabled=!history.length;$("redo").disabled=!future.length;
     $("empty").classList.toggle("hidden",Boolean(doc));
     $("index").textContent=doc?(images.findIndex(i=>i.id===doc.id)+1)+" / "+images.length:"0 / "+images.length;
-    $("filename").textContent=doc?.filename||"Dataset Annotation";
+    $("filename").textContent=doc?.filename||"Research Annotation";
     $("filename").title=doc?.filename||"";
     $("prev").disabled=!doc||images.findIndex(i=>i.id===doc.id)<=0;
     $("next").disabled=!doc||images.findIndex(i=>i.id===doc.id)>=images.length-1;
@@ -486,9 +493,11 @@
   $("files").onchange=()=>guarded(()=>importFiles($("files")));$("folder").onchange=()=>guarded(()=>importFiles($("folder")));
   $("browser").onclick=()=>$("image-browser").classList.toggle("hidden");$("close-browser").onclick=()=>$("image-browser").classList.add("hidden");
   $("panel").onclick=() => {root.classList.toggle("an-panel-hidden");engine.resize();};$("close-panel").onclick=() => {root.classList.add("an-panel-hidden");engine.resize();};
-  $("nav").onclick=()=>guarded(async()=>{
-    if(await canLeave())window.location.assign("/");
-  });
+  $("nav").querySelectorAll("a").forEach(link=>link.addEventListener("click",event=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    guarded(async()=>{if(await canLeave())window.location.assign(link.href);});
+  }));
   $("fullscreen").onclick=()=>guarded(async()=>{if(document.fullscreenElement===root)await document.exitFullscreen();else await root.requestFullscreen();});
   for(const name of ["select","pan","smart","polygon","brush","erase","split","merge"])$(name).onclick=()=>setTool(name);
   $("undo").onclick=()=>undo();$("redo").onclick=()=>undo(true);$("delete").onclick=()=>guarded(reject);

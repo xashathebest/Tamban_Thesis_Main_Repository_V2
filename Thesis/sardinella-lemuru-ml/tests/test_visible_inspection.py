@@ -383,3 +383,15 @@ def test_chunked_native_sharpness_preserves_values_without_float_bgr_copy():
     expected=.114*bgr[...,0]+.587*bgr[...,1]+.299*bgr[...,2]
     np.testing.assert_array_equal(_gray_for_sharpness(crop),expected)
     np.testing.assert_array_equal(crop,original)
+
+
+def test_explicit_comparison_policy_attributes_its_own_measurement_protocol():
+    a=analysis_fixture("Class B")
+    a["supporting_feature_fusion"]={"schema_version":"supporting_feature_fusion_v1","feature_observation_frame_id":12,
+        "components":{"size":{"eligible":True,"used_in_final_decision":True,"calculation_status":"measured",
+        "applied_weight":.15,"raw_measurements":{"legacy_body_ratio":.4},"actual_weighted_contribution":{"Class B":.1}}}}
+    result=sync_inspection_evidence(a)["inspection_evidence"]
+    assert result["utilization"]["size"]["applied"]
+    assert result["utilization"]["size"]["measurements"]=={"legacy_body_ratio":.4}
+    assert result["utilization"]["size"]["evidence_frame_id"]==12
+    assert result["geometry"]["applied"] is False
