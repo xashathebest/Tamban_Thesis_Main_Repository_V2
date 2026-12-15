@@ -24,6 +24,7 @@ from PIL import Image
 from starlette.background import BackgroundTask
 
 from src.annotation.store import AnnotationError, AnnotationStore, NotFound, RevisionConflict
+from src.annotation import coco_archives
 
 
 LIBRARY_STATUSES = {"not_annotated", "ai_annotated", "needs_review", "approved", "edited", "rejected"}
@@ -67,6 +68,16 @@ def _dataset_catalog(store: AnnotationStore, rows: list[dict]) -> dict:
         seen.add(dataset["id"])
         dataset["dataset_id"] = dataset["id"]
         dataset["image_count"] = counts.get(dataset["id"], 0)
+    if hasattr(store, "manual_source"):
+        archives = coco_archives.archive_catalog(store.manual_source.parent)
+        for archive in archives:
+            archive["dataset_id"] = archive["id"]
+            archive["image_count"] = counts.get(archive["id"], 0)
+            if archive["id"] not in seen:
+                seen.add(archive["id"])
+                catalog["datasets"].append(archive)
+        if any(archive["id"] == coco_archives.GRADED_ID for archive in archives):
+            catalog["latest_dataset_id"] = coco_archives.GRADED_ID
     # Older uploads can exist before a registry is introduced. Expose their
     # saved ownership as a view, without creating another registry or database.
     for identity, count in sorted(counts.items()):
@@ -312,6 +323,56 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
     def classes() -> list[dict]:
         return store.classes()["classes"]
 
+    def archive(dataset_id):
+        return coco_archives.load_archive(store.manual_source.parent, dataset_id)
+
+    @router.get("/source-archives/{dataset_id}/download")
+    @_guard
+    def download_archive(dataset_id: str):
+        path, _ = archive(dataset_id)
+        return FileResponse(path, media_type="application/zip", filename=path.name, headers=no_store)
+
+    @router.get("/source-archives/{dataset_id}/images/{image_id}")
+    @_guard
+    def archive_image(dataset_id: str, image_id: str):
+        _, index = archive(dataset_id)
+        return JSONResponse(coco_archives.image_details(index, image_id), headers=no_store)
+
+    @router.get("/source-archives/{dataset_id}/images/{image_id}/media")
+    @_guard
+    def archive_media(dataset_id: str, image_id: str, thumbnail: bool = False):
+        path, index = archive(dataset_id)
+        _, member, _ = coco_archives.image_entry(index, image_id)
+        raw = coco_archives.image_bytes(path, member)
+        with Image.open(BytesIO(raw)) as image:
+            if not thumbnail:
+                content_type = Image.MIME.get(image.format)
+                if content_type not in {"image/jpeg", "image/png", "image/webp", "image/bmp"}:
+                    raise AnnotationError("Unsupported COCO source image format.")
+                return Response(raw, media_type=content_type, headers=no_store)
+            image.draft("RGB", (400, 300))
+            image.thumbnail((400, 300))
+            output = BytesIO()
+            image.convert("RGB").save(output, format="JPEG", quality=80)
+        return Response(output.getvalue(), media_type="image/jpeg", headers=no_store)
+
+    @router.post("/source-archives/{dataset_id}/images/{image_id}/index")
+    @_guard
+    def index_archive_image(dataset_id: str, image_id: str):
+        if dataset_id != coco_archives.GRADED_ID:
+            raise AnnotationError("Detection archive labels are available in their original taxonomy.")
+        path, index = archive(dataset_id)
+        document = coco_archives.index_graded_image(store, path, index, image_id)
+        return JSONResponse(normalize_document(document, classes()), headers=no_store)
+
+    @router.post("/source-archives/{dataset_id}/activate")
+    @_guard
+    def activate_archive(dataset_id: str):
+        if dataset_id != coco_archives.GRADED_ID:
+            raise AnnotationError("Choose a graded archive for annotation learning.")
+        path, index = archive(dataset_id)
+        return JSONResponse(coco_archives.activate_graded_archive(store, path, index), headers=no_store)
+
     @router.get("/datasets")
     @_guard
     def datasets():
@@ -326,7 +387,12 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         rows = [row for row in rows if selected_dataset is None or _dataset_identity(row) == selected_dataset]
         statuses = [_listing_status(row) for row in rows]
         visible_datasets = [dataset for dataset in catalog["datasets"] if selected_dataset is None or dataset["id"] == selected_dataset]
-        return JSONResponse({"total_images": len(rows), "completed_annotations": sum(row["annotation_count"] > 0 for row in rows),
+        source_count = 0
+        if any(dataset["id"] == selected_dataset and dataset.get("source_type") == "split_coco_archive" for dataset in visible_datasets):
+            _, index = archive(selected_dataset)
+            source_count = len(index[0])
+        return JSONResponse({"total_images": max(source_count, len(rows)), "indexed_images": len(rows),
+            "source_images": source_count, "completed_annotations": sum(row["annotation_count"] > 0 for row in rows),
             "pending_annotations": sum(row["annotation_count"] == 0 and status[0] != "rejected" for row, status in zip(rows, statuses)),
             "approved_annotations": sum(status[0] == "approved" for status in statuses),
             "needs_correction": sum(status[1] == "needs_correction" for status in statuses),
@@ -338,7 +404,7 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
 
     @router.get("/images")
     @_guard
-    def images(page: int = 1, page_size: int = 24, search: str = "", status: str = "", sort: str = "date_desc", completed: bool = False, dataset_id: str | None = None, confidence: str = ''):
+    def images(page: int = 1, page_size: int = 24, search: str = "", status: str = "", sort: str = "date_desc", completed: bool = False, dataset_id: str | None = None, confidence: str = '', split: str = ""):
         if page < 1 or not 1 <= page_size <= 100:
             raise AnnotationError("Page must be positive and page_size must be between 1 and 100.")
         if status and status not in LIBRARY_STATUSES | {"saved", "needs_correction"}:
@@ -348,7 +414,19 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         review_policy = policy(store)
         if confidence not in {'', 'high', 'medium', 'low'}:
             raise AnnotationError('Choose high, medium, or low confidence.')
-        selected_dataset = _dataset_filter(dataset_id, _dataset_catalog(store, rows))
+        catalog = _dataset_catalog(store, rows)
+        selected_dataset = _dataset_filter(dataset_id, catalog)
+        is_archive = any(dataset["id"] == selected_dataset and dataset.get("source_type") == "split_coco_archive"
+                         for dataset in catalog["datasets"])
+        if split and (not is_archive or split not in coco_archives.SPLITS):
+            raise AnnotationError("Choose a train, valid or test split from a source archive.")
+        if is_archive and not completed:
+            _, index = archive(selected_dataset)
+            saved = {row["id"] for row in rows}
+            rows += [{"id": source["image_id"], "filename": source["file_name"], "dataset_id": selected_dataset,
+                      "status": "unreviewed", "revision": 0, "annotation_count": 0, "archive_source": source,
+                      "split": source["split"]}
+                     for source in coco_archives.image_rows(index) if source["image_id"] not in saved]
         selected = []
         for row in rows:
             row['review_quality'] = triage(row, review_policy)
@@ -356,8 +434,12 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
                 continue
             if selected_dataset is not None and _dataset_identity(row) != selected_dataset:
                 continue
+            if split and row.get("split") != split:
+                continue
             row_status, review_status = _listing_status(row)
             if search.casefold() not in row["filename"].casefold() or completed and not row["annotation_count"]:
+                continue
+            if status == "saved" and row.get("archive_source"):
                 continue
             if status == "needs_correction" and review_status != "needs_correction" or status not in {"", "saved", "needs_correction"} and row_status != status:
                 continue
@@ -378,7 +460,15 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         visible = selected[(page - 1) * page_size:page * page_size]
         # Only this page's annotations are read for object/part counts. Neither
         # full-resolution image bytes nor masks are sent in gallery responses.
-        items = [normalize_document(store.get(row["id"]), categories, summary=True) for row in visible]
+        items = []
+        for row in visible:
+            source = row.get("archive_source")
+            if source:
+                items.append({**source, "annotation_count": 0, "source_annotation_count": source["annotation_count"],
+                              "status": "not_annotated", "saved": False, "dataset_id": selected_dataset,
+                              "archive_source": True})
+            else:
+                items.append(normalize_document(store.get(row["id"]), categories, summary=True))
         for item, row in zip(items, visible):
             item['review_quality'] = row['review_quality']
         return JSONResponse({"images": items, "total": len(selected), "page": page, "page_size": page_size,
@@ -391,11 +481,16 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
 
     @router.get("/review-queue")
     @_guard
-    def review_queue(dataset_id: str | None = None, queue: str = 'all'):
+    def review_queue(dataset_id: str | None = None, queue: str = 'all', split: str = ""):
         from src.annotation.engine import needs_fish_mask_refresh
         rows = store.list()["images"]
+        saved = {row["id"] for row in rows}
         selected = _dataset_filter(dataset_id, _dataset_catalog(store, rows))
+        if split and (selected != coco_archives.GRADED_ID or split not in coco_archives.SPLITS):
+            raise AnnotationError("Choose a train, valid or test split from the graded archive.")
         rows = [row for row in rows if (selected is None or _dataset_identity(row) == selected) and row["status"] != "rejected"]
+        if split:
+            rows = [row for row in rows if row.get("split") == split]
         if queue not in {'all', 'ready', 'difficult'}:
             raise AnnotationError('Choose ready, difficult, or all review queues.')
         def difficult(row):
@@ -409,6 +504,13 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         items = [{"image_id": row["id"], "file_name": row["filename"], "version": row["revision"],
                   "review_status": _listing_status(row)[1], "annotation_count": row["annotation_count"],
                   "mask_refresh_pending": needs_fish_mask_refresh(row), 'difficult': difficult(row)} for row in rows]
+        if selected == coco_archives.GRADED_ID and queue != "difficult":
+            _, index = archive(selected)
+            items.extend({**row, "version": None, "review_status": "pending", "mask_refresh_pending": False,
+                          "difficult": False, "archive_source": True}
+                         for row in coco_archives.image_rows(index)
+                         if row["image_id"] not in saved and row["annotation_count"] and (not split or row["split"] == split))
+            items.sort(key=lambda row: (row["file_name"].casefold(), row["image_id"]))
         pending = [row for row in items if row["review_status"] != "approved"]
         return JSONResponse({"items": items, "pending": len(pending), "ready": sum(bool(row["annotation_count"]) and not row["mask_refresh_pending"] for row in pending)}, headers=no_store)
 
@@ -474,6 +576,11 @@ def create_library_router(store: AnnotationStore | None = None) -> APIRouter:
         selected = _dataset_filter((payload or {}).get("dataset_id", catalog.get("primary_dataset_id")), catalog,
                                    optional="dataset_id" not in (payload or {}))
         dataset = next((item for item in catalog["datasets"] if item["id"] == selected), None)
+        if dataset and dataset.get("source_type") == "split_coco_archive":
+            _, index = archive(selected)
+            return JSONResponse({"available": len(index[0]), "indexed": dataset["image_count"],
+                                 "imported": 0, "existing": dataset["image_count"], "errors": [],
+                                 "dataset_id": selected}, headers=no_store)
         if dataset and dataset.get("source_type") == "coco_zip":
             # Only a previously registered source may be resumed. A caller can
             # select its dataset, but cannot provide a filesystem import path.

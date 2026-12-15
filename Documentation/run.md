@@ -14,6 +14,31 @@ fallback and the technical warning is written to backend logs.
 Pass `-PythonPath` to use an existing environment. For example,
 `.\run_dashboard.ps1 -PythonPath "$env:USERPROFILE\tamban_env\Scripts\python.exe"`.
 
+## Select current or legacy inspection models
+
+Open **Model** to choose the checkpoint for each inspection stage. Model 1
+defaults to the YOLO26n V4 whole-fish detector. The latest Model 2 group
+offers YOLO26 V3 Segmentation (default), ResNet50 Mask R-CNN V3, and
+EfficientNet Mask R-CNN V3. The **Legacy** group keeps the earlier verified
+checkpoints available for rollback. The legacy EfficientNet RetinaNet entry
+is disabled because it produced no detections in its recorded evaluation.
+
+Switch models after stopping inspection. A successful selection applies to
+live inspection and media analysis and is remembered across restarts.
+
+## Choose a dataset
+
+Open **Dataset Annotation** and use the **Dataset** dropdown. **Tamban
+Corrected** is the latest graded segmentation archive and the default
+view. **Fish Defect Detection v5** is the latest detection archive. It
+keeps its own detection labels and can be browsed or downloaded directly
+from the ZIP. Older datasets remain under **Legacy** with their saved
+annotations and revisions.
+
+The source archives retain their original splits. Graded images open in
+the annotation editor on demand. The learning profile keeps validation
+and test data out of training.
+
 If port 8000 is already occupied, stop that existing backend before restarting
 with the command above. Do not run two backends on port 8000.
 

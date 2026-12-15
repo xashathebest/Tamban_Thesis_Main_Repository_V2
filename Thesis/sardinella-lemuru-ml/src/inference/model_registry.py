@@ -12,6 +12,7 @@ import logging
 import os
 from pathlib import Path
 import tempfile
+from threading import RLock
 from typing import Any, Mapping
 
 from src.preprocessing.audit_v7_exports import SOURCE_CLASSES
@@ -21,8 +22,10 @@ from src.preprocessing.dataset_utils import project_root
 LOGGER = logging.getLogger(__name__)
 DEFAULT_REGISTRY_PATH = "models/MODEL_REGISTRY.json"
 SETTINGS_FILE_PATH = "configs/active_model.json"
-DEFAULT_MODEL2_ID = "yolo26m_partdet"
+DEFAULT_MODEL2_ID = "yolo26_v3_seg"
+DEFAULT_ANNOTATION_MODEL_ID = "yolo26_v3_seg"
 DEFAULT_MODEL1_ID = "fish_parent_detector"
+_SELECTION_LOCK = RLock()
 ALLOWED_MODEL2_IDS = frozenset({
     "yolo26m_partdet",
     "effnetv2m_retinanet",
@@ -63,6 +66,7 @@ class ModelEntry:
     compatible_workflows: tuple[str, ...] = field(default_factory=tuple)
     availability: str = "available"
     notes: str = ""
+    generation: str = "legacy"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -92,6 +96,7 @@ class ModelEntry:
             "compatible_workflows": list(self.compatible_workflows),
             "availability": self.availability,
             "notes": self.notes,
+            "generation": self.generation,
         }
 
 
@@ -156,6 +161,7 @@ class ModelRegistry:
                 compatible_workflows=tuple(item.get("compatible_workflows", ())),
                 availability=str(item.get("availability", "available")),
                 notes=str(item.get("notes", "")),
+                generation=str(item.get("generation", "legacy")),
             )
             entries[model_id] = entry
 
@@ -188,32 +194,58 @@ class ModelRegistry:
         return self._default_model1_id
 
     def get_persisted_model2_id(self) -> str:
-        """Retrieve persisted user selection or the default YOLO26."""
+        """Retrieve a compatible saved selection or the registry default."""
+        selected = self._read_selection().get("selected_model2")
+        if isinstance(selected, str) and self.is_allowed_model2(selected):
+            compatible, _ = self.validate_compatibility(selected, "model2_grading")
+            if compatible:
+                return selected
+        return self.get_default_model2_id()
+
+    def get_persisted_model1_id(self) -> str:
+        """Retrieve a saved whole-fish detector or the registry default."""
+        selected = self._read_selection().get("selected_model1")
+        if isinstance(selected, str) and self.validate_compatibility(selected, "model1_whole_fish_detection")[0]:
+            return selected
+        return self.get_default_model1_id()
+
+    def _read_selection(self) -> dict[str, Any]:
         if self.settings_path.is_file():
             try:
                 data = json.loads(self.settings_path.read_text(encoding="utf-8"))
-                selected = data.get("selected_model2")
-                if selected and selected in self._entries and self.is_allowed_model2(str(selected)):
-                    return str(selected)
-            except Exception as exc:
+                if isinstance(data, dict):
+                    return data
+            except (OSError, ValueError) as exc:
                 LOGGER.warning("Could not read persisted model settings: %s", exc)
-        return self.get_default_model2_id()
+        return {}
+
+    def persist_model1_selection(self, model_id: str) -> None:
+        compatible, reason = self.validate_compatibility(model_id, "model1_whole_fish_detection")
+        if not compatible:
+            raise ModelRegistryError(reason or "Checkpoint is not a whole-fish detector.")
+        self._persist_selection("selected_model1", model_id)
 
     def persist_model2_selection(self, model_id: str) -> None:
         """Atomically persist the selection, reporting failures to the caller."""
         if model_id not in self._entries:
             raise ModelRegistryError(f"Cannot persist unknown model ID: {model_id}")
+        self._persist_selection("selected_model2", model_id)
+
+    def _persist_selection(self, key: str, model_id: str) -> None:
         temporary_path: Path | None = None
-        try:
-            self.settings_path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.settings_path.parent,
-                                             prefix=".active_model_", suffix=".tmp", delete=False) as handle:
-                temporary_path = Path(handle.name)
-                json.dump({"selected_model2": model_id}, handle, indent=2)
-            os.replace(temporary_path, self.settings_path)
-        finally:
-            if temporary_path is not None:
-                temporary_path.unlink(missing_ok=True)
+        with _SELECTION_LOCK:
+            try:
+                settings = self._read_selection()
+                settings[key] = model_id
+                self.settings_path.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.settings_path.parent,
+                                                 prefix=".active_model_", suffix=".tmp", delete=False) as handle:
+                    temporary_path = Path(handle.name)
+                    json.dump(settings, handle, indent=2)
+                os.replace(temporary_path, self.settings_path)
+            finally:
+                if temporary_path is not None:
+                    temporary_path.unlink(missing_ok=True)
 
     def resolve_checkpoint_path(self, model_id_or_entry: str | ModelEntry) -> Path:
         """Resolve checkpoint path relative to project root with boundary check."""

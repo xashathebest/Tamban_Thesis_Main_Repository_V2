@@ -66,3 +66,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+.dataset-source-preview {
+  width: min(92vw, 920px);
+  max-height: 90vh;
+  padding: var(--space-4, 16px);
+  border: 1px solid var(--border, #bac8cd);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface, white);
+  color: var(--text-primary, #17252d);
+}
+.dataset-source-preview::backdrop { background: #142e3d99; }
+.dataset-source-preview > form { display: flex; justify-content: flex-end; }
+#dataset-source-image { display: block; width: 100%; max-height: 65vh; margin-top: 12px; }

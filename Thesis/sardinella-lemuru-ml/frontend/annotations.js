@@ -129,19 +129,62 @@
   const postJSON = async (path, body, method = "POST") => (await request(path, {method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})).json();
   function svgNode(tag, attrs = {}, text = null) { const node = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v))); if (text != null) node.textContent = text; return node; }
   function badge(image) { return `<span class="badge ${escapeHTML(statusOf(image))}">${escapeHTML(statusLabel(image))}</span>`; }
-  function setBusy(busy) { state.busy = busy; ["scan-button", "discover-button", "empty-discover", "upload-input"].forEach(id => { $(id).disabled = busy; }); }
+  const selectedDataset = () => state.datasets?.find(item => String(item.id || item.dataset_id) === state.datasetId);
+  const isSourceArchive = () => selectedDataset()?.source_type === "split_coco_archive";
+  const sourceURL = (dataset, id) => `/source-archives/${encodeURIComponent(dataset)}/images/${encodeURIComponent(id)}`;
+  function setBusy(busy) {
+    state.busy = busy;
+    ["scan-button", "discover-button", "empty-discover"].forEach(id => { $(id).disabled = busy; });
+    $("upload-input").disabled = busy || isSourceArchive();
+  }
+  function renderDatasetScope() {
+    const active = selectedDataset();
+    const isArchive = isSourceArchive();
+    $("dataset-source-split-label")?.classList.toggle("hidden", !isArchive);
+    if ($("dataset-source-download")) {
+      const download = $("dataset-source-download");
+      download.classList.toggle("hidden", !isArchive);
+      if (isArchive) download.href = `${API}/source-archives/${encodeURIComponent(state.datasetId)}/download`;
+    }
+    if ($("dataset-source-activate")) $("dataset-source-activate").classList.toggle("hidden",
+      !isArchive || active?.annotation_task !== "graded_segmentation" || Boolean(active?.primary));
+    if ($("dataset-scope-note")) {
+      $("dataset-scope-note").textContent = active?.status === "importing"
+        ? "Indexing source images. Completed saves remain available; refresh to see progress."
+        : ["error", "failed", "needs_review"].includes(active?.status)
+          ? "Source indexing needs attention. Existing saved annotations remain available."
+          : isArchive
+            ? `${active.release_date} · ${active.source_image_count.toLocaleString()} source images. ${active.annotation_task === "detection"
+                ? "Preview original detection labels and download the source ZIP."
+                : "Open an image to review and save its source masks."}`
+            : "Review and export the selected dataset.";
+    }
+    $("upload-input").disabled = state.busy || isArchive;
+    for (const id of ["scan-button", "discover-button", "empty-discover"]) {
+      $(id).textContent = isArchive ? "Refresh source archive" : "Discover existing annotations";
+    }
+  }
   async function loadDatasets(preserve = false) {
     let data;
     try { data = await getJSON("/datasets"); }
     catch (error) { if (error.status !== 404) throw error; data = {datasets: [], primary_dataset_id: null}; }
     state.datasets = data.datasets || [];
     const requestedDataset = window.location?.href ? new URL(window.location.href).searchParams.get("dataset") : null;
-    if (!preserve || state.datasetId && !state.datasets.some(item => String(item.id || item.dataset_id) === state.datasetId)) state.datasetId = state.datasets.some(item => item.id === requestedDataset) ? requestedDataset : state.datasets.find(d => d.name?.replace(/\s+/g, " ").trim().toUpperCase() === "NEW DATASET")?.id || data.primary_dataset_id || "";
+    if (!preserve || state.datasetId && !state.datasets.some(item => String(item.id || item.dataset_id) === state.datasetId)) {
+      state.datasetId = state.datasets.some(item => item.id === requestedDataset) ? requestedDataset
+        : data.latest_dataset_id || data.primary_dataset_id || "";
+    }
     if (!$("dataset-select")) return;
-    $("dataset-select").innerHTML = '<option value="">All saved datasets</option>' + state.datasets.map(item => `<option value="${escapeHTML(item.id || item.dataset_id)}">${escapeHTML(item.name || item.id || item.dataset_id)}${item.primary || String(item.id || item.dataset_id) === String(data.primary_dataset_id) ? " (Primary)" : ""}</option>`).join("");
+    const option = item => `<option value="${escapeHTML(item.id || item.dataset_id)}">${escapeHTML(item.name || item.id || item.dataset_id)}${item.primary || String(item.id || item.dataset_id) === String(data.primary_dataset_id) ? " (Learning baseline)" : ""}</option>`;
+    const grouped = state.datasets.some(item => item.generation === "latest");
+    const options = grouped ? [
+      ["Latest sources", state.datasets.filter(item => item.generation === "latest")],
+      ["Legacy datasets and uploads", state.datasets.filter(item => item.generation !== "latest")],
+    ].filter(([, items]) => items.length).map(([label, items]) => `<optgroup label="${label}">${items.map(option).join("")}</optgroup>`).join("")
+      : state.datasets.map(option).join("");
+    $("dataset-select").innerHTML = '<option value="">All saved datasets</option>' + options;
     $("dataset-select").value = state.datasetId;
-    const active = state.datasets.find(item => String(item.id || item.dataset_id) === state.datasetId);
-    if ($("dataset-scope-note")) $("dataset-scope-note").textContent = active?.status === "importing" ? "Indexing source images. Completed saves remain available; refresh to see progress." : ["error", "failed", "needs_review"].includes(active?.status) ? "Source indexing needs attention. Existing saved annotations remain available; inspect the Dataset import report." : "Review and export the selected dataset. Source libraries remain separate.";
+    renderDatasetScope();
   }
   async function summary() {
     const data = await getJSON(`/summary${state.datasetId ? `?dataset_id=${encodeURIComponent(state.datasetId)}` : ""}`);
@@ -156,25 +199,62 @@
   function selectionUI() {
     const count = state.selected.size;
     $("selection-count").textContent = `${count} selected`; $("export-selected").disabled = !count; $("approve-selected").disabled = !count;
-    const selectedPage = state.rows.filter(row => state.selected.has(String(row.image_id))).length;
-    $("select-page").checked = state.rows.length > 0 && selectedPage === state.rows.length;
-    $("select-page").indeterminate = selectedPage > 0 && selectedPage < state.rows.length;
+    const savedRows = state.rows.filter(row => !row.archive_source);
+    const selectedPage = savedRows.filter(row => state.selected.has(String(row.image_id))).length;
+    $("select-page").disabled = !savedRows.length;
+    $("select-page").checked = savedRows.length > 0 && selectedPage === savedRows.length;
+    $("select-page").indeterminate = selectedPage > 0 && selectedPage < savedRows.length;
     $("gallery").querySelectorAll(".image-card").forEach(card => { const selected = state.selected.has(card.dataset.imageId); card.classList.toggle("selected", selected); card.querySelector("input").checked = selected; });
   }
   function renderGallery() {
     $("gallery").innerHTML = state.rows.map(row => {
       const id = String(row.image_id), annotationCount = Number(row.annotation_count ?? row.annotations?.length ?? 0), fishCount = Number(row.fish_count || 0), parts = Number(row.part_count || 0), saved = row.saved === true;
+      if (row.archive_source) {
+        return `<article class="image-card" data-image-id="${escapeHTML(id)}"><input type="checkbox" disabled hidden><button type="button" class="thumbnail-button" data-open-source="${escapeHTML(id)}" aria-label="Open source image ${escapeHTML(row.file_name)}"><img src="${API}${sourceURL(state.datasetId, id)}/media?thumbnail=true" loading="lazy" decoding="async" alt="${escapeHTML(row.file_name)}"></button><div class="card-body"><button type="button" class="file-button" data-open-source="${escapeHTML(id)}">${escapeHTML(row.file_name)}</button><div class="card-meta"><span>${escapeHTML(row.split)} split</span><span>${Number(row.source_annotation_count || 0)} source labels</span></div></div></article>`;
+      }
       const fishLabel = fishCount ? `${fishCount} fish` : annotationCount ? "Fish unassigned" : "0 fish";
       return `<article class="image-card${state.selected.has(id) ? " selected" : ""}" data-image-id="${escapeHTML(id)}"><label class="image-checkbox"><input type="checkbox" data-select="${escapeHTML(id)}" aria-label="Select ${escapeHTML(row.file_name)}"${state.selected.has(id) ? " checked" : ""}></label><button type="button" class="thumbnail-button" data-open="${escapeHTML(id)}" aria-label="Open annotations for ${escapeHTML(row.file_name)}"><img src="${mediaURL(id, true)}" loading="lazy" decoding="async" alt="${escapeHTML(row.file_name)}">${annotationCount && saved ? '<span class="thumbnail-badge">✓ Completed · Saved</span>' : ""}</button><div class="card-body"><button type="button" class="file-button" data-open="${escapeHTML(id)}" title="${escapeHTML(row.file_name)}">${escapeHTML(row.file_name)}</button><div class="card-status">${badge(row)}${row.review_status === "reviewed" ? '<span class="badge approved">Reviewed</span>' : ""}</div><div class="card-meta"><span>${fishLabel}</span><span>${parts} anatomical parts</span><span>${annotationCount} objects</span></div><div class="card-date"><time>${escapeHTML(dateText(row.updated_at || row.modified_at))}</time><span class="${saved ? "saved-check" : ""}">${saved ? "✓ Saved" : "Not saved"}</span></div></div></article>`;
     }).join("");
     $("gallery").querySelectorAll("img").forEach(img => img.addEventListener("error", () => { const placeholder = document.createElement("span"); placeholder.className = "thumbnail-failure"; placeholder.textContent = "Image unavailable"; img.replaceWith(placeholder); }));
     $("gallery").querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => void openImage(button.dataset.open)));
+    $("gallery").querySelectorAll("[data-open-source]").forEach(button => button.addEventListener("click", () => void openArchiveImage(button.dataset.openSource)));
     $("gallery").querySelectorAll("[data-select]").forEach(input => input.addEventListener("change", () => { const id = input.dataset.select; if (input.checked) state.selected.set(id, state.rows.find(row => String(row.image_id) === id)); else state.selected.delete(id); selectionUI(); }));
     $("empty-library").classList.toggle("hidden", state.total !== 0);
     $("empty-library").querySelector("h3").textContent = $("search-input").value || $("status-filter").value ? "No matching images" : state.view === "completed" ? "No completed annotations yet" : "No images yet";
-    $("empty-library").querySelector("p").textContent = $("search-input").value || $("status-filter").value ? "Try a different filename or annotation status." : "Discover existing annotations or add images from the Dataset page.";
+    $("empty-library").querySelector("p").textContent = $("search-input").value || $("status-filter").value ? "Try a different filename or annotation status."
+      : isSourceArchive() ? "No saved reviews match this view. Open a source image from the annotation gallery."
+        : "Discover existing annotations or add images from the Dataset page.";
     $("page-caption").textContent = state.total ? `Page ${state.page} of ${state.pages} · ${state.total.toLocaleString()} images` : "0 images";
     $("previous-page").disabled = state.page <= 1; $("next-page").disabled = state.page >= state.pages; selectionUI();
+  }
+  async function openArchiveImage(id) {
+    if (state.busy) return;
+    if (selectedDataset()?.annotation_task !== "detection") {
+      await openImage(id);
+      return;
+    }
+    const dataset = state.datasetId;
+    const endpoint = sourceURL(dataset, id);
+    try {
+      const {image, split, labels, objects} = await getJSON(endpoint);
+      if (dataset !== state.datasetId) return;
+      $("dataset-source-title").textContent = image.file_name;
+      $("dataset-source-labels").textContent = [split + " split", ...Object.entries(labels).map(([name, count]) => `${name} (${count})`)].join(" · ");
+      const svg = $("dataset-source-image");
+      svg.setAttribute("viewBox", `0 0 ${image.width} ${image.height}`);
+      svg.replaceChildren(svgNode("image", {href: `${API}${endpoint}/media`, width: image.width, height: image.height}));
+      const colors = ["#18d1af", "#ffd259", "#fe8f66", "#ada0ff", "#f998dd"];
+      const classes = Object.keys(labels);
+      for (const object of objects) {
+        if (!Array.isArray(object.bbox) || object.bbox.length !== 4 || !object.bbox.every(Number.isFinite)) continue;
+        const [x, y, width, height] = object.bbox;
+        const box = svgNode("rect", {x, y, width, height, fill: "none", stroke: colors[classes.indexOf(object.class_name) % colors.length],
+          "stroke-width": 2, "vector-effect": "non-scaling-stroke"});
+        box.append(svgNode("title", {}, object.class_name));
+        svg.append(box);
+      }
+      if (!$("dataset-source-preview").open) $("dataset-source-preview").showModal();
+    } catch (error) { notice(`Could not open the COCO source image: ${errorText(error)}`, true); }
   }
   async function loadGallery() {
     const revision = ++state.request;
@@ -182,6 +262,7 @@
     if (!state.rows.length) $("gallery").innerHTML = '<div class="skeleton-card"></div>'.repeat(6);
     const query = new URLSearchParams({page: String(state.page), page_size: "24", search: $("search-input").value.trim(), status: $("status-filter").value, sort: $("sort-order").value});
     if (state.datasetId) query.set("dataset_id", state.datasetId);
+    if (isSourceArchive() && $("dataset-source-split")?.value) query.set("split", $("dataset-source-split").value);
     if (state.view === "completed") query.set("completed", "true");
     try {
       const data = await getJSON(`/images?${query}`);
@@ -336,7 +417,15 @@
     try {
       const prefetched = refresh ? null : state.prefetched?.get(id);
       const queuedVersion = state.reviewQueue?.find(r => r.image_id === id)?.version;
-      const image = prefetched && prefetched.version === queuedVersion ? prefetched : await getJSON(`/images/${encodeURIComponent(id)}`);
+      let image = prefetched && prefetched.version === queuedVersion ? prefetched : null;
+      if (!image) {
+        try { image = await getJSON(`/images/${encodeURIComponent(id)}`); }
+        catch (error) {
+          if (error.status !== 404 || selectedDataset()?.annotation_task !== "graded_segmentation" || !String(id).startsWith("coco-source-")) throw error;
+          image = await postJSON(`${sourceURL(state.datasetId, id)}/index`, {});
+          state.reviewQueue = null;
+        }
+      }
       state.prefetched?.delete(id);
       if (opening !== state.opening) return false;
       state.historyRequest++; state.pixelsReady = false;
@@ -587,8 +676,16 @@
     finally { $("download-export").disabled = false; }
   }
   async function scan() {
-    if (state.busy) return; setBusy(true); notice("Discovering existing images and COCO annotations. Original files are preserved…");
-    try { const result = await postJSON("/scan", state.datasetId ? {dataset_id: state.datasetId} : {}), errors = Array.isArray(result.errors) ? result.errors : []; notice(`Discovery complete: ${Number(result.imported ?? result.imported_images ?? 0)} image(s) imported, ${Number(result.existing ?? 0)} already indexed.${errors.length ? ` ${errors.length} source error(s): ${errors.map(error => typeof error === "string" ? error : JSON.stringify(error)).join("; ")}` : " Original files and saved edits are preserved."}`, errors.length > 0); await loadDatasets(true); await refresh(); }
+    if (state.busy) return; setBusy(true); notice(isSourceArchive() ? "Reading the local COCO source…" : "Discovering existing images and COCO annotations. Original files are preserved…");
+    try {
+      const result = await postJSON("/scan", state.datasetId ? {dataset_id: state.datasetId} : {});
+      if (Number.isFinite(result.available)) notice(`${result.available.toLocaleString()} archive images available. ${result.indexed.toLocaleString()} indexed for editing.`);
+      else {
+        const errors = Array.isArray(result.errors) ? result.errors : [];
+        notice(`Discovery complete: ${Number(result.imported ?? result.imported_images ?? 0)} image(s) imported, ${Number(result.existing ?? 0)} already indexed.${errors.length ? ` ${errors.length} source error(s): ${errors.map(error => typeof error === "string" ? error : JSON.stringify(error)).join("; ")}` : " Original files and saved edits are preserved."}`, errors.length > 0);
+      }
+      await loadDatasets(true); await refresh();
+    }
     catch (error) { notice(`Discovery failed: ${errorText(error)}`, true); } finally { setBusy(false); }
   }
   async function uploadImages(files) {
@@ -609,6 +706,7 @@
     if (!state.reviewQueue) {
       const query = new URLSearchParams();
       if (state.datasetId) query.set("dataset_id", state.datasetId);
+      if (selectedDataset()?.annotation_task === "graded_segmentation" && $("dataset-source-split")?.value) query.set("split", $("dataset-source-split").value);
       if (state.reviewMode && state.reviewMode !== "all") query.set("queue", state.reviewMode);
       const result = await getJSON(`/review-queue${query.size ? "?" + query : ""}`);
       if (!Array.isArray(result.items)) throw new Error("The review queue could not be loaded. Refresh and retry.");
@@ -803,7 +901,7 @@
     finally { state.toolBusy=false; state.objectReviewBusy=false; updateWorkspaceHeader(); if(state.dirty) await save(); }
   }
   async function prepareUpcoming() {
-    if (!state.preparationActive || state.preparing) return;
+    if (!state.preparationActive || state.preparing || isSourceArchive()) return;
     state.preparing=true;
     try {
       const queue=await reviewQueue(), index=queue.findIndex(r=>r.image_id===state.image?.image_id);
@@ -874,7 +972,21 @@
       const selected = $("dataset-select").value;
       if (reviewTransition() || state.busy || state.objectReviewBusy) { $("dataset-select").value = state.datasetId; return; }
       if (!await leaveImage()) { $("dataset-select").value = state.datasetId; return; }
-      state.datasetId = selected; state.selected.clear(); await navigate(state.view);
+      state.datasetId = selected; state.selected.clear();
+      if ($("dataset-source-split")) $("dataset-source-split").value = "";
+      renderDatasetScope(); await navigate(state.view);
+    });
+    $("dataset-source-split")?.addEventListener("change", () => { state.page = 1; state.reviewQueue = null; void loadGallery(); });
+    $("dataset-source-activate")?.addEventListener("click", async () => {
+      if (state.busy || !isSourceArchive()) return;
+      setBusy(true);
+      $("dataset-source-activate").disabled = true;
+      try {
+        await postJSON(`/source-archives/${encodeURIComponent(state.datasetId)}/activate`, {});
+        await loadDatasets(true);
+        notice("The latest graded archive is active. Its validation and test splits stay protected.");
+      } catch (error) { notice(`Could not change the learning baseline: ${errorText(error)}`, true); }
+      finally { setBusy(false); $("dataset-source-activate").disabled = false; }
     });
     document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => void navigate(button.dataset.view)));
     $("refresh-button").addEventListener("click", () => { if (state.image) { notice("Use the saved-version controls to reload the open image. The library counts have been refreshed."); void summary().catch(error => notice(errorText(error), true)); } else void refresh(); });
@@ -883,7 +995,7 @@
     let searchTimer; $("search-input").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { state.page = 1; void loadGallery(); }, 250); });
     ["status-filter", "sort-order"].forEach(id => $(id).addEventListener("change", () => { state.page = 1; void loadGallery(); }));
     $("previous-page").addEventListener("click", () => { state.page = Math.max(1, state.page - 1); void loadGallery(); }); $("next-page").addEventListener("click", () => { state.page++; void loadGallery(); });
-    $("select-page").addEventListener("change", () => { state.rows.forEach(row => { if ($("select-page").checked) state.selected.set(String(row.image_id), row); else state.selected.delete(String(row.image_id)); }); selectionUI(); });
+    $("select-page").addEventListener("change", () => { state.rows.filter(row => !row.archive_source).forEach(row => { if ($("select-page").checked) state.selected.set(String(row.image_id), row); else state.selected.delete(String(row.image_id)); }); selectionUI(); });
     $("clear-selection").addEventListener("click", () => { state.selected.clear(); selectionUI(); }); $("approve-selected").addEventListener("click", () => void approveSelected());
     $("export-selected").addEventListener("click", () => void exportSaved("selected")); $("export-current").addEventListener("click", () => void exportSaved("current"));
     $("download-export").addEventListener("click", () => void exportSaved($("export-scope").value, $("export-package").checked)); $("export-package").addEventListener("change", () => { $("download-export").textContent = $("export-package").checked ? "Download dataset package" : "Download JSON"; });

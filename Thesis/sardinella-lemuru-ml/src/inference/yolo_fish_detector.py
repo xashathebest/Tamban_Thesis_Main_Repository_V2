@@ -271,6 +271,8 @@ class YoloFishDetector:
         track_confirmation_frames: int = 2,
         candidate_config: CandidateVerificationConfig | None = None,
         conveyor: TrackingConfig | None = None,
+        model_id: str | None = None,
+        expected_sha256: str | None = None,
     ) -> None:
         if not 0.0 <= confidence_threshold <= 1.0:
             raise ValueError("FISH_DETECTION_CONFIDENCE must be between 0 and 1.")
@@ -281,6 +283,8 @@ class YoloFishDetector:
         if image_size <= 0:
             raise ValueError("FISH_DETECTOR_IMAGE_SIZE must be positive.")
         self.model_path = model_path
+        self.active_model_id = model_id
+        self._expected_sha256 = expected_sha256
         self.confidence_threshold = confidence_threshold
         self.iou_threshold = iou_threshold
         self.max_detections = max_detections
@@ -361,13 +365,15 @@ class YoloFishDetector:
                 raise YoloFishDetectorLoadError("Cannot hash Model 1 checkpoint.")
             strict_integrity = os.getenv("FISH_STRICT_MODEL_INTEGRITY", "0").strip().lower() in {"1", "true", "yes", "on"}
             integrity = "not_checked"
-            if strict_integrity:
+            expected = self._expected_sha256
+            if strict_integrity and expected is None:
                 from src.inference.model_registry import get_model_registry
                 registry = get_model_registry()
                 entry = registry.find_model_by_checkpoint_path(self.model_path, role="model1_fish_detector")
                 if entry is None:
                     raise YoloFishDetectorLoadError("Strict model integrity requires the registered Model 1 checkpoint path.")
                 expected = getattr(entry, "sha256", None)
+            if strict_integrity or expected is not None:
                 if not isinstance(expected, str) or len(expected.strip()) != 64 or checksum != expected.strip().lower():
                     raise YoloFishDetectorLoadError("Model 1 SHA-256 mismatch or missing registry hash.")
                 integrity = "verified"

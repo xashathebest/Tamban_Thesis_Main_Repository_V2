@@ -85,15 +85,27 @@ class ModelRegistryDiscoveryTests(unittest.TestCase):
         self.assertIn("yolo26n_seg_exp4", ids)
         self.assertIn("fish_parent_detector", ids)
 
-    def test_02_default_model2_is_yolo26m(self) -> None:
-        """Requirement 2: YOLO26 is the default Model 2 selection on fresh install."""
+    def test_02_default_model2_is_yolo26_v3(self) -> None:
+        """YOLO26 V3 is the default Model 2 selection on a fresh install."""
         default_m2_id = self.registry.get_default_model2_id()
-        self.assertEqual(default_m2_id, "yolo26m_partdet")
+        self.assertEqual(default_m2_id, "yolo26_v3_seg")
+        self.assertEqual(default_m2_id, self.registry.get_persisted_model2_id())
         default_entry = self.registry.get_model(default_m2_id)
         self.assertIsNotNone(default_entry)
         self.assertTrue(default_entry.is_default_model2)
         self.assertTrue(default_entry.is_compatible_grading)
         self.assertEqual(default_entry.role, "model2_part_quality")
+
+    def test_saving_either_stage_preserves_the_other_stage(self) -> None:
+        self.registry.settings_path.parent.mkdir()
+        self.registry.settings_path.write_text('{"selected_model2":"yolo26m_partdet"}', encoding="utf-8")
+        self.registry.persist_model1_selection("fish_parent_detector_v3")
+        self.assertEqual(self.registry.get_persisted_model2_id(), "yolo26m_partdet")
+        self.registry.persist_model2_selection("resnet50_maskrcnn_v3")
+        self.assertEqual(self.registry.get_persisted_model1_id(), "fish_parent_detector_v3")
+        manifest = ModelRegistry(self.repo_root)
+        self.assertEqual(manifest.get_persisted_model1_id(), "fish_parent_detector_v3")
+        self.assertEqual(manifest.get_persisted_model2_id(), "resnet50_maskrcnn_v3")
 
     def test_03_path_resolution_and_traversal_safety(self) -> None:
         """Requirement 3: Checkpoint paths resolve relative to repo root, rejecting path traversal."""

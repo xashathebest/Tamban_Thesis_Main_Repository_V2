@@ -7,9 +7,9 @@
   <title>Dataset Annotation · TAMBAN</title>
   <link rel="stylesheet" href="/assets/annotations.css?v=library-1">
   <link rel="stylesheet" href="/assets/design-tokens.css?v=1">
-  <link rel="stylesheet" href="/assets/annotation-workspace.css?v=workspace-links-1">
+  <link rel="stylesheet" href="/assets/annotation-workspace.css?v=dataset-archives-1">
   <script src="/assets/verified-annotations.js?v=1" defer></script>
-  <script src="/assets/annotations.js?v=operator-workspace-1" defer></script>
+  <script src="/assets/annotations.js?v=dataset-archives-1" defer></script>
   <link rel="stylesheet" href="/assets/annotations-training.css?v=1">
   <script src="/assets/annotations-training.js?v=1" defer></script>
 </head>
@@ -32,7 +32,7 @@
       <header class="page-header"><div><p class="eyebrow">DATASET WORKSPACE</p><h1 id="page-title">Annotation dashboard</h1><p id="page-description">Review your progress and pick up where you left off.</p></div><div class="header-actions"><span id="library-state" class="muted">Connecting…</span><button type="button" id="refresh-button" class="button secondary">Refresh</button></div></header>
       <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
       <div id="auth-message" class="notice error hidden" role="alert">This workspace needs an authenticated session. <a href="/">Open inspection to sign in</a>, then refresh this page.</div>
-      <div class="dataset-selection"><label for="dataset-select">Dataset</label><select id="dataset-select" aria-label="Choose saved dataset"><option value="">All saved datasets</option></select><span id="dataset-scope-note" class="muted">Review and export the selected dataset. Source libraries remain separate.</span></div>
+      <div class="dataset-selection"><label for="dataset-select">Dataset</label><select id="dataset-select" aria-label="Choose dataset"><option value="">All saved datasets</option></select><label id="dataset-source-split-label" class="hidden">COCO split <select id="dataset-source-split"><option value="">All splits</option><option value="train">Train</option><option value="valid">Validation</option><option value="test">Test</option></select></label><span id="dataset-scope-note" class="muted">Review and export the selected dataset.</span><a id="dataset-source-download" class="hidden" download>Download source COCO ZIP</a><button id="dataset-source-activate" class="button secondary hidden" type="button">Use as learning baseline</button></div>
       <section id="summary-section" aria-label="Annotation progress">
         <div id="summary-cards" class="summary-grid" aria-live="polite"></div>
         <div class="progress-panel panel"><div><h2>Review progress</h2><p id="progress-caption" class="muted">Loading saved annotation counts…</p></div><div class="progress-track" role="progressbar" id="review-progress" aria-label="Approved images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="progress-fill"></span></div><span id="progress-value">0%</span></div>
@@ -102,5 +102,11 @@
       <footer class="page-footer">Sardinella annotation workspace <span>Original data stays intact. Every saved edit has a version.</span></footer>
     </main>
   </div>
+  <dialog id="dataset-source-preview" class="dataset-source-preview" aria-labelledby="dataset-source-title">
+    <form method="dialog"><button class="button secondary" type="submit">Close preview</button></form>
+    <h2 id="dataset-source-title">Source image</h2>
+    <p id="dataset-source-labels"></p>
+    <svg id="dataset-source-image" role="img" aria-label="Original image with detection boxes"></svg>
+  </dialog>
 </body>
 </html>

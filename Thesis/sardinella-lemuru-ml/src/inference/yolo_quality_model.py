@@ -85,7 +85,7 @@ class FishQualityObservation:
 
 
 def resolve_yolo_quality_model_path(repo_root: Path, explicit_path: str | Path | None = None) -> Path | None:
-    """Resolve explicit path, active persisted model, or default YOLO26m."""
+    """Resolve an explicit checkpoint, saved selection, or registry default."""
 
     if explicit_path:
         candidate = Path(explicit_path).expanduser()
@@ -177,12 +177,13 @@ class YoloQualityModel:
             raise ValueError(f"roi_padding must be an integer between 0 and {MAX_QUALITY_ROI_PADDING}.")
         self._explicit_model_id = bool(model_id)
         if not model_id:
+            from src.inference.model_registry import DEFAULT_MODEL2_ID, get_model_registry
+
             try:
-                from src.inference.model_registry import get_model_registry
                 reg = get_model_registry()
                 model_id = reg.get_persisted_model2_id()
             except Exception:
-                model_id = "yolo26m_partdet"
+                model_id = DEFAULT_MODEL2_ID
         if model_path is None:
             repo_root = project_root()
             if model_id:

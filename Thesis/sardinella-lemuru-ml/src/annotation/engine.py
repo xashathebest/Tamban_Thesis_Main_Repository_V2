@@ -49,14 +49,19 @@ class AnnotationEngine:
         if self.parts is not None and (not hasattr(self.parts, 'weights_path') or time.monotonic() - self._model_check_at < 30):
             return
         from src.inference.yolo_fish_detector import YoloFishDetector
+        from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID, ModelRegistry
         from src.inference.part_model import YoloPartModel
         from src.annotation.sam2 import get_sam2_service
         root = project_root()
-        checkpoint = Path(os.getenv('FISH_ANNOTATION_CHECKPOINT') or root / 'models/yolo_parts/yolo26n_seg_exp4/weights/exp-4.pt')
+        registry = ModelRegistry(root)
+        default_parts = registry.get_model(DEFAULT_ANNOTATION_MODEL_ID)
+        default_checkpoint = registry.resolve_checkpoint_path(default_parts)
+        override = os.getenv('FISH_ANNOTATION_CHECKPOINT')
+        checkpoint = Path(override) if override else default_checkpoint
         from src.api.annotation_review import get_learning_service
         learner = get_learning_service(self.store)
         deployed = learner.deployed_checkpoint()
-        if deployed and not os.getenv('FISH_ANNOTATION_CHECKPOINT'):
+        if deployed and not override:
             checkpoint = Path(deployed)
         self.version = learner.deployed_version()
         import json
@@ -67,18 +72,24 @@ class AnnotationEngine:
         geometry_path = None
         if descriptor:
             profile = primary_profile(self.store)
-            geometry_path = Path(descriptor['checkpoint'])
-            if (descriptor.get('accepted') is not True or not profile
-                    or descriptor.get('baseline_sha256') != profile['source_sha256']
-                    or hashlib.sha256(geometry_path.read_bytes()).hexdigest() != descriptor['candidate_sha256']):
-                raise RuntimeError('Anatomical checkpoint validation or integrity check failed.')
-            self.version += ':' + descriptor['version']
+            if profile and descriptor.get('baseline_sha256') == profile['source_sha256']:
+                geometry_path = Path(descriptor['checkpoint'])
+                if (descriptor.get('accepted') is not True
+                        or hashlib.sha256(geometry_path.read_bytes()).hexdigest() != descriptor['candidate_sha256']):
+                    raise RuntimeError('Anatomical checkpoint validation or integrity check failed.')
+                self.version += ':' + descriptor['version']
         self._model_check_at = time.monotonic()
         if self.parts is not None and self.parts.weights_path == checkpoint and getattr(self.geometry, 'weights_path', None) == geometry_path:
             return
-        detector = YoloFishDetector(root / 'models/fish_detector/weights/model1_fish_parent_detector.pt')
+        detector_entry = registry.get_model(registry.get_default_model1_id())
+        detector = YoloFishDetector(registry.resolve_checkpoint_path(detector_entry), image_size=detector_entry.input_size)
         detector.load()  # Foreground proposals and native parts still work if this auxiliary model fails.
-        parts = YoloPartModel(checkpoint, confidence=.08)
+        default_size = checkpoint == default_checkpoint or (
+            not override and self.version.split(':', 1)[0] in {
+                prefix + (default_parts.sha256 or '')[:12] for prefix in ('original-', 'builtin-')
+            }
+        )
+        parts = YoloPartModel(checkpoint, confidence=.08, imgsz=default_parts.input_size if default_size else 640)
         parts.fp16 = False
         if not parts.load():
             raise RuntimeError(parts.error)

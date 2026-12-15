@@ -91,6 +91,21 @@ def service(tmp_path, store, adapter=None, **kwargs):
     return LearningService(store, tmp_path / "learning", base_checkpoint=checkpoint, adapter=adapter or FakeTrainer(), **kwargs)
 
 
+def test_upgrade_shipped_model_retains_explicit_legacy_rollback(tmp_path):
+    learner = service(tmp_path, Store(tmp_path / "inspection.sqlite"))
+    previous = learner.deployed_checkpoint()
+    previous_sha = sha256(Path(previous).read_bytes()).hexdigest()
+    latest = tmp_path / "latest.pt"
+    latest.write_bytes(b"new registered checkpoint")
+    latest_sha = sha256(latest.read_bytes()).hexdigest()
+
+    assert learner.upgrade_builtin_default(latest, latest_sha, previous_sha)
+    assert Path(learner.deployed_checkpoint()) == latest
+    learner.rollback()
+    assert learner.deployed_checkpoint() == previous
+    assert not learner.upgrade_builtin_default(latest, latest_sha, previous_sha)
+
+
 def test_references_use_verified_train_only_and_never_self(tmp_path):
     store = Store(tmp_path / "inspection.sqlite")
     allowed = example(tmp_path, "train")

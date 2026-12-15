@@ -28,7 +28,7 @@ context.showView = (view, options) => {
 vm.runInContext(source.slice(source.indexOf("function viewFromLocation("),
   source.indexOf("function syncAdvancedAnalytics(")), context);
 vm.runInContext(source.slice(source.indexOf('window.addEventListener("popstate"'),
-  source.indexOf('elements.model2Selector.addEventListener("change"')), context);
+  source.indexOf('for (const [stage, selector] of Object.entries(modelSelectors))', source.indexOf('window.addEventListener("popstate"'))), context);
 for (const [, href, view] of views) {
   window.location.href = new URL(href, "http://localhost/").href;
   assert.equal(context.viewFromLocation(), view);

@@ -11,6 +11,7 @@ import uuid
 from src.api.dataset_annotation_store import class_id,validate,now
 from src.api.annotation_datasets import sha256
 from src.api.annotation_classes import palette
+from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID, ModelRegistry
 
 
 def candidates(store):
@@ -49,7 +50,7 @@ def summary(store):
     return {"registered_images":len(rows),"verified_images":len(verified),"new_verified_not_trained":fresh,
             "training_candidates":len(eligible),"capture_groups":dict(groups),"class_counts":dict(counts),
             "milestones":milestones,"retraining_suggested":fresh>=milestones["initial"],
-            "active_model":store.setting("annotation_model",{"model_id":"yolo26n_seg_exp4"}),
+            "active_model":store.setting("annotation_model",{"model_id":DEFAULT_ANNOTATION_MODEL_ID}),
             "versions":store.setting("dataset_versions",[]),"baseline":store.setting("baseline"),
             "raw_registration":store.setting("raw_registration"),"group_splits":store.setting("group_splits",{}),
             "pilot_validated":store.setting("pilot_validated",False),
@@ -147,7 +148,7 @@ def start_training(store,project,version,epochs=1,device="cpu"):
     if training_status(store).get("status") in {"starting","running"}:raise ValueError("Training is already running")
     job_id="train_"+uuid.uuid4().hex[:12];output=store.root/"training"/job_id;output.mkdir(parents=True)
     request={"version":selected,"epochs":epochs,"batch":1,"imgsz":640,"device":device,"output":str(output.resolve()),
-             "initial":store.setting("annotation_model",{"model_id":"yolo26n_seg_exp4"}),"store_root":str(store.root.resolve())}
+             "initial":store.setting("annotation_model",{"model_id":DEFAULT_ANNOTATION_MODEL_ID}),"store_root":str(store.root.resolve())}
     request_path=output/"request.json";request_path.write_text(json.dumps(request),encoding="utf-8")
     with (output/"worker.log").open("w",encoding="utf-8") as log:
         process=subprocess.Popen([sys.executable,"-u","-m","src.training.annotation_train",str(request_path.resolve())],
@@ -158,17 +159,24 @@ def start_training(store,project,version,epochs=1,device="cpu"):
 
 
 def activate(store,checkpoint,project,rollback=False):
-    checkpoint=Path(checkpoint).resolve()
+    project=Path(project).resolve()
+    checkpoint=(project/Path(checkpoint)).resolve()
     allowed=(store.root/"training").resolve()
-    original=(Path(project)/"models/yolo_parts/yolo26n_seg_exp4/weights/exp-4.pt").resolve()
-    if not (checkpoint.is_relative_to(allowed) or checkpoint==original) or not checkpoint.is_file():
+    registry=ModelRegistry(project)
+    builtins={registry.resolve_checkpoint_path(entry):entry for model_id in (DEFAULT_ANNOTATION_MODEL_ID,"yolo26n_seg_exp4")
+              if (entry:=registry.get_model(model_id))}
+    builtin=builtins.get(checkpoint)
+    if not (checkpoint.is_relative_to(allowed) or builtin) or not checkpoint.is_file():
         raise ValueError("Choose an existing local annotation training checkpoint")
+    digest=sha256(checkpoint)
+    if builtin and digest!=builtin.sha256:
+        raise ValueError("Registered annotation checkpoint failed checksum validation")
     from ultralytics import YOLO
     from src.inference.yolo_quality_model import validate_yolo_quality_class_mapping
     model=YOLO(str(checkpoint))
     if model.task!="segment":raise ValueError("Activation requires a segmentation checkpoint")
     validate_yolo_quality_class_mapping(model.names)
-    prior=store.setting("annotation_model",{"model_id":"yolo26n_seg_exp4"})
+    prior=store.setting("annotation_model",{"model_id":DEFAULT_ANNOTATION_MODEL_ID})
     if not rollback:
         status=training_status(store)
         if status.get("status")!="completed" or not status.get("validation_comparison"):
@@ -177,11 +185,12 @@ def activate(store,checkpoint,project,rollback=False):
             raise ValueError("Choose the checkpoint from the recorded validation comparison")
         if status["validation_comparison"]["candidate_mask_map"]<status["validation_comparison"]["previous_mask_map"]:
             raise ValueError("Candidate mask mAP regressed on the validation set; activation withheld")
-    elif checkpoint!=original and not any(h.get("selection",{}).get("checkpoint")==str(checkpoint) for h in store.setting("annotation_model_history",[])):
+    elif not builtin and not any(h.get("selection",{}).get("checkpoint")==str(checkpoint) for h in store.setting("annotation_model_history",[])):
         raise ValueError("Rollback requires a previously active annotation checkpoint")
     history=store.setting("annotation_model_history",[])
     history.append({"selection":prior,"changed":now()})
-    value={"checkpoint":str(checkpoint),"sha256":sha256(checkpoint),"version":checkpoint.parent.parent.name,"imgsz":640}
+    value=({"model_id":builtin.id} if builtin else
+           {"checkpoint":str(checkpoint),"sha256":digest,"version":checkpoint.parent.parent.name,"imgsz":640})
     store.set_setting("annotation_model_history",history)
     store.set_setting("annotation_model",value)
     return value

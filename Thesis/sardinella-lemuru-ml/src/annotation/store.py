@@ -342,10 +342,14 @@ class AnnotationStore:
                 return json.loads(row[0])
             from src.annotation.primary_baseline import PRIMARY_META
             selected = db.execute("SELECT value FROM meta WHERE key=?", (PRIMARY_META,)).fetchone()
-            selected_id = json.loads(selected[0]).get("dataset_id") if selected else None
+            profile = json.loads(selected[0]) if selected else {}
+            selected_id = profile.get("dataset_id") if profile.get("source_type") != "split_coco_archive" else None
             if dataset_id is not None:
-                if not isinstance(dataset_id, str) or dataset_id not in {d["id"] for d in self.datasets()["datasets"]}:
+                registered = next((d for d in self.datasets()["datasets"] if d["id"] == dataset_id), None)
+                if registered is None:
                     raise AnnotationError("Upload dataset is not registered.")
+                if registered.get("source_type") == "split_coco_archive":
+                    raise AnnotationError("Choose an upload collection outside the original COCO archive.")
                 selected_id = dataset_id
             document = self._image_document(data, filename, f"upload-{digest[:24]}")
             if selected_id is not None:

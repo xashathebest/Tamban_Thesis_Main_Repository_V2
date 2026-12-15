@@ -2,10 +2,11 @@
   "registry_version": "2.0",
   "description": "Tamban dried fish quality inspection multi-model registry. Checkpoint SHA-256 fingerprints are verified against actual checkpoint bytes.",
   "default_model1": "fish_parent_detector",
-  "default_model2": "yolo26m_partdet",
+  "default_model2": "yolo26_v3_seg",
   "models": [
     {
       "id": "fish_parent_detector",
+      "generation": "latest",
       "role": "model1_fish_detector",
       "display_name": "Model 1 V4 — YOLO26n Fish Detector",
       "name": "model1_v4_best.pt",
@@ -41,6 +42,7 @@
     },
     {
       "id": "fish_parent_detector_v3",
+      "generation": "legacy",
       "role": "model1_fish_detector",
       "display_name": "Model 1 V3 Fine-tuned YOLO26s Fish Detector",
       "name": "model1_v3_finetuned_best.pt",
@@ -75,6 +77,7 @@
     },
     {
       "id": "fish_parent_detector_v2",
+      "generation": "legacy",
       "role": "model1_fish_detector",
       "display_name": "Model 1 V2 — YOLO26s Fish Detector",
       "name": "model1_v2_yolo26s_best.pt",
@@ -114,6 +117,7 @@
     },
     {
       "id": "fish_parent_detector_v1",
+      "generation": "legacy",
       "role": "model1_fish_detector",
       "display_name": "Model 1 V1 Fish Detector",
       "name": "model1_fish_parent_detector.pt",
@@ -148,6 +152,7 @@
     },
     {
       "id": "yolo26m_partdet",
+      "generation": "legacy",
       "role": "model2_part_quality",
       "display_name": "YOLO26m Part Detector (r03 devbest)",
       "name": "model2_tamban_yolo26m_partdet_r03_devbest.pt",
@@ -177,7 +182,7 @@
       "default_conf": 0.25,
       "adapter": "yolo_detection",
       "is_default_model1": false,
-      "is_default_model2": true,
+      "is_default_model2": false,
       "is_compatible_grading": true,
       "compatible_workflows": [
         "model2_grading",
@@ -189,6 +194,7 @@
     },
     {
       "id": "last_pt",
+      "generation": "research",
       "role": "model2_part_quality",
       "display_name": "YOLO Part Quality Detector (last.pt)",
       "name": "last.pt",
@@ -230,6 +236,7 @@
     },
     {
       "id": "fasterrcnn_r50fpn_v2",
+      "generation": "legacy",
       "role": "model2_part_quality",
       "display_name": "Faster R-CNN ResNet-50 FPN v2 (r03 devbest)",
       "name": "model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth",
@@ -271,6 +278,7 @@
     },
     {
       "id": "yolo26n_seg_exp4",
+      "generation": "research",
       "role": "part_preview",
       "display_name": "YOLO26n Segmentation (EXP4)",
       "name": "exp-4.pt",
@@ -313,6 +321,7 @@
     },
     {
       "id": "effnetv2m_retinanet",
+      "generation": "legacy",
       "role": "model2_part_quality",
       "display_name": "EfficientNetV2-M RetinaNet (r03 devbest)",
       "name": "model2_tamban_effnetv2m_retinanet_partdet_r03_devbest.pth",
@@ -351,6 +360,7 @@
     },
     {
       "id": "yolo26_v3_seg",
+      "generation": "latest",
       "role": "model2_part_quality",
       "display_name": "YOLO26 V3 Segmentation",
       "name": "YOLO26_Model2_V3.pt",
@@ -379,7 +389,7 @@
       "adapter": "yolo_segmentation",
       "model_version": "V3",
       "is_default_model1": false,
-      "is_default_model2": false,
+      "is_default_model2": true,
       "is_compatible_grading": true,
       "compatible_workflows": [
         "model2_grading",
@@ -391,6 +401,7 @@
     },
     {
       "id": "resnet50_maskrcnn_v3",
+      "generation": "latest",
       "role": "model2_part_quality",
       "display_name": "ResNet50 Mask R-CNN V3",
       "name": "resnet50_maskrcnn_v3.pt",
@@ -431,6 +442,7 @@
     },
     {
       "id": "efficientnet_maskrcnn_v3",
+      "generation": "latest",
       "role": "model2_part_quality",
       "display_name": "EfficientNet Mask R-CNN V3",
       "name": "efficientnet_maskrcnn_v3.pt",

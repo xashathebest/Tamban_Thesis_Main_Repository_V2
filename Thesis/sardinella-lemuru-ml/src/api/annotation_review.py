@@ -38,9 +38,18 @@ def get_learning_service(canonical=None):
     with _lock:
         if key not in _services:
             from src.annotation_learning import LearningService
-            checkpoint = Path(os.getenv("FISH_ANNOTATION_LEARNING_CHECKPOINT") or project_root() / "models" / "yolo_parts" / "yolo26n_seg_exp4" / "weights" / "exp-4.pt")
-            _services[key] = LearningService(AnnotationStore(canonical), canonical.root / "learning",
-                baseline_root=canonical.manual_source, base_checkpoint=checkpoint if checkpoint.is_file() else None)
+            from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID, ModelRegistry
+
+            registry = ModelRegistry(project_root())
+            configured = os.getenv("FISH_ANNOTATION_LEARNING_CHECKPOINT")
+            entry = registry.get_model(DEFAULT_ANNOTATION_MODEL_ID)
+            checkpoint = Path(configured) if configured else registry.resolve_checkpoint_path(entry) if entry else None
+            service = LearningService(AnnotationStore(canonical), canonical.root / "learning",
+                baseline_root=canonical.manual_source, base_checkpoint=checkpoint if checkpoint and checkpoint.is_file() else None)
+            legacy = registry.get_model("yolo26n_seg_exp4")
+            if not configured and checkpoint and checkpoint.is_file() and entry and entry.sha256 and legacy and legacy.sha256:
+                service.upgrade_builtin_default(checkpoint, entry.sha256, legacy.sha256)
+            _services[key] = service
         return _services[key]
 
 

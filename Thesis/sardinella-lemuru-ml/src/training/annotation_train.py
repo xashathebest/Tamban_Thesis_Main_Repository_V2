@@ -26,9 +26,13 @@ def main(request_path):
         from ultralytics import YOLO
         import torch
         from src.api.dataset_annotation_store import AnnotationStore
+        from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID, ModelRegistry
         from src.inference.yolo_quality_model import validate_yolo_quality_class_mapping
         project=Path(__file__).resolve().parents[2]
-        initial=request["initial"].get("checkpoint",str(project/"models/yolo_parts/yolo26n_seg_exp4/weights/exp-4.pt"))
+        initial=request["initial"].get("checkpoint")
+        if not initial:
+            registry=ModelRegistry(project)
+            initial=str(registry.resolve_checkpoint_path(request["initial"].get("model_id",DEFAULT_ANNOTATION_MODEL_ID)))
         model=YOLO(initial)
         if model.task!="segment":raise ValueError("Initial model is not anatomical segmentation")
         validate_yolo_quality_class_mapping(model.names)

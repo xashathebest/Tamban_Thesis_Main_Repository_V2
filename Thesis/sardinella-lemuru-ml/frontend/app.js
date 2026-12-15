@@ -14,7 +14,7 @@ window.fetch = (input, options = {}) => {
 const elements = {
   shell: $("app-shell"), sidebarToggle: $("sidebar-toggle"),
   pageTitle: $("page-title"), pageSubtitle: $("page-subtitle"),
-  cameraPill: $("camera-pill"), modelPill: $("model-pill"), devicePill: $("device-pill"), liveModelSelector: $("live-model-selector"),
+  cameraPill: $("camera-pill"), modelPill: $("model-pill"), devicePill: $("device-pill"),
   alert: $("alert"), alertTitle: $("alert-title"), alertCopy: $("alert-copy"), alertDetails: $("alert-details"),
   liveBadge: $("live-badge"), inspectionState: $("inspection-state"), liveCameraSelect: $("live-camera-select"), start: $("start-button"), reset: $("reset-button"),
   video: $("video-feed"), placeholder: $("video-placeholder"), placeholderTitle: $("placeholder-title"), placeholderCopy: $("placeholder-copy"), liveMediaStage: $("live-media-stage"), liveFishTargets: $("live-fish-targets"),
@@ -50,7 +50,7 @@ const elements = {
   slider: $("confidence-slider"), settingsThreshold: $("settings-threshold"), confidenceMinus: $("confidence-minus"), confidencePlus: $("confidence-plus"), resetConfidence: $("reset-confidence-button"),
   qualitySlider: $("quality-confidence-slider"), settingsQualityThreshold: $("settings-quality-threshold"), qualityConfidenceMinus: $("quality-confidence-minus"), qualityConfidencePlus: $("quality-confidence-plus"), resetQualityConfidence: $("reset-quality-confidence-button"),
   detectorModelName: $("detector-model-name"), detectorModelStatus: $("detector-model-status"), detectorCheckpoint: $("detector-checkpoint"), detectorDevice: $("detector-device"), detectorThreshold: $("detector-threshold"),
-  segmenterModelName: $("segmenter-model-name"), segmenterModelStatus: $("segmenter-model-status"), segmenterCheckpoint: $("segmenter-checkpoint"), segmenterDevice: $("segmenter-device"), segmenterInference: $("segmenter-inference"), model2Selector: $("model2-selector"), model2SelectorStatus: $("model2-selector-status"),
+  segmenterModelName: $("segmenter-model-name"), segmenterModelStatus: $("segmenter-model-status"), segmenterCheckpoint: $("segmenter-checkpoint"), segmenterDevice: $("segmenter-device"), segmenterInference: $("segmenter-inference"),
   settingsResolution: $("settings-resolution"), settingsFps: $("settings-fps"), settingsQualityMode: $("settings-quality-mode"), settingsQualityInterval: $("settings-quality-interval"), settingsQualityRoiPadding: $("settings-quality-roi-padding"),
   runtimeDiagnostics: $("runtime-diagnostics"), runtimeDiagnosticsNote: $("runtime-diagnostics-note"), runtimeDiagnosticsValues: $("runtime-diagnostics-values"), debugRuntimeEnabled: $("debug-runtime-enabled"), debugPause: $("debug-pause-button"), hardNegativeList: $("hard-negative-list"),
   debugModel2Raw: $("debug-model2-raw"), debugModel2Associated: $("debug-model2-associated"), debugModel2Rejected: $("debug-model2-rejected"), debugModel2Labels: $("debug-model2-labels"), debugRoiBoundary: $("debug-roi-boundary"),
@@ -147,8 +147,10 @@ elements.resultsDashboard.before(resultsHomeAnchor);
 mountResultsDashboard();
 let historyRowsKey = null;
 let reviewRowsKey = null;
-let modelSelectorModels = [];
-let detectorRegistryEntry = null;
+const modelSelectors = {
+  model1: {role: "model1_fish_detector", label: "Model 1", ids: ["model1-selector"], statusIds: ["model1-selector-status"], models: []},
+  model2: {role: "model2_part_quality", label: "Model 2", ids: ["model2-selector", "live-model-selector"], statusIds: ["model2-selector-status", "live-model-selector-status"], models: []},
+};
 let segmentationRuntime = null;
 let modelSupportKey = "";
 let modelSelectorLoading = false;
@@ -164,9 +166,6 @@ let featureComponent = null;
 let featureMonitorKey = "";
 const PREVIEW_IMAGE_LOAD_WINDOW_MS = 5000;
 const PREVIEW_IMAGE_LOAD_SAMPLE_LIMIT = 300;
-// These are the three Model 2 checkpoints selected for the operator comparison.
-// Display names, compatibility, and availability always come from the model registry.
-const MODEL2_SELECTOR_IDS = ["yolo26m_partdet", "fasterrcnn_r50fpn_v2", "effnetv2m_retinanet"];
 // Match the shipped Model 2 operating point before the first status refresh.
 elements.qualitySlider.value = "25";
 elements.settingsQualityThreshold.textContent = "25%";
@@ -2477,118 +2476,123 @@ function openHistoryAnalysis(event) {
   if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
 }
 
-function activeModel2Id(data = latestStatus) {
-  return data?.active_model2_id || data?.model_info?.quality?.model_id || "";
+function activeModelId(stage, data = latestStatus) {
+  const role = stage === "model1" ? "detector" : "quality";
+  return data?.['active_' + stage + '_id'] || data?.model_info?.[role]?.model_id || modelSelectors[stage].activeId || "";
 }
-function modelCanGrade(model) {
-  return Boolean(model?.is_compatible_grading) && model?.availability === "available";
+
+function modelCanSelect(model) {
+  return model?.availability === "available" && (model.selectable ??
+    (model.role === "model1_fish_detector" ? model.compatible_workflows?.includes("model1_whole_fish_detection") : model.is_compatible_grading));
 }
-function setModelSelectorStatus(message, isError = false) {
-  if (elements.model2SelectorStatus.textContent !== message) elements.model2SelectorStatus.textContent = message;
-  if (elements.model2SelectorStatus.classList.contains("error") !== isError) elements.model2SelectorStatus.classList.toggle("error", isError);
-  if (isError && selectedView === "model") elements.model2SelectorStatus.closest("details").open = true;
+
+function setModelSelectorStatus(selector, message, isError = false) {
+  selector.statusIds.forEach((id) => {
+    const status = $(id);
+    if (status.textContent !== message) status.textContent = message;
+    status.classList.toggle("error", isError);
+    const details = status.closest("details.model-selection-details");
+    if (isError && details) details.open = true;
+  });
 }
-function modelOptionLabel(model, compact = false) {
-  const suffix = [model.is_default_model2 ? "default" : "", model.is_loaded ? "loaded" : "", modelCanGrade(model) ? "" : "unavailable"].filter(Boolean).join(", ");
-  const display = model.display_name || model.name || model.id;
-  const architecture = model.architecture?.replace(/\s+\([^)]+\)$/, "");
-  return compact ? architecture || display : `${display}${suffix ? ` (${suffix})` : ""}`;
-}
-function renderModelSelectorOptions(activeId = activeModel2Id()) {
-  const selects = [elements.model2Selector, elements.liveModelSelector].filter(Boolean);
-  selects.forEach((select) => select.replaceChildren());
-  if (!modelSelectorModels.length) {
-    const option = document.createElement("option"); option.textContent = "No requested Model 2 checkpoints found"; option.disabled = true; option.selected = true;
-    selects.forEach((select) => { select.append(option.cloneNode(true)); select.disabled = true; });
-    return;
-  }
-  const selectedId = modelSelectorModels.some((model) => model.id === activeId)
-    ? activeId
-    : modelSelectorModels[0].id;
-  selects.forEach((select) => {
-    modelSelectorModels.forEach((model) => {
-      const option = document.createElement("option");
-      option.value = model.id;
-      option.textContent = modelOptionLabel(model, select === elements.liveModelSelector);
-      option.title = modelOptionLabel(model);
-      option.disabled = !modelCanGrade(model);
-      option.selected = model.id === selectedId;
+
+function renderModelSelectorOptions(stage, activeId) {
+  const selector = modelSelectors[stage];
+  selector.ids.forEach((id) => {
+    const select = $(id);
+    select.replaceChildren();
+    if (!selector.models.some((model) => model.id === activeId)) {
+      const option = new Option(selector.models.length ? "Choose a registered checkpoint" : "No registered checkpoints", "");
+      option.disabled = true;
       select.append(option);
-    });
-    select.value = selectedId;
+    }
+    for (const [generation, label] of [["latest", "Latest"], ["legacy", "Legacy"]]) {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const model of selector.models.filter((item) => item.generation === generation)) {
+        const display = model.display_name || model.name || model.id;
+        const suffix = [model.is_default_model1 || model.is_default_model2 ? "default" : "", modelCanSelect(model) ? "" : "unavailable"].filter(Boolean);
+        const option = new Option(suffix.length ? display + " (" + suffix.join(", ") + ")" : display, model.id);
+        option.disabled = !modelCanSelect(model);
+        option.title = model.selection_error || model.incompatibility_reason || model.architecture || display;
+        group.append(option);
+      }
+      if (group.childElementCount) select.append(group);
+    }
+    select.value = [...select.options].some((option) => option.value === activeId) ? activeId : "";
   });
 }
+
 function syncModelSelector(data = latestStatus) {
-  const selects = [elements.model2Selector, elements.liveModelSelector].filter(Boolean);
-  if (modelSelectorChanging) {
-    selects.forEach((select) => { select.disabled = true; select.title = "The selected model is loading."; });
-    return;
-  }
-  if (!modelSelectorModels.length) {
-    selects.forEach((select) => { select.disabled = true; select.title = "The requested Model 2 checkpoints are unavailable."; });
-    return;
-  }
-  const activeId = activeModel2Id(data);
-  selects.forEach((select) => {
-    if (activeId && [...select.options].some((option) => option.value === activeId)) select.value = activeId;
-  });
   const inspectionActive = Boolean(data?.policy_settings_locked) || ["starting", "running", "stopping"].includes(data?.inspection_status);
-  selects.forEach((select) => {
-    select.disabled = modelSelectorLoading || inspectionActive;
-    select.title = inspectionActive ? "Stop inspection before changing Model 2." : select.selectedOptions[0]?.title || "";
-  });
-  const activeModel = modelSelectorModels.find((model) => model.id === activeId);
-  const quality = data?.model_info?.quality || {};
-  const readiness = quality.is_loaded === true ? "Loaded and ready." : quality.is_loaded === false ? "Not loaded." : "";
-  const blocked = modelSelectorModels.filter((model) => !modelCanGrade(model));
-  const blockedNote = blocked.length
-    ? ` ${blocked.map((model) => `${model.display_name || model.id} is unavailable: ${model.incompatibility_reason || "not compatible with the grading workflow"}.`).join(" ")}`
-    : "";
-  const lockNote = inspectionActive ? " Stop inspection before changing models." : "";
-  setModelSelectorStatus(`${activeModel?.display_name || data?.active_model2_name || "Active Model 2"} is selected. ${readiness}${lockNote}${blockedNote}`.trim());
+  for (const [stage, selector] of Object.entries(modelSelectors)) {
+    if (!selector.models.length) continue;
+    const activeId = activeModelId(stage, data);
+    const active = selector.models.find((model) => model.id === activeId);
+    const lockNote = selector.enabled === false ? "The server configuration controls this model." :
+      inspectionActive ? "Stop inspection before changing models." : "";
+    for (const id of selector.ids) {
+      const select = $(id);
+      if (!modelSelectorChanging) select.value = [...select.options].some((option) => option.value === activeId) ? activeId : "";
+      select.disabled = modelSelectorLoading || modelSelectorChanging || Boolean(lockNote) || !selector.models.some(modelCanSelect);
+      select.title = lockNote || select.selectedOptions[0]?.title || "";
+    }
+    if (modelSelectorChanging) continue;
+    if (selector.notice) {
+      setModelSelectorStatus(selector, selector.notice, true);
+      continue;
+    }
+    const name = active?.display_name || data?.['active_' + stage + '_name'];
+    const unavailable = selector.models.filter((model) => !modelCanSelect(model)).map((model) =>
+      (model.display_name || model.id) + ": " + (model.selection_error || model.incompatibility_reason || "checkpoint unavailable"));
+    setModelSelectorStatus(selector, [name ? name + " is selected." : "", lockNote, ...unavailable].filter(Boolean).join(" "));
+  }
 }
+
 async function loadModelSelector() {
-  if (modelSelectorLoading || modelSelectorModels.length) return;
-  let selectorStatus = null;
+  if (modelSelectorLoading || Object.values(modelSelectors).some((selector) => selector.models.length)) return;
   modelSelectorLoading = true;
-  elements.model2Selector.disabled = true;
-  if (elements.liveModelSelector) elements.liveModelSelector.disabled = true;
-  setModelSelectorStatus("Loading the requested Model 2 checkpoints.");
   try {
     const response = await fetch("/api/models", { cache: "no-store" });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
-    const registryModels = Array.isArray(payload.models) ? payload.models : [];
-    detectorRegistryEntry = registryModels.find((model) => model.id === payload.active_model1_id) || null;
-    modelSelectorModels = MODEL2_SELECTOR_IDS
-      .map((modelId) => registryModels.find((model) => model?.id === modelId))
-      .filter(Boolean);
-    if (!modelSelectorModels.length) throw new Error("None of the requested Model 2 checkpoints are registered.");
-    const activeId = payload.active_model2_id || activeModel2Id();
-    renderModelSelectorOptions(activeId);
-    selectorStatus = { ...(latestStatus || {}), active_model2_id: activeId };
-    syncModelSelector(selectorStatus);
+    if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
+    const models = Array.isArray(payload.models) ? payload.models : [];
+    for (const [stage, selector] of Object.entries(modelSelectors)) {
+      const defaultId = payload['default_' + stage + '_id'];
+      selector.activeId = payload['active_' + stage + '_id'];
+      selector.enabled = payload[stage + '_selection_enabled'];
+      selector.models = models.filter((model) => model.role === selector.role).map((model) => ({
+        ...model,
+        generation: model.generation ?? (model.id === defaultId || (stage === "model2" && model.model_version === "V3") ? "latest" : "legacy"),
+      }));
+      renderModelSelectorOptions(stage, selector.activeId);
+      if (!selector.models.length) setModelSelectorStatus(selector, "No registered " + selector.label + " checkpoints.");
+    }
   } catch (error) {
-    modelSelectorModels = [];
-    renderModelSelectorOptions();
-    setModelSelectorStatus(error instanceof Error ? `Model list unavailable: ${error.message}` : "Model list unavailable.", true);
+    for (const [stage, selector] of Object.entries(modelSelectors)) {
+      selector.models = [];
+      renderModelSelectorOptions(stage, "");
+      setModelSelectorStatus(selector, "Model list unavailable: " + error.message, true);
+    }
   } finally {
     modelSelectorLoading = false;
-    if (modelSelectorModels.length) syncModelSelector(selectorStatus || latestStatus);
+    syncModelSelector();
   }
 }
-async function selectModel2() {
+
+async function selectRegisteredModel(stage, selectedId) {
   if (modelSelectorChanging) return;
-  const selectedId = elements.model2Selector.value;
-  const activeId = activeModel2Id();
-  const selectedModel = modelSelectorModels.find((model) => model.id === selectedId);
-  if (!selectedModel || !modelCanGrade(selectedModel) || selectedId === activeId) {
-    syncModelSelector(latestStatus);
+  const selector = modelSelectors[stage];
+  const selected = selector.models.find((model) => model.id === selectedId);
+  if (!modelCanSelect(selected) || selectedId === activeModelId(stage)) {
+    syncModelSelector();
     return;
   }
+  selector.notice = "";
   modelSelectorChanging = true;
-  elements.model2Selector.disabled = true;
-  setModelSelectorStatus(`Loading ${selectedModel.display_name || selectedId}.`);
+  statusController?.abort();
+  syncModelSelector();
+  setModelSelectorStatus(selector, "Loading " + (selected.display_name || selectedId) + ".");
   try {
     const response = await fetch("/api/models/select", {
       method: "POST",
@@ -2596,18 +2600,14 @@ async function selectModel2() {
       body: JSON.stringify({ model_id: selectedId }),
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
-    modelSelectorChanging = false;
-    modelSelectorModels = modelSelectorModels.map((model) => ({ ...model, is_loaded: model.id === payload.active_model2_id }));
-    renderModelSelectorOptions(payload.active_model2_id);
+    if (!response.ok) throw new Error(payload.detail || "HTTP " + response.status);
+    selector.activeId = payload['active_' + stage + '_id'] || selectedId;
     render(payload);
-    setModelSelectorStatus(`${payload.active_model2_name || selectedModel.display_name || selectedId} is now active. Loaded weights will be used for live inspection and media analysis.`);
   } catch (error) {
-    modelSelectorChanging = false;
-    syncModelSelector(latestStatus);
-    setModelSelectorStatus(error instanceof Error ? `Model was not changed: ${error.message}` : "Model was not changed.", true);
+    selector.notice = "Model was not changed: " + error.message;
   } finally {
     modelSelectorChanging = false;
+    syncModelSelector();
   }
 }
 
@@ -2622,8 +2622,8 @@ function renderModel(data) {
   const detector = data.model_info?.detector || {};
   const segmenter = data.model_info?.quality || {};
   const diagnostic = segmenter.diagnostics || {};
-  const configuredQuality = modelSelectorModels.find((model) => model.id === activeModel2Id(data));
-  const configuredDetector = detectorRegistryEntry?.path?.split(/[\\/]/).at(-1) === detector.checkpoint ? detectorRegistryEntry : null;
+  const configuredQuality = modelSelectors.model2.models.find((model) => model.id === activeModelId("model2", data));
+  const configuredDetector = modelSelectors.model1.models.find((model) => model.id === activeModelId("model1", data));
   elements.detectorModelName.textContent = detector.name || "Fish detector";
   elements.detectorModelStatus.textContent = detector.status === "ready" ? "Ready · Loaded" : titleCase(detector.status);
   elements.detectorModelStatus.dataset.state = stateClass(detector.status);
@@ -2868,7 +2868,7 @@ function renderBackendUnavailable() {
 }
 async function getStatus() {
   // A slow response must never overtake the next poll and redraw stale UI.
-  if (!lanReady || (lanEnabled && !lanCsrf) || document.hidden || statusRequestInFlight || controlRequestInFlight) return;
+  if (!lanReady || (lanEnabled && !lanCsrf) || document.hidden || statusRequestInFlight || controlRequestInFlight || modelSelectorChanging) return;
   statusRequestInFlight = true;
   const controller = new AbortController(); statusController = controller;
   const timeout = setTimeout(() => controller.abort(), 10000);
@@ -4738,8 +4738,11 @@ document.querySelectorAll(".nav-item[data-view]").forEach((link) => link.addEven
   navigateWorkspaceView(link.dataset.view);
 }));
 window.addEventListener("popstate", () => restoreWorkspaceView({ focus: true }));
-elements.model2Selector.addEventListener("change", () => { void selectModel2(); });
-elements.liveModelSelector?.addEventListener("change", () => { elements.model2Selector.value = elements.liveModelSelector.value; void selectModel2(); });
+for (const [stage, selector] of Object.entries(modelSelectors)) {
+  for (const id of selector.ids) {
+    $(id).addEventListener("change", (event) => void selectRegisteredModel(stage, event.currentTarget.value));
+  }
+}
 $("advanced-diagnostics").addEventListener("toggle", () => { if (selectedView === "live" && $("advanced-diagnostics").open && latestStatus) render(latestStatus); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {

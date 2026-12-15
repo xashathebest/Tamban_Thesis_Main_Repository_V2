@@ -145,7 +145,12 @@ def _source(archive, members):
     if len(matches) != 1:
         raise ValueError("Expected exactly one clean_segmentation.json COCO source.")
     name = matches[0]
-    raw = archive.read(members[name])
+    raw, source = _read_source(archive, members[name])
+    return name, raw, source
+
+
+def _read_source(archive, member):
+    raw = archive.read(member)
     source = json.loads(raw)
     if not isinstance(source, dict) or any(not isinstance(source.get(k), list) for k in ("images", "annotations", "categories")):
         raise ValueError("The COCO source requires images, annotations, and categories lists.")
@@ -159,10 +164,37 @@ def _source(archive, members):
     category_ids = {c["id"] for c in source["categories"]}
     if any(a.get("image_id") not in image_ids or a.get("category_id") not in category_ids for a in source["annotations"]):
         raise ValueError("A COCO annotation references an absent image or category.")
-    return name, raw, source
+    return raw, source
 
 
-def _category_mapping(store, categories):
+def source_annotations(store, document, originals, category_mapping, source_categories):
+    records, errors = [], []
+    width, height = document["width"], document["height"]
+    for original in originals:
+        annotation = {"id": f"manual-{original['id']}", "class_id": category_mapping[original["category_id"]],
+                      "parent_id": None, "confidence": None, "bbox": deepcopy(original.get("bbox")),
+                      "flags": [], "source_annotation_id": original["id"],
+                      "source_category": deepcopy(source_categories[original["category_id"]]),
+                      "original_annotation": deepcopy(original)}
+        try:
+            mask = coco_segmentation_to_mask(original.get("segmentation"), height, width)
+            if not np.any(mask):
+                raise ValueError("Segmentation mask has no foreground pixels.")
+            bbox = original.get("bbox")
+            if (not isinstance(bbox, list) or len(bbox) != 4 or
+                any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in bbox) or
+                min(bbox) < 0 or min(bbox[2:]) <= 0 or bbox[0] + bbox[2] > width + 1e-6 or bbox[1] + bbox[3] > height + 1e-6):
+                raise ValueError("Original source bounding box is invalid or outside the image.")
+            annotation["segmentation"] = mask_to_rle(mask)
+            records.append(annotation)
+        except (TypeError, ValueError) as error:
+            errors.append({"annotation_id": original["id"], "message": str(error)})
+    if not records:
+        errors.append({"message": "Image has no valid source instance masks."})
+    return store._normal_annotations(records, document, trusted_source="manual"), errors
+
+
+def _category_mapping(store, categories, *, rename_aliases=True):
     """Match source names to immutable model mappings; retain source IDs apart."""
     from src.annotation.store import AnnotationError, COLORS
     result, mappings = {}, []
@@ -178,6 +210,7 @@ def _category_mapping(store, categories):
             matches = [c for c in entries if c.get("model_class_id") == model_id and c.get("source_name") == semantic]
             if len(matches) > 1:
                 raise AnnotationError("The class registry contains an ambiguous model class mapping.")
+            update_entry = not matches
             if matches:
                 entry = matches[0]
             else:
@@ -190,15 +223,16 @@ def _category_mapping(store, categories):
                          "color": COLORS[class_id % len(COLORS)], "active": True, "region": parts[-1].lower(),
                          "quality_grade": "_".join(parts[:-1]), "model_class_id": model_id}
                 entries.append(entry)
-                changed = True
             if not entry.get("active") or entry.get("kind") != "anatomy":
                 raise AnnotationError("Primary source taxonomy maps to an inactive or incompatible registry class.")
-            if name in CATEGORY_ALIASES and entry["name"] == semantic:
+            if rename_aliases and name in CATEGORY_ALIASES and entry["name"] == semantic:
                 if any(c["id"] != entry["id"] and c["name"].casefold() == name.casefold() for c in entries):
                     raise AnnotationError("Primary source class alias conflicts with an existing class name.")
                 entry["name"] = name
+                update_entry = True
+            if update_entry:
                 changed = True
-            db.execute("INSERT OR REPLACE INTO classes VALUES (?,?)", (entry["id"], _json(entry)))
+                db.execute("INSERT OR REPLACE INTO classes VALUES (?,?)", (entry["id"], _json(entry)))
             result[category["id"]] = entry["id"]
             mappings.append({"source_category_id": category["id"], "source_name": name,
                              "semantic_name": semantic, "registry_class_id": entry["id"], "model_class_id": model_id})
@@ -372,34 +406,15 @@ def import_primary_zip(store, path, *, dataset_id=None, name="Fish Annotations C
                                                 "revision": 1, "source_path": str(path), "dataset_id": selected_id,
                                                 "source_zip_sha256": digest, "source_zip_path": archive_path,
                                                 "source_entry": source_name, "auxiliary_artifacts": auxiliary_paths}
-                        annotation_records, image_errors = [], []
-                        for original in annotations_by_image.get(image["id"], []):
-                            annotation = {"id": f"manual-{original['id']}", "class_id": mapping[original["category_id"]],
-                                          "parent_id": None, "confidence": None, "bbox": deepcopy(original.get("bbox")),
-                                          "flags": [], "source_annotation_id": original["id"],
-                                          "source_category": deepcopy(source_categories[original["category_id"]]),
-                                          "original_annotation": deepcopy(original)}
-                            try:
-                                mask = coco_segmentation_to_mask(original.get("segmentation"), document["height"], document["width"])
-                                if not np.any(mask):
-                                    raise ValueError("Segmentation mask has no foreground pixels.")
-                                bbox = original.get("bbox")
-                                if (not isinstance(bbox, list) or len(bbox) != 4 or
-                                    any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in bbox) or
-                                    min(bbox) < 0 or min(bbox[2:]) <= 0 or bbox[0] + bbox[2] > document["width"] + 1e-6 or bbox[1] + bbox[3] > document["height"] + 1e-6):
-                                    raise ValueError("Original source bounding box is invalid or outside the image.")
-                                annotation["segmentation"] = mask_to_rle(mask)
-                                annotation_records.append(annotation)
-                            except (TypeError, ValueError) as error:
-                                image_errors.append({"annotation_id": original["id"], "message": str(error)})
-                        if not annotation_records:
-                            image_errors.append({"message": "Image has no valid source instance masks."})
-                        document["annotations"] = store._normal_annotations(annotation_records, document, trusted_source="manual")
+                        originals = annotations_by_image.get(image["id"], [])
+                        document["annotations"], image_errors = source_annotations(
+                            store, document, originals, mapping, source_categories,
+                        )
                         if image_errors:
                             document["status"] = "unreviewed"
                             document["metadata"]["source_validation_errors"] = image_errors
                             errors.extend({"image_id": image_id, "filename": image["file_name"], **e} for e in image_errors)
-                        document["metadata"]["source_annotation_count"] = len(annotations_by_image.get(image["id"], []))
+                        document["metadata"]["source_annotation_count"] = len(originals)
                         store._persist(db, document)
                         db.execute("INSERT INTO imports VALUES (?,?)", (key, image_id))
                         imported.append(image_id)

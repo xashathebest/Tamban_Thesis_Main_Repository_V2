@@ -62,6 +62,41 @@ def test_model_switch_rejects_a_still_alive_worker(monkeypatch, status):
     quality.switch_model.assert_not_called()
 
 
+@pytest.mark.parametrize("failure", [None, "load", "persist", "session"])
+def test_model1_selection_updates_camera_and_upload_only_after_verified_load_and_save(monkeypatch, failure):
+    entry = SimpleNamespace(id="legacy-model1", role="model1_fish_detector", sha256="a" * 64)
+    registry = _selection_registry()
+    registry.get_model.side_effect = None
+    registry.get_model.return_value = entry
+    registry.resolve_checkpoint_path.return_value = app_module.REPO_ROOT / "models" / "detector.pt"
+    monkeypatch.setattr("src.inference.model_registry.get_model_registry", lambda: registry)
+    monkeypatch.setattr(app_module, "_DETECTOR_PATH_OVERRIDE", None)
+    monkeypatch.setattr(app_module.inspection_sessions, "_active", failure == "session")
+    old = app_module.model
+    monkeypatch.setattr(app_module, "model", old)
+    monkeypatch.setattr(app_module.service, "model", old)
+    monkeypatch.setattr(app_module.image_analyzer, "detector", old)
+    monkeypatch.setattr(app_module.state, "set_model", MagicMock())
+    monkeypatch.setattr(app_module.state, "mark_tracker_ready", MagicMock())
+    monkeypatch.setattr(app_module, "_status_payload", lambda: {"active_model1_id": app_module.model.active_model_id})
+    replacement = SimpleNamespace(active_model_id=entry.id, name="Fish detector", device="cpu",
+                                  error="invalid model", load=MagicMock(return_value=failure != "load"))
+    monkeypatch.setattr(app_module, "_make_fish_detector", lambda *_: replacement)
+    if failure == "persist":
+        registry.persist_model1_selection.side_effect = OSError("write failed")
+    response = TestClient(app_module.app).post("/api/models/select", json={"model_id": entry.id})
+    if failure is None:
+        assert response.status_code == 200
+        assert response.json()["active_model1_id"] == entry.id
+        assert app_module.model is app_module.service.model is app_module.image_analyzer.detector is replacement
+        registry.persist_model1_selection.assert_called_once_with(entry.id)
+    else:
+        assert response.status_code == (409 if failure == "session" else 400)
+        assert app_module.model is app_module.service.model is app_module.image_analyzer.detector is old
+        if failure != "persist":
+            registry.persist_model1_selection.assert_not_called()
+
+
 def test_rejected_mixed_settings_does_not_change_display(monkeypatch):
     monkeypatch.setattr(app_module.state, "snapshot", lambda: {"inspection_status": "running"})
     apply_display = MagicMock()

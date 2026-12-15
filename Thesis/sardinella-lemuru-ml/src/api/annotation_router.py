@@ -17,6 +17,7 @@ from starlette.concurrency import run_in_threadpool
 
 from src.api.dataset_annotation_store import AnnotationStore, validate
 from src.api.annotation_classes import palette
+from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID
 
 
 class AnnotationWorkspace:
@@ -228,7 +229,7 @@ def create_router(workspace):
                 available = False
             return {"available": available, "name": entry.display_name, "task": entry.task}
         annotation_selection=workspace.store.setting("annotation_model",{})
-        annotation_info=info(annotation_selection.get("model_id","yolo26n_seg_exp4"))
+        annotation_info=info(annotation_selection.get("model_id", DEFAULT_ANNOTATION_MODEL_ID))
         if annotation_selection.get("checkpoint"):
             annotation_info={"name":annotation_selection.get("version","Local trained segmentation"),"task":"segment","available":Path(annotation_selection["checkpoint"]).is_file()}
         from src.api.annotation_topology import VERSION

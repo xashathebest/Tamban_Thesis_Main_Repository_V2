@@ -1,34 +1,62 @@
-"""Static regression checks for the operator Model 2 selector."""
-from __future__ import annotations
+"""Operator model selectors share the registry's current and legacy groups."""
 
 from pathlib import Path
 
+from test_sam_preview_ui import node
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_model_selector_is_labeled_and_exposes_live_status() -> None:
-    markup = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-
-    assert '<label for="model2-selector">Choose Model 2</label>' in markup
-    assert 'id="model2-selector"' in markup
-    assert 'aria-describedby="model2-selector-status"' in markup
-    assert 'id="model2-selector-status"' in markup
-
-    script = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
-    for model_id in ("yolo26m_partdet", "effnetv2m_retinanet", "fasterrcnn_r50fpn_v2"):
-        assert f'"{model_id}"' in script
-    assert "Current active model:" not in script
-    assert "model.display_name || model.name" in script
-    assert "model.architecture" in script
+def test_model_selectors_are_labeled():
+    markup = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+    for selector in ("model1-selector", "model2-selector", "live-model-selector"):
+        assert f'for="{selector}"' in markup
+        assert f'aria-describedby="{selector}-status"' in markup
+        assert f'id="{selector}-status"' in markup
 
 
-def test_model_selector_uses_registry_and_safe_switch_endpoint() -> None:
-    script = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
-
-    for model_id in ("yolo26m_partdet", "fasterrcnn_r50fpn_v2", "effnetv2m_retinanet"):
-        assert f'"{model_id}"' in script
-    assert 'fetch("/api/models", { cache: "no-store" })' in script
-    assert 'fetch("/api/models/select", {' in script
-    assert "option.disabled = !modelCanGrade(model);" in script
-    assert "Stop inspection before changing Model 2." in script
+def test_selector_groups_preserve_active_legacy_choice_and_incompatible_model():
+    result = node(r"""
+const fs = require("fs");
+const vm = require("vm");
+const script = fs.readFileSync("frontend/app.js", "utf8");
+const available = {availability: "available", role: "model2_part_quality", selectable: true};
+const models = [
+  {...available, generation: "latest", id: "yolo26_v3_seg"},
+  {...available, generation: "latest", id: "resnet50_maskrcnn_v3"},
+  {...available, generation: "latest", id: "efficientnet_maskrcnn_v3"},
+  {...available, generation: "legacy", id: "yolo26m_partdet"},
+  {...available, generation: "legacy", id: "effnetv2m_retinanet", selectable: false},
+];
+const select = {
+  groups: [], replaceChildren() { this.groups = []; },
+  append(group) { this.groups.push(group); },
+  get options() { return this.groups.flatMap(group => group.items || [group]); },
+};
+const context = vm.createContext({
+  modelSelectors: {model2: {ids: ["selector"], models}},
+  $: () => select,
+  document: {createElement() { return {
+    items: [], append(option) { this.items.push(option); },
+    get childElementCount() { return this.items.length; },
+  }; }},
+  Option: function(label, value) { this.label = label; this.value = value; },
+});
+vm.runInContext(script.slice(script.indexOf("function activeModelId("), script.indexOf("function syncModelSelector(")), context);
+context.renderModelSelectorOptions("model2", "yolo26m_partdet");
+console.log(JSON.stringify({active: select.value, groups: select.groups.map(group => ({
+  name: group.label, options: group.items.map(option => [option.value, option.disabled])
+}))}));
+""")
+    assert result == {
+        "active": "yolo26m_partdet",
+        "groups": [
+            {"name": "Latest", "options": [
+                ["yolo26_v3_seg", False], ["resnet50_maskrcnn_v3", False],
+                ["efficientnet_maskrcnn_v3", False],
+            ]},
+            {"name": "Legacy", "options": [
+                ["yolo26m_partdet", False], ["effnetv2m_retinanet", True],
+            ]},
+        ],
+    }

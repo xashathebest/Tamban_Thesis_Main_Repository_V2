@@ -101,7 +101,7 @@ def infer(image_path, use_mobilesam=False, seed_document=None):
     import cv2
     import torch
     from src.inference.association import ParentAnchor, associate_parts_to_parents
-    from src.inference.model_registry import ModelRegistry
+    from src.inference.model_registry import DEFAULT_ANNOTATION_MODEL_ID, ModelRegistry
     from src.inference.model_adapters import create_part_adapter
     from src.inference.yolo_fish_detector import YoloFishDetector, resolve_yolo_fish_detector_model_path
     from src.preprocessing.dataset_utils import project_root
@@ -113,8 +113,8 @@ def infer(image_path, use_mobilesam=False, seed_document=None):
     # Annotation segmentation selection is independent from production Model 2.
     from src.api.dataset_annotation_store import AnnotationStore
     settings=AnnotationStore(root/"data/annotation_workspace")
-    selected=settings.setting("annotation_model", {"model_id":"yolo26n_seg_exp4"})
-    entry2 = registry.get_model(selected.get("model_id","yolo26n_seg_exp4"))
+    selected=settings.setting("annotation_model", {})
+    entry2 = registry.get_model(selected.get("model_id", DEFAULT_ANNOTATION_MODEL_ID))
     if selected.get("checkpoint"):
         from dataclasses import replace
         prototype=registry.get_model("yolo26n_seg_exp4")

@@ -56,7 +56,7 @@ from src.api.runtime import (
 from src.inference.yolo_fish_detector import YoloFishDetector, resolve_yolo_fish_detector_model_path
 from src.inference.candidate_verification import CandidateVerificationConfig
 from src.inference.yolo_quality_model import YoloQualityModel, resolve_yolo_quality_model_path
-from src.inference.model_registry import get_model_registry
+from src.inference.model_registry import ModelEntry, ModelRegistryError, get_model_registry
 from src.inference.structural_evidence import StructuralEvidence, summarize_structural_evidence, requires_human_review
 from src.inference.part_model import YoloPartModel
 from src.inference.compute import resolve_compute
@@ -103,13 +103,27 @@ FISH_DETECTION_CONFIDENCE = float(os.getenv("FISH_DETECTION_CONFIDENCE", "0.5"))
 # Prefer the first CUDA device for live inference. ``resolve_compute`` keeps
 # startup reliable by falling back to CPU when CUDA is not available.
 FISH_DETECTOR_DEVICE = os.getenv("FISH_DETECTOR_DEVICE", "cuda:0")
-FISH_DETECTOR_PATH = resolve_yolo_fish_detector_model_path(REPO_ROOT, os.getenv("FISH_DETECTOR_MODEL_PATH"))
+_DETECTOR_PATH_OVERRIDE = os.getenv("FISH_DETECTOR_MODEL_PATH")
+_QUALITY_PATH_OVERRIDE = os.getenv("FISH_QUALITY_MODEL_PATH", os.getenv("FISH_SEGMENTER_MODEL_PATH"))
 _model_registry = get_model_registry()
+
+
+def _initial_detector_path() -> Path | None:
+    if not _DETECTOR_PATH_OVERRIDE:
+        for model_id in dict.fromkeys((_model_registry.get_persisted_model1_id(), _model_registry.get_default_model1_id())):
+            try:
+                return _model_registry.resolve_checkpoint_path(model_id)
+            except (OSError, ModelRegistryError):
+                continue
+    return resolve_yolo_fish_detector_model_path(REPO_ROOT, _DETECTOR_PATH_OVERRIDE)
+
+
+FISH_DETECTOR_PATH = _initial_detector_path()
 # Keep Model 1 at the registered checkpoint's training resolution unless an
 # operator deliberately overrides it.  A stale 640-pixel application default
 # silently downscaled the active 768-pixel parent detector before it could
 # locate fish or establish Model 2 parent ownership.
-_active_model1_entry = _model_registry.get_model(_model_registry.get_default_model1_id())
+_active_model1_entry = _model_registry.find_model_by_checkpoint_path(FISH_DETECTOR_PATH, role="model1_fish_detector")
 _default_detector_image_size = _active_model1_entry.input_size if _active_model1_entry is not None else 640
 FISH_DETECTOR_IMAGE_SIZE = int(os.getenv("FISH_DETECTOR_IMAGE_SIZE", str(_default_detector_image_size)))
 FISH_DETECTOR_IOU = float(os.getenv("FISH_DETECTOR_IOU", "0.70"))
@@ -117,7 +131,7 @@ FISH_DETECTOR_MAX_DETECTIONS = int(os.getenv("FISH_DETECTOR_MAX_DETECTIONS", "13
 FISH_COUNTING_CONFIDENCE = float(os.getenv("FISH_COUNTING_CONFIDENCE", "0.70"))
 FISH_QUALITY_CONFIDENCE = float(os.getenv("FISH_QUALITY_CONFIDENCE", os.getenv("FISH_SEGMENTATION_CONFIDENCE", "0.25")))
 FISH_QUALITY_DEVICE = os.getenv("FISH_QUALITY_DEVICE", os.getenv("FISH_SEGMENTER_DEVICE", FISH_DETECTOR_DEVICE))
-FISH_QUALITY_PATH = resolve_yolo_quality_model_path(REPO_ROOT, os.getenv("FISH_QUALITY_MODEL_PATH", os.getenv("FISH_SEGMENTER_MODEL_PATH")))
+FISH_QUALITY_PATH = resolve_yolo_quality_model_path(REPO_ROOT, _QUALITY_PATH_OVERRIDE)
 _active_model_entry = (
     _model_registry.find_model_by_checkpoint_path(FISH_QUALITY_PATH, role="model2_part_quality")
     or _model_registry.get_model(_model_registry.get_persisted_model2_id())
@@ -194,24 +208,20 @@ TRACKING_CONFIG = TrackingConfig(
 EVENT_PERSISTENCE_QUEUE_CAPACITY = _positive_int_setting("FISH_EVENT_PERSISTENCE_QUEUE_CAPACITY", 256)
 EVENT_PERSISTENCE_DRAIN_TIMEOUT_SECONDS = 3.0
 
-state = InspectionState(TRACKING_CONFIG, runtime_mode=RUNTIME_MODE)
-quality_model: YoloQualityModel | None = None
-if RUNTIME_MODE == PART_PREVIEW_MODE:
-    state.confidence_threshold = PART_CONFIDENCE
-    model = YoloPartModel(PART_WEIGHTS_PATH, confidence=PART_CONFIDENCE, imgsz=PART_IMAGE_SIZE)
-else:
-    state.confidence_threshold = FISH_DETECTION_CONFIDENCE
-    state.set_quality_confidence_threshold(FISH_QUALITY_CONFIDENCE)
-    model = YoloFishDetector(
-        FISH_DETECTOR_PATH,
-        confidence_threshold=FISH_DETECTION_CONFIDENCE,
+def _make_fish_detector(path: Path | None, entry: ModelEntry | None, confidence: float) -> YoloFishDetector:
+    image_size = int(os.getenv("FISH_DETECTOR_IMAGE_SIZE", str(entry.input_size if entry else FISH_DETECTOR_IMAGE_SIZE)))
+    return YoloFishDetector(
+        path,
+        confidence_threshold=confidence,
         iou_threshold=FISH_DETECTOR_IOU,
         max_detections=FISH_DETECTOR_MAX_DETECTIONS,
         device=FISH_DETECTOR_DEVICE,
-        image_size=FISH_DETECTOR_IMAGE_SIZE,
+        image_size=image_size,
         tracker_config=TRACKING_CONFIG.tracker,
         require_bytetrack=os.getenv("FISH_REQUIRE_BYTETRACK", "0").strip().lower() in {"1", "true", "yes", "on"},
         conveyor=TRACKING_CONFIG,
+        model_id=entry.id if entry else None,
+        expected_sha256=entry.sha256 if entry else None,
         candidate_config=CandidateVerificationConfig(
             minimum_observations=_positive_int_setting("FISH_CONFIRM_MIN_OBSERVATIONS", 3),
             observation_window_seconds=float(os.getenv("FISH_CONFIRM_WINDOW_SECONDS", "2")),
@@ -225,6 +235,17 @@ else:
             reject_observations=_positive_int_setting("FISH_MODEL1_REJECT_OBSERVATIONS", 1),
         ),
     )
+
+
+state = InspectionState(TRACKING_CONFIG, runtime_mode=RUNTIME_MODE)
+quality_model: YoloQualityModel | None = None
+if RUNTIME_MODE == PART_PREVIEW_MODE:
+    state.confidence_threshold = PART_CONFIDENCE
+    model = YoloPartModel(PART_WEIGHTS_PATH, confidence=PART_CONFIDENCE, imgsz=PART_IMAGE_SIZE)
+else:
+    state.confidence_threshold = FISH_DETECTION_CONFIDENCE
+    state.set_quality_confidence_threshold(FISH_QUALITY_CONFIDENCE)
+    model = _make_fish_detector(FISH_DETECTOR_PATH, _active_model1_entry, FISH_DETECTION_CONFIDENCE)
     quality_model = YoloQualityModel(
         FISH_QUALITY_PATH,
         confidence_threshold=FISH_QUALITY_CONFIDENCE,
@@ -1220,10 +1241,14 @@ def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
     snapshot["upload_analysis_label"] = (
         "Whole-fish image analysis" if image_analyzer is not None and model.model is not None else "Raw part-segmentation test"
     )
-    active_model1_entry = _model_registry.get_model(_model_registry.get_default_model1_id())
+    active_model1_id = getattr(model, "active_model_id", None)
+    snapshot["active_model1_id"] = active_model1_id
+    snapshot["active_model1_name"] = getattr(model, "name", None) if active_model1_id else None
     snapshot["model_info"] = {
         "detector": {
-            "name": getattr(model, "name", None) or (active_model1_entry.display_name if active_model1_entry is not None else "Model 1 V3 — YOLO26s Fish Detector"),
+            "name": getattr(model, "name", None) or "Model 1 Fish Detector",
+            "model_id": active_model1_id,
+            "is_loaded": getattr(model, "model", None) is not None,
             "checkpoint": getattr(model, "weights_path", None).name if getattr(model, "weights_path", None) else None,
             "status": state.model_status,
             "checkpoint_resolved": bool(getattr(model, "weights_path", None)),
@@ -1351,6 +1376,7 @@ def list_available_models() -> dict[str, object]:
     from src.inference.model_registry import get_model_registry
 
     registry = get_model_registry()
+    active_m1_id = getattr(model, "active_model_id", None)
     active_m2_id = getattr(quality_model, "active_model_id", None) or registry.get_persisted_model2_id()
     models_list = []
     allowed_model2_ids = {entry.id for entry in registry.list_model2_candidates()}
@@ -1360,8 +1386,25 @@ def list_available_models() -> dict[str, object]:
         if entry.role == "part_preview":
             continue
         item = entry.to_dict()
+        is_detector = entry.role == "model1_fish_detector"
+        selection_error = _model_selection_lock_reason(is_detector)
+        compatible, reason = registry.validate_compatibility(
+            entry.id, "model1_whole_fish_detection" if is_detector else "model2_grading",
+        )
+        if not compatible or entry.availability != "available":
+            selection_error = reason or entry.incompatibility_reason or "Checkpoint is unavailable for this workflow."
+        else:
+            try:
+                checkpoint = registry.resolve_checkpoint_path(entry)
+                if entry.size_bytes and checkpoint.stat().st_size != entry.size_bytes:
+                    raise ValueError("Checkpoint size differs from the registry.")
+            except (OSError, ValueError):
+                item["availability"] = "unavailable"
+                selection_error = "The registered checkpoint is missing or incomplete."
+        item["selectable"] = selection_error is None
+        item["selection_error"] = selection_error
         item["is_active"] = bool(
-            (entry.role == "model1_fish_detector" and entry.id == registry.get_default_model1_id())
+            (is_detector and entry.id == active_m1_id)
             or (entry.role in {"model2_part_quality", "part_preview"} and entry.id == active_m2_id)
         )
         item["is_loaded"] = bool(
@@ -1381,21 +1424,32 @@ def list_available_models() -> dict[str, object]:
         models_list.append(item)
     return {
         "models": models_list,
-        "active_model1_id": registry.get_default_model1_id(),
+        "active_model1_id": active_m1_id,
+        "default_model1_id": registry.get_default_model1_id(),
         "active_model2_id": active_m2_id,
         "default_model2_id": registry.get_default_model2_id(),
     }
 
 
+def _model_selection_lock_reason(is_detector: bool) -> str | None:
+    if RUNTIME_MODE == PART_PREVIEW_MODE:
+        return "Inspection checkpoint selection is unavailable in part-preview mode."
+    if is_detector and _DETECTOR_PATH_OVERRIDE:
+        return "Model 1 is set by FISH_DETECTOR_MODEL_PATH."
+    if not is_detector and _QUALITY_PATH_OVERRIDE:
+        return "Model 2 is set by the quality model path environment override."
+    return None
+
+
 @app.post("/api/models/select")
 async def select_model(request: Request) -> dict[str, object]:
-    """Switch the active Model 2 to another validated compatible model checkpoint."""
+    """Switch one inspection stage to a compatible registered checkpoint."""
     try:
         body = await request.json()
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON body.")
 
-    model_id = body.get("model_id")
+    model_id = body.get("model_id") if isinstance(body, dict) else None
     if not model_id or not isinstance(model_id, str):
         raise HTTPException(status_code=400, detail="'model_id' string is required.")
 
@@ -1405,22 +1459,55 @@ async def select_model(request: Request) -> dict[str, object]:
     entry = registry.get_model(model_id)
     if entry is None:
         raise HTTPException(status_code=404, detail=f"Model ID '{model_id}' was not found in the registry.")
-    if not registry.is_allowed_model2(model_id):
+    is_detector = getattr(entry, "role", None) == "model1_fish_detector"
+    if not is_detector and not registry.is_allowed_model2(model_id):
         raise HTTPException(status_code=403, detail="Only the approved Model 2 checkpoints may be selected.")
 
-    compatible, reason = registry.validate_compatibility(model_id, "model2_grading")
+    compatible, reason = registry.validate_compatibility(
+        model_id, "model1_whole_fish_detection" if is_detector else "model2_grading",
+    )
     if not compatible:
         raise HTTPException(
             status_code=400,
-            detail=reason or f"Model '{model_id}' cannot be used for Model 2 quality inspection.",
+            detail=reason or f"Model '{model_id}' cannot be used for this inspection stage.",
         )
 
-    if quality_model is None:
+    if lock_reason := _model_selection_lock_reason(is_detector):
+        raise HTTPException(status_code=409, detail=lock_reason)
+    if not is_detector and quality_model is None:
         raise HTTPException(status_code=500, detail="Model 2 quality model service is not initialized.")
 
     with _model_change_lock:
         _require_inspection_stopped_for_model_change()
+        if is_detector:
+            return _select_model1_locked(entry, registry)
         return _select_model_locked(model_id)
+
+
+def _select_model1_locked(entry: ModelEntry, registry) -> dict[str, object]:
+    global model
+
+    if getattr(model, "active_model_id", None) == entry.id and model.model is not None:
+        return {"success": True, "checkpoint": str(model.weights_path), **_status_payload()}
+    if inspection_sessions.active:
+        raise HTTPException(status_code=409, detail="Stop and close the current session before changing the model.")
+    with _processing_guard():
+        try:
+            path = registry.resolve_checkpoint_path(entry)
+            if not entry.sha256:
+                raise ModelRegistryError("A SHA-256 is required to select a Model 1 checkpoint.")
+            replacement = _make_fish_detector(path, entry, state.confidence_threshold)
+            if not replacement.load():
+                raise ModelRegistryError(replacement.error or "Unable to load Model 1.")
+            registry.persist_model1_selection(entry.id)
+        except (OSError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=f"Model 1 switch failed: {exc}") from exc
+        model = replacement
+        service.model = replacement
+        image_analyzer.detector = replacement
+        state.set_model("ready", model.name, str(path), f"Model ready on {model.device}.")
+        state.mark_tracker_ready()
+    return {"success": True, "checkpoint": str(path), **_status_payload()}
 
 
 def _select_model_locked(model_id: str) -> dict[str, object]:
@@ -1435,13 +1522,14 @@ def _select_model_locked(model_id: str) -> dict[str, object]:
     if inspection_sessions.active:
         raise HTTPException(status_code=409, detail="Stop and close the current session before changing the model.")
     try:
-        quality_model.switch_model(model_id)
-        state.set_segmenter(
-            "ready",
-            quality_model.name,
-            str(quality_model.weights_path),
-            f"Quality Model '{quality_model.name}' ready on {quality_model.device}.",
-        )
+        with _processing_guard():
+            quality_model.switch_model(model_id)
+            state.set_segmenter(
+                "ready",
+                quality_model.name,
+                str(quality_model.weights_path),
+                f"Quality Model '{quality_model.name}' ready on {quality_model.device}.",
+            )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Model switch failed: {exc}") from exc
 
@@ -2251,6 +2339,8 @@ def _update_settings_locked(payload: dict) -> dict[str, object]:
     model_requested = model_key in payload
     if model_requested:
         _require_inspection_stopped_for_model_change()
+        if lock_reason := _model_selection_lock_reason(False):
+            raise HTTPException(status_code=409, detail=lock_reason)
     if policy_requested and (state.snapshot()["inspection_status"] in {"starting", "running", "stopping"} or service.has_live_worker()):
         raise HTTPException(status_code=409, detail="Stop inspection before changing detector or grading-policy settings; active fish must not mix policies.")
 
@@ -2313,9 +2403,10 @@ def _update_settings_locked(payload: dict) -> dict[str, object]:
         if display is not None:
             state.set_display_settings(display)
         if switching:
-            state.set_segmenter("ready", entry.display_name, str(checkpoint), f"Quality Model '{entry.display_name}' ready on {quality_model.device}.")
-            # switch_model preserves the old loaded model and persisted selection on load/write failures.
-            quality_model.switch_model(model2_request)
+            with _processing_guard():
+                state.set_segmenter("ready", entry.display_name, str(checkpoint), f"Quality Model '{entry.display_name}' ready on {quality_model.device}.")
+                # switch_model preserves the old loaded model and persisted selection on load/write failures.
+                quality_model.switch_model(model2_request)
         elif policy_requested and inspection_sessions.active:
             rotate_durable_session()
     except HTTPException:

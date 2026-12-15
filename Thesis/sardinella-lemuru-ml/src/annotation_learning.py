@@ -327,6 +327,31 @@ class LearningService:
             return row[0]
         return None
 
+    def upgrade_builtin_default(self, checkpoint: Path, expected_sha: str, previous_sha: str) -> bool:
+        """Upgrade an untouched shipped default while retaining its rollback entry."""
+        previous_version = "original-" + previous_sha[:12]
+        if self.deployed_version() != previous_version or self._state("latest_rollback") is not None:
+            return False
+        if _sha(checkpoint) != expected_sha:
+            raise ValueError("Latest annotation checkpoint failed checksum validation.")
+        version = "builtin-" + expected_sha[:12]
+        with self._lock, self.database._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            state = dict(connection.execute("SELECT key,value_json FROM annotation_learning_state "
+                                            "WHERE key IN ('deployed_version','original_version','latest_rollback')"))
+            if (state.get("deployed_version") != _json(previous_version)
+                    or state.get("original_version") != _json(previous_version) or "latest_rollback" in state):
+                return False
+            busy = connection.execute("SELECT 1 FROM annotation_learning_runs "
+                                      "WHERE status IN ('scheduled','training','evaluating') LIMIT 1").fetchone()
+            if busy:
+                return False
+            connection.execute("INSERT OR IGNORE INTO annotation_learning_models VALUES (?,?,?,?,?,?,?)",
+                               (version, str(checkpoint), expected_sha, _now(), None, None, "{}"))
+            connection.execute("UPDATE annotation_learning_state SET value_json=? WHERE key='deployed_version'",
+                               (_json(version),))
+        return True
+
     def _verified(self) -> list[dict]:
         rows = []
         for row in self.store.verified_examples():
