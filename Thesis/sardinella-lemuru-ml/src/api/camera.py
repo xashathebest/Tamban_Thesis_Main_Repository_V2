@@ -1380,10 +1380,6 @@ class CameraInspectionService:
             serialized_parts.append(serialized)
         # Durable live events use frame coordinates, while the renderer keeps
         # the original crop-local PartDetection objects below.
-        if getattr(detection, "model1_rejected", False):
-            from src.inference.inspection_policy import apply_model1_rejection
-            analysis = apply_model1_rejection(analysis, confidence=detection.confidence)
-            summary = replace(summary, quality="Rejected", quality_confidence=None)
         summarized = replace(summary, parts=tuple(serialized_parts), analysis=analysis)
         self._track_grades[detection.track_id] = summarized
         self._last_segmented_frame[detection.track_id] = self._frame_index
@@ -1561,7 +1557,7 @@ class CameraInspectionService:
         fresh: list[tuple[FishQualityObservation, CropBounds]] = []
         eligible: list[Any] = []
         scheduled_track_ids: set[int] = set()
-        pending_rejections: set[int] = set()
+        foreground_budget = 2
         # Use the same monotonic instant for expiry and the later domain
         # update. Clear expired identities before inference, including when a
         # detector immediately reuses an ID after a long gap.
@@ -1575,17 +1571,27 @@ class CameraInspectionService:
         retained_ids = ({key + self._track_id_epoch_offset for key in verifier.retained_ids()}
                         if verifier is not None else None)
         self._prune_track_evidence(retained_ids if retained_ids is not None else set(existing_tracks))
-        for detection in detections:
+        for index, detection in enumerate(detections):
             if detection.track_id is None:
                 self._record_model2_skip("untracked_detection")
                 continue
             track_id = int(detection.track_id)
+            if (verifier is not None and detection.lifecycle == FishLifecycle.CANDIDATE
+                    and verifier.has_rejected_label(detection)):
+                identity = track_id - self._track_id_epoch_offset
+                if (foreground_budget > 0 and not self._frame_damage_flags[track_id]["clipped"]
+                        and verifier.needs_rejection_foreground(identity, self.quality_interval)):
+                    foreground_budget -= 1
+                    started = monotonic()
+                    evidence = rejection_foreground(frame, detection, frame_id=self._frame_index, neighbors=detections)
+                    self._runtime_metrics.record_latency("model1_rejection_foreground", monotonic() - started)
+                    verifier.corroborate_rejection_foreground(identity, evidence)
+                # An unverified label leaves the fish eligible for Model 2.
+                unscoped = replace(detection, track_id=identity)
+                detection, = self._scope_tracker_ids(verifier.publish([unscoped]))
+                detections[index] = detection
             if self._apply_model1_rejection(detection, verifier):
                 self._record_model2_skip("model1_direct_rejection")
-                continue
-            if verifier is not None and verifier.has_rejected_label(detection):
-                pending_rejections.add(track_id)
-                self._record_model2_skip("model1_rejection_pending_verification")
                 continue
             existing_track = existing_tracks.get(track_id)
             counted = bool((existing_track or {}).get("counted")) or self.state.tracking.is_counted(track_id)
@@ -1753,28 +1759,11 @@ class CameraInspectionService:
                     # inference mode, including a failed optional decoder.
                     self._sam_schedule.record(self._frame_mask_context.diagnostics().get("segmentation_ms", 0.))
         if verifier is not None:
-            foreground_budget = 2
-            for item in detections:
-                if foreground_budget == 0:
-                    break
-                if item.lifecycle != FishLifecycle.CANDIDATE or item.track_id is None:
-                    continue
-                flags = self._frame_damage_flags[int(item.track_id)]
-                if flags["clipped"]:
-                    continue
-                identity = int(item.track_id) - self._track_id_epoch_offset
-                if verifier.needs_rejection_foreground(identity, self.quality_interval):
-                    foreground_budget -= 1
-                    started = monotonic()
-                    evidence = rejection_foreground(frame, item, frame_id=self._frame_index, neighbors=detections)
-                    self._runtime_metrics.record_latency("model1_rejection_foreground", monotonic() - started)
-                    verifier.corroborate_rejection_foreground(identity, evidence)
             unscoped = [replace(item, track_id=item.track_id - self._track_id_epoch_offset)
                         if item.track_id is not None else item for item in detections]
             detections = self._scope_tracker_ids(verifier.publish(unscoped))
             for item in detections:
                 if item.confirmation is not None and self._apply_model1_rejection(item, verifier):
-                    pending_rejections.discard(item.track_id)
                     continue
                 if item.confirmation is None or self._last_segmented_frame.get(item.track_id) != self._frame_index:
                     continue
@@ -1815,8 +1804,7 @@ class CameraInspectionService:
             detections,
             frame_size,
             timestamp=frame_timestamp,
-            grades={track_id: grade for track_id, grade in self._track_grades.items()
-                    if track_id not in pending_rejections},
+            grades=self._track_grades,
             processing_time_ms=processing_time_ms,
             retained_track_ids=retained_ids,
         )

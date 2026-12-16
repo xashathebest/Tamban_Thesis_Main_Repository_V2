@@ -1659,7 +1659,10 @@ class YoloQualityModel:
                         trusted_parts=trusted_parts, reviewed_instances=reviewed, ownership_only=True)
                 instance_reports = instance_report
             crop_recovery = {}
-            if experimental is not None and os.getenv("FISH_MODEL2_CROP_RETRY", "0") == "1":
+            # Still photos can afford a second look at missing anatomy on owned pixels.
+            # Video and live inspection keep their existing opt-in behavior.
+            crop_retry_default = "1" if not stabilize and source_context["source_id"] == "uploaded_photo" else "0"
+            if experimental is not None and os.getenv("FISH_MODEL2_CROP_RETRY", crop_retry_default) == "1":
                 from src.inference.model2_crop_recovery import recover_missing_parts
                 saved_inference=(self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts)
                 try:

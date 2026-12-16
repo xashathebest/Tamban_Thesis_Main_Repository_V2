@@ -33,7 +33,8 @@ function include(name) {
   const end = next < 0 ? source.length : start + 1 + next;
   vm.runInThisContext(source.slice(start, end));
 }
-for (const name of ["surfaceDamageEvidence", "resultGrade", "resultIdentity", "mergeResultEvidence", "uniqueResultEvents",
+for (const name of ["analysisFor", "eventValue", "verdictStatus", "readableVerdictStatus", "verdictReason", "observedRegions",
+  "surfaceDamageEvidence", "resultGrade", "resultIdentity", "mergeResultEvidence", "uniqueResultEvents",
   "selectedResultEvents", "recordedResultTimestamp", "hasBodyWidthExportEvidence", "hasCompleteInspectionAnalysis",
   "normalizeInspectionFish", "ensureNormalizedResultsForExport", "flattenResultData", "resultExportRecord",
   "exportResultsCsv", "exportResultsPdf"]) include(name);
@@ -42,7 +43,7 @@ global.sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungr
 global.manualGrade = event => event.manual_grade || null;
 global.aiFinalGrade = event => event.analysis?.final_grade || event.quality || "Ungraded";
 global.weightedFinalSupport = event => event.analysis?.final_score ?? event.quality_confidence;
-global.verdictReason = event => ({text: event.analysis?.verdict_reason_text || ""});
+global.titleCase = value => String(value || "");
 global.elements = {resultsSummary: {textContent: ""}, uploadStatus: {textContent: ""}};
 let csvText = ""; let blobCount = 0; let closed = 0; let calls = [];
 global.Blob = class {constructor(parts) {blobCount++; csvText = parts.join("");}};
@@ -74,6 +75,7 @@ def test_all_seven_records_are_normalized_once_and_csv_preserves_recorded_result
 
     raw, metadata = reproduction()
     normalized = normalize_inspection_results(raw, source_metadata=metadata, body_width_config=BodyWidthConfig())
+    metadata = {**metadata, "time_to_result_ms": 650, "performance": {"total_processing_ms": 530}}
     result = node_case(r'''
 (async () => {
   global.fetch = async (url, options) => {
@@ -100,6 +102,9 @@ def test_all_seven_records_are_normalized_once_and_csv_preserves_recorded_result
     expected_proxies = {1: .386, 2: .481, 3: .265, 5: .302}
     for original, row in zip(raw, rows):
         assert row["Timestamp"] == metadata["analyzed_at"]
+        assert row["Time to result (ms)"] == "650"
+        assert row["Analysis processing (ms)"] == "530"
+        assert row["Grade rationale"] == (original["analysis"].get("verdict_reason_text") or "")
         assert row["Original weighted grade"] == row["Final AI grade"] == row["Final classification"] == original["quality"]
         assert row["Width changed classification"] == "false"
         assert row["Class C width points (0-10)"] == "Not calibrated"
@@ -134,6 +139,34 @@ def test_old_backend_cannot_silently_export_empty_width_objects_or_invent_a_time
     assert result["calls"] == ["/api/inspection-results/normalize"] * 2
     assert "Restart the backend" in result["message"]
     assert result["uploadMessage"] == result["message"]
+
+
+def test_upload_csv_records_an_empty_analysis_and_keeps_direct_rejection_evidence():
+    result = node_case(r'''
+(async () => {
+  global.fetch = async () => { throw new Error("Completed results must not be normalized again"); };
+  await exportResultsCsv(true);
+  const emptyCsv = csvText;
+  const rejection = {id: 1, quality: "Rejected", analysis: {
+    verdict_source: "Model 1 Direct Rejection",
+    verdict_reason_text: "Direct detector rejection",
+    reason_codes: ["MODEL1_DIRECT_REJECTION"]
+  }};
+  const rows = await normalizeInspectionFish([rejection], input.metadata);
+  resultDatasets.upload.rows = rows;
+  resultsEvents = rows;
+  await exportResultsCsv(true);
+  console.log(JSON.stringify({emptyCsv, rejectionCsv: csvText}));
+})().catch(error => {console.error(error); process.exitCode=1;});
+''', {"raw": [], "metadata": {"analysis_mode": "whole_fish", "source_name": "sample.png",
+                               "time_to_result_ms": 344, "segmentation_backend_requested": "geometry_only"}})
+    empty, = csv.DictReader(StringIO(result["emptyCsv"].lstrip("\ufeff")))
+    rejected, = csv.DictReader(StringIO(result["rejectionCsv"].lstrip("\ufeff")))
+    assert empty["Analysis outcome"] == "No fish detected"
+    assert empty["Time to result (ms)"] == "344"
+    assert rejected["Final AI grade"] == "Rejected"
+    assert rejected["Grade rationale"] == "Direct detector rejection"
+    assert rejected["Verdict reason codes"] == "MODEL1_DIRECT_REJECTION"
 
 
 def test_partial_normalization_response_is_rejected_instead_of_dropping_a_fish():

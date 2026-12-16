@@ -153,21 +153,65 @@ def test_rejection_with_isolated_foreground_and_no_part_model(tmp_path, monkeypa
     assert row["analysis"]["model1_direct_rejection"]["foreground_verification"]["frame_id"] == 3
 
 
+@pytest.mark.parametrize(("threshold", "observations"), [(None, 1), (.95, 1), (.85, 4)])
+def test_tentative_model1_rejection_keeps_model2_grade(tmp_path, monkeypatch, threshold, observations):
+    detector = detector_fixture(monkeypatch, [[labeled(x)] for x in (42, 56, 75)],
+                                reject_confidence=threshold, reject_observations=observations)
+    state = InspectionState(CONVEYOR)
+    quality = YoloQualityModel(None, device="cpu")
+    quality.model = object()
+    monkeypatch.setattr(quality, "predict", lambda _crop, track_id, **_kwargs:
+                        observation(track_id, "Class B", ready=True))
+    service = CameraInspectionService(state, detector, quality_model=quality, quality_interval=1,
+                                      segmentation_backend="geometry_only",
+                                      camera_profile_path=tmp_path / "camera.yaml")
+    for when in (0., .1, .2):
+        run_frame(service, when)
+
+    row, = state.tracking.archive_history()
+    assert row["quality"] == "Class B"
+    assert row["analysis"]["verdict_source"] == MODEL2_FEATURE_GRADING
+    assert row["analysis"]["model1_detection"]["predicted_label"] == "Rejected"
+
+
+def test_model2_can_corroborate_model1_rejection_after_foreground_fails(tmp_path, monkeypatch):
+    detector = detector_fixture(monkeypatch, [[labeled(x)] for x in (42, 56, 75)], reject_observations=1)
+    state = InspectionState(CONVEYOR)
+    quality = YoloQualityModel(None, device="cpu")
+    quality.model = object()
+    monkeypatch.setattr("src.api.camera.rejection_foreground", lambda *_args, **_kwargs: None)
+    part = PartDetection(4, "Body_C", "Body", "Class C", .94, (7, 7, 23, 23))
+    monkeypatch.setattr(quality, "predict", lambda _crop, track_id, **_kwargs: observation(track_id, parts=(part,)))
+    service = CameraInspectionService(state, detector, quality_model=quality, quality_interval=1,
+                                      segmentation_backend="geometry_only",
+                                      camera_profile_path=tmp_path / "camera.yaml")
+    for when in (0., .1, .2):
+        run_frame(service, when)
+
+    row, = state.tracking.archive_history()
+    assert row["quality"] == "Rejected"
+    assert row["parts"] == []
+    assert row["analysis"]["verdict_source"] == MODEL1_DIRECT_REJECTION
+
+
 def test_one_owned_part_can_corroborate_rejection_without_a_model2_grade(tmp_path, monkeypatch):
     detector = detector_fixture(monkeypatch, [[labeled(42, "Fish")]] + [[labeled(x)] for x in (53, 64, 75)])
     state = InspectionState(CONVEYOR)
     quality = YoloQualityModel(None, device="cpu")
     quality.model = object()
     part = PartDetection(4, "Body_C", "Body", "Class C", .94, (7, 7, 23, 23))
+    calls = []
+
     def predict(_crop, track_id, **kw):
-        assert kw["frame_id"] == 1
-        return observation(track_id, parts=(part,))
+        calls.append(kw["frame_id"])
+        return observation(track_id, parts=(part,) if kw["frame_id"] == 1 else ())
 
     monkeypatch.setattr(quality, "predict", predict)
     service = CameraInspectionService(state, detector, quality_model=quality, quality_interval=1,
                                       segmentation_backend="geometry_only", camera_profile_path=tmp_path / "camera.yaml")
     for when in (0., .1, .2, .3):
         run_frame(service, when)
+    assert calls == [1, 2, 3]
     row, = state.tracking.archive_history()
     assert row["quality"] == "Rejected"
     assert row["analysis"]["model1_direct_rejection"]["fish_verification_reason"] == "model1_rejected_with_corroborating_fish_evidence"

@@ -23,7 +23,7 @@
   max-width: 680px;
   height: min(480px, calc(100dvh - 32px));
 }
-.upload-modal:has(#media-empty:not(.hidden)) :is(#analyze-button, #media-fullscreen, .media-file-actions > details) {
+.upload-modal:has(#media-empty:not(.hidden)) :is(#analyze-button, #upload-analysis-profile, #media-fullscreen, .media-file-actions > details) {
   display: none;
 }
 .upload-modal:has(#media-empty:not(.hidden)) #select-upload-button {
@@ -215,7 +215,9 @@
 .viewer-popover label { display: flex; align-items: center; gap: 6px; margin: 0; }
 .media-file-actions > .viewer-popover-wrap { position: static; }
 .media-file-actions .viewer-popover { top: calc(100% + 6px); right: 0; }
+.media-file-actions details[open] > .viewer-popover { display: grid; gap: 8px; }
 .media-file-actions .viewer-popover a { display: block; padding: 8px; }
+.media-file-actions .viewer-popover p { margin: 0; }
 .media-file-actions details > summary { display: inline-flex; }
 .media-divider {
   width: 7px;

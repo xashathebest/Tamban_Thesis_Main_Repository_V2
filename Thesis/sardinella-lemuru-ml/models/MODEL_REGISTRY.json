@@ -24,7 +24,7 @@
       },
       "semantic_class": "Fish (whole-fish parent detector)",
       "env_var": "FISH_DETECTOR_MODEL_PATH",
-      "default_conf": 0.5,
+      "default_conf": 0.48,
       "counting_confidence": 0.7,
       "nms_iou": 0.7,
       "max_detections": 132,
@@ -38,7 +38,7 @@
         "model1_whole_fish_detection"
       ],
       "availability": "available",
-      "notes": "V4 selected on internal whole-fish development validation. Fish and Rejected are mapped to whole-fish detections with class-agnostic NMS; this does not assign a quality grade. See Model_1_Four_Version_Comparison for results and limitations. V3 remains available for rollback."
+      "notes": "V4 detects whole fish with Fish and Rejected labels and class-agnostic NMS. Rejected is its only quality verdict and must pass runtime rejection verification. Model 2 evaluates fish without a verified Model 1 rejection. See Model_1_Four_Version_Comparison for whole-fish detection results and limitations."
     },
     {
       "id": "fish_parent_detector_v3",

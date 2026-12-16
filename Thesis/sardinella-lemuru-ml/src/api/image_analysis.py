@@ -375,7 +375,9 @@ class StillImageAnalyzer:
         # high-resolution photo on every fish/feature lookup. Annotation uses
         # a separate writable copy below; live/mutable contexts retain checks.
         frame = np.frombuffer(frame.tobytes(), dtype=frame.dtype).reshape(frame.shape)
+        detection_started = perf_counter()
         detections: list[FishDetection] = self.detector.detect(frame)
+        model1_ms = round((perf_counter() - detection_started) * 1000, 3)
         class_names = getattr(self.detector, "class_names", ())
         rejection_threshold = getattr(self.detector, "rejection_threshold", 0.0)
         labels = {index: fish_detection_label(detection, class_names)
@@ -614,6 +616,8 @@ class StillImageAnalyzer:
             "total_processing_ms": total_ms,
             "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
             "scope": "whole_original_frame",
+            "model1_inference_ms": model1_ms,
+            "segmentation_backend": mask_context.backend,
             "mask_context": context_metrics,
             **mask_stage_metrics(context_metrics),
             **{key: summed_stage(key) for key in (
@@ -646,7 +650,7 @@ class VideoUploadAnalyzer:
     def __init__(self, analyzer: StillImageAnalyzer) -> None:
         self.analyzer = analyzer
 
-    def analyze(self, path: Path, progress: Any, *, segmentation_backend=None) -> dict[str, object]:
+    def analyze(self, path: Path, progress: Any, *, segmentation_backend=None, analysis_profile=None) -> dict[str, object]:
         from src.inference.experimental_segmentation import segmentation_backend as resolve_backend
         effective_backend = resolve_backend(segmentation_backend)
         try:
@@ -661,11 +665,19 @@ class VideoUploadAnalyzer:
         capture = cv2.VideoCapture(str(path))
         if not capture.isOpened():
             raise VideoUploadError("The uploaded video could not be opened.")
-        total_frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        reported_frames = capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0
+        total_frames = max(0, int(reported_frames)) if np.isfinite(reported_frames) else 0
         fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
         if not np.isfinite(fps) or fps <= 0:
             fps = 0.0
-        sample_every = max(1, total_frames // 90) if total_frames else 1
+        quick_limit = 30 if analysis_profile == "quick" else None
+        if quick_limit is not None:
+            sample_every = max(1, (total_frames + quick_limit - 1) // quick_limit) if total_frames else max(1, round(fps / 2))
+        else:
+            sample_every = max(1, total_frames // 90)
+        expected_samples = (total_frames + sample_every - 1) // sample_every
+        if quick_limit is not None:
+            expected_samples = min(expected_samples, quick_limit) if expected_samples else quick_limit
         # An archived location is not evidence that a later fish is the same
         # individual. Bound association to recent observations while retaining
         # every completed result. Always allow adjacent sampled frames, even
@@ -677,16 +689,27 @@ class VideoUploadAnalyzer:
         processed = 0
         frame_detection_counts = []
         latest_mask_preview = None
+        sampling_stopped_at_limit = False
         try:
             while True:
                 decode_started = perf_counter()
+                if frame_index % sample_every != 0:
+                    # Advance the decoder without materializing a BGR frame
+                    # for a sample that will never be graded or displayed.
+                    ok = capture.grab()
+                    decode_seconds += perf_counter() - decode_started
+                    if not ok:
+                        break
+                    frame_index += 1
+                    continue
+                if quick_limit is not None and processed >= quick_limit:
+                    sampling_stopped_at_limit = capture.grab()
+                    decode_seconds += perf_counter() - decode_started
+                    break
                 ok, frame = capture.read()
                 decode_seconds += perf_counter() - decode_started
                 if not ok:
                     break
-                if frame_index % sample_every != 0:
-                    frame_index += 1
-                    continue
                 segmentation_options = {}
                 if effective_backend == "mobilesam_experimental":
                     if adaptive is not None:
@@ -770,10 +793,10 @@ class VideoUploadAnalyzer:
                         for part in entry.get("parts", []):
                             part["source_parent_id"] = source_id
                             part["parent_track_id"] = entry["id"]
-                if len(annotated_frames) < 90 and (processed == 1 or processed % max(1, total_frames // 90) == 0):
+                if len(annotated_frames) < 90 and (quick_limit is not None or processed == 1 or processed % sample_every == 0):
                     annotated_frames.append(str(result["annotated_image"]))
                 frame_index += 1
-                progress(processed, total_frames or processed)
+                progress(processed, expected_samples)
         finally:
             capture.release()
         if processed == 0:
@@ -782,6 +805,12 @@ class VideoUploadAnalyzer:
         counts = {name: 0 for name in DEFAULT_QUALITY_COUNTS}
         for item in fish:
             counts[item.get("quality", "Ungraded")] = counts.get(item.get("quality", "Ungraded"), 0) + 1
+        counting_note = "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association."
+        if quick_limit is not None:
+            counting_note += f" Quick grade analyzes up to {quick_limit} frames."
+            if sampling_stopped_at_limit:
+                counting_note += " The sample limit was reached before the end of the video."
+        source_frame_count = total_frames or (None if sampling_stopped_at_limit else frame_index)
         return {
             "fish_detected": len(fish),
             "quality_counters": counts,
@@ -790,21 +819,24 @@ class VideoUploadAnalyzer:
             "annotated_image": annotated_frames[-1] if annotated_frames else None,
             "frames_processed": processed,
             "frame_detection_counts": frame_detection_counts,
-            "total_frames": total_frames or frame_index,
+            "total_frames": source_frame_count,
             "video_fps": fps,
             "analysis_mode": "video",
             "counting": {
                 "scope": "sampled_video_detections",
+                "analysis_profile": analysis_profile or "full",
+                "sample_limit": quick_limit,
+                "sampling_stopped_at_limit": sampling_stopped_at_limit,
                 "frame_sample_interval": sample_every,
                 "association_max_gap_frames": maximum_association_gap,
-                "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association.",
+                "note": counting_note,
             },
             **({"segmentation_preview": latest_mask_preview} if latest_mask_preview is not None else {}),
             **({"segmentation_schedule": adaptive.diagnostics()} if adaptive is not None else {}),
             "performance": {"total_processing_ms": round((perf_counter() - started) * 1000, 3),
                             "video_decode_ms": round(decode_seconds * 1000, 3),
                             "timing_scope": "video decode, selected-frame analysis and temporal association; excludes upload/network"},
-            "inspection_source": {"type": "uploaded_video", "frames_processed": processed, "total_frames": total_frames or frame_index},
+            "inspection_source": {"type": "uploaded_video", "frames_processed": processed, "total_frames": source_frame_count},
             "analyzed_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         }
 

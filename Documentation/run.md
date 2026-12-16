@@ -17,7 +17,9 @@ Pass `-PythonPath` to use an existing environment. For example,
 ## Select current or legacy inspection models
 
 Open **Model** to choose the checkpoint for each inspection stage. Model 1
-defaults to the YOLO26n V4 whole-fish detector. The latest Model 2 group
+defaults to YOLO26n V4, which detects whole fish and can issue a verified
+**Rejected** verdict. An unverified rejection can still receive a grade
+from Model 2. The latest Model 2 group
 offers YOLO26 V3 Segmentation (default), ResNet50 Mask R-CNN V3, and
 EfficientNet Mask R-CNN V3. The **Legacy** group keeps the earlier verified
 checkpoints available for rollback. The legacy EfficientNet RetinaNet entry
@@ -25,6 +27,18 @@ is disabled because it produced no detections in its recorded evaluation.
 
 Switch models after stopping inspection. A successful selection applies to
 live inspection and media analysis and is remembered across restarts.
+
+V4 starts with a detection confidence floor of 0.48. On the repository's
+internal development set, this setting recovered more fish proposals with
+a small drop in proposal precision. The direct rejection confidence floor
+defaults to 0.50 and the live counting floor defaults to 0.70. These are
+separate controls and the development sweep measured whole-fish detection.
+
+Uploaded photos using MobileSAM can retry missing Head or Body detections
+on a crop with verified ownership. The retry uses the same Model 2 checkpoint
+and confidence floor. Photos with ambiguous or insufficient evidence can
+still be Ungraded. Set `FISH_MODEL2_CROP_RETRY=0` to disable the retry or
+`FISH_MODEL2_CROP_RETRY=1` to opt in for live inspection and uploaded video.
 
 ## Choose a dataset
 

@@ -16,7 +16,7 @@ from pathlib import Path
 import subprocess
 from contextlib import asynccontextmanager, nullcontext
 from datetime import datetime
-from time import monotonic
+from time import monotonic, perf_counter
 from threading import Event, RLock, Thread
 
 from fastapi import FastAPI, HTTPException, Request
@@ -99,7 +99,6 @@ def _positive_int_setting(name: str, default: int) -> int:
 # Serialize inspection start with changes to the shared model or grading policy.
 _model_change_lock = RLock()
 PART_CONFIG = load_yaml_file(REPO_ROOT / "configs" / "yolov8.yaml")
-FISH_DETECTION_CONFIDENCE = float(os.getenv("FISH_DETECTION_CONFIDENCE", "0.5"))
 # Prefer the first CUDA device for live inference. ``resolve_compute`` keeps
 # startup reliable by falling back to CPU when CUDA is not available.
 FISH_DETECTOR_DEVICE = os.getenv("FISH_DETECTOR_DEVICE", "cuda:0")
@@ -124,6 +123,10 @@ FISH_DETECTOR_PATH = _initial_detector_path()
 # silently downscaled the active 768-pixel parent detector before it could
 # locate fish or establish Model 2 parent ownership.
 _active_model1_entry = _model_registry.find_model_by_checkpoint_path(FISH_DETECTOR_PATH, role="model1_fish_detector")
+_default_detector_confidence = _active_model1_entry.default_conf if _active_model1_entry is not None else None
+FISH_DETECTION_CONFIDENCE = float(os.getenv(
+    "FISH_DETECTION_CONFIDENCE", str(_default_detector_confidence if _default_detector_confidence is not None else 0.50),
+))
 _default_detector_image_size = _active_model1_entry.input_size if _active_model1_entry is not None else 640
 FISH_DETECTOR_IMAGE_SIZE = int(os.getenv("FISH_DETECTOR_IMAGE_SIZE", str(_default_detector_image_size)))
 FISH_DETECTOR_IOU = float(os.getenv("FISH_DETECTOR_IOU", "0.70"))
@@ -230,7 +233,7 @@ def _make_fish_detector(path: Path | None, entry: ModelEntry | None, confidence:
             evidence_frames=_positive_int_setting("FISH_CONFIRM_EVIDENCE_FRAMES", 2),
             part_confidence=float(os.getenv("FISH_CONFIRM_PART_CONFIDENCE", "0.65")),
             roi=tuple(float(value) for value in os.getenv("FISH_INSPECTION_ROI", "0,0,1,1").split(",")),
-            reject_confidence=(float(os.getenv("FISH_MODEL1_REJECT_CONFIDENCE", "0"))
+            reject_confidence=(float(os.getenv("FISH_MODEL1_REJECT_CONFIDENCE", "0.50"))
                                if os.getenv("FISH_MODEL1_DIRECT_REJECTION", "1") == "1" else None),
             reject_observations=_positive_int_setting("FISH_MODEL1_REJECT_OBSERVATIONS", 1),
         ),
@@ -830,13 +833,15 @@ app.include_router(inspection_preview_router)
 from src.api.learning_store import LearningStore
 from src.api.learning_router import create_learning_router
 _learning_stores = {}
+_learning_stores_lock = RLock()
 
 
 def get_learning_store():
     key = str(inspection_database.path)
-    if key not in _learning_stores:
-        _learning_stores[key] = LearningStore(inspection_database.path, inspection_database.path.parent / "learning_media")
-    return _learning_stores[key]
+    with _learning_stores_lock:
+        if key not in _learning_stores:
+            _learning_stores[key] = LearningStore(inspection_database.path, inspection_database.path.parent / "learning_media")
+        return _learning_stores[key]
 
 
 def _learning_pipeline(fish=None):
@@ -2605,15 +2610,19 @@ async def export_research_dataset(request: Request):
         raise HTTPException(400, detail="Research export settings must be valid JSON.") from None
     if not isinstance(payload, dict):
         raise HTTPException(422, detail="Research export settings must be an object.")
-    if set(payload) - {"observation_ids", "session_id", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids"}:
-        raise HTTPException(422, detail="Use saved fish identifiers or history selectors; client measurements, labels and file paths are not accepted.")
+    if set(payload) - {"observation_ids", "source_id", "session_id", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids"}:
+        raise HTTPException(422, detail="Use saved fish or image identifiers or history selectors.")
     if any(payload.get(name) is not None and not isinstance(payload[name], str) for name in ("start_date", "end_date")):
         raise HTTPException(422, detail="Export dates must be YYYY-MM-DD strings.")
     if payload.get("range", "current_session") not in {"current_session", "today", "custom"}:
         raise HTTPException(422, detail="Unsupported research export range.")
     identifiers = payload.get("observation_ids")
+    source_id = payload.get("source_id")
     events, sessions = [], []
-    if "video_job_id" in payload:
+    if "source_id" in payload:
+        if set(payload) != {"source_id"} or not isinstance(source_id, str) or not source_id or len(source_id) > 100:
+            raise HTTPException(422, detail="Source export requires one saved image source_id.")
+    elif "video_job_id" in payload:
         job_id, fish_ids = payload.get('video_job_id'), payload.get('fish_ids')
         if (set(payload) != {'video_job_id', 'fish_ids'} or not isinstance(job_id, str) or not job_id or len(job_id) > 100
                 or not isinstance(fish_ids, list) or not fish_ids or len(fish_ids) > 1000
@@ -2624,11 +2633,14 @@ async def export_research_dataset(request: Request):
             job = video_jobs.get(job_id)
             if not job or job.get('status') != 'complete' or not isinstance(job.get('result'), dict):
                 raise HTTPException(404, detail='Video analysis is unavailable or expired. Analyze the video again before exporting.')
-            events = deepcopy([fish for fish in job['result'].get('fish', []) if fish.get('id', fish.get('track_id')) in set(fish_ids)])
-            if {fish.get('id', fish.get('track_id')) for fish in events} != set(fish_ids):
+            result = job['result']
+            selected_fish_ids = set(fish_ids)
+            events = deepcopy([fish for fish in result.get('fish', []) if fish.get('id', fish.get('track_id')) in selected_fish_ids])
+            if {fish.get('id', fish.get('track_id')) for fish in events} != selected_fish_ids:
                 raise HTTPException(404, detail='One or more selected video fish are unavailable.')
             sessions = [{'analysis_job_id': job_id, 'source_kind': 'uploaded_video',
-                'source_metadata': deepcopy(job['result'].get('source_metadata')), 'original_frame_retention': 'not_guaranteed; see artifact manifest'}]
+                'source_metadata': deepcopy(result.get('source_metadata')),
+                'performance': deepcopy(result.get('performance')), 'original_frame_retention': 'not_guaranteed; see artifact manifest'}]
     elif identifiers is not None:
         if (not isinstance(identifiers, list) or not identifiers or len(identifiers) > 1000
                 or any(not isinstance(v, str) or not v or len(v) > 100 for v in identifiers)):
@@ -2662,7 +2674,7 @@ async def export_research_dataset(request: Request):
             raise HTTPException(422, detail=str(exc)) from exc
     try:
         stream = await run_in_threadpool(build_research_zip, events, root=REPO_ROOT, database=inspection_database.path,
-            media_root=inspection_database.path.parent/"learning_media", sessions=sessions, observation_ids=identifiers or ())
+            media_root=inspection_database.path.parent/"learning_media", sessions=sessions, observation_ids=identifiers or (), source_id=source_id)
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -2731,6 +2743,7 @@ def experimental_segmentation_status():
 @app.post("/api/analyze-image")
 async def analyze_image(request: Request) -> dict[str, object]:
     """Analyze one image using the active model without changing its selection."""
+    from starlette.concurrency import run_in_threadpool
 
     filename = request.headers.get("x-filename", "")
     if not filename:
@@ -2748,81 +2761,115 @@ async def analyze_image(request: Request) -> dict[str, object]:
             raise HTTPException(status_code=422, detail=str(error)) from error
     try:
         image_bytes = await _read_bounded_upload(request, FISH_UPLOAD_MAX_BYTES)
-        frame = decode_uploaded_image(
-            image_bytes,
-            filename,
-            max_bytes=FISH_UPLOAD_MAX_BYTES,
-            max_dimension=FISH_UPLOAD_MAX_DIMENSION,
-            max_pixels=FISH_UPLOAD_MAX_PIXELS,
+        return await run_in_threadpool(
+            _analyze_uploaded_image, image_bytes, filename, requested_segmentation,
+            request.headers.get("x-model-id") or request.query_params.get("model_id"),
+            request.headers.get("x-dataset-split", "learning_train"),
+            request.headers.get("x-capture-group") or None,
+            perf_counter(),
         )
-        model_override = request.headers.get("x-model-id") or request.query_params.get("model_id")
-        with _model_change_lock:
-            if model_override:
-                if quality_model is None:
-                    raise HTTPException(status_code=400, detail="A Model 2 override is unavailable in this analysis mode.")
-                if getattr(quality_model, "active_model_id", None) != model_override:
-                    from src.inference.model_registry import get_model_registry
-
-                    registry = get_model_registry()
-                    compatible, reason = registry.validate_compatibility(model_override, "model2_grading")
-                    if not compatible:
-                        raise HTTPException(status_code=400, detail=reason or f"Model '{model_override}' is not compatible for image analysis.")
-                    raise HTTPException(status_code=409, detail="Upload analysis uses the active Model 2. Select another model explicitly before uploading.")
-
-            # Do not interleave still-image inference with a live frame's
-            # inference, grading, and per-frame diagnostic measurements.
-            with service._processing_lock:
-                strict_integrity = os.getenv("FISH_STRICT_MODEL_INTEGRITY", "0").strip().lower() in {"1", "true", "yes", "on"}
-                if strict_integrity and image_analyzer is not None and (
-                    getattr(model, "checkpoint_integrity", None) != "verified"
-                    or getattr(quality_model, "checkpoint_integrity", None) != "verified"
-                    or getattr(quality_model, "model", None) is None
-                ):
-                    raise HTTPException(status_code=503, detail="Strict model integrity requires both registered checkpoints to be verified before image analysis.")
-                if image_analyzer is not None and model.model is not None:
-                    if requested_segmentation is None and isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
-                        requested_segmentation = inspection_segmentation_backend()
-                    result = (image_analyzer.analyze(frame, segmentation_backend=requested_segmentation)
-                              if requested_segmentation is not None else image_analyzer.analyze(frame))
-                    engine = getattr(quality_model, "_grading_engine", None)
-                    completed = complete_inspection_payload(
-                        result, source_metadata={"source_name": filename}, frame_shape=frame.shape,
-                        body_width_config=getattr(engine, "body_width_config", None),
-                    )
-                    token = (mask_preview_snapshots.remember(hashlib.sha256(image_bytes).hexdigest(), frame.shape, completed["fish"], model)
-                             if isinstance(completed.get("fish"), list) else None)
-                    if token:
-                        completed["preview_analysis_token"] = token
-                    if isinstance(completed.get("segmentation_preview"), dict):
-                        completed["segmentation_preview"]["source"]["image_sha256"] = hashlib.sha256(image_bytes).hexdigest()
-                    split = request.headers.get("x-dataset-split", "learning_train")
-                    try:
-                        learning_store = get_learning_store()
-                        source = learning_store.register_source(frame, original_bytes=image_bytes, name=filename,
-                            split=split, group_id=request.headers.get("x-capture-group") or None,
-                            provenance={"type": "uploaded_photo", "filename": filename})
-                        for fish in completed.get("fish", []):
-                            learning_store.attach(source["source_id"], fish, pipeline=_learning_pipeline(fish))
-                        from src.api.learning_store import render_remembered_grades
-                        render_remembered_grades(frame, completed)
-                        completed["learning_source"] = {"source_id": source["source_id"], "split": source["split"], "group_id": source["group_id"]}
-                    except ValueError as error:
-                        # Split conflicts are explicit; never fall back to a
-                        # train lookup when an evaluation source is reserved.
-                        completed["case_learning_status"] = {"status": "withheld", "reason": str(error)}
-                    except Exception:
-                        LOGGER.exception("Case-learning persistence unavailable; original image grades preserved")
-                        completed["case_learning_status"] = {"status": "unavailable", "reason": "Evidence could not be retained; no learning-assisted decision applied"}
-                    return completed
-                if upload_test_model is not None and upload_test_model.model is not None and upload_test_analyzer is not None:
-                    return upload_test_analyzer.analyze(frame)
-                detail = (upload_test_model.error if upload_test_model is not None else None) or model.error or "No local upload-analysis model is available."
-                raise HTTPException(status_code=503, detail=detail)
     except ImageUploadError as exc:
         status = 413 if "byte limit" in str(exc) else 400
         raise HTTPException(status_code=status, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model_override, split, capture_group, submitted_at):
+    """Keep image decoding, inference and research storage off the ASGI loop."""
+    decode_started = perf_counter()
+    frame = decode_uploaded_image(
+        image_bytes,
+        filename,
+        max_bytes=FISH_UPLOAD_MAX_BYTES,
+        max_dimension=FISH_UPLOAD_MAX_DIMENSION,
+        max_pixels=FISH_UPLOAD_MAX_PIXELS,
+    )
+    decode_ms = round((perf_counter() - decode_started) * 1000, 3)
+    image_sha256 = hashlib.sha256(image_bytes).hexdigest()
+    lock_started = perf_counter()
+    with _model_change_lock:
+        if model_override:
+            if quality_model is None:
+                raise HTTPException(status_code=400, detail="A Model 2 override is unavailable in this analysis mode.")
+            if getattr(quality_model, "active_model_id", None) != model_override:
+                registry = get_model_registry()
+                compatible, reason = registry.validate_compatibility(model_override, "model2_grading")
+                if not compatible:
+                    raise HTTPException(status_code=400, detail=reason or f"Model '{model_override}' is not compatible for image analysis.")
+                raise HTTPException(status_code=409, detail="Upload analysis uses the active Model 2. Select another model explicitly before uploading.")
+
+        # The live pipeline shares these models and their per-frame diagnostics.
+        with service._processing_lock:
+            lock_ms = round((perf_counter() - lock_started) * 1000, 3)
+            strict_integrity = os.getenv("FISH_STRICT_MODEL_INTEGRITY", "0").strip().lower() in {"1", "true", "yes", "on"}
+            if strict_integrity and image_analyzer is not None and (
+                getattr(model, "checkpoint_integrity", None) != "verified"
+                or getattr(quality_model, "checkpoint_integrity", None) != "verified"
+                or getattr(quality_model, "model", None) is None
+            ):
+                raise HTTPException(status_code=503, detail="Strict model integrity requires both registered checkpoints to be verified before image analysis.")
+            if image_analyzer is None or model.model is None:
+                if upload_test_model is not None and upload_test_model.model is not None and upload_test_analyzer is not None:
+                    return upload_test_analyzer.analyze(frame)
+                detail = (upload_test_model.error if upload_test_model is not None else None) or model.error or "No local upload-analysis model is available."
+                raise HTTPException(status_code=503, detail=detail)
+
+            if requested_segmentation is None and isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
+                requested_segmentation = inspection_segmentation_backend()
+            result = (image_analyzer.analyze(frame, segmentation_backend=requested_segmentation)
+                      if requested_segmentation is not None else image_analyzer.analyze(frame))
+            engine = getattr(quality_model, "_grading_engine", None)
+            completed = complete_inspection_payload(
+                result, source_metadata={"source_name": filename}, frame_shape=frame.shape,
+                body_width_config=getattr(engine, "body_width_config", None),
+            )
+            performance = completed.setdefault("performance", {})
+            performance.update(
+                upload_decode_ms=decode_ms,
+                upload_model_wait_ms=lock_ms,
+                upload_timing_scope="server processing after receiving the file through research retention; excludes response serialization and network",
+            )
+            fish_records = completed.get("fish", [])
+            token = mask_preview_snapshots.remember(image_sha256, frame.shape, fish_records, model)
+            if token:
+                completed["preview_analysis_token"] = token
+            if isinstance(completed.get("segmentation_preview"), dict):
+                completed["segmentation_preview"]["source"]["image_sha256"] = image_sha256
+
+        # Capture model provenance while the model selection is stable. Media
+        # and database writes can then finish without occupying the inference lock.
+        try:
+            learning_store = get_learning_store()
+            pipelines = [_learning_pipeline(fish) for fish in fish_records]
+            if requested_segmentation in {"geometry_only", "grabcut"}:
+                for pipeline in pipelines:
+                    pipeline["segmentation_backend"] = requested_segmentation
+        except Exception:
+            LOGGER.exception("Case-learning provenance unavailable; original image grades preserved")
+            completed["case_learning_status"] = {"status": "unavailable", "reason": "Evidence could not be retained; analysis provenance unavailable"}
+            performance["upload_processing_ms"] = round((perf_counter() - submitted_at) * 1000, 3)
+            return completed
+
+    retention_started = perf_counter()
+    try:
+        source = learning_store.register_source(frame, original_bytes=image_bytes, name=filename,
+            split=split, group_id=capture_group, provenance={"type": "uploaded_photo", "filename": filename})
+        completed["learning_source"] = {"source_id": source["source_id"], "split": source["split"], "group_id": source["group_id"]}
+        for fish, pipeline in zip(fish_records, pipelines):
+            learning_store.attach(source["source_id"], fish, pipeline=pipeline)
+        from src.api.learning_store import render_remembered_grades
+        render_remembered_grades(frame, completed)
+    except ValueError as error:
+        completed["case_learning_status"] = {"status": "withheld", "reason": str(error)}
+    except Exception:
+        LOGGER.exception("Case-learning persistence unavailable; original image grades preserved")
+        completed["case_learning_status"] = {"status": "unavailable", "reason": "Evidence could not be retained; no learning-assisted decision applied"}
+    performance.update(
+        upload_research_retention_ms=round((perf_counter() - retention_started) * 1000, 3),
+        upload_processing_ms=round((perf_counter() - submitted_at) * 1000, 3),
+    )
+    return completed
 
 
 @app.post("/api/segmentation/preview")
@@ -2902,7 +2949,7 @@ def _finish_video_job(job_id: str, result: dict[str, object]) -> None:
         _prune_video_jobs_locked()
 
 
-def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend=None) -> None:
+def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend=None, analysis_profile=None) -> None:
     suffix = Path(filename).suffix.lower()
     temporary_path: Path | None = None
     try:
@@ -2931,8 +2978,12 @@ def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend
 
             if segmentation_backend is None and isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
                 segmentation_backend = inspection_segmentation_backend()
-            result = (analyzer.analyze(temporary_path, update_progress, segmentation_backend=segmentation_backend)
-                      if segmentation_backend is not None else analyzer.analyze(temporary_path, update_progress))
+            options = {}
+            if segmentation_backend is not None:
+                options["segmentation_backend"] = segmentation_backend
+            if analysis_profile is not None:
+                options["analysis_profile"] = analysis_profile
+            result = analyzer.analyze(temporary_path, update_progress, **options)
         _finish_video_job(job_id, {"status": "complete", "progress": 100, "result": result})
     except (RuntimeError, VideoUploadError) as exc:
         _finish_video_job(job_id, {"status": "error", "error": str(exc)})
@@ -2951,6 +3002,9 @@ def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend
 async def analyze_video(request: Request) -> dict[str, object]:
     """Queue an uploaded video for non-blocking sequential frame analysis."""
 
+    analysis_profile = request.headers.get("x-analysis-profile")
+    if analysis_profile not in {None, "quick", "full"}:
+        raise HTTPException(status_code=422, detail="Video analysis profile must be quick or full.")
     requested_segmentation = request.headers.get("x-segmentation-backend")
     if requested_segmentation is not None:
         from src.inference.experimental_segmentation import segmentation_backend
@@ -2958,6 +3012,8 @@ async def analyze_video(request: Request) -> dict[str, object]:
             requested_segmentation = segmentation_backend(requested_segmentation)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
+    if analysis_profile == "quick" and requested_segmentation is None:
+        requested_segmentation = "geometry_only"
     filename = request.headers.get("x-filename", "")
     suffix = Path(filename).suffix.lower()
     if suffix not in ALLOWED_VIDEO_SUFFIXES:
@@ -2979,7 +3035,11 @@ async def analyze_video(request: Request) -> dict[str, object]:
             raise HTTPException(status_code=400, detail="The uploaded video is empty.")
         with video_jobs_lock:
             video_jobs[job_id].update({"status": "queued", "updated_at": datetime.now().astimezone().isoformat()})
-        arguments = (job_id, body, filename) if requested_segmentation is None else (job_id, body, filename, requested_segmentation)
+        arguments = (job_id, body, filename)
+        if analysis_profile is not None:
+            arguments += (requested_segmentation, analysis_profile)
+        elif requested_segmentation is not None:
+            arguments += (requested_segmentation,)
         Thread(target=_run_video_job, args=arguments, daemon=True).start()
     except BaseException:
         # Includes request cancellation/disconnect while receiving. No worker

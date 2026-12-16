@@ -9,23 +9,33 @@ import pytest
 from src.api.image_analysis import VideoUploadAnalyzer
 
 
-def analyze_sequence(monkeypatch, sequence, *, fps=10.0):
+def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, report_length=True):
     class Capture:
         index = 0
         released = False
+        reads = 0
 
         def isOpened(self):
             return True
 
         def get(self, prop):
-            return len(sequence) if prop == cv2.CAP_PROP_FRAME_COUNT else fps
+            if prop == cv2.CAP_PROP_FRAME_COUNT:
+                return len(sequence) if report_length else 0
+            return fps
 
         def read(self):
             if self.index == len(sequence):
                 return False, None
             image = np.full((40, 100, 3), self.index, np.uint8)
             self.index += 1
+            self.reads += 1
             return True, image
+
+        def grab(self):
+            if self.index == len(sequence):
+                return False
+            self.index += 1
+            return True
 
         def release(self):
             self.released = True
@@ -45,8 +55,14 @@ def analyze_sequence(monkeypatch, sequence, *, fps=10.0):
 
     capture = Capture()
     monkeypatch.setattr(cv2, "VideoCapture", lambda _: capture)
-    result = VideoUploadAnalyzer(Analyzer()).analyze(Path("fixture.mp4"), lambda *_: None)
+    progress = []
+    result = VideoUploadAnalyzer(Analyzer()).analyze(
+        Path("fixture.mp4"), lambda *args: progress.append(args), analysis_profile=analysis_profile,
+    )
     assert capture.released
+    assert capture.reads == result["frames_processed"]
+    assert progress[-1][0] == capture.reads
+    assert not progress[-1][1] or progress[-1][0] <= progress[-1][1]
     assert sum(result["quality_counters"].values()) == result["fish_detected"]
     return result
 
@@ -97,6 +113,18 @@ def test_continuous_observations_survive_a_sampling_interval_longer_than_timeout
 
     assert result["frames_processed"] == 90
     assert result["fish_detected"] == 1
+
+
+@pytest.mark.parametrize("report_length", [True, False])
+def test_quick_video_retains_at_most_thirty_sampled_frames(monkeypatch, report_length):
+    sequence = [[(BOX, "Class A")]] * 180
+
+    result = analyze_sequence(monkeypatch, sequence, analysis_profile="quick", report_length=report_length)
+
+    assert result["fish_detected"] == 1
+    assert result["frames_processed"] == len(result["annotated_frames"]) == 30
+    assert result["counting"]["sampling_stopped_at_limit"] is not report_length
+    assert result["total_frames"] == (180 if report_length else None)
 
 
 def observation(grade, confidence, frame_id, detection_id):

@@ -67,6 +67,7 @@ class ModelEntry:
     availability: str = "available"
     notes: str = ""
     generation: str = "legacy"
+    default_conf: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -162,6 +163,7 @@ class ModelRegistry:
                 availability=str(item.get("availability", "available")),
                 notes=str(item.get("notes", "")),
                 generation=str(item.get("generation", "legacy")),
+                default_conf=item.get("default_conf"),
             )
             entries[model_id] = entry
 

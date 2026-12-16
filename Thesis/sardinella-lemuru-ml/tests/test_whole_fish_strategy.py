@@ -14,7 +14,7 @@ from src.inference.anatomical_clipping import anatomical_clipping
 from src.inference.association import ParentAnchor,PartAssociation
 from src.inference.part_types import PartDetection
 from src.inference.preprocessing import RuntimeMaskContext
-from test_experimental_segmentation_pipeline import Service,PARENTS,parts
+from test_experimental_segmentation_pipeline import Service,PARENTS,model,parts
 
 
 def patterned_fish():
@@ -92,6 +92,48 @@ def test_retry_translates_real_parts_preserves_confidence_and_does_not_replace_e
     original=context._experimental.candidates[1]['mask']
     context.prepare_instances(PARENTS,recovered,assigned,ownership_only=True,additional_parts=True)
     assert context._experimental.candidates[1]['mask'] is original
+
+
+@pytest.mark.parametrize(
+    ("source_id", "stabilize", "override", "should_retry"),
+    [
+        ("uploaded_photo", False, None, True),
+        ("uploaded_photo", False, "0", False),
+        ("uploaded_video", False, None, False),
+        ("uploaded_video", False, "1", True),
+        ("live_camera", True, None, False),
+    ],
+)
+def test_full_frame_retries_missing_head_by_default_only_for_photos(
+    monkeypatch, source_id, stabilize, override, should_retry,
+):
+    image, context, initial, _ = crop_scene(monkeypatch)
+    if override is None:
+        monkeypatch.delenv("FISH_MODEL2_CROP_RETRY", raising=False)
+    else:
+        monkeypatch.setenv("FISH_MODEL2_CROP_RETRY", override)
+    quality = model()
+    head = PartDetection.from_source_class(1, .81, (68, 74, 93, 86))
+    calls = []
+
+    def infer(frame, *, image_size=None):
+        calls.append(image_size)
+        detections = initial if frame.shape == image.shape else [head]
+        return detections, detections
+
+    quality._infer_parts = infer
+    observation, _ = quality.predict_full_frame(
+        image, PARENTS, stabilize=stabilize, frame_id=context.frame_id,
+        grade_track_ids={1}, source_context=source_id, mask_context=context,
+    )[1]
+
+    assert calls == ([None, max(1024, quality.image_size)] if should_retry else [None])
+    recovery = observation.analysis["quality_inference"]["association"]["crop_recovery"]
+    assert recovery["status"] == ("recovered" if should_retry else "not_needed")
+    assert observation.analysis["final_grade"] == ("Class A" if should_retry else "Ungraded")
+    assert {part.region: part.confidence for part in observation.parts} == (
+        {"Body": .9, "Head": .81} if should_retry else {"Body": .9}
+    )
 
 
 def test_retry_does_not_accept_padding_or_ambiguous_owned_anatomy(monkeypatch):

@@ -19,6 +19,7 @@ def jobs(monkeypatch):
     app = importlib.import_module("src.api.app")
     pending = []
     analyzed_paths = []
+    analysis_options = []
     result = {"fish": [{"id": 7, "quality": "Class B"}], "annotated_frames": [f"full-frame-{i}" for i in range(90)]}
 
     class HeldThread:
@@ -33,8 +34,9 @@ def jobs(monkeypatch):
         def __init__(self, image_analyzer):
             assert image_analyzer is app.image_analyzer
 
-        def analyze(self, path, callback):
+        def analyze(self, path, callback, **options):
             analyzed_paths.append(Path(path))
+            analysis_options.append(options)
             callback(10, 90)
             assert any(job["status"] == "running" and job["processed_frames"] == 10 for job in app.video_jobs.values())
             return result
@@ -49,10 +51,11 @@ def jobs(monkeypatch):
     monkeypatch.setattr(app, "image_analyzer", object())
     monkeypatch.setattr(app, "model", SimpleNamespace(model=object(), error=None))
     monkeypatch.setattr(app, "service", SimpleNamespace(_processing_lock=RLock()))
-    return SimpleNamespace(app=app, pending=pending, result=result, analyzed_paths=analyzed_paths)
+    return SimpleNamespace(app=app, pending=pending, result=result, analyzed_paths=analyzed_paths,
+                           analysis_options=analysis_options)
 
 
-def request(body=b"video", *, received=None, filename="fish.mp4", declared_length=None):
+def request(body=b"video", *, received=None, filename="fish.mp4", declared_length=None, analysis_profile=None):
     async def stream():
         if received is not None:
             received.append(True)
@@ -61,6 +64,8 @@ def request(body=b"video", *, received=None, filename="fish.mp4", declared_lengt
     headers = {"x-filename": filename}
     if declared_length is not None:
         headers["content-length"] = str(declared_length)
+    if analysis_profile is not None:
+        headers["x-analysis-profile"] = analysis_profile
     return SimpleNamespace(headers=headers, stream=stream)
 
 
@@ -98,6 +103,15 @@ def test_completed_slot_is_reusable_and_all_existing_analysis_frames_are_preserv
     assert jobs.analyzed_paths and all(not path.exists() for path in jobs.analyzed_paths)
     third = accept(jobs)
     assert jobs.app.video_jobs[second]["status"] == jobs.app.video_jobs[third]["status"] == "queued"
+
+
+def test_quick_video_profile_reaches_worker_and_defaults_to_geometry_only(jobs):
+    job_id = accept(jobs, analysis_profile="quick")
+
+    run_next(jobs)
+
+    assert jobs.app.analyze_video_status(job_id)["status"] == "complete"
+    assert jobs.analysis_options == [{"analysis_profile": "quick", "segmentation_backend": "geometry_only"}]
 
 
 @pytest.mark.parametrize("failure", [RuntimeError("model unavailable"), VideoUploadError("invalid video"), ValueError("unexpected decoder error")])

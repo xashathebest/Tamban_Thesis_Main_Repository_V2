@@ -39,6 +39,10 @@ def setup_case(tmp_path, grade='Ungraded', split='learning_train'):
         'frame_pixels_sha256': pixel_hash, 'sample_pixel_count': int(mask.sum()), 'support_runs': mask_runs(mask.astype(bool))}
     fish = {'id': 1, 'bbox': [24., 25., 237., 72.], 'quality': grade, 'quality_confidence': .7, 'parts': [],
         'analysis': {'final_grade': grade, 'whole_fish_feature_measurements': whole, **overlay,
+            'verdict_reason_text': 'Head evidence below threshold', 'reason_codes': ['UG_INSUFFICIENT_EVIDENCE'],
+            'weighted_scores': {'Class B': .68, 'Class C': .32},
+            'frame_performance': {'total_processing_ms': 128.5, 'model2_inference_ms': 37, 'timing_scope': 'whole decoded frame'},
+            'performance': {'grading_engine_ms': 18.5, 'total_processing_ms': 128.5},
             'model1_detection': {'confidence': .9, 'bbox': [24, 25, 237, 72]},
             'model2_debug': {'raw_detections': [], 'reasons': ['software_fixture']},
             'research_masks': {'raw_mobilesam': candidate},
@@ -71,6 +75,15 @@ def test_exact_pixels_masks_geometry_and_no_state_mutation(tmp_path):
         manifest = json.loads(archive.read('manifest.json'))
         assert manifest['fish_count'] == manifest['original_image_count'] == 1
         assert manifest['configured_weights'] == {'model2': .7, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05}
+        summary, = csv.DictReader(io.StringIO(archive.read('summary/fish.csv').decode('utf-8-sig')))
+        assert summary['grade_comparison'] == 'no_verified_label'
+        assert summary['verdict_reason_text'] == 'Head evidence below threshold'
+        assert json.loads(summary['class_support']) == {'Class B': .68, 'Class C': .32}
+        assert summary['frame_runtime_ms'] == '128.5'
+        assert summary['frame_timing_scope'] == 'whole decoded frame'
+        assert json.loads(summary['frame_timing_stages_ms']) == {'model2_inference_ms': 37}
+        assert json.loads(summary['fish_stage_timings_ms']) == {'grading_engine_ms': 18.5}
+        assert json.loads(summary['excluded_supporting_features']) == {'size': ['unvalidated']}
         for suffix in ('/exclusive_feature_sample.png', '/raw_mobilesam.png'):
             name = next(n for n in archive.namelist() if n.endswith(suffix))
             decoded = cv2.imdecode(np.frombuffer(archive.read(name), np.uint8), cv2.IMREAD_GRAYSCALE)
@@ -111,6 +124,9 @@ def test_exact_pixels_masks_geometry_and_no_state_mutation(tmp_path):
 
 def test_partial_or_missing_evidence_is_explained_not_invented(tmp_path):
     root, store, source, observation, frame, mask, fish = setup_case(tmp_path)
+    (root/'configs/research_export.json').write_text(json.dumps({
+        'reference_record_files': ['missing-references.json'], 'calibration_files': [],
+    }))
     fish['analysis']['whole_fish_feature_measurements']['features']['size'].update(measurement_reliable=False, measurement_reason='clipped_fish')
     fish['analysis']['research_masks'] = {}
     fish['analysis'].pop('whole_fish_mask_overlay')
@@ -118,6 +134,7 @@ def test_partial_or_missing_evidence_is_explained_not_invented(tmp_path):
     with stream, zipfile.ZipFile(stream) as archive:
         missing = [a for a in json.loads(archive.read('artifact_manifest.json'))['artifacts'] if a['status'] == 'unavailable']
         assert {'raw_mobilesam', 'exclusive_feature_sample', 'pixel_distributions', 'original_image', 'individual_crop'} <= {a['artifact'] for a in missing}
+        assert {'artifact': 'missing-references.json', 'reason': 'reference_records_not_retained', 'status': 'unavailable'} in missing
         assert not any(n.endswith('/derived_geometry.json') or n.startswith('images/') for n in archive.namelist())
         assert one_json(archive, '/identity.json')['dataset_split'] is None
         assert one_json(archive, '/learning.json')['review_teach_policy_eligible'] is False
@@ -155,6 +172,8 @@ def test_verified_annotation_separate_and_rejected_review_restriction_preserved(
         assert record['quality'] == 'Ungraded'
         rows = list(csv.DictReader(io.StringIO(archive.read('ground_truth/learning_train/annotations.csv').decode('utf-8-sig'))))
         assert rows[0]['verified_grade'] == 'Class B'
+        summary, = csv.DictReader(io.StringIO(archive.read('summary/fish.csv').decode('utf-8-sig')))
+        assert summary['grade_comparison'] == 'abstained'
         assert rows[0]['annotation_source'].startswith("'=")
         assert rows[0]['crack_severity'] == ''
         assert any(n.startswith('ground_truth/learning_train/') and n.endswith('.json') for n in archive.namelist())
@@ -206,6 +225,8 @@ def test_external_verified_labels_are_separate_and_conflicts_withheld(tmp_path, 
     with stream, archive:
         rows = list(csv.DictReader(io.StringIO(archive.read('ground_truth/held_out_test/annotations.csv').decode('utf-8-sig'))))
         assert rows[0]['verified_grade'] == ('' if conflict else 'Class C')
+        summary, = csv.DictReader(io.StringIO(archive.read('summary/fish.csv').decode('utf-8-sig')))
+        assert summary['grade_comparison'] == ('conflicting_verified_labels' if conflict else 'mismatch')
         assert rows[0]['head_condition'] == rows[0]['crack_severity'] == ''
         assert one_json(archive, '/recorded_ai_event.json')['quality'] == 'Rejected'
         assert one_json(archive, '/learning.json')['learning_eligible'] is False
@@ -244,9 +265,20 @@ def test_research_route_uses_saved_records_and_rejects_client_labels(tmp_path, m
         assert response.headers['cache-control'] == 'private,no-store'
         with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
             assert json.loads(archive.read('manifest.json'))['fish_count'] == 1
+        response = client.post('/api/export/research', json={'source_id': source['source_id']})
+        assert response.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            assert manifest['selection_scope'] == 'source_only'
+            assert manifest['fish_count'] == 0 and manifest['original_image_count'] == 1
+            row, = csv.DictReader(io.StringIO(archive.read('summary/sources.csv').decode('utf-8-sig')))
+            assert row['source_id'] == source['source_id']
+            assert row['selected_fish_count'] == '0'
+            assert row['original_image_available'] == 'True'
         for payload in ({'events': []}, {'observation_ids': []}, {'observation_ids': ['x'], 'grade': 'Class A'},
                         {'track_ids': [1]}, {'observation_ids': [False]}, {'start_date': 12}, {'range': 'unknown'},
-                        {'fish_ids': [1]}, {'video_job_id': 'x', 'fish_ids': [False]}):
+                        {'fish_ids': [1]}, {'video_job_id': 'x', 'fish_ids': [False]}, {'source_id': 'unknown'},
+                        {'source_id': source['source_id'], 'observation_ids': [observation['observation_id']]}):
             assert client.post('/api/export/research', json=payload).status_code == 422
         assert client.post('/api/export/research', content=b'bad json').status_code == 400
 
@@ -257,13 +289,18 @@ def test_trusted_video_and_history_snapshots_export_without_client_measurements(
     root, store, source, observation, frame, mask, fish = setup_case(tmp_path)
     monkeypatch.setattr(app, 'REPO_ROOT', root)
     monkeypatch.setattr(app, 'inspection_database', SimpleNamespace(path=store.path, session=lambda _: {'session_id': 'run-1', 'grading_config': {'recorded_threshold': .73}}))
-    monkeypatch.setattr(app, 'video_jobs', {'job-1': {'status': 'complete', 'result': {'fish': [fish]}}})
+    monkeypatch.setattr(app, 'video_jobs', {'job-1': {'status': 'complete', 'result': {
+        'fish': [fish], 'performance': {'total_processing_ms': 340, 'timing_scope': 'whole sampled video'},
+    }}})
     client = TestClient(app.app)
     response = client.post('/api/export/research', json={'video_job_id': 'job-1', 'fish_ids': [1]})
     assert response.status_code == 200
     with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
         assert one_json(archive, '/recorded_ai_event.json') == fish
         assert json.loads(archive.read('provenance/sessions.json'))[0]['analysis_job_id'] == 'job-1'
+        summary, = csv.DictReader(io.StringIO(archive.read('summary/fish.csv').decode('utf-8-sig')))
+        assert summary['video_runtime_ms'] == '340'
+        assert summary['video_timing_scope'] == 'whole sampled video'
     assert client.post('/api/export/research', json={'video_job_id': 'expired', 'fish_ids': [1]}).status_code == 404
     assert client.post('/api/export/research', json={'video_job_id': 'job-1', 'fish_ids': [2]}).status_code == 404
     history = {**fish, 'session_id': 'run-1', 'track_id': 42}

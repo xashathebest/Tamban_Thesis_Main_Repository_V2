@@ -408,7 +408,7 @@
                   <button class="button quiet upload-file-button" id="select-upload-button" type="button">Choose media</button>
                   <button class="button quiet hidden" id="media-remove" type="button">Remove</button>
                   <details class="viewer-popover-wrap">
-                    <summary class="button quiet">Dataset</summary>
+                    <summary class="button quiet">Research dataset</summary>
                     <div class="viewer-popover">
                       <a href="/annotations" target="_blank" rel="noopener">Open Dataset Annotation</a>
                       <label>Use this image for
@@ -419,9 +419,17 @@
                         </select>
                       </label>
                       <label>Capture group <input type="text" id="learning-capture-group" maxlength="120"></label>
+                      <button class="button quiet" id="upload-research-csv" type="button" disabled>Download grading CSV</button>
+                      <button class="button quiet" id="upload-research-zip" type="button" disabled>Download research ZIP</button>
                       <button class="button quiet hidden" id="upload-surface-export" type="button">Export surface evidence CSV</button>
+                      <p class="muted" id="upload-research-status" role="status" aria-live="polite">Run analysis to prepare the dataset.</p>
                     </div>
                   </details>
+                  <select id="upload-analysis-profile" aria-label="Analysis mode" aria-describedby="upload-analysis-profile-help" title="Quick grade uses detection and anatomy. Full evidence includes MobileSAM measurements that can affect the grade.">
+                    <option value="geometry_only">Quick grade</option>
+                    <option value="mobilesam_experimental">Full evidence (MobileSAM)</option>
+                  </select>
+                  <span id="upload-analysis-profile-help" class="visually-hidden">Quick grade skips mask-based evidence and analyzes up to 30 sampled frames per video. Full evidence includes MobileSAM measurements that can affect the grade.</span>
                   <button class="button primary" id="analyze-button" type="button" disabled>Run analysis</button>
                 </div>
                 <div class="upload-analysis-progress hidden" id="upload-analysis-progress" role="status" aria-live="polite" aria-label="Media analysis in progress">
@@ -1407,7 +1415,7 @@
     </section>
     <link rel="stylesheet" href="/assets/inspection.css?v=visible-pixels-1">
     <link rel="stylesheet" href="/assets/history-analytics.css?v=history-review-2">
-    <link rel="stylesheet" href="/assets/viewer-ui.css?v=2">
+    <link rel="stylesheet" href="/assets/viewer-ui.css?v=media-research-1">
     <script src="/assets/inspection.js?v=visible-pixels-1" defer></script>
     <script src="/assets/operator-results.js?v=operator-workspace-1" defer></script>
     <script src="/assets/history-analytics.js?v=history-review-2" defer></script>
@@ -1418,7 +1426,7 @@
     <script src="/assets/feature-monitor.js?v=consolidation-1" defer></script>
     <script src="/assets/learning-review.js?v=consolidation-1" defer></script>
     <script src="/assets/analytics-workspace.js?v=workspace-2" defer></script>
-    <script src="/assets/app.js?v=model-generations-2" defer></script>
+    <script src="/assets/app.js?v=media-research-1" defer></script>
     <script src="/assets/viewer-ui.js?v=1" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=annotation-review-3" defer></script>
