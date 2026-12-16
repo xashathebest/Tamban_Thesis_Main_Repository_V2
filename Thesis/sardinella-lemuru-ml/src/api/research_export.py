@@ -217,7 +217,7 @@ DIAGNOSTIC_FIELDS = (
     'video_runtime_ms', 'video_timing_scope',
     'fish_stage_timings_ms', 'model2_fish_inference_scope', 'segmentation_backend',
     'frame_quality_reasons', 'anatomical_review_reason', 'model2_diagnostics', 'excluded_supporting_features',
-    'measurement_execution',
+    'measurement_execution', 'anatomical_presence', 'recovery_attempts', 'video_track_evidence',
 )
 
 
@@ -261,7 +261,7 @@ def _fish_diagnostics(event, analysis, *, ai_grade, annotation, label_conflict, 
         'provisional_grade': analysis.get('provisional_grade'), 'final_support': analysis.get('final_support', analysis.get('final_score')),
         'grade_margin': analysis.get('grade_margin'), 'class_support': analysis.get('weighted_scores'),
         'observed_regions': analysis.get('observed_regions'), 'evidence_completeness': analysis.get('evidence_completeness'),
-        'part_summary': {region: {key: part.get(key) for key in ('status', 'grade', 'grade_confidence', 'effective_weight', 'contributions')}
+        'part_summary': {region: {key: part.get(key) for key in ('status', 'grade', 'grade_confidence', 'effective_weight', 'contributions', 'anatomical_presence_detail')}
             for region, part in (analysis.get('part_results') or {}).items()} or None,
         'review_focus': review_focus or None,
         'model1_label': (analysis.get('model1_detection') or {}).get('predicted_label'),
@@ -278,6 +278,10 @@ def _fish_diagnostics(event, analysis, *, ai_grade, annotation, label_conflict, 
         'model2_diagnostics': model2_debug.get('reasons') or sorted({row['rejection_reason'] for row in model2_debug.get('rejected_detections') or [] if row.get('rejection_reason')}) or None,
         'excluded_supporting_features': excluded_features or None,
         'measurement_execution': analysis.get('measurement_execution'),
+        'anatomical_presence': {region: {key: part.get(key) for key in ('state', 'presence_detail', 'source', 'reason')}
+            for region, part in (anatomy.get('parts') or {}).items()} or None,
+        'recovery_attempts': ((analysis.get('quality_inference') or {}).get('association') or {}).get('crop_recovery'),
+        'video_track_evidence': analysis.get('video_tracking'),
     }
 
 
@@ -438,8 +442,9 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
     """Return an owned seekable temporary file; caller must close it after send."""
     root = Path(root).resolve()
     sessions = list(sessions)
-    video_performance = next((session.get('performance') or {} for session in sessions
+    video_job = next((session for session in sessions
         if session and session.get('source_kind') == 'uploaded_video'), {})
+    video_performance = video_job.get('performance') or {}
     config_path = root/"configs/research_export.json"
     config = read_json(config_path) if config_path.is_file() else {}
     maximum_fish = min(1000, int(config.get("maximum_fish", 1000)))
@@ -499,6 +504,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                         'split_guard': guard, 'original_ai_grade_preserved': case.get('original_ai_grade')})
             archive.json(f'ground_truth/{role}/learning_case_index.json', cases, provenance='recorded_review_and_neighbor_index_not_new_verified_labels')
         summary, features, contributions, ground_truth, identities, seen, images = [], [], [], [], [], set(), set()
+        last_source_id, last_source_read = None, None
         if selected_source:
             data, frame, reason = _read_source(selected_source, media_root)
             if reason:
@@ -519,7 +525,21 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             identity = {'observation_id': observation_id, 'source_id': (source or {}).get('source_id'),
                 'acquisition_session_id': event.get('session_id'), 'track_id': original.get('track_id', original.get('id')),
                 'bbox': original.get('bbox'), 'timestamp': original.get('timestamp')}
-            fish_id = str(uuid5(NAMESPACE_URL, SCHEMA+json.dumps(identity, sort_keys=True)))
+            previous_id = str(uuid5(NAMESPACE_URL, SCHEMA+json.dumps(identity, sort_keys=True)))
+            event_track_id = event.get('track_id', event.get('id'))
+            session_id = event.get('session_id')
+            video_job_id = video_job.get('analysis_job_id')
+            # One durable track or video-job track represents one inspection.
+            # Timestamps and growing/recovered boxes are observation attributes.
+            scope = ('session_track', session_id) if session_id else ('video_track', video_job_id)
+            if scope[1] and event_track_id is not None:
+                key = json.dumps([*scope, event_track_id])
+                fish_id = str(uuid5(NAMESPACE_URL, SCHEMA+key))
+                identity.update(identity_basis=scope[0], inspection_track_id=event_track_id,
+                    analysis_job_id=video_job_id, legacy_export_fish_id=previous_id)
+            else:
+                fish_id = previous_id
+                identity['identity_basis'] = 'retained_observation' if observation_id else 'unscoped_record'
             if fish_id in seen:
                 continue
             seen.add(fish_id)
@@ -539,7 +559,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             archive.json(base+'/recorded_ai_event.json', original, provenance='immutable_learning_observation' if observation else 'durable_inspection_event')
             whole = analysis.get('whole_fish_feature_measurements') or {}
             archive.json(base+'/features.json', {k: analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage')})
-            archive.json(base+'/head_orientation_occlusion.json', {k: analysis.get(k) for k in ('head_integrity', 'segmentation', 'fish_mask', 'quality_inference', 'mask_context')})
+            archive.json(base+'/head_orientation_occlusion.json', {k: analysis.get(k) for k in ('anatomical_verification', 'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'fish_mask', 'quality_inference', 'mask_context')})
             archive.json(base+'/model_predictions.json', {'model1': analysis.get('model1_detection'), 'model2': analysis.get('model2_debug'),
                 'model2_evidence': analysis.get('model2_evidence'), 'parts': original.get('parts'), 'association': original.get('association'),
                 'original_model2_class_support': ((analysis.get('feature_fusion') or {}).get('primary_anatomical') or {}).get('scores'),
@@ -549,7 +569,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             grading_decision = {k: analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution')}
             archive.json(base+'/grading_decision.json', {**grading_decision, 'verdict_source': verdict_source,
                 'anatomical_rejection_temporal': analysis.get('anatomical_rejection_temporal'),
-                'measurement_execution': analysis.get('measurement_execution')})
+                'video_tracking': analysis.get('video_tracking')})
             case, annotation_match = matched_annotation_case(snapshot, observation_id, (source or {}).get('source_id'), original.get('bbox'))
             annotation = _verified_annotation(case)
             external_annotations = matched_external_annotations(references, source, original.get('bbox'))
@@ -614,7 +634,10 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 'video_runtime_ms': video_performance.get('total_processing_ms'), 'video_timing_scope': video_performance.get('timing_scope'),
                 **_fish_diagnostics(original, analysis, ai_grade=ai_grade, annotation=annotation, label_conflict=label_conflict,
                     source_meta=meta, pipeline=observation.get('pipeline') or {})})
-            data, frame, reason = _read_source(source, media_root)
+            current_source_id = (source or {}).get('source_id')
+            if current_source_id is None or last_source_id != current_source_id:
+                last_source_id, last_source_read = current_source_id, _read_source(source, media_root)
+            data, frame, reason = last_source_read
             if reason:
                 archive.missing('original_image', reason, fish_id=fish_id)
                 archive.missing('individual_crop', reason, fish_id=fish_id)

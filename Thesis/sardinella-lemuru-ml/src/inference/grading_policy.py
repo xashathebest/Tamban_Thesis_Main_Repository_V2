@@ -32,6 +32,7 @@ UG_FRAME_QUALITY = "UG_FRAME_QUALITY"
 UG_MODEL2_UNAVAILABLE = "UG_MODEL2_UNAVAILABLE"
 GR_CONFIDENT = "GR_CONFIDENT"
 RJ_GRADE_EVIDENCE = "RJ_GRADE_EVIDENCE"
+MODEL2_REJECTION_OVERRIDE = "Model 2 trained Rejected_* part label"
 
 
 def _number(value: object, *, field: str) -> float:
@@ -170,6 +171,7 @@ class FishGradingInput:
     out_of_frame: bool = False
     frame_quality_rejected: bool = False
     temporal_grade_stddev: float | None = None
+    independently_present_regions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -251,6 +253,7 @@ def grade_fish(input_value: FishGradingInput, policy: GradingPolicy) -> FishPoli
         if bool(present_flags.get(region, True)) and presence[region] > 0 and presence[region] >= policy.minimum_part_confidence
     )
     observed_set = set(observed)
+    anatomy_present = observed_set | set(input_value.independently_present_regions).intersection(PART_NAMES)
     coverage = sum(policy.weight(region) for region in observed)
 
     effective_weights = {region: (policy.weight(region) if region in observed_set else 0.0) for region in PART_NAMES}
@@ -282,7 +285,7 @@ def grade_fish(input_value: FishGradingInput, policy: GradingPolicy) -> FishPoli
     # makes a frame-edge-clipped Head or Tail an explicit abstention cause
     # rather than a generic low-coverage result.
     required_regions = policy.required_regions()
-    missing_required_regions = tuple(region for region in required_regions if region not in observed_set)
+    missing_required_regions = tuple(region for region in required_regions if region not in anatomy_present)
     if not input_value.parent_usable:
         reasons.append(UG_PARENT_UNCERTAIN)
     association_status = _normalised_association_status(input_value.association_status)
@@ -303,7 +306,7 @@ def grade_fish(input_value: FishGradingInput, policy: GradingPolicy) -> FishPoli
         reasons.append(UG_MISSING_PART_EVIDENCE)
     if policy.grading_mode == "two_part_v1" and not ({"Head", "Tail"} & observed_set):
         reasons.append(UG_TWO_PART_EVIDENCE)
-    if len(observed) < policy.active_minimum_regions():
+    if len(anatomy_present) < policy.active_minimum_regions():
         reasons.append(UG_INSUFFICIENT_REGIONS)
     if coverage < policy.active_minimum_coverage():
         reasons.append(UG_INSUFFICIENT_COVERAGE)
@@ -325,25 +328,31 @@ def grade_fish(input_value: FishGradingInput, policy: GradingPolicy) -> FishPoli
     unique_reasons = tuple(dict.fromkeys(reasons))
     final_grade: str | None = None
     override: dict[str, object] | None = None
-    if not unique_reasons and top_grade is not None:
-        if policy.rejected_override_threshold is not None:
-            rejected_regions = [
-                region
-                for region in observed
-                if all_scores[region]["Rejected"] >= policy.rejected_override_threshold
-            ]
-            if rejected_regions:
-                region = max(rejected_regions, key=lambda name: all_scores[name]["Rejected"])
-                final_grade = "Rejected"
-                override = {
-                    "applied": True,
-                    "source": "Model 2 trained Rejected_* part label",
-                    "region": region,
-                    "confidence": all_scores[region]["Rejected"],
-                    "configured_threshold": policy.rejected_override_threshold,
-                }
-        if final_grade is None:
-            final_grade = top_grade
+    acceptance_only_holds = {UG_MISSING_PART_EVIDENCE, UG_INSUFFICIENT_REGIONS, UG_INSUFFICIENT_COVERAGE,
+                             UG_TWO_PART_EVIDENCE, UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN}
+    threshold = policy.rejected_override_threshold
+    if threshold is not None and set(unique_reasons).issubset(acceptance_only_holds):
+        candidates = [
+            region for region in observed
+            if all_scores[region]["Rejected"] >= threshold
+            and (not unique_reasons or (
+                region != "Tail" and all_scores[region]["Rejected"] > max(
+                    all_scores[region][grade] for grade in GRADE_NAMES if grade != "Rejected")
+            ))
+        ]
+        if candidates:
+            region = max(candidates, key=lambda name: all_scores[name]["Rejected"])
+            final_grade = "Rejected"
+            override = {
+                "applied": True,
+                "source": MODEL2_REJECTION_OVERRIDE,
+                "region": region,
+                "confidence": all_scores[region]["Rejected"],
+                "configured_threshold": threshold,
+                "bypassed_acceptance_gates": list(unique_reasons),
+            }
+    if final_grade is None and not unique_reasons:
+        final_grade = top_grade
 
     if final_grade is not None:
         final_reasons = (RJ_GRADE_EVIDENCE,) if final_grade == "Rejected" else (GR_CONFIDENT,)

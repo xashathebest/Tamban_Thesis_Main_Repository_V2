@@ -2752,6 +2752,9 @@ async def analyze_image(request: Request) -> dict[str, object]:
     if declared_length and declared_length.isdigit() and int(declared_length) > FISH_UPLOAD_MAX_BYTES:
         raise HTTPException(status_code=413, detail=f"The uploaded image exceeds the {FISH_UPLOAD_MAX_BYTES} byte limit.")
 
+    analysis_profile = request.headers.get("x-analysis-profile")
+    if analysis_profile not in {None, "quick", "full"}:
+        raise HTTPException(status_code=422, detail="Image analysis profile must be quick or full.")
     requested_segmentation = request.headers.get("x-segmentation-backend")
     if requested_segmentation is not None:
         from src.inference.experimental_segmentation import segmentation_backend
@@ -2767,6 +2770,7 @@ async def analyze_image(request: Request) -> dict[str, object]:
             request.headers.get("x-dataset-split", "learning_train"),
             request.headers.get("x-capture-group") or None,
             perf_counter(),
+            analysis_profile,
         )
     except ImageUploadError as exc:
         status = 413 if "byte limit" in str(exc) else 400
@@ -2775,7 +2779,8 @@ async def analyze_image(request: Request) -> dict[str, object]:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model_override, split, capture_group, submitted_at):
+def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model_override, split, capture_group, submitted_at,
+                            analysis_profile=None):
     """Keep image decoding, inference and research storage off the ASGI loop."""
     decode_started = perf_counter()
     frame = decode_uploaded_image(
@@ -2815,10 +2820,15 @@ def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model
                 detail = (upload_test_model.error if upload_test_model is not None else None) or model.error or "No local upload-analysis model is available."
                 raise HTTPException(status_code=503, detail=detail)
 
-            if requested_segmentation is None and isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
-                requested_segmentation = inspection_segmentation_backend()
-            result = (image_analyzer.analyze(frame, segmentation_backend=requested_segmentation)
-                      if requested_segmentation is not None else image_analyzer.analyze(frame))
+            options = {}
+            if isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
+                if requested_segmentation is None:
+                    requested_segmentation = "geometry_only" if analysis_profile == "quick" else inspection_segmentation_backend()
+                if analysis_profile is not None:
+                    options["analysis_profile"] = analysis_profile
+            if requested_segmentation is not None:
+                options["segmentation_backend"] = requested_segmentation
+            result = image_analyzer.analyze(frame, **options)
             engine = getattr(quality_model, "_grading_engine", None)
             completed = complete_inspection_payload(
                 result, source_metadata={"source_name": filename}, frame_shape=frame.shape,
@@ -2956,7 +2966,7 @@ def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend
         with tempfile.NamedTemporaryFile(prefix="tamban-upload-", suffix=suffix, delete=False) as handle:
             temporary_path = Path(handle.name)
             handle.write(body)
-        with _model_change_lock, service._processing_lock:
+        with _model_change_lock:
             with video_jobs_lock:
                 job = video_jobs.get(job_id)
                 if job is None:
@@ -2965,7 +2975,9 @@ def _run_video_job(job_id: str, body: bytes, filename: str, segmentation_backend
                 job.update({"status": "running", "started_at": now, "updated_at": now})
             if image_analyzer is None or model.model is None:
                 raise RuntimeError(model.error or "No local upload-analysis model is available.")
-            analyzer = VideoUploadAnalyzer(image_analyzer)
+            # Hold the selected checkpoints across the job. Release the shared
+            # frame lock during video decode, association and progress updates.
+            analyzer = VideoUploadAnalyzer(image_analyzer, frame_guard=service._processing_lock)
 
             def update_progress(processed: int, total: int) -> None:
                 with video_jobs_lock:

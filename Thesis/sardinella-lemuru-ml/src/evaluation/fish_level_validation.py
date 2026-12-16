@@ -716,6 +716,35 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
         for scope in (payload, analysis, frame_quality, latest_quality)
     )
     rejected_frame_count = _finite_number(frame_quality.get("rejected_frame_count", 0)) or 0.0
+    from src.inference.anatomical_verification import (
+        apply_anatomical_gate, independently_present_regions, recover_temporal_anatomy, verify_anatomy,
+    )
+
+    anatomy_replay = None
+    saved_anatomy = _as_mapping(analysis.get("anatomical_verification")) or {}
+    if saved_anatomy.get("version") in {"1", "2"}:
+        current_presence = {region: saved_anatomy.get("primary", {}).get(region, {}).get("confidence")
+                            for region in PART_ORDER}
+        records = list(latest_quality.get("anatomical_evidence") or [])
+        if isinstance(latest_quality.get("head_integrity_evidence"), Mapping):
+            records.append({"source": "expert_review", **latest_quality["head_integrity_evidence"], "region": "Head"})
+        anatomy_replay = verify_anatomy(
+            current_presence, threshold=rules.model2_evidence_threshold,
+            fish_id=(_as_mapping(analysis.get("inspection_source")) or {}).get("source_detection_id")
+                    or payload.get("track_id", payload.get("id", saved_anatomy.get("fish_id"))),
+            frame_id=latest_quality.get("frame_id"), source=latest_quality.get("source_context"),
+            geometry=latest_quality.get("anatomical_geometry"), evidence=records,
+            frame_quality={**latest_quality, "parent_usable": parent_usable,
+                           "association_status": association_status, "out_of_frame": out_of_frame,
+                           "usable": latest_quality.get("usable", True)
+                                     and not (rejected_frame_count > 0.0 and observation_count == 0)},
+            model2_available=model2_available,
+        )
+        minimum_frames = temporal.get("minimum_valid_frames")
+        if (saved_anatomy.get("version") == "2" and temporal_ready and isinstance(minimum_frames, int)
+                and minimum_frames > 0 and parent_usable and association_status is None and model2_available):
+            recover_temporal_anatomy(anatomy_replay, _as_mapping(analysis.get("part_results")) or {},
+                                     minimum_frames=minimum_frames, threshold=rules.model2_evidence_threshold)
     width_replay = None
     if rules.body_width is not None:
         from src.inference.body_width import BodyWidthConfig, analyze_body_width, supplement_body_scores
@@ -756,6 +785,7 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
             frame_quality_rejected=rejected_frame_count > 0.0 and observation_count == 0,
             model2_available=model2_available,
             temporal_grade_stddev=temporal_grade_stddev,
+            independently_present_regions=independently_present_regions(anatomy_replay),
         )
     decision = grade_fish(policy_input, rules.to_policy())
     anatomical_decision = decision
@@ -797,28 +827,7 @@ def recompute_final_verdict(record: Mapping[str, Any] | object, rules: Evaluatio
                                       or structural.get("score_shift") or (width_replay or {}).get("score_applied")))
         body_scoring.update(observation_retained=body_frame_id != latest.get("frame_id"),
                             observation_frame_id=latest.get("frame_id"))
-    anatomy_replay = None
-    if isinstance(analysis.get("anatomical_verification"), Mapping) and analysis["anatomical_verification"].get("version") == "1":
-        from src.inference.anatomical_verification import verify_anatomy, apply_anatomical_gate
-
-        saved_anatomy = analysis["anatomical_verification"]
-        latest_anatomy_quality = _as_mapping(frame_quality.get("latest")) or {}
-        current_presence = {region: saved_anatomy.get("primary", {}).get(region, {}).get("confidence", 0.)
-                            for region in ("Head", "Body", "Tail")}
-        records = list(latest_anatomy_quality.get("anatomical_evidence", []))
-        if isinstance(latest_anatomy_quality.get("head_integrity_evidence"), Mapping):
-            records.append({"source": "expert_review", **latest_anatomy_quality["head_integrity_evidence"], "region": "Head"})
-        anatomy_replay = verify_anatomy(
-            current_presence, threshold=rules.model2_evidence_threshold,
-            fish_id=payload.get("track_id", payload.get("fish_id", saved_anatomy.get("fish_id"))),
-            frame_id=latest_anatomy_quality.get("frame_id"), source=latest_anatomy_quality.get("source_context"),
-            geometry=latest_anatomy_quality.get("anatomical_geometry"), evidence=records,
-            frame_quality={**latest_anatomy_quality, "parent_usable": parent_usable,
-                           "association_status": association_status, "out_of_frame": out_of_frame,
-                           "usable": latest_anatomy_quality.get("usable", True)
-                                     and not (rejected_frame_count > 0.0 and observation_count == 0)},
-            model2_available=model2_available,
-        )
+    if anatomy_replay is not None:
         decision = apply_anatomical_gate(decision, anatomy_replay)
         if structural_fusion is not None:
             structural_fusion.update(final_grade=decision.final_grade or UNGRADED,

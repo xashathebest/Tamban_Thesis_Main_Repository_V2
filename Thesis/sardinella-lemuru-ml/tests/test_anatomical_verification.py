@@ -94,10 +94,9 @@ class ForbiddenGeometry(Mapping):
         raise AssertionError("Intact Model 2 evidence must skip secondary geometry")
 
 
-def test_both_required_detections_skip_secondary_geometry_and_review_catalog():
+def test_both_required_detections_skip_secondary_geometry_without_reviewed_evidence():
     report = verify(
         {"Head": .92, "Body": .89}, geometry=ForbiddenGeometry(),
-        evidence=[review("Head")],
     )
     assert report["status"] == "PRESENT"
     assert report["activated"] is False
@@ -106,6 +105,16 @@ def test_both_required_detections_skip_secondary_geometry_and_review_catalog():
     assert all(part["source"] == "model2" for part in report["parts"].values())
     decision = quality_decision()
     assert apply_anatomical_gate(decision, report) is decision
+
+
+@pytest.mark.parametrize("region", ["Head", "Body"])
+def test_reviewed_absence_overrides_a_high_confidence_matching_region(region):
+    report = verify({"Head": .99, "Body": .99}, geometry=ForbiddenGeometry(), evidence=[review(region)])
+    verdict = apply_anatomical_gate(quality_decision(), report)
+    assert report["status"] == "MISSING"
+    assert report["primary"][region]["detected"] is True
+    assert verdict.final_grade == "Rejected"
+    assert verdict.final_support is None
 
 
 @pytest.mark.parametrize("presence, missing", [
@@ -227,11 +236,15 @@ def test_uncertain_capture_blocks_even_reviewed_missing_head(quality):
     assert "blocked" in report["parts"]["Head"]["reason"].lower()
 
 
-def test_model2_unavailable_never_activates_secondary_absence_decision():
-    report = verify({}, evidence=[review()], model2_available=False)
+def test_model2_unavailable_requires_independently_verified_absence():
+    report = verify({}, model2_available=False)
     assert report["status"] == "UNAVAILABLE"
     assert report["activated"] is False
     assert report["automatic_rejection"] is False
+    verified = verify({}, evidence=[review()], model2_available=False)
+    assert verified["status"] == "MISSING"
+    assert verified["automatic_rejection"] is True
+    assert verified["primary"]["Head"]["confidence"] is None
 
 
 def synthetic_silhouette(kind, angle):

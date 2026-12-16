@@ -4,9 +4,12 @@ An intact-looking region does not disprove a localized defect. Conversely,
 detector labels and unvalidated dark-line proxies cannot prove severe damage.
 """
 from dataclasses import replace
-import math
 
 from src.inference.grading_policy import GRADE_NAMES, UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN
+from src.inference.feature_fusion import STRUCTURAL_REJECTION_CODE
+
+
+PHYSICAL_REJECTION_SOURCE = "Independent Physical Rejection"
 
 
 def regional_evidence(analysis):
@@ -84,9 +87,9 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
     blockers = set(analysis.get('reason_codes') or []) - {UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN, 'GR_CONFIDENT', 'RJ_GRADE_EVIDENCE'}
     anatomy_ready = set(required) <= set(analysis.get('observed_regions') or [])
     model1_rejected = model1.get('predicted_label') == 'Rejected' and isinstance(model1.get('confidence'),(int,float)) and model1['confidence'] >= policy.final_verdict_threshold
-    corroborated = required_agree or model1_rejected and regions['Body'].get('Rejected',0.) >= policy.final_verdict_threshold
-    accepted = bool(confirmed_absence or (anatomy_ready and not blockers and severe_rule and corroborated))
-    return {'policy_id':'corroborated_physical_rejection_v1', 'assessed':True, 'automatic_rejection':accepted,
+    source_identity_uncertain = bool(blockers & {'UG_PARENT_UNCERTAIN', 'UG_EVIDENCE_IDENTITY_MISMATCH'})
+    accepted = bool(confirmed_absence or (severe_rule and not source_identity_uncertain))
+    return {'policy_id':'independent_physical_rejection_v2', 'assessed':True, 'automatic_rejection':accepted,
             'model1':model1, 'required_region_support':support, 'required_regions_agree':required_agree,
             'required_regions_available':anatomy_ready, 'optional_tail_is_veto':False,
             'weighted_model2_rejected_support':(analysis.get('weighted_scores') or {}).get('Rejected'),
@@ -96,7 +99,7 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
                 'provisional':v.get('scoring_basis')=='experimental_unvalidated'}
                 for k,v in ((analysis.get('supporting_feature_fusion') or {}).get('components') or {}).items() if k!='model2'},
             'reason':'confirmed_physical_head_absence' if confirmed_absence else
-                'validated_severe_damage_with_model_corroboration' if accepted else
+                'validated_severe_damage' if accepted else
                 'rejection_model_agreement_requires_validated_physical_corroboration' if required_agree else
                 'physical_rejection_criteria_not_established',
             'confidence_kind':'required_region_support_not_probability'}
@@ -106,16 +109,18 @@ def apply_physical_rejection(observation, policy, *, source=None):
     analysis = dict(observation.analysis)
     report = assess_physical_rejection(analysis,policy,source=source,fish_id=observation.track_id)
     analysis['physical_rejection_assessment'] = report
-    if not report['automatic_rejection'] or observation.quality == 'Rejected':
+    if not report['automatic_rejection'] or not report['validated_rejection_rule'] or report['confirmed_head_absence']:
         return replace(observation,analysis=analysis)
-    support = report['required_region_support']
-    explanation = 'Validated physical rejection criteria and required-region evidence corroborate rejection; optional Tail does not veto.'
-    analysis.update(final_grade='Rejected', ai_final_grade='Rejected', final_score=support, final_support=support,
-                    verdict_status='AUTO_GRADED', verdict_reason_code='RJ_CORROBORATED_PHYSICAL_DAMAGE',
-                    reason_codes=['RJ_CORROBORATED_PHYSICAL_DAMAGE'], verdict_reason_text=explanation,
-                    verdict_source='Independent Physical Rejection')
-    analysis['feature_fusion'] = {**(analysis.get('feature_fusion') or {}),'final_grade':'Rejected','final_support':support}
+    if (analysis.get('anatomical_verification') or {}).get('automatic_rejection') is True:
+        return replace(observation, analysis=analysis)
+    explanation = 'Source-bound severe structural damage meets the validated mandatory rejection rule.'
+    analysis.update(final_grade='Rejected', ai_final_grade='Rejected', final_score=None, final_support=None,
+                    verdict_status='AUTO_GRADED', verdict_reason_code=STRUCTURAL_REJECTION_CODE,
+                    reason_codes=[STRUCTURAL_REJECTION_CODE], verdict_reason_text=explanation,
+                    verdict_source=PHYSICAL_REJECTION_SOURCE,
+                    override={'applied': True, 'source': 'validated_structural_rejection', 'reason': explanation})
+    analysis['feature_fusion'] = {**(analysis.get('feature_fusion') or {}),'final_grade':'Rejected','final_support':None}
     if 'supporting_feature_fusion' in analysis:
         analysis['supporting_feature_fusion'] = {**analysis['supporting_feature_fusion'], 'final_grade':'Rejected',
-            'final_support':support, 'final_decision_authority':'independent_physical_rejection'}
-    return replace(observation, quality='Rejected',quality_confidence=support,analysis=analysis)
+            'final_support':None, 'final_decision_authority':'independent_physical_rejection'}
+    return replace(observation, quality='Rejected',quality_confidence=None,analysis=analysis)

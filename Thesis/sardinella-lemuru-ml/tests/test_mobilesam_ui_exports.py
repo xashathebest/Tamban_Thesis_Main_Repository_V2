@@ -147,29 +147,30 @@ console.log(JSON.stringify([segmentationCompletionNote([]),segmentationCompletio
 segmentationCompletionNote([{analysis:{segmentation:{status:"candidate",ownership_status:"unreliable"}}}]),
 segmentationCompletionNote([{analysis:{segmentation:{status:"candidate",ownership_status:"checks_passed_unvalidated"}}}])]));
 ''')
-    assert "no fish detected" in actual[0]
-    assert "MobileSAM unavailable" in actual[1]
-    assert "ownership review" in actual[2]
-    assert "unvalidated" in actual[3] and "do not change grades" in actual[3]
+    assert "no fish detected" in actual[0].lower()
+    assert "Masks unavailable" in actual[1]
+    assert "needs review" in actual[2]
+    assert actual[3] == ""
 
 
-def test_every_run_analysis_requests_automatic_masks_once_without_optin():
+def test_run_analysis_requests_the_selected_backend_and_measurement_profile():
     script = INCLUDE + r'''
 const marker='elements.analyze.addEventListener("click", async () => {';
 let listener; const calls=[]; const status={textContent:""};
 global.$=()=>null; // Optional Review & Teach dataset widgets are absent here.
-global.elements={analyze:{addEventListener(_name,fn){listener=fn;},classList:{add(){},remove(){}},textContent:""}, uploadStatus:status, segmentationExperiment:{checked:false}};
+global.elements={analyze:{addEventListener(_name,fn){listener=fn;},classList:{add(){},remove(){}},textContent:""}, uploadStatus:status, uploadAnalysisProfile:{value:"geometry_only"}};
 global.selectedUpload={name:"fish.jpg",type:"image/jpeg"}; global.uploadInFlight=false;global.uploadRequestVersion=0;global.uploadController=null;
 for(const name of ["setUploadSelection","closeFishZoom","startUploadTimer","stopUploadTimer","updateUploadTimer","updateUploadControls"]) global[name]=()=>{};
 global.isVideoUpload=()=>false;global.uploadElapsedSeconds=()=>1.2;
 global.fetch=async(_url,options)=>{calls.push(options.headers);return {ok:false,status:409,json:async()=>({detail:"Test response before inference"})};};
 const start=source.indexOf(marker); const end=source.indexOf("function pixelBox(",start);
 vm.runInThisContext(source.slice(start,end));
-(async()=>{await listener();elements.segmentationExperiment.checked=true;await listener();console.log(JSON.stringify(calls));})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{await listener();elements.uploadAnalysisProfile.value="mobilesam_experimental";await listener();console.log(JSON.stringify(calls));})().catch(error=>{console.error(error);process.exitCode=1;});
 '''
     actual = node(script)
     assert len(actual) == 2
-    assert all(headers["X-Segmentation-Backend"] == "mobilesam_experimental" for headers in actual)
+    assert [headers["X-Segmentation-Backend"] for headers in actual] == ["geometry_only", "mobilesam_experimental"]
+    assert [headers["X-Analysis-Profile"] for headers in actual] == ["quick", "full"]
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'id="upload-mobilesam"' not in html
 

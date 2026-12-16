@@ -38,7 +38,9 @@ from src.inference.feature_fusion import (
     load_structural_fusion_config,
 )
 from src.inference.part_types import PartDetection
-from src.inference.anatomical_verification import verify_anatomy, apply_anatomical_gate
+from src.inference.anatomical_verification import (
+    apply_anatomical_gate, independently_present_regions, recover_temporal_anatomy, verify_anatomy,
+)
 from src.inference.grading_policy import (
     GRADE_NAMES,
     PART_NAMES,
@@ -469,6 +471,7 @@ class FrameEvidence:
 @dataclass
 class _TrackEvidence:
     usable_frames: deque[FrameEvidence]
+    partial_frames: deque[FrameEvidence] = field(default_factory=deque)
     candidate_frame_count: int = 0
     rejected_reason_counts: Counter[str] = field(default_factory=Counter)
     latest_frame_quality: dict[str, object] = field(default_factory=dict)
@@ -482,7 +485,8 @@ class _TrackEvidence:
     model2_available: bool = False
     quality_usable_count: int = 0
     historical_uncertainty_counts: Counter[str] = field(default_factory=Counter)
-    seen_frame_ids: set[int | str] = field(default_factory=set)
+    latest_numeric_frame_id: int | None = None
+    recent_frame_ids: deque[str] = field(default_factory=deque)
     duplicate_frame_count: int = 0
     latest_body_width: dict[str, object] = field(default_factory=dict)
     latest_diagnostic_frame: FrameEvidence | None = None
@@ -1042,6 +1046,7 @@ class WeightedGradingEngine:
         body_width: Mapping[str, object] | None = None,
         fish_mask: np.ndarray | None = None,
         diagnostic_frame: FrameEvidence | None = None,
+        pooled_regions: set[str] | None = None,
     ) -> FishVerdict:
         usable_count = len(evidence)
         quality_count = usable_count if quality_usable_count is None else quality_usable_count
@@ -1054,7 +1059,9 @@ class WeightedGradingEngine:
         # grading evidence gates. Reuse its already extracted diagnostics.
         diagnostic_evidence = evidence or ([diagnostic_frame] if diagnostic_frame is not None else [])
         for region in PART_NAMES:
-            region_frames = [frame for frame in evidence if frame.presence_confidence[region] > 0 and frame.presence_confidence[region] >= self.config.minimum_part_confidence]
+            region_frames = [frame for frame in evidence if frame.presence_confidence[region] > 0
+                             and frame.presence_confidence[region] >= self.config.minimum_part_confidence
+                             and (pooled_regions is None or region in pooled_regions)]
             region_frames_by_name[region] = region_frames
             if region_frames:
                 presence[region] = _safe_mean(frame.presence_confidence[region] for frame in region_frames) or 0.0
@@ -1116,6 +1123,7 @@ class WeightedGradingEngine:
                 model2_available=model2_available,
                 frame_quality_rejected=quality_count == 0 and candidate_frame_count > 0,
                 out_of_frame=inferred_out_of_frame,
+                independently_present_regions=independently_present_regions(latest_quality.get("anatomical_verification")),
             )
         decision = grade_fish(policy_input, policy)
         anatomical_decision = grade_fish(replace(policy_input, part_scores=raw_scores), policy) if legacy_width else decision
@@ -1229,25 +1237,12 @@ class WeightedGradingEngine:
 
         # Runtime aggregation is complete above; the shared pure policy now
         # makes the final decision just as offline replay does.
-        decision = grade_fish(
-            FishGradingInput(
-                part_scores=aggregate_scores,
-                presence_confidence=presence,
-                observation_count=usable_count,
-                temporal_ready=temporal_ready,
-                parent_usable=parent_usable,
-                association_status=association_status,
-                frame_quality_rejected=quality_count == 0 and candidate_frame_count > 0,
-                out_of_frame=inferred_out_of_frame,
-                model2_available=model2_available,
-                temporal_grade_stddev=max_winner_stddev,
-            ),
-            policy,
-        )
-        # Keep the exact Model 2-only result, including temporal dispersion,
-        # independently of legacy reviewed geometry/structural replay stages.
-        model2_decision = grade_fish(replace(policy_input, part_scores=raw_scores,
-                                           temporal_grade_stddev=max_winner_stddev), policy)
+        if policy.maximum_grade_stddev is not None and max_winner_stddev is not None:
+            decision = grade_fish(replace(policy_input, temporal_grade_stddev=max_winner_stddev), policy)
+            model2_decision = grade_fish(replace(policy_input, part_scores=raw_scores,
+                                               temporal_grade_stddev=max_winner_stddev), policy) if legacy_width else decision
+        else:
+            model2_decision = anatomical_decision
         baseline_decision = decision
         geometric_support: dict[str, object] = {}
         if not legacy_width:
@@ -1399,6 +1394,9 @@ class WeightedGradingEngine:
         fusion["decision_fusion"] = intelligent_fusion
         fusion["contributions_applied"] += [name for name, value in intelligent_fusion["features"].items() if value["used_for_grading"]]
         anatomy = deepcopy(latest_quality.get("anatomical_verification", {}))
+        if temporal_ready and parent_usable and association_status is None and model2_available:
+            recover_temporal_anatomy(anatomy, part_results, minimum_frames=self.config.minimum_track_observations,
+                                     threshold=self.config.minimum_part_confidence)
         quality_decision = decision
         decision = apply_anatomical_gate(quality_decision, anatomy)
         fusion["anatomical_verification"] = anatomy
@@ -1423,6 +1421,7 @@ class WeightedGradingEngine:
             part_results[region]["anatomical_state"] = verification.get("state", "UNCERTAIN")
             part_results[region]["physical_missing"] = (True if verification.get("state") == "MISSING" else
                                                         False if verification.get("state") == "PRESENT" else None)
+            part_results[region]["anatomical_presence_detail"] = verification.get("presence_detail")
         fusion["color"] = color_support
         if color_support["contribution_applied"]:
             fusion["contributions_applied"].append("reviewed_color_support")
@@ -1473,6 +1472,8 @@ class WeightedGradingEngine:
         override = decision.override
         if anatomy.get("automatic_rejection"):
             reason_text = anatomy["rejection_reason"]
+        elif decision.override and decision.override.get("source") == "validated_structural_rejection":
+            reason_text = decision.override["reason"]
         elif anatomy.get("status") == "UNCERTAIN":
             reason_text = (anatomy.get("review_reason") or anatomy["reason"]) + " " + reason_text
         for region in PART_NAMES:
@@ -1665,12 +1666,20 @@ class WeightedGradingEngine:
             return result
 
         track = self._tracks.setdefault(fish_id, _TrackEvidence(deque(maxlen=self.config.temporal_evidence_limit)))
-        duplicate = frame_id is not None and frame_id in track.seen_frame_ids
+        numeric_frame = isinstance(frame_id, int) and not isinstance(frame_id, bool)
+        if numeric_frame:
+            duplicate = track.latest_numeric_frame_id is not None and frame_id <= track.latest_numeric_frame_id
+        else:
+            duplicate = frame_id is not None and frame_id in track.recent_frame_ids
         if duplicate:
             track.duplicate_frame_count += 1
         else:
-            if frame_id is not None:
-                track.seen_frame_ids.add(frame_id)
+            if numeric_frame:
+                track.latest_numeric_frame_id = frame_id
+            elif isinstance(frame_id, str):
+                track.recent_frame_ids.append(frame_id)
+                if len(track.recent_frame_ids) > self.config.temporal_evidence_limit:
+                    track.recent_frame_ids.popleft()
             if best_frame is not None:
                 track.best_frame = dict(best_frame)
             track.candidate_frame_count += 1
@@ -1699,27 +1708,57 @@ class WeightedGradingEngine:
                 track.quality_usable_count += 1
             else:
                 track.rejected_reason_counts.update(rejection_reasons or ["frame_quality_rejected"])
-            # Uncertain ownership invalidates earlier evidence for the active
-            # decision. Keep counts for audit, then require fresh clear frames.
+            # A detector miss can be recovered from earlier frames. An inference
+            # outage or uncertain track ownership requires fresh evidence.
             if track.parent_uncertain or track.association_ambiguous or not model2_available:
                 track.usable_frames.clear()
+                track.partial_frames.clear()
                 if track.parent_uncertain:
                     track.historical_uncertainty_counts["parent_uncertain"] += 1
                 if track.association_ambiguous:
                     track.historical_uncertainty_counts["association_ambiguous"] += 1
                 if not model2_available:
                     track.historical_uncertainty_counts["model2_unavailable"] += 1
-            elif usable and self._is_evidence_bearing(frame):
-                track.usable_frames.append(replace(frame, candidate_index=track.candidate_frame_count))
+            elif usable:
+                scored_frame = replace(frame, candidate_index=track.candidate_frame_count)
+                if self._is_evidence_bearing(frame):
+                    track.usable_frames.append(scored_frame)
+                elif not inferred_out_of_frame and any(
+                        frame.presence_confidence[region] > 0
+                        and frame.presence_confidence[region] >= self.config.minimum_part_confidence
+                        for region in PART_NAMES):
+                    track.partial_frames.append(scored_frame)
             # The window advances on all distinct candidate frames, including
             # empty and unusable ones, so stale evidence cannot persist forever.
             oldest = track.candidate_frame_count - self.config.temporal_evidence_limit
             while track.usable_frames and track.usable_frames[0].candidate_index <= oldest:
                 track.usable_frames.popleft()
+            while track.partial_frames and track.partial_frames[0].candidate_index <= oldest:
+                track.partial_frames.popleft()
+        evidence = list(track.usable_frames)
+        pooled_regions = None
+        minimum_frames = self.config.minimum_track_observations
+        if len(evidence) < minimum_frames and track.partial_frames:
+            # Match the temporal evidence minimum independently for each region.
+            # Distinct clear observations can cover different anatomical areas.
+            pooled = sorted([*evidence, *track.partial_frames], key=lambda item: item.candidate_index)
+            counts = {
+                region: sum(item.presence_confidence[region] > 0
+                            and item.presence_confidence[region] >= self.config.minimum_part_confidence
+                            for item in pooled)
+                for region in PART_NAMES
+            }
+            observed = {region for region, count in counts.items() if count >= minimum_frames}
+            if (set(self.config.to_policy().required_regions()).issubset(observed)
+                    and (self.config.grading_mode != "two_part_v1" or bool({"Head", "Tail"} & observed))
+                    and len(observed) >= self.config.active_minimum_regions()
+                    and sum(self.config.weight(region) for region in observed) >= self.config.active_minimum_coverage()):
+                evidence = pooled
+                pooled_regions = observed
         result = self._aggregate(
             fish_id,
-            list(track.usable_frames),
-            temporal_ready=len(track.usable_frames) >= self.config.minimum_track_observations,
+            evidence,
+            temporal_ready=len(evidence) >= minimum_frames,
             candidate_frame_count=track.candidate_frame_count,
             rejected_reason_counts=track.rejected_reason_counts,
             latest_frame_quality=track.latest_frame_quality,
@@ -1733,6 +1772,7 @@ class WeightedGradingEngine:
             duplicate_frame_count=track.duplicate_frame_count,
             body_width=track.latest_body_width,
             diagnostic_frame=track.latest_diagnostic_frame,
+            pooled_regions=pooled_regions,
         )
         self.last_evaluation_seconds = perf_counter() - evaluation_started
         return result

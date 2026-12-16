@@ -97,6 +97,27 @@ def test_major_never_invents_a_default_replacement_class(alternative, confidence
     assert actual["feature_fusion"]["structural"]["score_shift"] == 0.
 
 
+def test_validated_severe_rule_rejects_despite_acceptance_gates():
+    from src.api.domain import PHYSICAL_REJECTION, QualitySummary, is_lockable_verdict
+    from src.inference.anatomical_resolution import apply_physical_rejection
+    from src.inference.grading_policy import GradingPolicy
+
+    policy = calibrated(minor_upper_ratio=.05, moderate_upper_ratio=.15, major_rejection_rule={
+        "validated": True, "grade": "Rejected", "validation_reference": "synthetic-fixture-only",
+    })
+    known = evidence(severity_reviewed=False, evidence_source="validated_automatic_measurement",
+                     measurements={"skeleton_length_to_body_length": .29})
+    current = grade(known, config=policy, detections=parts(missing="Head"))
+    observed = QualitySummary(7, current["final_grade"], current["final_support"], analysis=current)
+    finalized = apply_physical_rejection(observed, GradingPolicy(), source={**SOURCE, "frame_id": "frame-1"})
+    assert finalized.quality == "Rejected"
+    assert finalized.analysis["verdict_source"] == PHYSICAL_REJECTION
+    assert finalized.quality_confidence is None
+    assert is_lockable_verdict(finalized)
+    wrong_source = apply_physical_rejection(observed, GradingPolicy(), source={**SOURCE, "frame_id": "other-frame"})
+    assert wrong_source.analysis["physical_rejection_assessment"]["automatic_rejection"] is False
+
+
 @pytest.mark.parametrize("changes", [
     {"parent_track_id": 8}, {"frame_id": "other-frame"}, {"source_id": "other-camera"},
     {"frame_pixels_sha256": "b"*64}, {"status": "suspected"}, {"reviewed": False},

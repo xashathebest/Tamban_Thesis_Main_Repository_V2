@@ -129,6 +129,22 @@ def test_rejected_override_support_belongs_to_the_final_grade(region):
     assert row["final_weighted_score"] == pytest.approx(original.final_support * 100)
 
 
+@pytest.mark.parametrize(("confidence", "identity_ok", "temporal_ready", "expected"), [
+    (.95, True, True, "Rejected"),
+    (.70, True, True, None),
+    (.95, False, True, None),
+    (.95, True, False, None),
+])
+def test_configured_rejected_body_uses_independent_eligibility(confidence, identity_ok, temporal_ready, expected):
+    policy = GradingPolicy(grading_mode="tail_optional_v1", rejected_override_threshold=.9)
+    supplied = FishGradingInput({"Body": {"Rejected": confidence}}, {"Body": confidence},
+                                parent_usable=identity_ok, temporal_ready=temporal_ready)
+    decision = grade_fish(supplied, policy)
+    assert decision.final_grade == expected
+    if expected:
+        assert "UG_MISSING_PART_EVIDENCE" in decision.override["bypassed_acceptance_gates"]
+
+
 def test_live_unavailability_discards_stale_scores_and_needs_fresh_recovery_frames():
     engine = WeightedGradingEngine(GradingConfig(grading_mode="tail_optional_v1", image_diagnostics_enabled=False))
     detections = parts({"Class A": .95})

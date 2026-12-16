@@ -11,7 +11,10 @@ import math
 from pathlib import Path
 from typing import Mapping
 
-from src.inference.grading_policy import FishPolicyVerdict, GRADE_NAMES, GradingPolicy, grade_margin_passes
+from src.inference.grading_policy import FishPolicyVerdict, GRADE_NAMES, GradingPolicy, UG_PARENT_UNCERTAIN, grade_margin_passes
+
+
+STRUCTURAL_REJECTION_CODE = "RJ_VALIDATED_SEVERE_STRUCTURAL_DAMAGE"
 
 
 @dataclass(frozen=True)
@@ -30,6 +33,9 @@ class StructuralFusionConfig:
     # Reviewed per-severity transfer rules, e.g. {"moderate": {"target":
     # "Class B", "fraction": ...}}. Defaults intentionally contain no rule.
     severity_support: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
+    # An independently reviewed policy can explicitly authorize Rejected for
+    # the calibrated major-severity boundary. Major alone only excludes A.
+    major_rejection_rule: Mapping[str, object] = field(default_factory=dict)
 
     def __post_init__(self):
         for name in ("enabled", "calibration_validated", "major_class_a_restriction_enabled"):
@@ -60,6 +66,13 @@ class StructuralFusionConfig:
                 raise ValueError("Structural support must target B/C within the configured cap")
         if self.calibration_validated and not self.has_reviewed_policy:
             raise ValueError("Validated structural calibration requires policy, reference set, sample count and reviewer provenance")
+        rule = self.major_rejection_rule
+        if not isinstance(rule, Mapping) or (rule and (
+            rule.get("validated") is not True or rule.get("grade") != "Rejected"
+            or not isinstance(rule.get("validation_reference"), str) or not rule["validation_reference"].strip()
+            or not self.calibration_validated or not self.has_reviewed_policy
+        )):
+            raise ValueError("Major structural rejection requires an explicit reviewed rejection rule and calibration.")
 
     @property
     def has_reviewed_policy(self):
@@ -179,6 +192,10 @@ def assess_structural_evidence(evidence, config, *, fish_id, frame_id, source_co
     report.update(status="confirmed", severity=severity, severity_validated=True, source_bound=True,
                   validation_provenance=dict(provenance), locations=valid_locations,
                   contribution_reason="reviewed_evidence_available")
+    if record.get("evidence_source") == "validated_automatic_measurement" and report.get("severity_source") == "reviewed_normalized_reference_boundaries":
+        report["evidence_source"] = record["evidence_source"]
+        if severity == "major" and config.major_rejection_rule:
+            report["rejection_rule"] = dict(config.major_rejection_rule)
     return report
 
 
@@ -196,6 +213,14 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
     if major:
         eligibility.update(class_a_eligible=False, restricted_grades=["Class A"], rule_applied=True,
                            reason="A reliably confirmed major Body crack excludes Class A under the reviewed policy.")
+    if report.get("rejection_rule") and UG_PARENT_UNCERTAIN not in decision.reason_codes:
+        explanation = "Source-bound severe structural damage meets the validated mandatory rejection rule."
+        result = replace(decision, final_grade="Rejected", final_support=None,
+                         reason_codes=(STRUCTURAL_REJECTION_CODE,),
+                         override={"applied": True, "source": "validated_structural_rejection", "reason": explanation})
+        report.update(used_for_grading=True, final_grade="Rejected", contribution_reason=explanation,
+                      changed_classification=decision.final_grade != "Rejected")
+        return result, report, eligibility
     if decision.final_grade is None:
         report["contribution_reason"] = "baseline_ungraded_evidence_gates"
         return decision, report, eligibility

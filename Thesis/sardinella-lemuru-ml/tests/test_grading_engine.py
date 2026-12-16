@@ -279,6 +279,23 @@ class GradingEngineTests(unittest.TestCase):
         self.assertEqual(result.temporal_stability["evidence_bearing_frame_count"], 0)
         self.assertIsNone(result.final_grade)
 
+    def test_temporal_recovery_requires_repeated_owned_evidence_per_region(self) -> None:
+        live = self.engine(grading_mode="tail_optional_v1", minimum_track_observations=2)
+        body = part("Body", "Class A", .95)
+        head = part("Head", "Class A", .95)
+        tail = part("Tail", "Rejected", .95)
+        for frame_id, parts in enumerate(([body, tail], [body], [head]), 1):
+            result = live.evaluate(9, crop(), parts, stabilize=True, frame_id=frame_id)
+            self.assertIsNone(result.final_grade)
+        result = live.evaluate(9, crop(), [head], stabilize=True, frame_id=4)
+        self.assertEqual(result.final_grade, "Class A")
+        self.assertEqual(result.effective_weights["Tail"], 0.)
+        self.assertEqual(result.anatomical_verification["parts"]["Body"]["source"], "temporal_model2")
+        from src.evaluation.fish_level_validation import EvaluationRules, recompute_final_verdict
+        replay = recompute_final_verdict({"analysis": result.to_dict()}, EvaluationRules.from_mapping(live.config.to_dict()))
+        self.assertEqual(replay["final_grade"], result.final_grade)
+        self.assertEqual(replay["anatomical_verification"]["parts"]["Body"]["source"], "temporal_model2")
+
     def test_old_evidence_expires_during_occlusion_and_duplicate_cannot_refresh_it(self) -> None:
         live = self.engine(minimum_track_observations=2, temporal_evidence_limit=3, final_verdict_threshold=.25)
         evidence = [part("Body", "Class A", .9)]

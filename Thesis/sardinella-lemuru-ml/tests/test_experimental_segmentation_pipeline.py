@@ -322,7 +322,10 @@ def test_video_cadence_keeps_snapshot_identity_separate_from_best_grade_frame(mo
     assert [call["segmentation_backend"] for call in analyzer.calls] == ["mobilesam_experimental", "geometry_only"] * 2
     fish = result["fish"][0]
     assert fish["id"] == 1 and fish["source_detection_id"] == 7
-    snapshot = fish["analysis"]["segmentation"]
+    selected_segmentation = fish["analysis"]["segmentation"]
+    assert selected_segmentation["source_detection_id"] == 7
+    assert selected_segmentation["frame_id"] == "video-0"
+    snapshot = fish["analysis"]["video_segmentation_snapshot"]
     assert snapshot["parent_track_id"] == 1
     assert snapshot["source_detection_id"] == 9
     assert snapshot["frame_id"] == "video-2"

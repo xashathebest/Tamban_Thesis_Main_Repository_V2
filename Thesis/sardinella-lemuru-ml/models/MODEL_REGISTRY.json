@@ -130,7 +130,7 @@
       "input_size": 768,
       "classes": 1,
       "class_names": {
-        "0": "Fish"
+        "0": "item"
       },
       "semantic_class": "Fish (whole-fish parent detector)",
       "env_var": "FISH_DETECTOR_MODEL_PATH",

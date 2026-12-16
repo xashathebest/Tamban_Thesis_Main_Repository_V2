@@ -1048,7 +1048,7 @@ class CameraInspectionService:
             if display["fish_ids"]:
                 label_parts.append(f"{identity} · COUNTED" if counted else identity)
             if display["grades"]:
-                label_parts.append(str(quality or "Ungraded"))
+                label_parts.append(str(quality or ("Ungraded" if counted else "Pending")))
             if display["features"] and track and track.get("parts"):
                 regions = sorted({str(part.get("region", "")) for part in track["parts"] if isinstance(part, dict) and part.get("region")})
                 if regions:

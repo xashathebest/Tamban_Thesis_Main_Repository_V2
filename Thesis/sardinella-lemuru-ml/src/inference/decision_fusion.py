@@ -17,7 +17,7 @@ from typing import Mapping
 
 import numpy as np
 
-from src.inference.grading_policy import GRADE_NAMES, UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN, grade_margin_passes
+from src.inference.grading_policy import GRADE_NAMES, MODEL2_REJECTION_OVERRIDE, UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN, grade_margin_passes
 
 WEIGHTS = {"model2": .70, "size": .15, "cracks": .05, "color": .05, "texture": .05}
 FAMILIES = tuple(name for name in WEIGHTS if name != "model2")
@@ -321,12 +321,7 @@ def measurement_issues(family, entry):
 
 
 def _trained_rejected_evidence(baseline, anatomical_policy):
-    """Retain a trained part override even if raw score gates held the fish.
-
-    The canonical policy applies overrides only after its acceptance gates.
-    Reconsidering score-only holds must not bypass an otherwise pending
-    Rejected_* override. Original regional contributions retain that evidence.
-    """
+    """Preserve regional rejection signals during calibrated score reconsideration."""
     threshold = finite(anatomical_policy.get("rejected_override_threshold"))
     if threshold is None:
         return []
@@ -357,6 +352,10 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
     blocking_holds = [code for code in baseline.reason_codes if code not in SCORE_REVIEW_REASONS] if baseline.final_grade is None else []
     if baseline.final_grade is None and not baseline.reason_codes:
         blocking_holds.append("UG_FUSION_BASELINE_EVIDENCE_UNVERIFIED")
+    override = baseline.override or {}
+    trained_rejection = [{key: override[key] for key in ("region", "confidence", "configured_threshold")}] if (
+        override.get("source") == MODEL2_REJECTION_OVERRIDE and override.get("applied") is True
+    ) else []
     report = {"schema_version": "decision_fusion_v1", "configured_weights": dict(weights),
               "effective_weights": {"model2": 1., **dict.fromkeys(FAMILIES, 0.)},
               "allocated_weights": {"model2": 1., **dict.fromkeys(FAMILIES, 0.)},
@@ -373,7 +372,7 @@ def fuse_decision(baseline, measurements, config, artifact, *, fish_id, frame_id
               "per_class_combined_support": dict(fallback.weighted_scores), "evidence_agreement_score": None,
               "per_source_class_contributions": None, "contribution_target_grade": None,
               "baseline_score_review_reasons": score_holds, "baseline_blocking_reasons": blocking_holds,
-              "resolved_score_review_reasons": [], "trained_rejected_evidence": [],
+              "resolved_score_review_reasons": [], "trained_rejected_evidence": trained_rejection,
               "model_to_feature_disagreement": None, "decision_state": "AGREEMENT", "agreement_validated": False,
               "disagreement_reasons": [], "validation_reasons": [], "calibration_id": None,
               "score_interpretation": "Model 2-only detector support; no supporting 30% evidence is available.",

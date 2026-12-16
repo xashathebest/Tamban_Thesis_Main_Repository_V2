@@ -33,8 +33,17 @@
       && a.head_integrity?.classification === "confirmed_absent" && a.head_integrity?.grade_effect === "reject"
       && a.head_integrity?.reliable_ownership === true && a.head_integrity?.mask_eligibility?.eligible === true
       && Array.isArray(a.head_integrity?.failed_rejection_gates) && a.head_integrity.failed_rejection_gates.length === 0;
-    const verdictSource=ai==='Ungraded'?null:ai==='Rejected'&&independentHead?'Independent Anatomical Rejection':
-      ai==='Rejected'&&a.verdict_source==='Model 1 Direct Rejection'?a.verdict_source:'Model 2 + Feature-Based Grading';
+    const anatomy = a.anatomical_verification;
+    const reviewedAbsence = anatomy?.status === "MISSING" && anatomy.automatic_rejection === true
+      && (anatomy.missing_regions || []).some(region => ["Head", "Body"].includes(region)
+        && anatomy.parts?.[region]?.state === "MISSING" && anatomy.parts[region].source === "reviewed_anatomy"
+        && anatomy.parts[region].evidence?.length && a.reason_codes?.includes(`RJ_CONFIRMED_MISSING_${region.toUpperCase()}`));
+    const physical = a.physical_rejection_assessment;
+    const severeDamage = a.verdict_source === "Independent Physical Rejection" && a.verdict_status === "AUTO_GRADED"
+      && a.final_grade === "Rejected" && physical?.automatic_rejection === true
+      && physical.validated_severe_damage === true && physical.validated_rejection_rule === true;
+    const verdictSource=ai==='Ungraded'?null:ai==='Rejected'&&(independentHead||reviewedAbsence)?'Independent Anatomical Rejection':
+      ai==='Rejected'&&(a.verdict_source==='Model 1 Direct Rejection'||severeDamage)?a.verdict_source:'Model 2 + Feature-Based Grading';
     return {original_ai_grade:ai,human_verified_grade:human,learning_assisted_grade:assisted,
       verdict_source:verdictSource,
       learning_suggested_grade:assistance.suggested_grade??null,display_grade:ai,display_grade_source:'Original AI Grade',

@@ -233,7 +233,10 @@ function fishZoomBox(value) {
   return right > left && bottom > top ? [left, top, right, bottom] : null;
 }
 function fishZoomId(fish) { return fish?.track_id ?? fish?.id ?? fish?.fish_id ?? "?"; }
-function fishZoomGrade(fish) { return typeof aiFinalGrade === "function" ? aiFinalGrade(fish) : fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded"; }
+function fishZoomGrade(fish) {
+  if (fish?.grade_state === "pending") return "Pending";
+  return typeof aiFinalGrade === "function" ? aiFinalGrade(fish) : fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded";
+}
 function fishZoomConfidence(fish) { return fish?.quality_confidence ?? fish?.final_confidence ?? fish?.detector_confidence ?? fish?.current_confidence; }
 function fishZoomMedia(kind) {
   if (kind === "live") return elements.video;
@@ -378,11 +381,11 @@ function segmentationEvidenceRows(event) {
 }
 function segmentationCompletionNote(fish) {
   const records = Array.isArray(fish) ? fish : [];
-  if (!records.length) return "; no fish detected, so no candidate mask was requested";
+  if (!records.length) return " · No fish detected";
   const unavailable = records.filter(item => /unavailable|error|missing|disabled/i.test(String(item.analysis?.segmentation?.status || "unavailable"))).length;
-  if (unavailable) return `; MobileSAM unavailable for ${unavailable} of ${records.length} fish, see each mask explanation`;
+  if (unavailable) return ` · Masks unavailable for ${unavailable}/${records.length}`;
   const unreliable = records.filter(item => /unreliable|ambiguous|conflict|reject/i.test(String(item.analysis?.segmentation?.ownership_status || item.analysis?.segmentation?.status || ""))).length;
-  return unreliable ? `; ${unreliable} experimental mask${unreliable === 1 ? " requires" : "s require"} ownership review, grading is unchanged` : "; experimental candidates are unvalidated and do not change grades";
+  return unreliable ? ` · ${unreliable} mask${unreliable === 1 ? " needs" : "s need"} review` : "";
 }
 function segmentationOverlayEvidence(fish, frameId, width, height) {
   const segmentation = fish?.analysis?.segmentation || fish?.quality_analysis?.segmentation || {};
@@ -822,7 +825,12 @@ function weightedFinalSupport(event) {
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return typeof fusion.final_support === "number" && Number.isFinite(fusion.final_support) ? fusion.final_support : null;
   return eventValue(event, "final_score", "provisional_score", "best_evidence_score", "quality_confidence");
 }
-function model2BestEvidence(event) { return { grade: eventValue(event, "best_evidence_class", "provisional_grade", "quality"), score: eventValue(event, "best_evidence_score", "provisional_score", "quality_confidence") }; }
+function model2BestEvidence(event) {
+  const analysis = analysisFor(event);
+  const model = analysis.model2_only || analysis.supporting_feature_fusion?.model2_baseline;
+  return {grade: model?.grade || eventValue(event, "best_evidence_class", "provisional_grade"),
+    score: model?.top_support ?? eventValue(event, "best_evidence_score", "provisional_score")};
+}
 function aiFinalGrade(event) {
   const active = event?.analysis?.inspection_evidence;
   if (active?.schema_version === "inspection_evidence_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(active.final_grade)) return active.final_grade;
@@ -1172,10 +1180,12 @@ function renderLatest(data) {
   latestEvidenceKey = evidenceKey;
   const event = data.current_detection || data.latest_event; const hasEvent = Boolean(event); const liveTrack = Boolean(event?.live_track); const status = verdictStatus(event); const aiGrade = aiFinalGrade(event); const support = weightedFinalSupport(event); const evidence = model2BestEvidence(event); const reason = verdictReason(event);
   elements.resultEmpty.classList.toggle("hidden", hasEvent); elements.resultActive.classList.toggle("hidden", !hasEvent); elements.latestVerdictDetails.classList.toggle("hidden", !hasEvent);
-  const verdictClass = aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
-  elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`; elements.decision.textContent = hasEvent ? (liveTrack ? "Live track" : "Recorded") : "Waiting";
+  const pending = event?.grade_state === "pending";
+  const verdictClass = pending ? "neutral" : aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
+  elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`;
+  elements.decision.textContent = hasEvent ? (pending ? "Collecting evidence" : liveTrack ? "Live track" : "Recorded") : "Waiting";
   elements.latestFeatures.replaceChildren();
-  $("result-panel").style.setProperty("--grade-color", gradeColors[aiGrade] || gradeColors.Ungraded);
+  $("result-panel").style.setProperty("--grade-color", gradeColors[pending ? "Ungraded" : aiGrade] || gradeColors.Ungraded);
   if (data.runtime_mode === "part_preview") {
     elements.resultEmpty.classList.remove("hidden");
     elements.resultActive.classList.add("hidden");
@@ -1193,8 +1203,12 @@ function renderLatest(data) {
   if (!hasEvent) return;
   if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(elements.latestFeatures, event);
   if (typeof latestFeatureRows === "function") appendResultTable(elements.latestFeatures, ["Surface feature", "Recorded result"], latestFeatureRows(event).filter(([name]) => ["Brightness", "Oiliness (shine proxy)", "Cracks"].includes(name)).map(row => row.slice(0, 2)));
-  elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`; elements.resultLabel.textContent = aiGrade; const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span"); if (verdictLabel) verdictLabel.textContent = liveTrack ? "Live grade" : "Final grade";
-  elements.confidence.textContent = scoreText(support); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(support) || 0) * 100))}%`;
+  elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`;
+  elements.resultLabel.textContent = pending ? "Pending" : aiGrade;
+  const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span");
+  if (verdictLabel) verdictLabel.textContent = pending ? "Inspection state" : "Final grade";
+  const finalSupport = pending ? null : support;
+  elements.confidence.textContent = scoreText(finalSupport); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(finalSupport) || 0) * 100))}%`;
   const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = "Weighted final support";
   elements.resultProcessing.textContent = formatMs(event.processing_time_ms); elements.resultTime.textContent = liveTrack ? "Live track" : formatTime(event.timestamp);
   elements.latestVerdictStatus.textContent = readableVerdictStatus(status); elements.latestVerdictReason.textContent = reason.text || reason.label || "No decision reason recorded.";
@@ -5007,7 +5021,7 @@ elements.analyze.addEventListener("click", async () => {
         "X-Filename": upload.name,
         ...(datasetSplit ? {"X-Dataset-Split": datasetSplit} : {}),
         ...(captureGroup ? {"X-Capture-Group": captureGroup} : {}),
-        ...(videoUpload && !fullEvidence ? {"X-Analysis-Profile": "quick"} : {}),
+        "X-Analysis-Profile": fullEvidence ? "full" : "quick",
         ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}),
       },
       body: upload,
@@ -5066,9 +5080,7 @@ elements.analyze.addEventListener("click", async () => {
         : "No fish were detected. The CSV records the run outcome.");
     elements.uploadStatus.textContent = normalizationError || (isPartPreview
       ? `Part preview: ${analysis.parts_detected || 0} parts; individual fish grading is unavailable.`
-      : `${fullEvidence ? "Full evidence" : "Quick grade"} completed in ${elapsed.toFixed(1)}s${fullEvidence
-        ? segmentationCompletionNote(fish)
-        : videoUpload ? ". Sampled video frames with detection and anatomy evidence." : ". Used detection and anatomy evidence."}${maskBackendWarning}`);
+      : `${fullEvidence ? "Full evidence" : "Quick grade"} · ${elapsed.toFixed(1)}s${videoUpload ? ` · ${analysis.frames_processed} sampled frames` : ""}${fullEvidence ? segmentationCompletionNote(fish) : ""}${maskBackendWarning}`);
     if (!isPartPreview) {
       void acceptAutomaticMaskPreview(analysis, upload)
         .then(ready => {

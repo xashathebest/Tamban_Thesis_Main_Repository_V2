@@ -1,0 +1,258 @@
+{
+  "source_sha256": "0005a429d384fe43f6e788aa0fb0f4dd762090e64d824f469fe603c26d6e24e2",
+  "device": "cpu",
+  "scope": "one unlabeled image per available registered checkpoint",
+  "checks": [
+    {
+      "id": "fish_parent_detector",
+      "role": "model1_fish_detector",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+      "class_names": [
+        "Fish",
+        "Rejected"
+      ],
+      "output_count": 3,
+      "inference_ms": 452.0,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "fish_parent_detector_v3",
+      "role": "model1_fish_detector",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "b5b9032f48b95b72385ada7242d0ecc604b45195e817ce458b9f5d89c5b3d4fc",
+      "class_names": [
+        "Fish"
+      ],
+      "output_count": 0,
+      "inference_ms": 339.4,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "fish_parent_detector_v2",
+      "role": "model1_fish_detector",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "c79f597c2ed51b45ac2911cdbc744f8d2a4bea2411efc6a6ec0d4bcab35901e2",
+      "class_names": [
+        "Fish"
+      ],
+      "output_count": 0,
+      "inference_ms": 328.4,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "fish_parent_detector_v1",
+      "role": "model1_fish_detector",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "87498c748ceceb6ae2198b3216cff79471d08648133e704317bdf25cb3abd60a",
+      "class_names": [
+        "item"
+      ],
+      "output_count": 1,
+      "inference_ms": 303.5,
+      "ordered_class_names_match_registry": false,
+      "sha256_matches_registry": true,
+      "comparison_note": "Before the registry metadata fix, Fish was the declared display label. The checkpoint embeds item, which the single-class adapter maps to Fish.",
+      "ordered_class_names_match_current_registry": true
+    },
+    {
+      "id": "yolo26m_partdet",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "f74cd336b6ba9274f3bbbad845f64d03d0d4cc78e79cf1c0392d0b07d1d53222",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 2,
+      "inference_ms": 491.2,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "last_pt",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "9b5e48ae228705ae956b74f7371d364688a584cc03a98e8b86478194431c7e61",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 1,
+      "inference_ms": 308.0,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "fasterrcnn_r50fpn_v2",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "6e6f30d2aaa03feb6514e6b2de0308a47add518d9a17d9a4062e643d67184339",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 10,
+      "inference_ms": 3166.6,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "yolo26n_seg_exp4",
+      "role": "part_preview",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "c29bef8666967c89bc99639c279ae29df9e6cc2855541920fd88e7614f460d1c",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 2,
+      "inference_ms": 428.0,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "effnetv2m_retinanet",
+      "role": "model2_part_quality",
+      "availability": "incompatible",
+      "status": "incompatible_or_unavailable"
+    },
+    {
+      "id": "yolo26_v3_seg",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 2,
+      "inference_ms": 577.1,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "resnet50_maskrcnn_v3",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "483f7b850588dd04d0c89b94ff1de4faf7017662886b7b09843399528ab7a7b1",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 2,
+      "inference_ms": 3759.5,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    },
+    {
+      "id": "efficientnet_maskrcnn_v3",
+      "role": "model2_part_quality",
+      "availability": "available",
+      "status": "inferred",
+      "integrity": "verified",
+      "checkpoint_sha256": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+      "class_names": [
+        "Grade_A_Body",
+        "Grade_A_Head",
+        "Grade_A_Tail",
+        "Grade_B_Body",
+        "Grade_B_Head",
+        "Grade_B_Tail",
+        "Grade_C_Body",
+        "Grade_C_Head",
+        "Grade_C_Tail",
+        "Rejected_Body",
+        "Rejected_Head",
+        "Rejected_Tail"
+      ],
+      "output_count": 10,
+      "inference_ms": 3414.8,
+      "ordered_class_names_match_registry": true,
+      "sha256_matches_registry": true
+    }
+  ]
+}

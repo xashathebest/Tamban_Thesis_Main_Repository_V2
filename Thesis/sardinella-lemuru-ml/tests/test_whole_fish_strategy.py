@@ -99,12 +99,12 @@ def test_retry_translates_real_parts_preserves_confidence_and_does_not_replace_e
     [
         ("uploaded_photo", False, None, True),
         ("uploaded_photo", False, "0", False),
-        ("uploaded_video", False, None, False),
+        ("uploaded_video", False, None, True),
         ("uploaded_video", False, "1", True),
-        ("live_camera", True, None, False),
+        ("live_camera", True, None, True),
     ],
 )
-def test_full_frame_retries_missing_head_by_default_only_for_photos(
+def test_full_frame_retries_missing_head_in_each_mode_unless_disabled(
     monkeypatch, source_id, stabilize, override, should_retry,
 ):
     image, context, initial, _ = crop_scene(monkeypatch)
@@ -130,7 +130,7 @@ def test_full_frame_retries_missing_head_by_default_only_for_photos(
     assert calls == ([None, max(1024, quality.image_size)] if should_retry else [None])
     recovery = observation.analysis["quality_inference"]["association"]["crop_recovery"]
     assert recovery["status"] == ("recovered" if should_retry else "not_needed")
-    assert observation.analysis["final_grade"] == ("Class A" if should_retry else "Ungraded")
+    assert observation.analysis["final_grade"] == ("Class A" if should_retry and not stabilize else "Ungraded")
     assert {part.region: part.confidence for part in observation.parts} == (
         {"Body": .9, "Head": .81} if should_retry else {"Body": .9}
     )

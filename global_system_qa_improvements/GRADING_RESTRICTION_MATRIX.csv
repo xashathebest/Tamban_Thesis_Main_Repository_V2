@@ -1,0 +1,23 @@
+stage,hold_or_rule,active_trigger,change,decision
+parent,UG_PARENT_UNCERTAIN,Unavailable or unreliable fish identity,Retained,Require confirmed fish ownership
+association,UG_ASSOCIATION_AMBIGUOUS,Required region has disputed part ownership,Retained with native mask refinement and optional Tail scoping,Keep ambiguous required evidence out
+anatomy,UG_ANATOMY_UNCERTAIN,Head or Body physical state unresolved,Verified presence and bounded temporal recovery can satisfy anatomy,Abstain if trustworthy evidence is insufficient
+anatomy,UG_HEAD_NOT_VISIBLE,Existing native Head integrity rule withholds acceptance,Retained under its established integrity policy,Keep geometry and reasons attached
+anatomy,UG_ANATOMICAL_REJECTION_PENDING,Native Head absence has not met independent live repetition requirement,Pending display distinguishes ongoing verification,Collect distinct eligible observations
+anatomy,UG_MISSING_PART_EVIDENCE,Unverified required anatomy or no regional quality scores,Reviewed presence counts toward anatomy only,Require sufficient eligible quality scores separately
+coverage,UG_INSUFFICIENT_REGIONS,Available region count is below active policy,Separate presence from classified region count,Keep compatibility with strict replay
+coverage,UG_INSUFFICIENT_COVERAGE,Available original score weight below active policy,Retained,Leave unavailable grade weights unallocated
+coverage,UG_TWO_PART_EVIDENCE,Historical two-part mode lacks eligible Head or Tail,Retained,Apply the historical protocol when selected
+visibility,UG_OUT_OF_FRAME,Required evidence missing and frame boundary flagged,Retained for whole-fish scoring,Allow independently eligible localized diagnostics
+quality,UG_FRAME_QUALITY,No eligible crop passed configured image quality gate,Retained,Keep filter provenance and missing measurements
+quality,UG_MODEL2_UNAVAILABLE,An inference backend failed or was unavailable,Reviewed source-bound absence retains separate authority,Require new eligible temporal evidence after recovery
+temporal,UG_TEMPORAL_EVIDENCE,Too few usable observations or excessive configured score dispersion,Pool complementary regions with a per-region minimum,Require distinct ordering and clear identity
+support,UG_LOW_GRADE_SUPPORT,Weighted evidence fails unchanged final threshold,Retained,Confident regional support alone is insufficient
+support,UG_LOW_MARGIN,Competing grade support ties or fails configured margin,Retained,Reject arbitrary tie-breaking
+feature,UG_ATTRIBUTE_LOW_SUPPORT_OR_TIE,Legacy visible-attribute score disagrees or ties,Production projection is default; experiment is opt-in,Keep evidence available for review
+feature,UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE,Legacy attribute conflict can veto Class A,Production projection is default; experiment is opt-in,Keep suspected defects descriptive
+feature,UG_CLASS_C_YELLOWING_AND_APPROVED_SIZE_REQUIRED,Legacy combined color and size policy,Production projection is default; experiment is opt-in,Keep validated feature eligibility and regional grade policy
+rejection,MODEL1_DIRECT_REJECTION,Model 1 trained Rejected meets detector and identity gates,Retained,Short-circuit optional grading work
+rejection,RJ_CONFIRMED_MISSING_HEAD or RJ_CONFIRMED_MISSING_BODY,Verified current-source mandatory anatomical absence,Independent of apparent regional grade or Model 2 availability,Reject without weighted confidence
+rejection,RJ_GRADE_EVIDENCE,Weighted Model 2 Rejected or explicitly configured strong owned region,Configured override can bypass acceptance-only gates,Require identity quality model availability and temporal checks
+rejection,RJ_VALIDATED_SEVERE_STRUCTURAL_DAMAGE,Approved severe defect policy and source-bound calibrated evidence,Independent structural route,Reject without weighted confidence only when policy is installed

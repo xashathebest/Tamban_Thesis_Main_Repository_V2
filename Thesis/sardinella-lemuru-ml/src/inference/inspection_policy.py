@@ -14,6 +14,9 @@ from functools import lru_cache
 from src.inference.inspection_evidence import GRADES, WEIGHTS, finite, sync_inspection_evidence
 
 
+INDEPENDENT_OVERRIDES = {"secondary_anatomical_verification", "confirmed_physical_head_absence", "validated_structural_rejection"}
+
+
 def _support(a=0., b=0., c=0., rejected=0.):
     return dict(zip(GRADES, (a,b,c,rejected)))
 
@@ -25,6 +28,7 @@ def retain_recorded_policy(analysis, inspection, mode):
     recorded_features = decision.get("features") or {}
     recorded_weights = decision.get("effective_weights") or {}
     recorded_contributions = decision.get("per_source_class_contributions") or {}
+    independent = (analysis.get("override") or {}).get("source") in INDEPENDENT_OVERRIDES
     components={}
     for name,weight in WEIGHTS.items():
         key="cracks" if name=="crack" else name
@@ -39,6 +43,10 @@ def retain_recorded_policy(analysis, inspection, mode):
             "exclusion_reason":"Recorded grading policy retained." if used else "Visible measurement only; recorded policy retained.",
             "measurement_source":"recorded_decision_fusion"}
         components[name]["raw_measurements"]=original.get("measurements",{})
+        if independent:
+            components[name].update(applied_weight=0., used_in_final_decision=False,
+                                    actual_weighted_contribution=_support(),
+                                    exclusion_reason="Independent rejection determined the verdict.")
     result["inspection_evidence"]={**inspection,"grading_mode":mode}
     result["supporting_feature_fusion"]={"schema_version":"recorded_policy_projection_v1","mode":mode,"components":components,
         "final_grade":analysis.get("final_grade"),"final_support":analysis.get("final_support",analysis.get("final_score"))}
@@ -51,6 +59,8 @@ def apply_inspection_policy(analysis, *, size_references=None):
     if not inspection or inspection.get("historical_projection"):
         return result
     decision = (analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
+    if (analysis.get("override") or {}).get("source") in INDEPENDENT_OVERRIDES:
+        return retain_recorded_policy(analysis, inspection, "independent_rejection")
     if decision.get("mode")=="calibrated_fusion":
         return retain_recorded_policy(analysis,inspection,"calibrated_fusion")
     if os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() == "measure_only" or inspection.get("policy_enabled") is False:

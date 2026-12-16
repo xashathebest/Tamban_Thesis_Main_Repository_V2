@@ -1,4 +1,4 @@
-"""Secondary anatomy evidence, activated only by missing Model 2 Head/Body.
+"""Source-bound anatomy evidence and diagnostic geometry for missed regions.
 
 Silhouette measurements are observations, not a calibrated absence classifier.
 Only independent, same-source reviewed anatomical evidence may establish
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import replace
+from functools import lru_cache
 import json
 import math
 import os
@@ -21,7 +22,7 @@ from src.inference.decision_fusion import source_matches
 
 
 REQUIRED = ("Head", "Body")
-VERSION = "1"
+VERSION = "2"
 MINIMUM_REVIEW_CONFIDENCE = .95  # Review assertion gate, never a calibrated accuracy.
 VISIBILITY_HAZARDS = ("clipped", "occluded", "overlapping", "ownership_ambiguous",
                       "partial_silhouette", "incomplete_visibility", "frame_clipped",
@@ -43,6 +44,17 @@ def _confidence(value):
     return value if math.isfinite(value) and 0 <= value <= 1 else None
 
 
+@lru_cache(maxsize=4)
+def _read_catalog(path, modified_ns, size, created_ns):
+    if size > 1_048_576:
+        raise ValueError("Anatomical evidence catalog exceeds 1 MiB.")
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(catalog, dict) or catalog.get("schema_version") != "anatomical_evidence_v1"
+            or not isinstance(catalog.get("records"), list) or len(catalog["records"]) > 1000):
+        raise ValueError("Expected at most 1000 anatomical_evidence_v1 records.")
+    return catalog["records"]
+
+
 def load_anatomical_evidence(*, fish_id, frame_id, source):
     """Read an optional local review catalog; never infer or approve a record.
 
@@ -54,14 +66,10 @@ def load_anatomical_evidence(*, fish_id, frame_id, source):
     if not configured:
         return [], {"status": "not_configured"}
     try:
-        path = Path(configured).expanduser()
-        if path.stat().st_size > 1_048_576:
-            raise ValueError("Anatomical evidence catalog exceeds 1 MiB.")
-        catalog = json.loads(path.read_text(encoding="utf-8"))
-        if (not isinstance(catalog, dict) or catalog.get("schema_version") != "anatomical_evidence_v1"
-                or not isinstance(catalog.get("records"), list) or len(catalog["records"]) > 1000):
-            raise ValueError("Expected at most 1000 anatomical_evidence_v1 records.")
-        records = [row for row in catalog["records"] if source_matches(row, fish_id=fish_id, frame_id=frame_id, source=source)]
+        path = Path(configured).expanduser().resolve()
+        info = path.stat()
+        catalog = _read_catalog(path, info.st_mtime_ns, info.st_size, info.st_ctime_ns)
+        records = [dict(row) for row in catalog if source_matches(row, fish_id=fish_id, frame_id=frame_id, source=source)]
         return records, {"status": "loaded", "matching_records": len(records)}
     except (OSError, ValueError, TypeError) as error:
         return [], {"status": "unavailable", "reason": str(error)}
@@ -159,7 +167,7 @@ def inspect_silhouette(mask, metadata, parts=(), *, fish_id=None, frame_id=None)
 
 def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
                    geometry=None, evidence=(), frame_quality=None, model2_available=True):
-    """Model 2 first; independently reviewed evidence only for missed regions."""
+    """Establish presence without conflating detector confidence with absence."""
     quality = frame_quality if isinstance(frame_quality, Mapping) else {}
     association_blockers = [key for key in ("parent_uncertain", "association_ambiguous", "source_pixels_mismatch", "evidence_identity_mismatch")
                             if quality.get(key)]
@@ -188,6 +196,7 @@ def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
             continue
         parts[region] = {"state": "PRESENT" if detected else "UNCERTAIN", "source": "model2" if detected else "silhouette_geometry",
                          "confidence": confidence if detected else None,
+                         "presence_detail": "reliably_present" if detected else "temporarily_undetected",
                          "reason": "Model 2 detected this region." if detected else "A missing detection does not prove missing anatomy."}
     missing = [region for region in REQUIRED if not primary[region]["detected"]]
     result = {"version": VERSION, "fish_id": fish_id, "frame_id": frame_id,
@@ -195,24 +204,13 @@ def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
               "undetected_regions": missing, "missing_regions": [], "geometry": {}, "automatic_rejection": False, "rejection_reason": None,
               "review_reason": None, "uncertainty_causes": [],
               "status": "PRESENT", "reason": "Model 2 detected both required anatomical regions; continue normal grading."}
-    if not model2_available:
-        result.update(status="UNAVAILABLE", reason="Model 2 is unavailable; secondary verification requires a completed primary detection attempt.")
-        result.update(review_reason=result["reason"], uncertainty_causes=["model2_unavailable"])
-        return result
-    if not missing:
-        if association_blockers:
-            reason = "Head/Body detections are not reliably associated with this fish and frame: " + ", ".join(dict.fromkeys(association_blockers)) + "."
-            result.update(status="UNCERTAIN", reason=reason, review_reason=reason,
-                          uncertainty_causes=list(dict.fromkeys(association_blockers)))
-            for part in parts.values():
-                part.update(state="UNCERTAIN", reason=reason)
-        return result
-    result["geometry"] = dict(geometry or {})
+    if missing:
+        result["geometry"] = dict(geometry or {})
     result["uncertainty_causes"] = list(blockers)
-    if isinstance(geometry, Mapping):
-        result["uncertainty_causes"].extend(str(cause) for cause in geometry.get("blockers", []) if isinstance(cause, str))
+    if missing and isinstance(geometry, Mapping):
+        result["uncertainty_causes"].extend(str(cause) for cause in result["geometry"].get("blockers", []) if isinstance(cause, str))
     records = evidence if isinstance(evidence, (list, tuple)) else ()
-    for region in missing:
+    for region in REQUIRED:
         verified = []
         for row in records:
             if (not isinstance(row, Mapping) or row.get("region") != region
@@ -228,32 +226,73 @@ def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
                 continue
             verified.append(row)
         states = {row["state"] for row in verified}
+        if region not in missing and not association_blockers and (not states or blockers):
+            continue
         if blockers or len(states) != 1:
             result["uncertainty_causes"].append(f"{region.lower()}_conflicting_independent_evidence" if len(states) > 1
                                                 else f"{region.lower()}_unverified_detection_failure")
-            parts[region]["reason"] = ("Verification blocked: " + ", ".join(blockers) if blockers else
-                                        "Independent anatomical evidence conflicts." if len(states) > 1 else
-                                        (geometry or {}).get("reason", "No independently validated anatomy evidence is available."))
+            detail = ("ambiguous_ownership" if association_blockers else
+                      "occluded" if "occluded" in blockers else
+                      "outside_visible_frame" if any("clipped" in key or key == "out_of_frame" for key in blockers) else
+                      "insufficient_evidence" if blockers or len(states) > 1 or not model2_available else
+                      "temporarily_undetected")
+            parts[region].update(state="UNCERTAIN", presence_detail=detail, confidence=None,
+                reason=("Verification blocked: " + ", ".join(blockers) if blockers else
+                        "Independent anatomical evidence conflicts." if len(states) > 1 else
+                        result["geometry"].get("reason", "No independently validated anatomy evidence is available.")))
             continue
         state = "MISSING" if next(iter(states)) == "confirmed_absent" else "PRESENT"
         confidences = [_confidence(row.get("confidence")) for row in verified]
         parts[region] = {"state": state, "source": "reviewed_anatomy",
                          "confidence": min(confidences) if all(v is not None for v in confidences) else None,
+                         "presence_detail": "physically_missing" if state == "MISSING" else
+                         "reliably_present" if region not in missing else "present_quality_unavailable",
                          "reason": f"Independent review confirms {region} is {'physically absent' if state == 'MISSING' else 'present'} in this fish and frame.",
                          "evidence": [dict(row) for row in verified]}
     absent = [region for region in REQUIRED if parts[region]["state"] == "MISSING"]
     uncertain = [region for region in REQUIRED if parts[region]["state"] == "UNCERTAIN"]
     if absent:
-        result.update(status="MISSING", automatic_rejection=True, missing_regions=absent,
+        result.update(status="MISSING", activated=True, automatic_rejection=True, missing_regions=absent,
                       rejection_reason="Confirmed physically missing " + " and ".join(absent) + ".",
                       reason="Independent anatomical absence overrides quality grading.")
+    elif uncertain and not model2_available:
+        result.update(status="UNAVAILABLE", reason="Model 2 is unavailable and independent evidence did not establish anatomical absence.")
+        result.update(review_reason=result["reason"], uncertainty_causes=["model2_unavailable"])
     elif uncertain:
         result.update(status="UNCERTAIN", reason="Cannot confidently verify " + " and ".join(uncertain) + "; review is required.")
         result["review_reason"] = result["reason"] + " " + " ".join(parts[region]["reason"] for region in uncertain)
-    else:
-        result.update(reason="Secondary evidence confirms the required anatomy is present; continue the unchanged quality grading gates.")
+    elif missing:
+        result.update(reason="Required anatomy is present. Regions without a quality prediction contribute no grade support.")
     result["uncertainty_causes"] = list(dict.fromkeys(result["uncertainty_causes"])) if uncertain else []
     return result
+
+
+def independently_present_regions(report):
+    parts = (report or {}).get("parts", {})
+    return tuple(region for region in REQUIRED
+                 if parts.get(region, {}).get("state") == "PRESENT"
+                 and parts[region].get("source") == "reviewed_anatomy")
+
+
+def recover_temporal_anatomy(report, part_results, *, minimum_frames, threshold):
+    """Resolve a detector miss from repeated, eligible observations of this fish."""
+    if report.get("status") != "UNCERTAIN" or not set(report.get("uncertainty_causes") or ()).issubset({
+        "head_unverified_detection_failure", "body_unverified_detection_failure",
+    }):
+        return report
+    for region, part in report.get("parts", {}).items():
+        recorded = part_results.get(region, {})
+        confidence = _confidence(recorded.get("presence_confidence"))
+        count = (recorded.get("temporal_statistics") or {}).get("region_observation_count", 0)
+        if (part.get("presence_detail") == "temporarily_undetected"
+                and recorded.get("present") is True and confidence is not None and confidence >= threshold
+                and isinstance(count, int) and count >= minimum_frames):
+            part.update(state="PRESENT", source="temporal_model2", presence_detail="reliably_present",
+                        confidence=confidence, reason="This region was reliably observed on prior frames of the same track.")
+    if all(report.get("parts", {}).get(region, {}).get("state") == "PRESENT" for region in REQUIRED):
+        report.update(status="PRESENT", uncertainty_causes=[], review_reason=None,
+                      reason="Required anatomy was observed across distinct frames of this fish track.")
+    return report
 
 
 def apply_anatomical_gate(decision, report):

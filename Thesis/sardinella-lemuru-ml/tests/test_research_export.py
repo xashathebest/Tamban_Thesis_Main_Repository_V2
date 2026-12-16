@@ -314,6 +314,24 @@ def test_trusted_video_and_history_snapshots_export_without_client_measurements(
         assert json.loads(archive.read('provenance/sessions.json'))[0]['grading_config']['recorded_threshold'] == .73
 
 
+def test_finalized_track_identity_survives_box_and_timestamp_changes(tmp_path):
+    root, store, source, observation, frame, mask, fish = setup_case(tmp_path)
+    first = {**fish, 'session_id': 'run-1', 'track_id': 42, 'timestamp': '2026-12-01T12:00:00Z'}
+    next_snapshot = {**first, 'bbox': [25, 25, 237, 72], 'timestamp': '2026-12-01T12:00:04Z'}
+    other_session = {**next_snapshot, 'session_id': 'run-2'}
+
+    def identities(rows):
+        stream = build_research_zip(rows, root=root, database=store.path, media_root=store.media_root)
+        with stream, zipfile.ZipFile(stream) as archive:
+            return json.loads(archive.read('provenance/identities.json'))
+
+    stable, distinct = identities([first, next_snapshot, other_session])
+    assert stable['fish_id'] == identities([next_snapshot])[0]['fish_id']
+    assert stable['inspection_track_id'] == distinct['inspection_track_id'] == 42
+    assert stable['fish_id'] != distinct['fish_id']
+    assert stable['legacy_export_fish_id'] != stable['fish_id']
+
+
 def test_old_recorded_width_is_preserved_and_discrepancy_explicit(tmp_path):
     root, store, source, observation, frame, mask, fish = setup_case(tmp_path)
     fish['analysis']['whole_fish_geometry_overlay']['width_px'] = 1000.

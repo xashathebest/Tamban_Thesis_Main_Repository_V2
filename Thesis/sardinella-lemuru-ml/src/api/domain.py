@@ -15,6 +15,7 @@ from time import monotonic
 from typing import Callable, Iterable
 
 from src.api.runtime import PART_PREVIEW_MODE, WHOLE_FISH_MODE
+from src.inference.grading_policy import MODEL2_REJECTION_OVERRIDE
 from src.inference.structural_evidence import requires_human_review
 from src.api.inspection_time import utc_now
 
@@ -25,6 +26,7 @@ CLASS_NAMES = ("Fish",)
 LOCKABLE_GRADE_NAMES = ("Class A", "Class B", "Class C", "Rejected")
 MODEL1_DIRECT_REJECTION = "Model 1 Direct Rejection"
 ANATOMICAL_REJECTION = "Independent Anatomical Rejection"
+PHYSICAL_REJECTION = "Independent Physical Rejection"
 MODEL2_FEATURE_GRADING = "Model 2 + Feature-Based Grading"
 QUALITY_COUNTER_NAMES = (*LOCKABLE_GRADE_NAMES, "Ungraded")
 MANUAL_GRADE_NAMES = LOCKABLE_GRADE_NAMES
@@ -137,12 +139,52 @@ def confirmed_head_absence(analysis: dict) -> bool:
             and head.get("failed_rejection_gates") == [])
 
 
+def anatomical_rejection(analysis: dict) -> bool:
+    if confirmed_head_absence(analysis):
+        return True
+    anatomy = analysis.get("anatomical_verification") or {}
+    if anatomy.get("status") == "MISSING" and anatomy.get("automatic_rejection") is True:
+        for region in anatomy.get("missing_regions", ()):
+            part = (anatomy.get("parts") or {}).get(region, {})
+            if (region in {"Head", "Body"} and part.get("state") == "MISSING"
+                    and part.get("source") == "reviewed_anatomy" and part.get("evidence")
+                    and f"RJ_CONFIRMED_MISSING_{region.upper()}" in (analysis.get("reason_codes") or ())):
+                return True
+    return False
+
+
+def independently_rejected(analysis: dict) -> bool:
+    """Recognize authoritative rejection provenance from the grading engine."""
+    if analysis.get("verdict_status") != "AUTO_GRADED" or analysis.get("final_grade") != "Rejected":
+        return False
+    if analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION:
+        return (analysis.get("model1_direct_rejection") or {}).get("observations", 0) >= 1
+    if anatomical_rejection(analysis):
+        return True
+    override = analysis.get("override") or {}
+    if (override.get("applied") is True and override.get("source") == MODEL2_REJECTION_OVERRIDE
+            and "RJ_GRADE_EVIDENCE" in (analysis.get("reason_codes") or ())):
+        support, threshold = override.get("confidence"), override.get("configured_threshold")
+        return (all(isinstance(value, Real) and not isinstance(value, bool) for value in (support, threshold))
+                and 0 <= threshold <= support <= 1)
+    physical = analysis.get("physical_rejection_assessment") or {}
+    return (analysis.get("verdict_source") == PHYSICAL_REJECTION
+            and physical.get("automatic_rejection") is True
+            and physical.get("validated_severe_damage") is True
+            and physical.get("validated_rejection_rule") is True)
+
+
 def is_lockable_verdict(grade: QualitySummary, *, require_temporal_evidence: bool = False) -> bool:
     confidence = grade.quality_confidence
-    if grade.analysis.get("verdict_source") == ANATOMICAL_REJECTION:
+    if grade.analysis.get("verdict_source") == ANATOMICAL_REJECTION and confirmed_head_absence(grade.analysis):
         return (grade.quality == "Rejected" and confidence is None and confirmed_head_absence(grade.analysis)
                 and grade.analysis.get("verdict_status") == "AUTO_GRADED" and grade.analysis.get("final_grade") == "Rejected"
                 and (not require_temporal_evidence or (grade.analysis.get("anatomical_rejection_temporal") or {}).get("ready") is True))
+    if (grade.quality == "Rejected" and grade.analysis.get("verdict_source") != MODEL1_DIRECT_REJECTION
+            and independently_rejected(grade.analysis)):
+        if (grade.analysis.get("override") or {}).get("source") != MODEL2_REJECTION_OVERRIDE:
+            return True
+        return not require_temporal_evidence or (grade.analysis.get("temporal_stability") or {}).get("ready") is True
     if (grade.quality not in LOCKABLE_GRADE_NAMES or isinstance(confidence, bool)
             or not isinstance(confidence, Real) or not isfinite(confidence) or not 0 <= confidence <= 1):
         return False
@@ -383,6 +425,7 @@ class TrackState:
             "final_confidence": self.final_confidence,
             "quality": self.quality,
             "grade_locked": self.grade_locked,
+            "grade_state": "finalized" if self.grade_locked or self.counted else "pending",
             "quality_confidence": self.quality_confidence,
             "parts": [dict(part) for part in self.quality_parts],
             "quality_votes": dict(self.quality_votes),
@@ -428,6 +471,7 @@ class InspectionEvent:
             "decision": self.decision,
             "bbox": list(self.bbox),
             "quality": self.quality,
+            "grade_state": "finalized",
             "quality_confidence": self.quality_confidence,
             "parts": [dict(part) for part in self.parts],
             "processing_time_ms": round(self.processing_time_ms, 1) if self.processing_time_ms is not None else None,

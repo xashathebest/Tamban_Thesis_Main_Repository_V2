@@ -204,11 +204,12 @@
           </section>
           <section class="view live-view" id="view-live" aria-label="Live inspection workspace">
             <section class="inspection-grid">
-              <article class="camera-card surface">
+              <article class="camera-card surface" id="live-inspection-viewer">
                 <header class="camera-head">
                   <div class="camera-heading">
                     <h2>Camera feed</h2>
                     <span class="live-badge neutral" id="live-badge">Stopped</span>
+                    <button class="button quiet live-fullscreen" id="live-fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
                   </div>
                   <div class="machine-controls">
                     <button class="button primary" id="start-button" type="button" disabled>Start inspection</button>
@@ -262,6 +263,7 @@
                 <details class="overlay-settings live-viewer-tools">
                   <summary>Viewer tools</summary>
                   <div class="viewer-toolbar" aria-label="Live viewer tools">
+                    <div class="viewer-toolbar-scroll" role="group" aria-label="Live visualization controls" tabindex="0">
                     <fieldset class="inspection-display-mode" aria-label="Live visualization mode">
                       <legend class="visually-hidden">Display mode</legend>
                       <label><input id="live-display-boxes" type="radio" name="live-display-mode" checked><span>Boxes</span></label>
@@ -270,6 +272,7 @@
                     <label class="viewer-switch"><input id="toggle-damage-overlays" type="checkbox"><span>Cracks</span></label>
                     <select class="capture-picker" id="live-snapshot-fish" aria-label="Fish for snapshot" disabled><option value="">No fish detected</option></select>
                     <button class="button quiet" id="live-inspect-snapshot" type="button" disabled>Inspect snapshot</button>
+                    </div>
                   </div>
                   <fieldset class="camera-overlay-controls live-overlay-controls">
                     <legend>Overlays</legend>
@@ -400,37 +403,23 @@
                 </div>
                 <div class="media-file-info">
                   <p class="upload-file-name" id="upload-file-name">No media selected</p>
-                  <small id="media-file-meta">JPG, PNG, WebP, MP4, MOV or WebM</small>
+                  <div class="media-file-readout">
+                    <small id="media-file-meta">JPG, PNG, WebP, MP4, MOV or WebM</small>
+                    <span class="upload-status" id="upload-status" role="status" aria-live="polite" aria-atomic="true"></span>
+                  </div>
                 </div>
-                <span class="upload-status" id="upload-status" role="status" aria-live="polite" aria-atomic="true"></span>
                 <div class="media-file-actions">
                   <input class="visually-hidden" id="upload-input" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,video/mp4,video/quicktime,video/webm" aria-label="Select fish image or video for local analysis" tabindex="-1">
                   <button class="button quiet upload-file-button" id="select-upload-button" type="button">Choose media</button>
                   <button class="button quiet hidden" id="media-remove" type="button">Remove</button>
-                  <details class="viewer-popover-wrap">
-                    <summary class="button quiet">Research dataset</summary>
-                    <div class="viewer-popover">
-                      <a href="/annotations" target="_blank" rel="noopener">Open Dataset Annotation</a>
-                      <label>Use this image for
-                        <select id="learning-dataset-split">
-                          <option value="learning_train">Learning / future training</option>
-                          <option value="validation">Validation</option>
-                          <option value="held_out_test">Held-out testing</option>
-                        </select>
-                      </label>
-                      <label>Capture group <input type="text" id="learning-capture-group" maxlength="120"></label>
-                      <button class="button quiet" id="upload-research-csv" type="button" disabled>Download grading CSV</button>
-                      <button class="button quiet" id="upload-research-zip" type="button" disabled>Download research ZIP</button>
-                      <button class="button quiet hidden" id="upload-surface-export" type="button">Export surface evidence CSV</button>
-                      <p class="muted" id="upload-research-status" role="status" aria-live="polite">Run analysis to prepare the dataset.</p>
-                    </div>
-                  </details>
-                  <select id="upload-analysis-profile" aria-label="Analysis mode" aria-describedby="upload-analysis-profile-help" title="Quick grade uses detection and anatomy. Full evidence includes MobileSAM measurements that can affect the grade.">
-                    <option value="geometry_only">Quick grade</option>
-                    <option value="mobilesam_experimental">Full evidence (MobileSAM)</option>
-                  </select>
-                  <span id="upload-analysis-profile-help" class="visually-hidden">Quick grade skips mask-based evidence and analyzes up to 30 sampled frames per video. Full evidence includes MobileSAM measurements that can affect the grade.</span>
-                  <button class="button primary" id="analyze-button" type="button" disabled>Run analysis</button>
+                  <div class="media-run-controls">
+                    <select id="upload-analysis-profile" aria-label="Analysis mode" aria-describedby="upload-analysis-profile-help">
+                      <option value="geometry_only">Quick grade</option>
+                      <option value="mobilesam_experimental">Full evidence</option>
+                    </select>
+                    <span id="upload-analysis-profile-help" class="visually-hidden">Quick grade prioritizes grading evidence and samples up to 30 frames per video. Full evidence adds MobileSAM and research measurements.</span>
+                    <button class="button primary" id="analyze-button" type="button" disabled>Run analysis</button>
+                  </div>
                 </div>
                 <div class="upload-analysis-progress hidden" id="upload-analysis-progress" role="status" aria-live="polite" aria-label="Media analysis in progress">
                   <div class="upload-progress-track" aria-hidden="true"><i></i></div>
@@ -468,6 +457,7 @@
                     <details class="media-toolbar-wrap" open>
                       <summary>Viewer tools</summary>
                       <div class="viewer-toolbar mask-preview-controls" aria-label="Viewer tools">
+                        <div class="viewer-toolbar-scroll" role="group" aria-label="Image visualization controls" tabindex="0">
                         <fieldset class="inspection-display-mode" aria-label="Inspection visualization mode">
                           <legend class="visually-hidden">Display</legend>
                           <label><input id="upload-display-boxes" type="radio" name="upload-display-mode" value="boxes" checked><span>Boxes</span></label>
@@ -486,6 +476,7 @@
                         <select id="upload-mask-zoom" aria-label="Canvas zoom">
                           <option value="1">Fit image</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
                         </select>
+                        </div>
                         <details class="inspection-overlay-options viewer-popover-wrap">
                           <summary>Display</summary>
                           <div class="viewer-popover">
@@ -524,6 +515,26 @@
                   </details>
                 </aside>
               </div>
+              <details class="media-dataset learning-upload-options" id="upload-dataset">
+                <summary>Research dataset</summary>
+                <div class="media-dataset-content">
+                  <label>Dataset split
+                    <select id="learning-dataset-split">
+                      <option value="learning_train">Learning / future training</option>
+                      <option value="validation">Validation</option>
+                      <option value="held_out_test">Held-out testing</option>
+                    </select>
+                  </label>
+                  <label>Capture group <input type="text" id="learning-capture-group" maxlength="120"></label>
+                  <div class="media-dataset-exports">
+                    <button class="button quiet" id="upload-research-csv" type="button" disabled>Download grading CSV</button>
+                    <button class="button quiet" id="upload-research-zip" type="button" disabled>Download research ZIP</button>
+                    <button class="button quiet hidden" id="upload-surface-export" type="button">Export surface evidence CSV</button>
+                    <a href="/annotations" target="_blank" rel="noopener">Open Dataset Annotation</a>
+                  </div>
+                  <p class="muted" id="upload-research-status" role="status" aria-live="polite">Run analysis to prepare the dataset.</p>
+                </div>
+              </details>
               <details class="media-results-disclosure hidden" id="upload-results-disclosure">
                 <summary>Inspection results and exports</summary>
                 <div class="upload-results hidden" id="upload-results"></div>
@@ -1415,7 +1426,7 @@
     </section>
     <link rel="stylesheet" href="/assets/inspection.css?v=visible-pixels-1">
     <link rel="stylesheet" href="/assets/history-analytics.css?v=history-review-2">
-    <link rel="stylesheet" href="/assets/viewer-ui.css?v=media-research-1">
+    <link rel="stylesheet" href="/assets/viewer-ui.css?v=inspection-layout-3">
     <script src="/assets/inspection.js?v=visible-pixels-1" defer></script>
     <script src="/assets/operator-results.js?v=operator-workspace-1" defer></script>
     <script src="/assets/history-analytics.js?v=history-review-2" defer></script>
@@ -1423,11 +1434,11 @@
     <link rel="stylesheet" href="/assets/analytics-workspace.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/model-workspace.css?v=1">
     <link rel="stylesheet" href="/assets/feature-monitor.css?v=consolidation-1">
-    <script src="/assets/feature-monitor.js?v=consolidation-1" defer></script>
+    <script src="/assets/feature-monitor.js?v=inspection-layout-3" defer></script>
     <script src="/assets/learning-review.js?v=consolidation-1" defer></script>
     <script src="/assets/analytics-workspace.js?v=workspace-2" defer></script>
-    <script src="/assets/app.js?v=media-research-1" defer></script>
-    <script src="/assets/viewer-ui.js?v=1" defer></script>
+    <script src="/assets/app.js?v=inspection-layout-3" defer></script>
+    <script src="/assets/viewer-ui.js?v=inspection-layout-3" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=annotation-review-3" defer></script>
   </body>

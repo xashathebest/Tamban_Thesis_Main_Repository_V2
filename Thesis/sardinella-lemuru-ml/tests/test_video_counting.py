@@ -10,6 +10,10 @@ from src.api.image_analysis import VideoUploadAnalyzer
 
 
 def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, report_length=True):
+    from threading import Lock
+
+    frame_guard = Lock()
+
     class Capture:
         index = 0
         released = False
@@ -42,6 +46,7 @@ def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, 
 
     class Analyzer:
         def analyze(self, frame):
+            assert frame_guard.locked()
             rows = sequence[int(frame[0, 0, 0])]
             return {
                 "fish": [
@@ -56,8 +61,13 @@ def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, 
     capture = Capture()
     monkeypatch.setattr(cv2, "VideoCapture", lambda _: capture)
     progress = []
-    result = VideoUploadAnalyzer(Analyzer()).analyze(
-        Path("fixture.mp4"), lambda *args: progress.append(args), analysis_profile=analysis_profile,
+
+    def on_progress(*args):
+        assert not frame_guard.locked()
+        progress.append(args)
+
+    result = VideoUploadAnalyzer(Analyzer(), frame_guard=frame_guard).analyze(
+        Path("fixture.mp4"), on_progress, analysis_profile=analysis_profile,
     )
     assert capture.released
     assert capture.reads == result["frames_processed"]
@@ -125,6 +135,16 @@ def test_quick_video_retains_at_most_thirty_sampled_frames(monkeypatch, report_l
     assert result["frames_processed"] == len(result["annotated_frames"]) == 30
     assert result["counting"]["sampling_stopped_at_limit"] is not report_length
     assert result["total_frames"] == (180 if report_length else None)
+
+
+def test_video_counts_confirmed_ungraded_tracks_and_discards_transient_detections(monkeypatch):
+    other = (60, 10, 90, 30)
+    result = analyze_sequence(monkeypatch, [[(BOX, "Ungraded"), (BOX, "Ungraded"), (other, "Ungraded")],
+                                           [(BOX, "Ungraded")], []])
+    assert result["quality_counters"]["Ungraded"] == 1
+    assert result["counting"]["unconfirmed_tracks_discarded"] == 1
+    assert result["counting"]["duplicate_detections_discarded"] == 1
+    assert result["fish"][0]["analysis"]["video_tracking"]["matched_sample_count"] == 2
 
 
 def observation(grade, confidence, frame_id, detection_id):

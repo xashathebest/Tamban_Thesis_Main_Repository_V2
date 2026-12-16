@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from contextlib import nullcontext
 import hashlib
 import os
 from dataclasses import dataclass
@@ -16,7 +17,7 @@ import warnings
 import cv2
 import numpy as np
 from PIL import Image, JpegImagePlugin, PngImagePlugin
-from src.api.domain import MODEL1_DIRECT_REJECTION, model1_rejection_analysis
+from src.api.domain import LOCKABLE_GRADE_NAMES, MODEL1_DIRECT_REJECTION, independently_rejected, model1_rejection_analysis
 from src.api.presentation import GRADE_COLORS_BGR, draw_compact_label
 
 from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector, fish_detection_label
@@ -362,7 +363,7 @@ class StillImageAnalyzer:
             draw_damage(frame, fish.damage_result, fish.damage_bounds)
 
     def analyze(self, frame: np.ndarray, *, frame_id="still-full-frame", source_type="uploaded_photo", segmentation_backend=None,
-                segmentation_schedule=None, segmentation_sequence=0) -> dict[str, object]:
+                segmentation_schedule=None, segmentation_sequence=0, analysis_profile=None) -> dict[str, object]:
         processing_started = perf_counter()
         if self.detector.model is None:
             raise RuntimeError(self.detector.error or "Model 1 Fish detector is unavailable.")
@@ -391,9 +392,15 @@ class StillImageAnalyzer:
             segmentation_backend = segmentation_schedule.choose(
                 [ParentAnchor(i, detection.bbox, detection.confidence) for i, detection in enumerate(detections, 1)],
                 segmentation_sequence)
+        if analysis_profile == "quick" and segmentation_backend is None:
+            segmentation_backend = "geometry_only"
         mask_context = RuntimeMaskContext(frame, frame_id=frame_id, backend=segmentation_backend)
         development_requested = source_type == "uploaded_photo" and self.development_feature_config.enabled
-        grading_context = {"apply_visible_grading": False} if development_requested else {}
+        grading_context = {"source_id": source_type}
+        if development_requested:
+            grading_context["apply_visible_grading"] = False
+        if analysis_profile is not None:
+            grading_context["feature_measurement_profile"] = "realtime" if analysis_profile == "quick" and not development_requested else "research"
         results: list[_UploadFish] = []
         full_frame_results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
         if mask_context.backend == "mobilesam_experimental" and (
@@ -647,11 +654,65 @@ class StillImageAnalyzer:
 class VideoUploadAnalyzer:
     """Process uploaded video frames with the same still-image inference path."""
 
-    def __init__(self, analyzer: StillImageAnalyzer) -> None:
+    def __init__(self, analyzer: StillImageAnalyzer, *, frame_guard=None) -> None:
         self.analyzer = analyzer
+        self._frame_guard = frame_guard if frame_guard is not None else nullcontext()
+
+    @staticmethod
+    def _observation_rank(fish: dict) -> tuple:
+        analysis = fish.get("analysis") or {}
+        graded = (fish.get("quality") in LOCKABLE_GRADE_NAMES
+                  and analysis.get("verdict_status", "AUTO_GRADED") == "AUTO_GRADED"
+                  and analysis.get("final_grade", fish["quality"]) == fish["quality"])
+        support = fish.get("quality_confidence")
+        support = float(support) if graded and isinstance(support, (int, float)) and np.isfinite(support) else 0.
+        return (independently_rejected(analysis) and graded, graded, support,
+                TrackMeasurements.rank(analysis.get("inspection_evidence", {})),
+                float(fish.get("detector_confidence") or 0.))
+
+    @classmethod
+    def _distinct_observations(cls, fish: list[dict]) -> list[dict]:
+        # Collapse coincident class-specific detections without merging nearby
+        # fish. The slot retains its original order for deterministic matching.
+        retained: dict[tuple, dict] = {}
+        for item in fish:
+            box = tuple(item["bbox"])
+            if box not in retained or cls._observation_rank(item) > cls._observation_rank(retained[box]):
+                retained[box] = item
+        return list(retained.values())
+
+    @staticmethod
+    def _snapshot(fish: dict, track_id: int) -> dict:
+        segmentation = (fish.get("analysis") or {}).get("segmentation")
+        if not isinstance(segmentation, dict):
+            return {}
+        return {**segmentation, "parent_track_id": track_id, "source_detection_id": fish["id"]}
+
+    @classmethod
+    def _finalize_track(cls, track: dict, track_id: int) -> dict:
+        selected = track["fish"]
+        analysis = dict(selected.get("analysis") or {})
+        source = {**(analysis.get("inspection_source") or {}), "type": "uploaded_video",
+                  "video_track_id": track_id, "source_detection_id": selected["id"]}
+        source.setdefault("frame_id", f"video-{track['evidence_frame']}")
+        analysis["inspection_source"] = source
+        if "segmentation" in analysis:
+            analysis["segmentation"] = cls._snapshot(selected, track_id)
+        if track.get("segmentation_snapshot"):
+            analysis["video_segmentation_snapshot"] = track["segmentation_snapshot"]
+        analysis["video_tracking"] = {
+            "first_sample_frame": track["first_seen_frame"], "last_sample_frame": track["last_seen_frame"],
+            "selected_evidence_frame": track["evidence_frame"], "matched_sample_count": track["hits"],
+            "confirmation": "repeated_detection" if track["hits"] >= 2 else "single_frame_supported_verdict",
+            "evidence_selection": "independent rejection first, then eligible grade support and observation quality",
+        }
+        return {**selected, "id": track_id, "source_detection_id": selected["id"],
+                "grade_state": "finalized", "analysis": analysis}
 
     def analyze(self, path: Path, progress: Any, *, segmentation_backend=None, analysis_profile=None) -> dict[str, object]:
         from src.inference.experimental_segmentation import segmentation_backend as resolve_backend
+        if analysis_profile == "quick" and segmentation_backend is None:
+            segmentation_backend = "geometry_only"
         effective_backend = resolve_backend(segmentation_backend)
         try:
             sam_interval = max(1, int(os.getenv("MOBILESAM_VIDEO_FRAME_INTERVAL", "5")))
@@ -670,14 +731,9 @@ class VideoUploadAnalyzer:
         fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
         if not np.isfinite(fps) or fps <= 0:
             fps = 0.0
-        quick_limit = 30 if analysis_profile == "quick" else None
-        if quick_limit is not None:
-            sample_every = max(1, (total_frames + quick_limit - 1) // quick_limit) if total_frames else max(1, round(fps / 2))
-        else:
-            sample_every = max(1, total_frames // 90)
-        expected_samples = (total_frames + sample_every - 1) // sample_every
-        if quick_limit is not None:
-            expected_samples = min(expected_samples, quick_limit) if expected_samples else quick_limit
+        sample_limit = 30 if analysis_profile == "quick" else 90
+        sample_every = max(1, (total_frames + sample_limit - 1) // sample_limit) if total_frames else max(1, round(fps / 2))
+        expected_samples = min(sample_limit, (total_frames + sample_every - 1) // sample_every) if total_frames else sample_limit
         # An archived location is not evidence that a later fish is the same
         # individual. Bound association to recent observations while retaining
         # every completed result. Always allow adjacent sampled frames, even
@@ -690,6 +746,7 @@ class VideoUploadAnalyzer:
         frame_detection_counts = []
         latest_mask_preview = None
         sampling_stopped_at_limit = False
+        duplicate_detection_count = 0
         try:
             while True:
                 decode_started = perf_counter()
@@ -702,7 +759,7 @@ class VideoUploadAnalyzer:
                         break
                     frame_index += 1
                     continue
-                if quick_limit is not None and processed >= quick_limit:
+                if processed >= sample_limit:
                     sampling_stopped_at_limit = capture.grab()
                     decode_seconds += perf_counter() - decode_started
                     break
@@ -711,6 +768,8 @@ class VideoUploadAnalyzer:
                 if not ok:
                     break
                 segmentation_options = {}
+                if analysis_profile is not None:
+                    segmentation_options["analysis_profile"] = analysis_profile
                 if effective_backend == "mobilesam_experimental":
                     if adaptive is not None:
                         segmentation_options.update(segmentation_backend=effective_backend,
@@ -719,30 +778,33 @@ class VideoUploadAnalyzer:
                         segmentation_options["segmentation_backend"] = effective_backend if processed % sam_interval == 0 else "geometry_only"
                 elif segmentation_backend is not None:
                     segmentation_options["segmentation_backend"] = effective_backend
-                result = (self.analyzer.analyze(frame, frame_id=f"video-{frame_index}", source_type="uploaded_video", **segmentation_options)
-                          if isinstance(self.analyzer, StillImageAnalyzer) else self.analyzer.analyze(frame))
+                with self._frame_guard:
+                    result = (self.analyzer.analyze(frame, frame_id=f"video-{frame_index}", source_type="uploaded_video", **segmentation_options)
+                              if isinstance(self.analyzer, StillImageAnalyzer) else self.analyzer.analyze(frame))
                 processed += 1
-                frame_detection_counts.append({"frame_index": frame_index, "fish_detected": len(result["fish"])})
+                fish_observations = self._distinct_observations(result["fish"])
+                duplicate_detection_count += len(result["fish"]) - len(fish_observations)
+                frame_detection_counts.append({"frame_index": frame_index, "fish_detected": len(fish_observations)})
                 # Assign the entire frame once. Greedy per-detection matching
                 # could merge two fish or consume a neighbor's best match.
                 assignments = {}
                 active_indices = [index for index, track in enumerate(tracks)
                                   if frame_index - track["last_seen_frame"] <= maximum_association_gap]
-                if active_indices and result["fish"]:
+                if active_indices and fish_observations:
                     from scipy.optimize import linear_sum_assignment
-                    overlaps = np.array([[_box_iou(tracks[index]["bbox"], fish["bbox"]) for fish in result["fish"]]
+                    overlaps = np.array([[_box_iou(tracks[index]["bbox"], fish["bbox"]) for fish in fish_observations]
                                          for index in active_indices])
                     costs = np.where(overlaps >= .3, 1. - overlaps, 1e6)
                     track_indices, detection_indices = linear_sum_assignment(costs)
                     assignments = {int(detection): active_indices[int(track)] for track, detection in zip(track_indices, detection_indices)
                                    if overlaps[track, detection] >= .3}
                 source_to_track = {}
-                for detection_index, fish in enumerate(result["fish"]):
+                for detection_index, fish in enumerate(fish_observations):
                     bbox = list(fish["bbox"])
+                    rank = self._observation_rank(fish)
                     if detection_index not in assignments:
-                        match = {"bbox": bbox, "fish": dict(fish), "hits": 0}
-                        match["fish"]["id"] = len(tracks) + 1
-                        match["fish"]["source_detection_id"] = fish["id"]
+                        match = {"bbox": bbox, "fish": fish, "rank": rank, "hits": 0,
+                                 "first_seen_frame": frame_index, "evidence_frame": frame_index}
                         tracks.append(match)
                         track_index = len(tracks) - 1
                     else:
@@ -750,34 +812,10 @@ class VideoUploadAnalyzer:
                         match = tracks[track_index]
                     match["hits"] += 1
                     source_to_track[fish["id"]] = track_index + 1
-                    previous = match["fish"]
-                    direct = fish.get("analysis", {}).get("verdict_source") == MODEL1_DIRECT_REJECTION
-                    previous_direct = previous.get("analysis", {}).get("verdict_source") == MODEL1_DIRECT_REJECTION
-                    current_is_graded = fish.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
-                    selected_is_graded = previous.get("quality") in DEFAULT_QUALITY_COUNTS[:-1]
-                    current_geometry = TrackMeasurements.rank(fish.get("analysis", {}).get("inspection_evidence", {}))
-                    selected_geometry = TrackMeasurements.rank(previous.get("analysis", {}).get("inspection_evidence", {}))
-                    current_rank = (direct, fish.get("quality") == "Rejected", current_is_graded,
-                                    current_geometry, float(fish.get("detector_confidence") or 0))
-                    selected_rank = (previous_direct, previous.get("quality") == "Rejected", selected_is_graded,
-                                     selected_geometry, float(previous.get("detector_confidence") or 0))
-                    if current_rank > selected_rank:
-                        match["fish"] = dict(fish)
-                        match["fish"]["id"] = track_index + 1
-                        match["fish"]["source_detection_id"] = fish["id"]
-                    selected = match["fish"]
-                    current_segmentation = fish.get("analysis", {}).get("segmentation")
-                    if isinstance(current_segmentation, dict):
-                        match["segmentation_snapshot"] = current_segmentation
-                    analysis = dict(selected.get("analysis", {}))
-                    source = dict(analysis.get("inspection_source", {}))
-                    source.update(type="uploaded_video", video_track_id=track_index + 1,
-                                  source_detection_id=selected.get("source_detection_id"))
-                    analysis["inspection_source"] = source
-                    if isinstance(match.get("segmentation_snapshot"), dict):
-                        analysis["segmentation"] = {**match["segmentation_snapshot"], "parent_track_id": track_index + 1,
-                                                    "source_detection_id": match["segmentation_snapshot"].get("parent_track_id")}
-                    selected["analysis"] = analysis
+                    if rank > match["rank"]:
+                        match.update(fish=fish, rank=rank, evidence_frame=frame_index)
+                    if snapshot := self._snapshot(fish, track_index + 1):
+                        match["segmentation_snapshot"] = snapshot
                     match["bbox"] = bbox
                     match["last_seen_frame"] = frame_index
                 if isinstance(result.get("segmentation_preview"), dict):
@@ -788,28 +826,35 @@ class VideoUploadAnalyzer:
                     for entry in latest_mask_preview.get("fish", []):
                         source_id = entry["id"]
                         entry["source_parent_id"] = source_id
-                        entry["id"] = source_to_track.get(source_id, source_id)
+                        entry["id"] = source_to_track.get(source_id)
+                        if entry["id"] is None:
+                            continue
                         entry["segmentation"].update(parent_track_id=entry["id"], source_detection_id=source_id)
                         for part in entry.get("parts", []):
                             part["source_parent_id"] = source_id
                             part["parent_track_id"] = entry["id"]
-                if len(annotated_frames) < 90 and (quick_limit is not None or processed == 1 or processed % sample_every == 0):
-                    annotated_frames.append(str(result["annotated_image"]))
+                annotated_frames.append(str(result["annotated_image"]))
                 frame_index += 1
                 progress(processed, expected_samples)
         finally:
             capture.release()
         if processed == 0:
             raise VideoUploadError("The uploaded video contains no readable frames.")
-        fish = [track["fish"] for track in tracks]
+        confirmed = {i: track for i, track in enumerate(tracks, 1) if track["hits"] >= 2 or track["rank"][1]}
+        fish = [self._finalize_track(track, track_id) for track_id, track in confirmed.items()]
+        if latest_mask_preview is not None:
+            latest_mask_preview["fish"] = [entry for entry in latest_mask_preview.get("fish", []) if entry["id"] in confirmed]
+            latest_mask_preview["source"]["fish_id_mapping"] = {
+                source_id: track_id for source_id, track_id in latest_mask_preview["source"]["fish_id_mapping"].items()
+                if track_id in confirmed
+            }
         counts = {name: 0 for name in DEFAULT_QUALITY_COUNTS}
         for item in fish:
             counts[item.get("quality", "Ungraded")] = counts.get(item.get("quality", "Ungraded"), 0) + 1
         counting_note = "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association."
-        if quick_limit is not None:
-            counting_note += f" Quick grade analyzes up to {quick_limit} frames."
-            if sampling_stopped_at_limit:
-                counting_note += " The sample limit was reached before the end of the video."
+        counting_note += f" This mode analyzes up to {sample_limit} frames."
+        if sampling_stopped_at_limit:
+            counting_note += " The sample limit was reached before the end of the video."
         source_frame_count = total_frames or (None if sampling_stopped_at_limit else frame_index)
         return {
             "fish_detected": len(fish),
@@ -825,10 +870,12 @@ class VideoUploadAnalyzer:
             "counting": {
                 "scope": "sampled_video_detections",
                 "analysis_profile": analysis_profile or "full",
-                "sample_limit": quick_limit,
+                "sample_limit": sample_limit,
                 "sampling_stopped_at_limit": sampling_stopped_at_limit,
                 "frame_sample_interval": sample_every,
                 "association_max_gap_frames": maximum_association_gap,
+                "unconfirmed_tracks_discarded": len(tracks) - len(confirmed),
+                "duplicate_detections_discarded": duplicate_detection_count,
                 "note": counting_note,
             },
             **({"segmentation_preview": latest_mask_preview} if latest_mask_preview is not None else {}),

@@ -844,9 +844,8 @@ class YoloQualityModel:
         # its existing per-parent association rules.
         if inference_metadata.get("mode") != "full_frame" and width_context.get("overlapping"):
             quality_payload["association_ambiguous"] = True
-        # Secondary anatomy runs only for a completed primary attempt with a
-        # missing required region. Reuse cached segmentation and keep all
-        # existing detector/association/grade thresholds unchanged.
+        # Geometry recovery is needed only when the primary detector misses
+        # anatomy. Source-bound expert evidence can also contradict a detection.
         required_present = {part.region for part in parts
                             if part.confidence > 0 and part.confidence >= self._grading_engine.config.minimum_part_confidence}
         quality_payload["anatomical_input_context"] = {"fish_id": track_id, "frame_id": frame_id,
@@ -855,9 +854,9 @@ class YoloQualityModel:
             quality_payload["source_pixels_mismatch"] = True
         if mask_context is not None and measurement_frame is not None and not context_crop_matches:
             quality_payload["evidence_identity_mismatch"] = True
-        if model2_available and not {"Head", "Body"}.issubset(required_present):
-            if measurement_frame is not None and not source_crop_matches:
-                quality_payload["source_pixels_mismatch"] = True
+        source = dict(quality_payload.get("source_context") or width_context.get("source_context") or {})
+        recover_anatomy = model2_available and not {"Head", "Body"}.issubset(required_present)
+        if recover_anatomy:
             secondary_mask, secondary_metadata = feature_mask, geometry_mask_metadata
             if sam_feature_path:
                 try:
@@ -875,8 +874,8 @@ class YoloQualityModel:
                 LOGGER.warning("Fish %s anatomical geometry unavailable: %s", track_id, error)
                 quality_payload["anatomical_geometry"] = {"status": "unavailable", "orientation": "UNCERTAIN",
                     "reason": "Silhouette verification failed; no anatomical absence can be inferred.", "error_type": type(error).__name__}
-            quality_payload["overlapping"] = bool(width_context.get("overlapping"))
-            source = dict(quality_payload.get("source_context") or width_context.get("source_context") or {})
+            quality_payload["overlapping"] = geometry_overlap
+        if recover_anatomy or os.getenv("FISH_ANATOMICAL_EVIDENCE_PATH"):
             if source_crop_matches:
                 source.setdefault("source_id", "inspection_frame")
                 if not source.get("frame_pixels_sha256"):
@@ -890,7 +889,7 @@ class YoloQualityModel:
         inspection = None
         from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
         inspection_context = None if crop_ownership_blockers else mask_context
-        if not defer_diagnostics and os.getenv("TAMBAN_SUPPORTING_MODE", "experimental").strip().lower() != "measure_only":
+        if not defer_diagnostics and os.getenv("TAMBAN_SUPPORTING_MODE", "").strip().lower() != "measure_only":
             try:
                 inspection = inspect_model_observation(crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
                     mask_context=inspection_context, track_id=track_id, frame_id=frame_id, bounds=bounds, frame_shape=frame_shape,
@@ -1183,7 +1182,8 @@ class YoloQualityModel:
                 if not hasattr(self, "_inspection_measurements"):
                     self._inspection_measurements = TrackMeasurements()
                 inspection = self._inspection_measurements.observe(track_id, inspection)
-            inspection["policy_enabled"] = bool(self._grading_engine.config.image_diagnostics_enabled
+            inspection["policy_enabled"] = bool(os.getenv("TAMBAN_SUPPORTING_MODE", "measure_only").strip().lower() == "experimental"
+                and self._grading_engine.config.image_diagnostics_enabled
                 and self._grading_engine.fusion_config.enabled and feature_source.get("apply_visible_grading", True))
             analysis["inspection_evidence"] = inspection
             performance = analysis.setdefault("performance", {})
@@ -1201,8 +1201,12 @@ class YoloQualityModel:
             analysis["inspection_evidence_error"] = {"type": type(error).__name__, "reason": str(error)}
         if final_grade == "Ungraded":
             final_grade = None
+        from src.inference.anatomical_resolution import apply_physical_rejection
+        from src.inference.inspection_evidence import sync_inspection_evidence
         if not supporting_enabled:
-            return FishQualityObservation(track_id, final_grade, final_support, tuple(parts), votes, analysis)
+            observation = FishQualityObservation(track_id, final_grade, final_support, tuple(parts), votes, analysis)
+            observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
+            return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
         scoped_association = self._head_integrity_association_reliable(association, allow_body_ambiguity=True)
         required_pair = quality_payload.get("required_pair_geometry")
         required_pair = required_pair if isinstance(required_pair, Mapping) else {}
@@ -1259,10 +1263,7 @@ class YoloQualityModel:
             observation = self._fuse_supporting_evidence(observation, damage, owned_metadata, source, stabilize=stabilize)
             observation.analysis["performance"]["supporting_fusion_ms"] = milliseconds(perf_counter()-fusion_started)
         if observation.analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING":
-            from src.inference.inspection_evidence import sync_inspection_evidence
             return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
-        from src.inference.anatomical_resolution import apply_physical_rejection
-        from src.inference.inspection_evidence import sync_inspection_evidence
         observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
         return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
 
@@ -1659,19 +1660,16 @@ class YoloQualityModel:
                         trusted_parts=trusted_parts, reviewed_instances=reviewed, ownership_only=True)
                 instance_reports = instance_report
             crop_recovery = {}
-            # Still photos can afford a second look at missing anatomy on owned pixels.
-            # Video and live inspection keep their existing opt-in behavior.
-            crop_retry_default = "1" if not stabilize and source_context["source_id"] == "uploaded_photo" else "0"
-            if experimental is not None and os.getenv("FISH_MODEL2_CROP_RETRY", crop_retry_default) == "1":
+            if experimental is not None and os.getenv("FISH_MODEL2_CROP_RETRY", "1") == "1":
                 from src.inference.model2_crop_recovery import recover_missing_parts
                 saved_inference=(self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts)
                 try:
-                    live_budget = stabilize and source_context.get('performance_profile') != 'research'
+                    live_budget = stabilize and source_context.get("performance_profile") != "research"
                     recovered,recovered_associations,retry_raw,crop_recovery=recover_missing_parts(
                         frame,parents,frame_parts,associations,mask_context,
                         lambda image:self._infer_parts(image,image_size=max(1024,self.image_size)),
                         threshold=max(self.confidence_threshold,self._grading_engine.config.minimum_part_confidence),
-                        selected_ids=selected_ids, maximum_crops=2 if live_budget else None,
+                        selected_ids=selected_ids, maximum_crops=2 if live_budget else 4,
                         recent_attempts=self._crop_retry_frames if live_budget else None,
                         minimum_retry_gap=12 if live_budget else 0)
                     if len(recovered)>len(frame_parts):

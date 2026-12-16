@@ -140,15 +140,15 @@ def test_single_low_weight_feature_still_cannot_resolve_a_tie_by_itself():
 
 
 @pytest.mark.parametrize("rejected_support", [.8, .85])
-def test_pending_trained_rejected_part_override_survives_score_reconsideration(rejected_support):
+def test_eligible_trained_rejected_override_survives_score_reconsideration(rejected_support):
     policy = replace(POLICY, final_verdict_threshold=.71, rejected_override_threshold=.8)
     original, calibrated, context = score_case({}, policy=policy, part_scores={
         "Head": {"Rejected": rejected_support}, "Body": {"Class A": 1.}, "Tail": {"Class A": 1.}})
-    assert original.final_grade is None and original.override is None
-    assert original.reason_codes == ("UG_LOW_GRADE_SUPPORT",)
+    assert original.final_grade == "Rejected"
+    assert original.override["bypassed_acceptance_gates"] == ["UG_LOW_GRADE_SUPPORT"]
     decision, report = fuse(original, calibrated, context, measurements({"size": "Class A"}))
-    assert report["decision_confidence"] > .71
-    assert decision.final_grade is None and "UG_FUSION_REJECTED_SAFEGUARD" in decision.reason_codes
+    assert decision.final_grade == "Rejected"
+    assert decision.override == original.override
     assert len(report["trained_rejected_evidence"]) == 1
     assert report["trained_rejected_evidence"][0] == {"region": "Head", "confidence": pytest.approx(rejected_support), "configured_threshold": .8}
     assert report["resolved_score_review_reasons"] == []

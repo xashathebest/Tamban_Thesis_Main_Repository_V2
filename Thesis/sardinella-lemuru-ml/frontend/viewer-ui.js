@@ -77,7 +77,7 @@
 
   function overview(parent, event) {
     const analysis = analysisFor(event), usage = analysis.inspection_evidence?.utilization || {};
-    const grade = analysis.inspection_evidence?.final_grade || aiFinalGrade(event);
+    const grade = fishZoomGrade(event);
     const heading = node("div", null, "media-evidence-heading");
     heading.append(node("h3", `Fish #${fishZoomId(event)}`));
     const gradeLabel = node("span", grade, "evidence-flag");
@@ -90,7 +90,7 @@
       .map(([key, label]) => `${label} ${scoreText(usage[key].effective_weight)}`);
     const reason = verdictReason(event);
     facts(parent, [
-      ["Final support", finalSupport(event, grade)],
+      ["Final support", grade === "Pending" ? unavailable : finalSupport(event, grade)],
       ["Inspection status", readableVerdictStatus(verdictStatus(event))],
       ["Required anatomy", analysis.anatomical_verification?.status
         ? titleCase(analysis.anatomical_verification.status.toLowerCase())
@@ -486,11 +486,26 @@
     fitCanvas();
   }
   $("media-inspector-toggle").addEventListener("click", event => updateInspectorVisibility(event.currentTarget.getAttribute("aria-expanded") !== "true"));
-  $("media-fullscreen").addEventListener("click", event => {
-    const active = media.classList.toggle("is-fullscreen");
-    event.currentTarget.setAttribute("aria-pressed", String(active));
-    event.currentTarget.textContent = active ? "Exit fullscreen" : "Fullscreen";
-    fitCanvas();
+  function bindFullscreen(panel, button, onChange) {
+    const toggle = () => {
+      const active = panel.classList.toggle("is-fullscreen");
+      button.setAttribute("aria-pressed", String(active));
+      button.textContent = active ? "Exit fullscreen" : "Fullscreen";
+      onChange(active);
+    };
+    button.addEventListener("click", toggle);
+    panel.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || event.defaultPrevented || !panel.classList.contains("is-fullscreen")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggle();
+      button.focus({preventScroll: true});
+    });
+  }
+  bindFullscreen(media, $("media-fullscreen"), fitCanvas);
+  bindFullscreen($("live-inspection-viewer"), $("live-fullscreen-button"), active => {
+    document.documentElement.classList.toggle("live-fullscreen-open", active);
+    requestAnimationFrame(refreshFishInspectionLayout);
   });
   const resizePanel = width => {
     media.style.setProperty("--inspector-width", `${Math.max(285, Math.min(620, media.clientWidth * .55, width))}px`);

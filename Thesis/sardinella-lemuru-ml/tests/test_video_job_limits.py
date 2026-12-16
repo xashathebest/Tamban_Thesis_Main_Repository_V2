@@ -31,8 +31,9 @@ def jobs(monkeypatch):
             pending.append(self)
 
     class Analyzer:
-        def __init__(self, image_analyzer):
+        def __init__(self, image_analyzer, *, frame_guard):
             assert image_analyzer is app.image_analyzer
+            assert frame_guard is app.service._processing_lock
 
         def analyze(self, path, callback, **options):
             analyzed_paths.append(Path(path))
@@ -120,7 +121,7 @@ def test_worker_errors_release_active_capacity_and_remove_temporary_video(jobs, 
     paths = []
 
     class BrokenAnalyzer:
-        def __init__(self, _analyzer):
+        def __init__(self, _analyzer, **_options):
             pass
 
         def analyze(self, path, _callback):
@@ -227,11 +228,13 @@ def test_video_analysis_keeps_model_mutation_and_frame_processing_locks_in_order
             entered.append(f"exit {self.name}")
 
     class LockedAnalyzer:
-        def __init__(self, _analyzer):
-            pass
+        def __init__(self, _analyzer, *, frame_guard):
+            self.frame_guard = frame_guard
 
         def analyze(self, _path, _callback):
-            assert entered == ["enter model", "enter processing"]
+            assert entered == ["enter model"]
+            with self.frame_guard:
+                assert entered == ["enter model", "enter processing"]
             return jobs.result
 
     monkeypatch.setattr(jobs.app, "_model_change_lock", Guard("model"))

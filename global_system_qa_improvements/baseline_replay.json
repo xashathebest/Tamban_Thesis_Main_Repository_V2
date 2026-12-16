@@ -1,0 +1,636 @@
+{
+  "variant": "baseline",
+  "head": "9db239644d50de027932299b1fe3b613abbc8432",
+  "model1": "model1_v4_best.pt",
+  "model1_device": "cpu",
+  "model1_integrity": "verified",
+  "model2": "resnet50_maskrcnn_v3",
+  "model2_device": "cpu",
+  "model2_integrity": "verified",
+  "torch": "2.10.0+cpu",
+  "torch_threads": 8,
+  "opencv": "4.14.0",
+  "opencv_threads": 1,
+  "samples": [
+    {
+      "source": "research-archive-original-1",
+      "image_sha256": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300",
+      "backend": "geometry_only",
+      "repeat": 1,
+      "elapsed_ms": 12051.291,
+      "shape": [
+        2160,
+        3840,
+        3
+      ],
+      "counts": {
+        "Class A": 2,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 8
+      },
+      "reason_counts": {
+        "UG_ASSOCIATION_AMBIGUOUS": 4,
+        "UG_ANATOMY_UNCERTAIN": 8,
+        "GR_CONFIDENT": 2,
+        "UG_MISSING_PART_EVIDENCE": 6,
+        "UG_INSUFFICIENT_REGIONS": 5,
+        "UG_LOW_GRADE_SUPPORT": 1
+      },
+      "verdict_sources": {
+        "model2_or_policy": 10
+      },
+      "provisional_counts": {
+        "Class A": 9,
+        "Rejected": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 12048.392,
+        "model1_inference_ms": 84.031,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 114.96,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 5623.986,
+        "texture_processing_ms": 0.029,
+        "feature_processing_ms": 5916.32,
+        "grading_engine_ms": 6023.878,
+        "grading_policy_ms": 107.559,
+        "geometry_processing_ms": 0.813,
+        "structural_damage_ms": 129.914,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 291.57,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 2818.809,
+        "annotation_rendering_ms": 4.467,
+        "jpeg_encoding_ms": 17.79
+      }
+    },
+    {
+      "source": "research-archive-original-1",
+      "image_sha256": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300",
+      "backend": "geometry_only",
+      "repeat": 2,
+      "elapsed_ms": 10592.665,
+      "shape": [
+        2160,
+        3840,
+        3
+      ],
+      "counts": {
+        "Class A": 2,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 8
+      },
+      "reason_counts": {
+        "UG_ASSOCIATION_AMBIGUOUS": 4,
+        "UG_ANATOMY_UNCERTAIN": 8,
+        "GR_CONFIDENT": 2,
+        "UG_MISSING_PART_EVIDENCE": 6,
+        "UG_INSUFFICIENT_REGIONS": 5,
+        "UG_LOW_GRADE_SUPPORT": 1
+      },
+      "verdict_sources": {
+        "model2_or_policy": 10
+      },
+      "provisional_counts": {
+        "Class A": 9,
+        "Rejected": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 10588.823,
+        "model1_inference_ms": 46.366,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 110.592,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 5006.424,
+        "texture_processing_ms": 0.021,
+        "feature_processing_ms": 5252.528,
+        "grading_engine_ms": 5346.809,
+        "grading_policy_ms": 94.281,
+        "geometry_processing_ms": 0.677,
+        "structural_damage_ms": 141.403,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 245.429,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 2636.014,
+        "annotation_rendering_ms": 5.95,
+        "jpeg_encoding_ms": 18.137
+      }
+    },
+    {
+      "source": "_trace_fish_1.jpg",
+      "image_sha256": "0005a429d384fe43f6e788aa0fb0f4dd762090e64d824f469fe603c26d6e24e2",
+      "backend": "geometry_only",
+      "repeat": 1,
+      "elapsed_ms": 3093.481,
+      "shape": [
+        480,
+        337,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 3
+      },
+      "reason_counts": {
+        "UG_MISSING_PART_EVIDENCE": 2,
+        "UG_INSUFFICIENT_REGIONS": 2,
+        "UG_INSUFFICIENT_COVERAGE": 2,
+        "UG_LOW_GRADE_SUPPORT": 3,
+        "UG_ANATOMY_UNCERTAIN": 2
+      },
+      "verdict_sources": {
+        "model2_or_policy": 3
+      },
+      "provisional_counts": {
+        "unavailable": 2,
+        "Class A": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 3092.5,
+        "model1_inference_ms": 55.864,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 1.899,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 53.975,
+        "texture_processing_ms": 0.007,
+        "feature_processing_ms": 58.724,
+        "grading_engine_ms": 67.08,
+        "grading_policy_ms": 8.356,
+        "geometry_processing_ms": 0.188,
+        "structural_damage_ms": 3.555,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 4.515,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 2944.842,
+        "annotation_rendering_ms": 0.131,
+        "jpeg_encoding_ms": 0.7
+      }
+    },
+    {
+      "source": "_trace_fish_1.jpg",
+      "image_sha256": "0005a429d384fe43f6e788aa0fb0f4dd762090e64d824f469fe603c26d6e24e2",
+      "backend": "geometry_only",
+      "repeat": 2,
+      "elapsed_ms": 3106.258,
+      "shape": [
+        480,
+        337,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 3
+      },
+      "reason_counts": {
+        "UG_MISSING_PART_EVIDENCE": 2,
+        "UG_INSUFFICIENT_REGIONS": 2,
+        "UG_INSUFFICIENT_COVERAGE": 2,
+        "UG_LOW_GRADE_SUPPORT": 3,
+        "UG_ANATOMY_UNCERTAIN": 2
+      },
+      "verdict_sources": {
+        "model2_or_policy": 3
+      },
+      "provisional_counts": {
+        "unavailable": 2,
+        "Class A": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 3106.042,
+        "model1_inference_ms": 69.635,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 1.86,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 64.103,
+        "texture_processing_ms": 0.006,
+        "feature_processing_ms": 69.692,
+        "grading_engine_ms": 79.502,
+        "grading_policy_ms": 9.81,
+        "geometry_processing_ms": 0.216,
+        "structural_damage_ms": 3.757,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 5.319,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 2928.221,
+        "annotation_rendering_ms": 0.17,
+        "jpeg_encoding_ms": 0.705
+      }
+    },
+    {
+      "source": "_trace_fish_2.jpg",
+      "image_sha256": "2752ca1ef2b1d979cf1fbb4b28e93cf7cc41effc18f69a9aeba307d58c0fd114",
+      "backend": "geometry_only",
+      "repeat": 1,
+      "elapsed_ms": 120.005,
+      "shape": [
+        480,
+        314,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "reason_counts": {},
+      "verdict_sources": {},
+      "provisional_counts": {},
+      "stage_ms": {
+        "total_processing_ms": 119.904,
+        "model1_inference_ms": 118.307,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 0.0,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 0.0,
+        "texture_processing_ms": 0.0,
+        "feature_processing_ms": 0.0,
+        "grading_engine_ms": 0.0,
+        "grading_policy_ms": 0.0,
+        "geometry_processing_ms": 0.0,
+        "structural_damage_ms": 0.0,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 0.0,
+        "supporting_fusion_ms": 0.0,
+        "model2_inference_ms": 0.0,
+        "annotation_rendering_ms": 0.078,
+        "jpeg_encoding_ms": 0.74
+      }
+    },
+    {
+      "source": "_trace_fish_2.jpg",
+      "image_sha256": "2752ca1ef2b1d979cf1fbb4b28e93cf7cc41effc18f69a9aeba307d58c0fd114",
+      "backend": "geometry_only",
+      "repeat": 2,
+      "elapsed_ms": 60.186,
+      "shape": [
+        480,
+        314,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "reason_counts": {},
+      "verdict_sources": {},
+      "provisional_counts": {},
+      "stage_ms": {
+        "total_processing_ms": 60.108,
+        "model1_inference_ms": 58.987,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 0.0,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 0.0,
+        "texture_processing_ms": 0.0,
+        "feature_processing_ms": 0.0,
+        "grading_engine_ms": 0.0,
+        "grading_policy_ms": 0.0,
+        "geometry_processing_ms": 0.0,
+        "structural_damage_ms": 0.0,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 0.0,
+        "supporting_fusion_ms": 0.0,
+        "model2_inference_ms": 0.0,
+        "annotation_rendering_ms": 0.082,
+        "jpeg_encoding_ms": 0.68
+      }
+    },
+    {
+      "source": "research-archive-original-1",
+      "image_sha256": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300",
+      "backend": "mobilesam_experimental",
+      "repeat": 1,
+      "elapsed_ms": 60112.206,
+      "shape": [
+        2160,
+        3840,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 10
+      },
+      "reason_counts": {
+        "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE": 6,
+        "UG_MISSING_PART_EVIDENCE": 4,
+        "UG_INSUFFICIENT_REGIONS": 4,
+        "UG_ANATOMY_UNCERTAIN": 4
+      },
+      "verdict_sources": {
+        "model2_or_policy": 10
+      },
+      "provisional_counts": {
+        "Class A": 9,
+        "Rejected": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 60094.594,
+        "model1_inference_ms": 65.323,
+        "segmentation_processing_ms": 1566.249,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 105.525,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 4510.324,
+        "texture_processing_ms": 973.283,
+        "feature_processing_ms": 16725.952,
+        "grading_engine_ms": 18631.634,
+        "grading_policy_ms": 1905.685,
+        "geometry_processing_ms": 390.039,
+        "structural_damage_ms": 292.349,
+        "model2_crop_retry_ms": 5911.377,
+        "supporting_measurement_ms": 9521.05,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 3005.516,
+        "annotation_rendering_ms": 45.422,
+        "jpeg_encoding_ms": 32.486
+      }
+    },
+    {
+      "source": "research-archive-original-1",
+      "image_sha256": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300",
+      "backend": "mobilesam_experimental",
+      "repeat": 2,
+      "elapsed_ms": 67139.573,
+      "shape": [
+        2160,
+        3840,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 10
+      },
+      "reason_counts": {
+        "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE": 6,
+        "UG_MISSING_PART_EVIDENCE": 4,
+        "UG_INSUFFICIENT_REGIONS": 4,
+        "UG_ANATOMY_UNCERTAIN": 4
+      },
+      "verdict_sources": {
+        "model2_or_policy": 10
+      },
+      "provisional_counts": {
+        "Class A": 9,
+        "Rejected": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 67065.519,
+        "model1_inference_ms": 225.007,
+        "segmentation_processing_ms": 3229.747,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 100.659,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 6150.417,
+        "texture_processing_ms": 1459.081,
+        "feature_processing_ms": 19009.855,
+        "grading_engine_ms": 21104.949,
+        "grading_policy_ms": 2095.096,
+        "geometry_processing_ms": 469.897,
+        "structural_damage_ms": 319.781,
+        "model2_crop_retry_ms": 6181.087,
+        "supporting_measurement_ms": 9045.816,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 3599.86,
+        "annotation_rendering_ms": 34.185,
+        "jpeg_encoding_ms": 25.452
+      }
+    },
+    {
+      "source": "_trace_fish_1.jpg",
+      "image_sha256": "0005a429d384fe43f6e788aa0fb0f4dd762090e64d824f469fe603c26d6e24e2",
+      "backend": "mobilesam_experimental",
+      "repeat": 1,
+      "elapsed_ms": 5344.65,
+      "shape": [
+        480,
+        337,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 3
+      },
+      "reason_counts": {
+        "UG_MISSING_PART_EVIDENCE": 2,
+        "UG_INSUFFICIENT_REGIONS": 2,
+        "UG_INSUFFICIENT_COVERAGE": 2,
+        "UG_LOW_GRADE_SUPPORT": 2,
+        "UG_ANATOMY_UNCERTAIN": 2,
+        "UG_ATTRIBUTE_LOW_SUPPORT_OR_TIE": 1,
+        "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE": 1
+      },
+      "verdict_sources": {
+        "model2_or_policy": 3
+      },
+      "provisional_counts": {
+        "unavailable": 2,
+        "Class A": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 5263.643,
+        "model1_inference_ms": 246.706,
+        "segmentation_processing_ms": 1037.098,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 3.364,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 26.177,
+        "texture_processing_ms": 6.548,
+        "feature_processing_ms": 241.998,
+        "grading_engine_ms": 286.53,
+        "grading_policy_ms": 44.532,
+        "geometry_processing_ms": 3.897,
+        "structural_damage_ms": 16.391,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 231.191,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 3520.085,
+        "annotation_rendering_ms": 1.049,
+        "jpeg_encoding_ms": 6.58
+      }
+    },
+    {
+      "source": "_trace_fish_1.jpg",
+      "image_sha256": "0005a429d384fe43f6e788aa0fb0f4dd762090e64d824f469fe603c26d6e24e2",
+      "backend": "mobilesam_experimental",
+      "repeat": 2,
+      "elapsed_ms": 4182.725,
+      "shape": [
+        480,
+        337,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 3
+      },
+      "reason_counts": {
+        "UG_MISSING_PART_EVIDENCE": 2,
+        "UG_INSUFFICIENT_REGIONS": 2,
+        "UG_INSUFFICIENT_COVERAGE": 2,
+        "UG_LOW_GRADE_SUPPORT": 2,
+        "UG_ANATOMY_UNCERTAIN": 2,
+        "UG_ATTRIBUTE_LOW_SUPPORT_OR_TIE": 1,
+        "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE": 1
+      },
+      "verdict_sources": {
+        "model2_or_policy": 3
+      },
+      "provisional_counts": {
+        "unavailable": 2,
+        "Class A": 1
+      },
+      "stage_ms": {
+        "total_processing_ms": 4180.95,
+        "model1_inference_ms": 86.957,
+        "segmentation_processing_ms": 822.574,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 3.379,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 20.55,
+        "texture_processing_ms": 7.156,
+        "feature_processing_ms": 225.587,
+        "grading_engine_ms": 260.508,
+        "grading_policy_ms": 34.921,
+        "geometry_processing_ms": 3.628,
+        "structural_damage_ms": 16.844,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 219.379,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 2878.193,
+        "annotation_rendering_ms": 0.791,
+        "jpeg_encoding_ms": 0.679
+      }
+    },
+    {
+      "source": "_trace_fish_2.jpg",
+      "image_sha256": "2752ca1ef2b1d979cf1fbb4b28e93cf7cc41effc18f69a9aeba307d58c0fd114",
+      "backend": "mobilesam_experimental",
+      "repeat": 1,
+      "elapsed_ms": 101.134,
+      "shape": [
+        480,
+        314,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "reason_counts": {},
+      "verdict_sources": {},
+      "provisional_counts": {},
+      "stage_ms": {
+        "total_processing_ms": 100.405,
+        "model1_inference_ms": 73.035,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 0.0,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 0.0,
+        "texture_processing_ms": 0.0,
+        "feature_processing_ms": 0.0,
+        "grading_engine_ms": 0.0,
+        "grading_policy_ms": 0.0,
+        "geometry_processing_ms": 0.0,
+        "structural_damage_ms": 0.0,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 0.0,
+        "supporting_fusion_ms": 0.0,
+        "model2_inference_ms": 0.0,
+        "annotation_rendering_ms": 0.104,
+        "jpeg_encoding_ms": 0.679
+      }
+    },
+    {
+      "source": "_trace_fish_2.jpg",
+      "image_sha256": "2752ca1ef2b1d979cf1fbb4b28e93cf7cc41effc18f69a9aeba307d58c0fd114",
+      "backend": "mobilesam_experimental",
+      "repeat": 2,
+      "elapsed_ms": 74.268,
+      "shape": [
+        480,
+        314,
+        3
+      ],
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "reason_counts": {},
+      "verdict_sources": {},
+      "provisional_counts": {},
+      "stage_ms": {
+        "total_processing_ms": 74.169,
+        "model1_inference_ms": 49.723,
+        "segmentation_processing_ms": 0.0,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 0.0,
+        "segmentation_stage_ms": {},
+        "color_processing_ms": 0.0,
+        "texture_processing_ms": 0.0,
+        "feature_processing_ms": 0.0,
+        "grading_engine_ms": 0.0,
+        "grading_policy_ms": 0.0,
+        "geometry_processing_ms": 0.0,
+        "structural_damage_ms": 0.0,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 0.0,
+        "supporting_fusion_ms": 0.0,
+        "model2_inference_ms": 0.0,
+        "annotation_rendering_ms": 0.099,
+        "jpeg_encoding_ms": 0.715
+      }
+    }
+  ]
+}
