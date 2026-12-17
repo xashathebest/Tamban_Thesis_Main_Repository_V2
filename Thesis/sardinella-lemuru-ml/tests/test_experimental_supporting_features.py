@@ -21,6 +21,38 @@ from src.inference.whole_fish_normalization import CALIBRATION_METHODS
 from test_supporting_feature_fusion import SOURCE, calibration, scene
 
 
+def test_provisional_color_rejection_requires_current_visible_fish_and_two_model_votes():
+    from src.inference.anatomical_resolution import assess_physical_rejection
+    from src.inference.experimental_support_policy import signal
+
+    config = SupportingFusionConfig(provisional_thresholds={'dark_fraction': (.2, .65)})
+    analysis = {
+        'reason_codes': ['RJ_GRADE_EVIDENCE'],
+        'observed_regions': ['Head', 'Body'],
+        'part_results': {region: {'grade_evidence': {'Rejected': .95}} for region in ('Head', 'Body')},
+        'supporting_feature_fusion': {'feature_observation_frame_id': 'frame-a', 'components': {
+            'color': {'measurement_scope': 'whole_fish_exclusive_native_mask', 'eligible': True, 'visibility_complete': True,
+                      'measurement_reliable': True, 'provisional_attributes': {
+                          'yellow_coverage_support': 0.,
+                          'dark_coverage_support': signal(.60, *config.provisional_thresholds['dark_fraction'])}}
+        }},
+    }
+    source = {'frame_id': 'frame-a'}
+    assert not assess_physical_rejection(analysis, GradingPolicy(), source=source)['automatic_rejection']
+    color = analysis['supporting_feature_fusion']['components']['color']
+    color['provisional_attributes']['dark_coverage_support'] = signal(.66, *config.provisional_thresholds['dark_fraction'])
+    assert assess_physical_rejection(analysis, GradingPolicy(), source=source)['automatic_rejection']
+    del color['visibility_complete']
+    assert not assess_physical_rejection(analysis, GradingPolicy(), source=source)['automatic_rejection']
+    color['visibility_complete'] = True
+    assert not assess_physical_rejection(analysis, GradingPolicy(), source={'frame_id': 'frame-b'})['automatic_rejection']
+    analysis['frame_quality'] = {'frame_clipped': True}
+    assert not assess_physical_rejection(analysis, GradingPolicy(), source=source)['automatic_rejection']
+    del analysis['frame_quality']
+    analysis['part_results']['Head']['grade_evidence']['Rejected'] = .15
+    assert not assess_physical_rejection(analysis, GradingPolicy(), source=source)['automatic_rejection']
+
+
 def current_source(frame='frame-1'):
     return {**SOURCE, 'frame_id': frame}
 
@@ -196,3 +228,26 @@ def test_dashboard_uses_backend_applied_weights_in_experimental_and_baseline_mod
     assert color['appliedWeight'] == rows[0].analysis['supporting_feature_fusion']['components']['color']['applied_weight']
     model2 = front[1]['features'][0]
     assert model2['appliedWeight'] == model2['effectiveWeight'] == 1 and model2['warnings'] == []
+
+
+def test_technical_csv_records_color_rejection_rule_and_its_actual_inputs():
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node.js unavailable')
+    analysis = {'supporting_feature_fusion': {'contribution_applied': False, 'components': {'color': {
+        'eligible': True, 'used_in_final_decision': True, 'applied_weight': 0.,
+        'scoring_basis': 'experimental_unvalidated',
+        'decision_rule': 'corroborated_provisional_color_rejection',
+        'raw_measurements': {'brown_ratio_proxy': .4, 'owned_color_profile': {
+            'yellow_nonspecular_fraction': .1, 'brown_nonspecular_fraction': .64, 'dark_nonspecular_fraction': .12}},
+    }}}}
+    monitor = Path(__file__).resolve().parents[1] / 'frontend/feature-monitor.js'
+    script = '''const monitor=require(process.argv[1]);
+      const analysis=JSON.parse(require("fs").readFileSync(0,"utf8"));
+      console.log(JSON.stringify(monitor.exportRows({analysis}).find(row=>row.name==="color").values));'''
+    frontend = json.loads(subprocess.check_output(
+        [node, '-e', script, str(monitor)], input=json.dumps(analysis), text=True))
+    backend = feature_export_values(analysis)
+    for key in ('used', 'reason', 'applied_weight', 'yellow_ratio_proxy', 'brown_ratio_proxy', 'dark_patch_ratio_proxy'):
+        assert frontend[key] == backend[f'feature_color_{key}']
+    assert frontend['used'] == 'Yes' and frontend['applied_weight'] == 0

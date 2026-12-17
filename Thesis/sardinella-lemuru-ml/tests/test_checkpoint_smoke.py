@@ -5,12 +5,35 @@ import os
 import unittest
 
 import numpy as np
+import pytest
 
 from src.inference.model_registry import ModelRegistry
 from src.inference.yolo_fish_detector import YoloFishDetector
 from src.inference.yolo_quality_model import YoloQualityModel
 from src.preprocessing.audit_v7_exports import SOURCE_CLASSES
 from src.preprocessing.dataset_utils import project_root
+
+
+def test_maskrcnn_local_contours_match_full_frame_paste():
+    cv2 = pytest.importorskip("cv2")
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("torchvision")
+    from torchvision.models.detection.roi_heads import expand_boxes, expand_masks, paste_masks_in_image
+    from src.inference.model_adapters import _maskrcnn_part_contour
+
+    boxes = torch.tensor([[-3., 4., 82., 70.], [53., 40., 127., 99.],
+                          [32.7, 21.1, 37.4, 26.8], [17., 3., 52., 63.]])
+    masks = torch.rand((len(boxes), 1, 28, 28), generator=torch.Generator().manual_seed(20))
+    height, width = 96, 120
+    full_masks = paste_masks_in_image(masks, boxes, (height, width))
+    padded, scale = expand_masks(masks, padding=1)
+    expanded = expand_boxes(boxes, scale).to(dtype=torch.int64)
+    for full, roi, box in zip(full_masks, padded, expanded):
+        contours, _ = cv2.findContours((full[0].numpy() >= .5).astype(np.uint8),
+                                       cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        points = max(contours, key=cv2.contourArea).reshape(-1, 2) if contours else []
+        expected = [(float(x), float(y)) for x, y in points] if len(points) >= 3 else None
+        assert _maskrcnn_part_contour(roi[0], box, height, width) == expected
 
 
 @unittest.skipUnless(os.getenv("RUN_CHECKPOINT_SMOKE", "").lower() in {"1", "true", "yes", "on"},

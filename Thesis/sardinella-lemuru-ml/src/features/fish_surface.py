@@ -15,8 +15,9 @@ from src.features.crack_review import assess_crack_amount, principal_spans
 
 def pixel_runs(mask):
     """Lossless [row, start column, length] encoding, including one-pixel lines."""
-    rows, starts = np.where(np.diff(np.pad(mask.astype(np.int8), ((0, 0), (1, 1))), axis=1) == 1)
-    ends = np.where(np.diff(np.pad(mask.astype(np.int8), ((0, 0), (1, 1))), axis=1) == -1)[1]
+    changes = np.diff(np.pad(mask.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    rows, starts = np.where(changes == 1)
+    ends = np.where(changes == -1)[1]
     return np.column_stack((rows, starts, ends - starts)).astype(int).tolist()
 
 
@@ -81,10 +82,11 @@ def _thin(mask):
     return pixels[1:-1, 1:-1].astype(bool), False
 
 
-def _geometry(component):
+def _geometry(component, *, distance=None):
     skeleton, converged = _thin(component)
-    padded = np.pad(component.astype(np.uint8), 1)
-    distance = cv2.distanceTransform(padded, cv2.DIST_L2, 5)[1:-1, 1:-1]
+    if distance is None:
+        padded = np.pad(component.astype(np.uint8), 1)
+        distance = cv2.distanceTransform(padded, cv2.DIST_L2, 5)[1:-1, 1:-1]
     width = np.maximum(1., 2 * distance[skeleton] - 1)
     orthogonal = np.count_nonzero(skeleton[:, :-1] & skeleton[:, 1:]) + np.count_nonzero(skeleton[:-1] & skeleton[1:])
     # Avoid diagonal shortcuts where an orthogonal skeleton path already exists.
@@ -107,12 +109,9 @@ def _geometry(component):
     }
 
 
-def _two_sided(gray, reference_mask, skeleton, offset, *, return_supported=False):
-    ys, xs = np.where(skeleton)
-    step = 1 if return_supported else max(1, int(np.ceil(len(xs) / 1024)))
-    xs, ys = xs[::step], ys[::step]
-    if np.ndim(offset):
-        offset = np.asarray(offset)[::step]
+def _two_sided(gray, reference_mask, skeleton, offset, *, left, top):
+    local_y, local_x = np.where(skeleton)
+    xs, ys = local_x + left, local_y + top
     center = gray[ys, xs].astype(float)
     best = np.full(len(xs), -255.)
     for dx, dy in ((1., 0.), (0., 1.), (.707, .707), (.707, -.707)):
@@ -124,11 +123,9 @@ def _two_sided(gray, reference_mask, skeleton, offset, *, return_supported=False
         best[ids] = np.maximum(best[ids], np.minimum(gray[ay[ids], ax[ids]], gray[by[ids], bx[ids]]).astype(float) - center[ids])
     valid = best > -255
     values = (float(np.mean(best >= 10)) if len(best) else 0., float(np.median(best[valid])) if valid.any() else 0.)
-    if return_supported:
-        supported = np.zeros_like(skeleton)
-        supported[ys, xs] = best >= 10
-        return (*values, supported)
-    return values
+    supported = np.zeros_like(skeleton)
+    supported[local_y, local_x] = best >= 10
+    return (*values, supported)
 
 
 def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mask=None, review_thresholds=None):
@@ -138,11 +135,12 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
     if ambiguous.shape != owned.shape or (ambiguous & owned).any():
         raise ValueError("Ambiguous pixels must be aligned and disjoint from owned pixels.")
     reference = owned | ambiguous
+    owned_area = int(np.count_nonzero(owned))
     result = {
-        "status": "not_detected" if owned.any() else "unavailable", "label": "No reliable evidence",
+        "status": "not_detected" if owned_area else "unavailable", "label": "No reliable evidence",
         "evidence_state": "No reliable evidence", "method": "whole_owned_multiscale_surface_v2",
         "analysis_scope": "Complete visible whole-fish silhouette; no Body ROI or interior erosion.",
-        "foreground_pixel_count": int(owned.sum()), "analysis_interior_pixel_count": int(owned.sum()),
+        "foreground_pixel_count": owned_area, "analysis_interior_pixel_count": owned_area,
         "boundary_exclusion_px": 0, "mask_source": metadata.get("source"), "mask_metadata": metadata,
         "mask_validated_for_cracks": False, "validation_status": "unvalidated", "used_for_grading": False,
         "grade_adjustment": 0., "confidence": None, "confidence_kind": "heuristic_not_probability",
@@ -220,15 +218,13 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
             covariance = np.cov(points, rowvar=False)
             eigenvalues, eigenvectors = np.linalg.eigh(covariance)
             aspect = float(np.sqrt(max(eigenvalues[-1], 0.) / max(eigenvalues[0], .25)))
-            skeleton, geometry = _geometry(component)
-            sample = np.zeros_like(owned)
-            sample[y:y+h, x:x+w] = skeleton
+            distances = cv2.distanceTransform(np.pad(component.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
+            skeleton, geometry = _geometry(component, distance=distances)
             width = geometry["median_width_px"] or float(min(w, h))
             ambiguous_count = int(np.count_nonzero(component & ambiguous[y:y+h, x:x+w]))
             component_reference = reference if ambiguous_count else owned
-            distances = cv2.distanceTransform(np.pad(component.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1,1:-1]
             offsets = np.maximum(3., distances[skeleton]*1.5+1.25)
-            support, contrast, supported_centers = _two_sided(gray, component_reference, sample, offsets, return_supported=True)
+            support, contrast, supported_centers = _two_sided(gray, component_reference, skeleton, offsets, left=x, top=y)
             length = geometry["skeleton_length_px"] or 0.
             local_saturation = float(np.median(hsv[y:y+h, x:x+w, 1][component])) / 255.
             padded_component = np.pad(component.astype(np.uint8), 3)
@@ -239,7 +235,6 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
             ring = ring[ry-(y-3):rb-(y-3), rx-(x-3):rr-(x-3)] & component_reference[ry:rb, rx:rr]
             surrounding = gray[ry:rb, rx:rr][ring]
             affected = component & owned[y:y+h, x:x+w]
-            ambiguous_count = int(np.count_nonzero(component & ambiguous[y:y+h, x:x+w]))
             branching = geometry["branch_point_count"] > 0 and geometry["endpoint_count"] >= 3
             curved = geometry["endpoint_count"] >= 2 and length / max(1., width) >= 8
             line_like = length >= minimum_length and width <= maximum_width and length / max(1., width) >= 5 and (aspect >= 2.5 or branching or curved) and geometry["continuity"] >= .85
@@ -267,13 +262,16 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
                 # must not paint that whole spot white. Reconstruct support
                 # only around locally narrow, two-sided skeleton centers.
                 localization_width = maximum_split_width if wide_split else maximum_width
-                centers = skeleton & supported_centers[y:y+h,x:x+w] & (2*distances-1 <= localization_width)
+                centers = skeleton & supported_centers & (2*distances-1 <= localization_width)
                 radii = np.ceil(distances).astype(np.int32)
                 localized = np.zeros_like(component)
                 for radius in np.unique(radii[centers]):
-                    core = (centers & (radii == radius)).astype(np.uint8)
-                    disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*int(radius)+1,)*2)
-                    localized |= cv2.dilate(core, disk).astype(bool) & component
+                    radius = int(radius)
+                    core = centers & (radii == radius)
+                    cx, cy, cw, ch = cv2.boundingRect(core.astype(np.uint8))
+                    region = np.s_[max(0, cy-radius):cy+ch+radius, max(0, cx-radius):cx+cw+radius]
+                    disk = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*radius+1,)*2)
+                    localized[region] |= cv2.dilate(core[region].astype(np.uint8), disk).astype(bool) & component[region]
                 if localized.any():
                     excluded_pixels = int(np.count_nonzero(component & ~localized))
                     if excluded_pixels:
@@ -352,7 +350,7 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
         if candidate["candidate_type"] == "crack_or_split" and candidate["owner_fish_id"] is not None:
             crack_mask[y:y+affected.shape[0], x:x+affected.shape[1]][affected] = 255
         candidate["crack_density"] = (None if candidate["owner_fish_id"] is None or candidate["candidate_type"] == "uncertain_defect" else
-            candidate["area_px"] / max(1, int(owned.sum())) if candidate["candidate_type"] == "crack_or_split" else 0.)
+            candidate["area_px"] / max(1, owned_area) if candidate["candidate_type"] == "crack_or_split" else 0.)
     locations = [c for c in candidates if c["candidate_type"] == "crack_or_split" and c["owner_fish_id"] is not None]
     # Measure the union once so overlapping candidate hypotheses cannot inflate
     # the fish's total length. Candidate rows retain their individual geometry.
@@ -360,7 +358,7 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
     result.update(candidates=candidates, locations=locations, suspected_count=sum(c["validation_status"] == "suspected" for c in candidates),
                   rejected_count=sum(c["validation_status"] == "rejected" for c in candidates),
                   total_crack_length_px=round(length, 3) if length is not None else None, crack_area_px=int(np.count_nonzero(crack_mask)),
-                  crack_density=float(np.count_nonzero(crack_mask) / owned.sum()) if owned.any() else None,
+                  crack_density=float(np.count_nonzero(crack_mask) / owned_area) if owned_area else None,
                   binary_mask={"encoding": "row_runs", "shape": list(owned.shape), "runs": pixel_runs(crack_mask > 0)},
                   candidates_omitted=omitted, candidate_limit=256,
                   detection_reliability="limited_ownership" if ambiguous.any() or metadata.get("ownership_ambiguous") else "unvalidated_detector")

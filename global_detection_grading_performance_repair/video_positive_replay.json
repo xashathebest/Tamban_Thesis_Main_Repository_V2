@@ -1,0 +1,261 @@
+{
+  "source": "images/original/09fcebe5d81f238383dca7bb0c1965ed472aece5de2b34e9606648b97ab4bdd3.jpg",
+  "derivative": "two encoded frames from the same photo, one with a two-pixel horizontal translation; software fixture only",
+  "analyses": [
+    {
+      "profile": "quick",
+      "api_wall_ms": 41358.99999999674,
+      "sampled_frames": 2,
+      "segmentation_schedule": {
+        "mode": "adaptive_identity_geometry_overlap_frames",
+        "last_reason": "deferred_for_latency_budget:overlap_changed",
+        "samples": 1,
+        "deferred_frames": 1,
+        "last_segmentation_ms": 3341.113,
+        "minimum_frame_interval": 5,
+        "refresh_frame_interval": 15,
+        "latency_multiplier": 2.0,
+        "masks_reused_across_frames": false
+      },
+      "counts": {
+        "Class A": 3,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 2,
+        "Ungraded": 5
+      },
+      "fish": [
+        {
+          "id": 1,
+          "quality": "Class A",
+          "support": 0.6351561488515127,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 2,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 3,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 4,
+          "quality": "Class A",
+          "support": 0.9525945922907662,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 5,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 6,
+          "quality": "Class A",
+          "support": 0.6733714131747975,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 7,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 8,
+          "quality": "Rejected",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        },
+        {
+          "id": 9,
+          "quality": "Rejected",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        },
+        {
+          "id": 10,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "full",
+      "api_wall_ms": 50156.00000000268,
+      "sampled_frames": 2,
+      "segmentation_schedule": {
+        "mode": "adaptive_identity_geometry_overlap_frames",
+        "last_reason": "deferred_for_latency_budget:overlap_changed",
+        "samples": 1,
+        "deferred_frames": 1,
+        "last_segmentation_ms": 5171.639,
+        "minimum_frame_interval": 5,
+        "refresh_frame_interval": 15,
+        "latency_multiplier": 2.0,
+        "masks_reused_across_frames": false
+      },
+      "counts": {
+        "Class A": 3,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 2,
+        "Ungraded": 5
+      },
+      "fish": [
+        {
+          "id": 1,
+          "quality": "Class A",
+          "support": 0.6351561488515127,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 2,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 3,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 4,
+          "quality": "Class A",
+          "support": 0.9525945922907662,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 5,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 6,
+          "quality": "Class A",
+          "support": 0.6733714131747975,
+          "selected_evidence_frame": 1,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ]
+        },
+        {
+          "id": 7,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        },
+        {
+          "id": 8,
+          "quality": "Rejected",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        },
+        {
+          "id": 9,
+          "quality": "Rejected",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        },
+        {
+          "id": 10,
+          "quality": "Ungraded",
+          "support": null,
+          "selected_evidence_frame": 0,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ]
+        }
+      ]
+    }
+  ],
+  "verdict_parity": true
+}

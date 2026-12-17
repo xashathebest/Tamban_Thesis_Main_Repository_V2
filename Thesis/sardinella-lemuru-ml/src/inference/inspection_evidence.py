@@ -23,8 +23,33 @@ def feature_status(*, calculated=False, partial=False, eligible=False, applied=F
         "measurements": measurements or {}, "actual_weighted_contribution": contributions if applied else dict.fromkeys(GRADES, 0.)}
 
 
+def supersede_supporting_decision(analysis, authority):
+    """Keep candidate weights while clearing contributions to an overridden verdict."""
+    policy = analysis.get("feature_fusion") or {}
+    decision = policy.get("decision_fusion")
+    if isinstance(decision, dict):
+        snapshot = decision.get("pre_override_prediction") or {"grade": decision.get("final_fused_prediction"),
+                                                               "support": decision.get("decision_confidence")}
+        policy["decision_fusion"] = {**decision, "pre_override_prediction": snapshot,
+            "final_fused_prediction": analysis.get("final_grade"), "decision_confidence": analysis.get("final_support"),
+            "final_decision_authority": authority, "review_required": analysis.get("final_grade") == "Ungraded",
+            "final_reason_codes": analysis.get("reason_codes", [])}
+    fusion = analysis.get("supporting_feature_fusion")
+    if not fusion:
+        return
+    components = {name: {**entry, "used_in_final_decision": False, "applied_weight": 0., "decision_rule": None,
+                         "actual_influence": {"used": False, "reason": authority},
+                         "actual_weighted_contribution": dict.fromkeys(GRADES, 0.)}
+                  for name, entry in (fusion.get("components") or {}).items()}
+    analysis["supporting_feature_fusion"] = {**fusion, "components": components,
+        "contribution_applied": False, "applied_weight_total": 0., "original_model2_decision": {"used": False},
+        "final_grade": analysis.get("final_grade"), "final_support": analysis.get("final_support"),
+        "final_decision_authority": authority}
+
+
 def sync_inspection_evidence(analysis):
     """Project producer and decision facts, never infer use from a nonzero value."""
+    fusion = analysis.get("supporting_feature_fusion") or {}
     inspection = analysis.get("inspection_evidence") or {}
     if not inspection:
         # Historical scoped results take precedence over legacy whole-fish failure.
@@ -48,18 +73,19 @@ def sync_inspection_evidence(analysis):
                 "label": "Complete anatomical body measurements available" if scope.get("complete_anatomical_extent") else "Partial body measurements available",
                 "limitations": ["Complete whole-fish dimensions are not established by this Body measurement."]}
             inspection = {"schema_version":"inspection_evidence_v1", "geometry":geometry, "historical_projection":True}
-        else:
+        elif not fusion:
             return analysis
     geometry = inspection.get("geometry") or {}
-    fusion = analysis.get("supporting_feature_fusion") or {}
     components = fusion.get("components") or {}
     usage = {}
     for name, weight in WEIGHTS.items():
         entry = components.get(name) or {}
         producer = geometry if name == "size" else inspection.get(name) or {}
         prior=inspection.get("positive_damage_observation") or {}
-        if name == "crack" and entry.get("evidence_frame_id") is not None and prior.get("crack",{}).get("frame_id") == entry["evidence_frame_id"]:
-            producer=prior["crack"]
+        prior_crack = prior.get("crack") or {}
+        if name == "crack" and prior_crack.get("assessment_reliable") and prior_crack.get("accepted_candidate_count", 0) > 0:
+            if not entry.get("used_in_final_decision") or prior_crack.get("frame_id") == entry.get("evidence_frame_id"):
+                producer = prior_crack
         if entry.get("measurement_source") in {"recorded_decision_fusion","existing_body_texture_reference"} and entry.get("used_in_final_decision") and name!="model2":
             producer={"calculated":entry.get("calculated"),"values":entry.get("raw_measurements",{}),
                       "measurement_source":entry["measurement_source"],"frame_id":entry.get("evidence_frame_id")}
@@ -70,6 +96,15 @@ def sync_inspection_evidence(analysis):
             producer={"calculated":entry.get("calculation_status")=="measured" or bool(entry.get("raw_measurements")),
                 "values":entry.get("raw_measurements",{}),"measurement_source":"recorded_supporting_fusion",
                 "frame_id":fusion.get("feature_observation_frame_id")}
+        elif name != "model2" and not producer.get("calculated"):
+            whole = analysis.get("whole_fish_feature_measurements") or {}
+            diagnostic = (whole.get("features") or {}).get(name) or {}
+            if diagnostic.get("raw_measurements"):
+                producer = {"calculated": True, "values": diagnostic["raw_measurements"],
+                            "measurement_source": diagnostic.get("measurement_method"),
+                            "reason": diagnostic.get("measurement_reason"),
+                            "measurement_reliable": diagnostic.get("measurement_reliable"),
+                            "frame_id": (whole.get("mask_metadata") or {}).get("frame_id")}
         calculated = producer.get("calculated", entry.get("calculated", bool(entry.get("raw_measurements"))))
         if name == "model2":
             calculated = bool(analysis.get("weighted_scores") or entry.get("class_evidence"))
@@ -81,6 +116,13 @@ def sync_inspection_evidence(analysis):
             contributions=entry.get("actual_weighted_contribution", {}))
         usage[name]["evidence_frame_id"] = producer.get("frame_id")
         usage[name]["measurement_source"] = producer.get("measurement_source","visible_owned_pixels")
+        usage[name]["measurement_reliable"] = entry.get("measurement_reliable", producer.get("measurement_reliable"))
+        usage[name]["calibration_available"] = bool(entry.get("calibration_id") or entry.get("calibration_enabled"))
+        usage[name]["calibration_validated"] = entry.get("calibration_validated") is True
+        if entry.get("decision_rule"):
+            usage[name]["decision_rule"] = entry["decision_rule"]
+        usage[name]["changed_final_decision"] = bool(usage[name]["applied"] and
+            (entry.get("actual_influence") or {}).get("changed_classification"))
         if name != "model2":
             producer.update(eligible=usage[name]["eligible"],applied=usage[name]["applied"],used_for_grading=usage[name]["applied"],
                             grading_exclusion_reason=usage[name]["reason"])
@@ -95,7 +137,8 @@ def sync_inspection_evidence(analysis):
         geometry.update(eligible=False,applied=False,used_for_grading=False,
             grading_exclusion_reason="Displayed visible geometry differs from the recorded calibrated size protocol; see grading evidence for applied measurements.")
     inspection.update(schema_version="inspection_evidence_v1", geometry=geometry, utilization=usage,
-                      final_grade=analysis.get("final_grade", "Ungraded"), grading_mode=fusion.get("mode", inspection.get("grading_mode", "historical")))
+                      final_grade=analysis.get("final_grade", "Ungraded"), grading_mode=fusion.get("mode")
+                      or (fusion.get("configuration") or {}).get("mode") or inspection.get("grading_mode", "historical"))
     analysis["inspection_evidence"] = inspection
     return analysis
 

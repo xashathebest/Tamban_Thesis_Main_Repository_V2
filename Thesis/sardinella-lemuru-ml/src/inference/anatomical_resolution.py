@@ -42,7 +42,7 @@ def resolve_regional_conflict(analysis, model_scores, components, policy):
     yellow_ok = color.get('eligible') and isinstance(yellow,(int,float)) and yellow >= .5
     crack_ok = crack.get('eligible') and isinstance(cracked,(int,float)) and cracked >= .5
     complete_size = size.get('measurement_scope') in {'complete_anatomical_body','whole_fish_exclusive_native_mask'}
-    c_ok = yellow_ok and complete_size and size.get('eligible') and isinstance(wide,(int,float)) and wide >= .5
+    c_ok = yellow_ok and complete_size and size.get('eligible') and isinstance(wide,(int,float)) and wide >= size.get('wide_support_threshold', .5)
     # Body is the measurement's relevant region. Do not re-label Head/Tail or
     # promote a B region into C. Preserve all original evidence in telemetry.
     candidates = [('Class B', bool(yellow_ok or crack_ok)), ('Class C', bool(c_ok))]
@@ -88,18 +88,38 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
     anatomy_ready = set(required) <= set(analysis.get('observed_regions') or [])
     model1_rejected = model1.get('predicted_label') == 'Rejected' and isinstance(model1.get('confidence'),(int,float)) and model1['confidence'] >= policy.final_verdict_threshold
     source_identity_uncertain = bool(blockers & {'UG_PARENT_UNCERTAIN', 'UG_EVIDENCE_IDENTITY_MISMATCH'})
-    accepted = bool(confirmed_absence or (severe_rule and not source_identity_uncertain))
+    fusion = analysis.get('supporting_feature_fusion') or {}
+    color = (fusion.get('components') or {}).get('color') or {}
+    attributes = color.get('provisional_attributes') or {}
+    quality = analysis.get('frame_quality') or {}
+    visibility_flags = ('frame_clipped', 'parent_frame_clipped', 'out_of_frame', 'bbox_clipped', 'occluded', 'association_ambiguous')
+    latest = quality.get('latest') or {}
+    visibility_blocked = any(details.get('usable') is False or any(details.get(key) for key in visibility_flags)
+                             for details in (quality, latest))
+    rejected_leads_both = all(regions[region].get('Rejected', 0.) > max(
+        (value for grade, value in regions[region].items() if grade != 'Rejected'), default=0.) for region in required)
+    color_pass = bool(required_agree and rejected_leads_both and anatomy_ready and not blockers
+        and not visibility_blocked and head.get('grade_effect') != 'withhold'
+        and source.get('frame_id') is not None and fusion.get('feature_observation_frame_id') == source['frame_id']
+        and color.get('measurement_scope') == 'whole_fish_exclusive_native_mask'
+        and color.get('visibility_complete') is True
+        and color.get('measurement_reliable') is True and color.get('eligible') is True
+        and attributes.get('yellow_coverage_support') is not None
+        and any(attributes.get(name) == 1. for name in ('brown_coverage_support', 'dark_coverage_support')))
+    accepted = bool(confirmed_absence or (severe_rule and not source_identity_uncertain) or color_pass)
     return {'policy_id':'independent_physical_rejection_v2', 'assessed':True, 'automatic_rejection':accepted,
             'model1':model1, 'required_region_support':support, 'required_regions_agree':required_agree,
             'required_regions_available':anatomy_ready, 'optional_tail_is_veto':False,
             'weighted_model2_rejected_support':(analysis.get('weighted_scores') or {}).get('Rejected'),
             'confirmed_head_absence':confirmed_absence, 'validated_severe_damage':bool(verified_severe),
+            'corroborated_provisional_color_rejection':color_pass,
             'validated_rejection_rule':bool(severe_rule), 'blocking_reasons':sorted(blockers),
             'supporting_features':{k:{'reliable':v.get('measurement_reliable'), 'used':v.get('used_in_final_decision'),
                 'provisional':v.get('scoring_basis')=='experimental_unvalidated'}
                 for k,v in ((analysis.get('supporting_feature_fusion') or {}).get('components') or {}).items() if k!='model2'},
             'reason':'confirmed_physical_head_absence' if confirmed_absence else
-                'validated_severe_damage' if accepted else
+                'validated_severe_damage' if severe_rule and not source_identity_uncertain else
+                'corroborated_provisional_color_threshold' if color_pass else
                 'rejection_model_agreement_requires_validated_physical_corroboration' if required_agree else
                 'physical_rejection_criteria_not_established',
             'confidence_kind':'required_region_support_not_probability'}
@@ -109,18 +129,39 @@ def apply_physical_rejection(observation, policy, *, source=None):
     analysis = dict(observation.analysis)
     report = assess_physical_rejection(analysis,policy,source=source,fish_id=observation.track_id)
     analysis['physical_rejection_assessment'] = report
-    if not report['automatic_rejection'] or not report['validated_rejection_rule'] or report['confirmed_head_absence']:
+    if not report['automatic_rejection'] or report['confirmed_head_absence']:
         return replace(observation,analysis=analysis)
     if (analysis.get('anatomical_verification') or {}).get('automatic_rejection') is True:
         return replace(observation, analysis=analysis)
     explanation = 'Source-bound severe structural damage meets the validated mandatory rejection rule.'
+    override = 'validated_structural_rejection'
+    code = STRUCTURAL_REJECTION_CODE
+    if report['reason'] == 'corroborated_provisional_color_threshold':
+        if observation.quality == 'Rejected':
+            report.update(automatic_rejection=False, corroborated_provisional_color_rejection=False,
+                          reason='existing_rejected_verdict_preserved')
+            return replace(observation, analysis=analysis)
+        explanation = 'Reliable whole-fish brown or dark coverage meets the provisional threshold and both required Model 2 regions support Rejected.'
+        override = 'corroborated_provisional_color_rejection'
+        code = 'RJ_CORROBORATED_COLOR_THRESHOLD'
     analysis.update(final_grade='Rejected', ai_final_grade='Rejected', final_score=None, final_support=None,
-                    verdict_status='AUTO_GRADED', verdict_reason_code=STRUCTURAL_REJECTION_CODE,
-                    reason_codes=[STRUCTURAL_REJECTION_CODE], verdict_reason_text=explanation,
+                    verdict_status='AUTO_GRADED', verdict_reason_code=code,
+                    reason_codes=[code], verdict_reason_text=explanation,
                     verdict_source=PHYSICAL_REJECTION_SOURCE,
-                    override={'applied': True, 'source': 'validated_structural_rejection', 'reason': explanation})
+                    override={'applied': True, 'source': override, 'reason': explanation})
     analysis['feature_fusion'] = {**(analysis.get('feature_fusion') or {}),'final_grade':'Rejected','final_support':None}
-    if 'supporting_feature_fusion' in analysis:
-        analysis['supporting_feature_fusion'] = {**analysis['supporting_feature_fusion'], 'final_grade':'Rejected',
-            'final_support':None, 'final_decision_authority':'independent_physical_rejection'}
+    from src.inference.inspection_evidence import supersede_supporting_decision
+    supersede_supporting_decision(analysis, 'independent_physical_rejection')
+    if override == 'corroborated_provisional_color_rejection':
+        fusion = analysis['supporting_feature_fusion']
+        fusion['reason'] = 'corroborated_provisional_color_threshold'
+        fusion['experimental'] = True
+        analysis['feature_fusion']['contributions_applied'] = [override]
+        for name in ('model2', 'color'):
+            entry = fusion['components'].get(name)
+            if entry:
+                entry.update(used_in_final_decision=True, decision_rule=override, exclusion_reason=None,
+                             actual_influence={'used': True, 'changed_classification': observation.quality != 'Rejected'})
+                if name in report['supporting_features']:
+                    report['supporting_features'][name]['used'] = True
     return replace(observation, quality='Rejected',quality_confidence=None,analysis=analysis)

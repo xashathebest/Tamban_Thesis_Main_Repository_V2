@@ -24,6 +24,7 @@ from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector, fi
 from src.inference.yolo_quality_model import FishQualityObservation, YoloQualityModel
 from src.inference.association import ParentAnchor
 from src.inference.body_width import BodyWidthConfig, boxes_overlap
+from src.inference.experimental_segmentation import inspection_segmentation_backend, segmentation_backend as resolve_backend
 from src.inference.inspection_results import normalize_inspection_results
 from src.inference.inspection_runtime import TrackMeasurements
 from src.inference.frame_diagnostics import parent_damage, draw_damage, draw_geometry
@@ -244,14 +245,17 @@ class StillImageAnalyzer:
                 # Region names are available in the inspection legend; text
                 # over these small windows obscures the actual anatomy.
 
-    def _fish_payload(self, fish: _UploadFish, frame_width: int, frame_height: int) -> dict[str, object]:
+    def _fish_payload(self, fish: _UploadFish, frame_width: int, frame_height: int, *, include_part_masks=True) -> dict[str, object]:
         parts: list[dict[str, object]] = []
         if fish.quality_result and fish.crop_bounds is not None:
             for part in fish.quality_result.parts:
                 translated = translate_bbox_to_frame(part.bbox, fish.crop_bounds, frame_width, frame_height)
                 if translated is None:
                     continue
-                payload = part.to_dict() if hasattr(part, "to_dict") else part.compact()
+                if isinstance(part, PartDetection):
+                    payload = part.to_dict(include_mask=False)
+                else:
+                    payload = part.to_dict() if hasattr(part, "to_dict") else part.compact()
                 payload["bbox"] = [round(value, 2) for value in translated]
                 payload["coordinate_space"] = "original_frame"
                 payload["source_roi"] = [
@@ -260,7 +264,7 @@ class StillImageAnalyzer:
                     fish.crop_bounds.x2,
                     fish.crop_bounds.y2,
                 ]
-                if isinstance(part, PartDetection) and part.mask:
+                if include_part_masks and isinstance(part, PartDetection) and part.mask:
                     payload["mask"] = [[x + fish.crop_bounds.x1, y + fish.crop_bounds.y1] for x, y in part.mask]
                     payload["mask_coordinate_space"] = "original_frame"
                 parts.append(payload)
@@ -335,10 +339,11 @@ class StillImageAnalyzer:
                 analysis["oiliness"] = fish.damage_result["oiliness"]
             overall = analysis.get("supporting_feature_fusion") or {}
             crack_component = overall.get("components", {}).get("crack", {})
-            if (overall.get("contribution_applied") and crack_component.get("eligible")
-                    and not str(crack_component.get('measurement_method', '')).startswith('owned_body_')):
+            from src.inference.supporting_feature_fusion import METHODS
+            if (crack_component.get("used_in_final_decision") is True
+                    and crack_component.get('measurement_method') == METHODS['crack']):
                 analysis["surface_damage"].update(used_for_grading=True, grading_mode="weighted_support_70_30_v1",
-                    weighted_class_contribution=crack_component.get("weighted_contribution"))
+                    weighted_class_contribution=crack_component.get("actual_weighted_contribution"))
         analysis["inspection_source"] = {
             "type": "uploaded_photo", "frame_width_px": frame_width, "frame_height_px": frame_height,
         }
@@ -387,20 +392,34 @@ class StillImageAnalyzer:
             index for index, detection in enumerate(detections, start=1)
             if labels[index] == "Rejected" and rejection_threshold is not None
             and detection.confidence >= rejection_threshold
+            and 0 < detection.bbox[0] < detection.bbox[2] < frame.shape[1]
+            and 0 < detection.bbox[1] < detection.bbox[3] < frame.shape[0]
         }
         if segmentation_schedule is not None:
             segmentation_backend = segmentation_schedule.choose(
                 [ParentAnchor(i, detection.bbox, detection.confidence) for i, detection in enumerate(detections, 1)],
                 segmentation_sequence)
-        if analysis_profile == "quick" and segmentation_backend is None:
-            segmentation_backend = "geometry_only"
+        if analysis_profile is not None:
+            segmentation_backend = inspection_segmentation_backend(segmentation_backend)
         mask_context = RuntimeMaskContext(frame, frame_id=frame_id, backend=segmentation_backend)
         development_requested = source_type == "uploaded_photo" and self.development_feature_config.enabled
         grading_context = {"source_id": source_type}
+        engine = getattr(self.quality_model, "_grading_engine", None)
+        quick = analysis_profile == "quick"
         if development_requested:
             grading_context["apply_visible_grading"] = False
         if analysis_profile is not None:
-            grading_context["feature_measurement_profile"] = "realtime" if analysis_profile == "quick" and not development_requested else "research"
+            grading_context["analysis_profile"] = analysis_profile
+            legacy_measurements_required = engine is not None and (
+                engine.fusion_calibration or engine.color_config.enabled
+                or os.getenv("TAMBAN_SUPPORTING_MODE", "").strip().lower() == "experimental"
+            )
+            active_families = engine is not None and engine.supporting_fusion_config.scoring_families
+            grading_context["feature_measurement_profile"] = (
+                "research" if development_requested or legacy_measurements_required or active_families else "realtime"
+            )
+        grading_started = perf_counter()
+        supplementary_surface_ms = 0.
         results: list[_UploadFish] = []
         full_frame_results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
         if mask_context.backend == "mobilesam_experimental" and (
@@ -499,8 +518,11 @@ class StillImageAnalyzer:
             association = inference.get("association", {}) if isinstance(inference, dict) else {}
             damage_started = perf_counter()
             execution = quality_analysis.get("measurement_execution") or {}
+            surface_already_measured = (engine is not None and engine.supporting_fusion_config.mode == 'assisted'
+                                        and not development_requested)
             damage_result = ({'status':'deferred', 'reason':'native_surface_already_measured_or_disabled_by_active_policy',
-                              'locations':[], 'used_for_grading':False} if execution.get('profile') == 'realtime' else parent_damage(
+                              'locations':[], 'used_for_grading':False} if quick and (
+                                  execution.get('profile') == 'realtime' or surface_already_measured) else parent_damage(
                 frame, damage_bounds, index, mask_context=mask_context, frame_id=frame_id,
                 parent_context={
                     "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
@@ -508,6 +530,8 @@ class StillImageAnalyzer:
                     "bbox_clipped": bounded[0] <= 0 or bounded[1] <= 0 or bounded[2] >= frame.shape[1] or bounded[3] >= frame.shape[0],
                 },
             ))
+            if analysis_profile == 'full' and execution.get('profile') == 'realtime':
+                supplementary_surface_ms += (perf_counter() - damage_started) * 1000
             supporting_report = quality_analysis.get("supporting_feature_fusion") or {}
             recorded_projection = supporting_report.get("schema_version") == "recorded_policy_projection_v1"
             decision = (quality_analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
@@ -535,6 +559,7 @@ class StillImageAnalyzer:
             results.append(fish)
 
         annotation_started = perf_counter()
+        grading_ms = round((annotation_started - grading_started) * 1000, 3)
         annotated = frame.copy()
         counts = {name: 0 for name in DEFAULT_QUALITY_COUNTS}
         label_rects: list[tuple[int, int, int, int]] = []
@@ -555,9 +580,10 @@ class StillImageAnalyzer:
             raise RuntimeError("Unable to encode the annotated image.")
         encoding_ms = round((perf_counter() - encoding_started) * 1000, 3)
         analyzed_at = datetime.now().astimezone().isoformat(timespec="seconds")
-        payloads = [self._fish_payload(fish, frame.shape[1], frame.shape[0]) for fish in results]
+        evidence_started = perf_counter()
+        payloads = [self._fish_payload(fish, frame.shape[1], frame.shape[0], include_part_masks=not quick) for fish in results]
         source_preview = None
-        if payloads and mask_context.backend == "mobilesam_experimental" and source_type == "uploaded_video":
+        if payloads and not quick and mask_context.backend == "mobilesam_experimental" and source_type == "uploaded_video":
             scale = min(1.0, 1024 / max(frame.shape[:2]))
             preview = cv2.resize(frame, (max(1, round(frame.shape[1] * scale)), max(1, round(frame.shape[0] * scale))))
             encoded_ok, encoded_preview = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 75])
@@ -566,22 +592,29 @@ class StillImageAnalyzer:
         for payload in payloads:
             payload["timestamp"] = analyzed_at
             payload["analysis"]["inspection_source"].update(type=source_type, frame_id=frame_id)
+            if analysis_profile is not None:
+                payload["analysis"]["inspection_source"]["analysis_profile"] = analysis_profile
             debug = payload["analysis"].get("model2_debug")
             if isinstance(debug, dict) and debug.get("coordinate_space") == "original_frame":
                 # A crop observation may have a per-fish grading token. The
                 # translated debug boxes belong to this source image instead.
                 debug["frame_id"] = frame_id
             if mask_context.backend == "mobilesam_experimental":
-                if 'whole_fish_feature_measurements' not in payload['analysis']:
+                whole = payload['analysis'].get('whole_fish_feature_measurements') or {}
+                if not quick and (not whole or whole.get('status') == 'deferred'):
                     from src.inference.whole_fish_measurements import analyze_whole_fish_context
-                    payload['analysis'].update(analyze_whole_fish_context(frame, mask_context, payload['id']))
-                report = mask_context.segmentation_report(payload["id"])
+                    blockers = (whole.get('mask_metadata') or {}).get('context_reliability_reasons') or ()
+                    payload['analysis'].update(analyze_whole_fish_context(frame, mask_context, payload['id'], context_reasons=blockers))
+                    from src.inference.inspection_evidence import sync_inspection_evidence
+                    sync_inspection_evidence(payload['analysis'])
+                report = mask_context.segmentation_report(payload["id"], include_visuals=not quick)
                 payload["analysis"]["segmentation"] = report
-                from src.api.research_pixels import retain_candidate_mask
-                candidate_mask = retain_candidate_mask(mask_context, payload["id"])
-                if candidate_mask is not None:
-                    payload["analysis"]["research_masks"] = {"raw_mobilesam": candidate_mask}
-                report["source_parts"] = payload.get("parts", [])
+                if not quick:
+                    from src.api.research_pixels import retain_candidate_mask
+                    candidate_mask = retain_candidate_mask(mask_context, payload["id"])
+                    if candidate_mask is not None:
+                        payload["analysis"]["research_masks"] = {"raw_mobilesam": candidate_mask}
+                    report["source_parts"] = payload.get("parts", [])
                 if source_preview:
                     report["mask_overlay"]["source_preview_image"] = source_preview
         payload = {
@@ -595,21 +628,22 @@ class StillImageAnalyzer:
             "inspection_source": {"type": source_type, "frame_id": frame_id, "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0]},
             "annotated_image": "data:image/jpeg;base64," + base64.b64encode(encoded.tobytes()).decode("ascii"),
         }
-        engine = getattr(self.quality_model, "_grading_engine", None)
         completed = complete_inspection_payload(
             payload, frame_shape=frame.shape,
             body_width_config=getattr(engine, "body_width_config", None),
         )
-        if mask_context.backend == "mobilesam_experimental":
+        if mask_context.backend == "mobilesam_experimental" and not quick:
             from src.api.segmentation_preview import generate_mask_preview
             completed["segmentation_preview"] = generate_mask_preview(
                 frame, completed["fish"], image_sha256=hashlib.sha256(memoryview(np.ascontiguousarray(frame))).hexdigest(),
-                mask_context=mask_context, reused=True)
-            if segmentation_schedule is not None:
-                segmentation_schedule.record(mask_context.diagnostics().get("segmentation_ms", 0.))
+                mask_context=mask_context, reused=True,
+                recorded_fish_refs=analysis_profile == "full" and source_type == "uploaded_photo")
         if segmentation_schedule is not None:
+            if mask_context.backend == "mobilesam_experimental":
+                segmentation_schedule.record(mask_context.diagnostics().get("segmentation_ms", 0.))
             completed["segmentation_schedule"] = segmentation_schedule.diagnostics()
-        total_ms = round((perf_counter() - processing_started) * 1000, 3)
+        finished = perf_counter()
+        total_ms = round((finished - processing_started) * 1000, 3)
         compute = getattr(self.quality_model, "compute", None)
         context_metrics = mask_context.diagnostics()
 
@@ -634,8 +668,19 @@ class StillImageAnalyzer:
             )},
             "model2_inference_ms": milliseconds(getattr(self.quality_model, "last_inference_seconds", None))
             if full_frame_results else summed_stage("model2_inference_ms"),
+            "model2_photo_part_cache_hits": getattr(self.quality_model, "last_photo_part_cache_hits", 0) if full_frame_results else 0,
             "annotation_rendering_ms": annotation_ms,
             "jpeg_encoding_ms": encoding_ms,
+            "exclusive_wall_ms": {
+                "input_preparation": round((detection_started - processing_started) * 1000, 3),
+                "model1": model1_ms,
+                "grading_setup": round((grading_started - detection_started) * 1000 - model1_ms, 3),
+                "grading_and_association": round(grading_ms - supplementary_surface_ms, 3),
+                "supplementary_surface": round(supplementary_surface_ms, 3),
+                "annotation": annotation_ms,
+                "jpeg_encoding": encoding_ms,
+                "result_and_evidence_preparation": round((finished - evidence_started) * 1000, 3),
+            },
             "gpu_memory": gpu_memory_snapshot(),
             "timing_relationships": TIMING_RELATIONSHIPS,
             "compute_report": compute.to_dict() if compute is not None and hasattr(compute, "to_dict") else {},
@@ -691,10 +736,17 @@ class VideoUploadAnalyzer:
     @classmethod
     def _finalize_track(cls, track: dict, track_id: int) -> dict:
         selected = track["fish"]
+        evidence_frame = track["evidence_frame"]
+        if selected.get("quality") in {"Class A", "Class B", "Class C"}:
+            # Pick the verdict by the normal video ranking. Then preserve its
+            # actual scored feature observation when the same track agrees.
+            assisted = track.get("assisted_evidence", {}).get(selected["quality"])
+            if assisted:
+                _, evidence_frame, selected = assisted
         analysis = dict(selected.get("analysis") or {})
         source = {**(analysis.get("inspection_source") or {}), "type": "uploaded_video",
                   "video_track_id": track_id, "source_detection_id": selected["id"]}
-        source.setdefault("frame_id", f"video-{track['evidence_frame']}")
+        source.setdefault("frame_id", f"video-{evidence_frame}")
         analysis["inspection_source"] = source
         if "segmentation" in analysis:
             analysis["segmentation"] = cls._snapshot(selected, track_id)
@@ -702,24 +754,23 @@ class VideoUploadAnalyzer:
             analysis["video_segmentation_snapshot"] = track["segmentation_snapshot"]
         analysis["video_tracking"] = {
             "first_sample_frame": track["first_seen_frame"], "last_sample_frame": track["last_seen_frame"],
-            "selected_evidence_frame": track["evidence_frame"], "matched_sample_count": track["hits"],
+            "selected_evidence_frame": evidence_frame, "matched_sample_count": track["hits"],
             "confirmation": "repeated_detection" if track["hits"] >= 2 else "single_frame_supported_verdict",
-            "evidence_selection": "independent rejection first, then eligible grade support and observation quality",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available.",
         }
         return {**selected, "id": track_id, "source_detection_id": selected["id"],
                 "grade_state": "finalized", "analysis": analysis}
 
     def analyze(self, path: Path, progress: Any, *, segmentation_backend=None, analysis_profile=None) -> dict[str, object]:
-        from src.inference.experimental_segmentation import segmentation_backend as resolve_backend
-        if analysis_profile == "quick" and segmentation_backend is None:
-            segmentation_backend = "geometry_only"
+        if analysis_profile is not None:
+            segmentation_backend = inspection_segmentation_backend(segmentation_backend)
         effective_backend = resolve_backend(segmentation_backend)
         try:
             sam_interval = max(1, int(os.getenv("MOBILESAM_VIDEO_FRAME_INTERVAL", "5")))
         except ValueError:
             sam_interval = 5
         from src.inference.segmentation_schedule import AdaptiveSegmentationSchedule
-        adaptive = (AdaptiveSegmentationSchedule(minimum_frame_interval=sam_interval)
+        adaptive = (AdaptiveSegmentationSchedule(minimum_frame_interval=sam_interval, latency_aware=False)
                     if effective_backend == "mobilesam_experimental" and type(self.analyzer).analyze is StillImageAnalyzer.analyze else None)
         started = perf_counter()
         decode_seconds = 0.0
@@ -731,7 +782,7 @@ class VideoUploadAnalyzer:
         fps = float(capture.get(cv2.CAP_PROP_FPS) or 0.0)
         if not np.isfinite(fps) or fps <= 0:
             fps = 0.0
-        sample_limit = 30 if analysis_profile == "quick" else 90
+        sample_limit = 90
         sample_every = max(1, (total_frames + sample_limit - 1) // sample_limit) if total_frames else max(1, round(fps / 2))
         expected_samples = min(sample_limit, (total_frames + sample_every - 1) // sample_every) if total_frames else sample_limit
         # An archived location is not evidence that a later fish is the same
@@ -814,6 +865,14 @@ class VideoUploadAnalyzer:
                     source_to_track[fish["id"]] = track_index + 1
                     if rank > match["rank"]:
                         match.update(fish=fish, rank=rank, evidence_frame=frame_index)
+                    fusion = (fish.get("analysis") or {}).get("supporting_feature_fusion") or {}
+                    if (rank[1] and fusion.get("contribution_applied") is True
+                            and (fusion.get("configuration") or {}).get("mode") == "assisted"
+                            and fusion.get("final_grade") == fish.get("quality")):
+                        applied = match.setdefault("assisted_evidence", {})
+                        grade = fish["quality"]
+                        if grade not in applied or rank > applied[grade][0]:
+                            applied[grade] = (rank, frame_index, fish)
                     if snapshot := self._snapshot(fish, track_index + 1):
                         match["segmentation_snapshot"] = snapshot
                     match["bbox"] = bbox
@@ -870,6 +929,7 @@ class VideoUploadAnalyzer:
             "counting": {
                 "scope": "sampled_video_detections",
                 "analysis_profile": analysis_profile or "full",
+                "segmentation_backend": effective_backend,
                 "sample_limit": sample_limit,
                 "sampling_stopped_at_limit": sampling_stopped_at_limit,
                 "frame_sample_interval": sample_every,

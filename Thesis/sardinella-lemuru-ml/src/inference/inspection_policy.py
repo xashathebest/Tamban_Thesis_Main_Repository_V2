@@ -14,7 +14,8 @@ from functools import lru_cache
 from src.inference.inspection_evidence import GRADES, WEIGHTS, finite, sync_inspection_evidence
 
 
-INDEPENDENT_OVERRIDES = {"secondary_anatomical_verification", "confirmed_physical_head_absence", "validated_structural_rejection"}
+INDEPENDENT_OVERRIDES = {"secondary_anatomical_verification", "confirmed_physical_head_absence", "validated_structural_rejection",
+                         "corroborated_provisional_color_rejection"}
 
 
 def _support(a=0., b=0., c=0., rejected=0.):
@@ -28,6 +29,7 @@ def retain_recorded_policy(analysis, inspection, mode):
     recorded_features = decision.get("features") or {}
     recorded_weights = decision.get("effective_weights") or {}
     recorded_contributions = decision.get("per_source_class_contributions") or {}
+    configuration = (analysis.get("grading_config") or {}).get("supporting_features")
     independent = (analysis.get("override") or {}).get("source") in INDEPENDENT_OVERRIDES
     components={}
     for name,weight in WEIGHTS.items():
@@ -37,6 +39,9 @@ def retain_recorded_policy(analysis, inspection, mode):
         if name=="model2":used=analysis.get("final_grade") in GRADES
         components[name]={"configured_weight":weight,"calculated":original.get("extracted",False),
             "eligible":used or original.get("eligible",False),"used_in_final_decision":used,
+            "measurement_reliable":original.get("measurement_reliability"),
+            "calibration_validated":original.get("calibration_validated"),
+            "effective_weight":recorded_weights.get(key,1. if name=="model2" and used else 0.),
             "applied_weight":recorded_weights.get(key,1. if name=="model2" and used else 0.),
             "actual_weighted_contribution":recorded_contributions.get(key,
                 original.get("weighted_class_contributions",analysis.get("weighted_scores",{}) if name=="model2" else {})),
@@ -49,7 +54,10 @@ def retain_recorded_policy(analysis, inspection, mode):
                                     exclusion_reason="Independent rejection determined the verdict.")
     result["inspection_evidence"]={**inspection,"grading_mode":mode}
     result["supporting_feature_fusion"]={"schema_version":"recorded_policy_projection_v1","mode":mode,"components":components,
+        "contribution_applied":any(row["used_in_final_decision"] for name,row in components.items() if name != "model2"),
         "final_grade":analysis.get("final_grade"),"final_support":analysis.get("final_support",analysis.get("final_score"))}
+    if configuration:
+        result["supporting_feature_fusion"]["configuration"] = configuration
     return sync_inspection_evidence(result)
 
 
@@ -186,6 +194,11 @@ def apply_inspection_policy(analysis, *, size_references=None):
     if inspection.get("confirmed_rejection", {}).get("approved") is True and inspection["confirmed_rejection"].get("source_bound") is True:
         grade="Rejected"
         rejection.update(rejected=True,reason=inspection["confirmed_rejection"].get("reason"))
+    independent_regional_conflict = original_grade == "Class A" and region_defect
+    if grade == "Ungraded" and original_grade in GRADES[:3] and not blocking and not independent_regional_conflict:
+        result = retain_recorded_policy(analysis, inspection, "unvalidated_conflict_retains_supported_grade")
+        result["supporting_feature_fusion"]["experimental_review_reasons"] = holds
+        return result
     if rejection["rejected"]:
         for name,c in components.items():
             if name != "model2":
@@ -239,10 +252,11 @@ def apply_model1_rejection(analysis, *, confidence, source_class="Rejected"):
         verdict_reason_code="RJ_MODEL1_TRAINED_EVIDENCE",reason_codes=["RJ_MODEL1_TRAINED_EVIDENCE"],
         verdict_reason_text="Explicit trained Model 1 rejection preserved independently of optional Tail evidence.",
         override=evidence,physical_rejection_assessment=evidence)
-    if isinstance(result.get("feature_fusion"),dict):
-        result["feature_fusion"].update(final_grade="Rejected",final_support=None)
-        if isinstance(result["feature_fusion"].get("decision_fusion"),dict):
-            result["feature_fusion"]["decision_fusion"].update(final_fused_prediction="Rejected",decision_confidence=None,
+    fusion = result.setdefault("feature_fusion", {})
+    if isinstance(fusion, dict):
+        fusion.update(final_grade="Rejected",final_support=None)
+        if isinstance(fusion.get("decision_fusion"),dict):
+            fusion["decision_fusion"].update(final_fused_prediction="Rejected",decision_confidence=None,
                 final_decision_authority="model1_trained_rejection",review_required=False)
     if isinstance(result.get("supporting_feature_fusion"),dict):
         result["supporting_feature_fusion"].update(final_grade="Rejected",final_support=None,independent_rejection=evidence)

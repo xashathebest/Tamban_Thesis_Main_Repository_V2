@@ -617,13 +617,13 @@ class ExperimentalFrameSegmentation:
             "feature_foreground_pixels": retained, "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
             "reason": "Complete exclusive Body observation; clipped full-fish anatomy remains withheld."}
 
-    def report(self, parent_id):
+    def report(self, parent_id, *, include_visuals=True):
         if not self.is_current():
             return {"backend": "mobilesam_experimental", "experimental": True, "status": "unavailable",
                     "ownership_status": "unavailable", "validation_status": "Not validated", "used_for_grading": False,
                     "parent_track_id": parent_id, "frame_id": self.frame_id,
                     "reasons": ["Source frame changed or no candidates prepared; recompute before reuse."]}
-        if parent_id in self._reports:
+        if include_visuals and parent_id in self._reports:
             return self._reports[parent_id]
         candidate = self.candidates.get(parent_id, {})
         ownership = self.ownership.get(parent_id, {})
@@ -638,7 +638,7 @@ class ExperimentalFrameSegmentation:
                     vertex_budget -= len(polygon)
             return contours
         contours, conflicts, visual_pixels = [], [], {}
-        if isinstance(mask, np.ndarray) and mask.shape == self.frame.shape[:2]:
+        if include_visuals and isinstance(mask, np.ndarray) and mask.shape == self.frame.shape[:2]:
             from src.inference.feature_pixels import whole_fish_visual_pixels
             visual, visual_pixels = whole_fish_visual_pixels(mask, self.parents, self.candidates, parent_id)
             contours = polygons(visual)
@@ -652,7 +652,7 @@ class ExperimentalFrameSegmentation:
         own_shadow = {**self.shadow,
             "parts": [row for row in self.shadow.get("parts", []) if row.get("proposed_track_id") == parent_id
                       or any(support.get("parent_id") == parent_id for support in row.get("supports", []))],
-            "parents": {parent_id: self.shadow.get("parents", {}).get(parent_id, {})}}
+            "parents": {parent_id: self.shadow.get("parents", {}).get(parent_id, {})}} if include_visuals else {}
         reasons = list(ownership.get("reasons") or [])
         if not reasons:
             if ownership.get("engineering_checks_passed") is True:
@@ -682,7 +682,8 @@ class ExperimentalFrameSegmentation:
             "timings": {"embedding_ms": candidate.get("embedding_ms", candidate.get("shared_embedding_ms")), "prompt_ms": candidate.get("prompt_ms")}}
         if candidate.get("detail") or candidate.get("error_type"):
             report["backend_error"] = {"type": candidate.get("error_type"), "detail": candidate.get("detail")}
-        self._reports[parent_id] = report
+        if include_visuals:
+            self._reports[parent_id] = report
         return report
 
     def diagnostics(self):

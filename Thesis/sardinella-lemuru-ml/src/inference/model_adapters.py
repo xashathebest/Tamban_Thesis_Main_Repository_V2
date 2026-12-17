@@ -497,6 +497,26 @@ class TorchvisionRetinaNetAdapter(BasePartAdapter):
 
 
 
+def _maskrcnn_part_contour(mask, expanded_box, height: int, width: int):
+    """Decode the exact torchvision mask, confined to its affected rectangle."""
+    import cv2
+    from torchvision.models.detection.roi_heads import paste_mask_in_image
+
+    x1, y1, x2, y2 = expanded_box.tolist()
+    left, top = max(0, x1), max(0, y1)
+    right, bottom = min(width, x2 + 1), min(height, y2 + 1)
+    if left >= right or top >= bottom:
+        return None
+    local_box = expanded_box - expanded_box.new_tensor((left, top, left, top))
+    local = paste_mask_in_image(mask, local_box, bottom - top, right - left).numpy()
+    contours, _ = cv2.findContours((local >= .5).astype(np.uint8), cv2.RETR_EXTERNAL,
+                                   cv2.CHAIN_APPROX_SIMPLE, offset=(left, top))
+    if not contours:
+        return None
+    contour = max(contours, key=cv2.contourArea).reshape(-1, 2)
+    return [(float(x), float(y)) for x, y in contour] if len(contour) >= 3 else None
+
+
 class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
     """Load the two V3 segmentation architectures and expose their part evidence."""
 
@@ -565,7 +585,7 @@ class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
         import cv2
         import torch
         from torchvision.models.detection.transform import resize_boxes
-        from torchvision.models.detection.roi_heads import paste_masks_in_image
+        from torchvision.models.detection.roi_heads import expand_boxes, expand_masks
 
         height, width = image.shape[:2]
         floor = 0.001 if debug_raw else conf_threshold
@@ -585,8 +605,10 @@ class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
                 labels = output["labels"].cpu()
                 masks = output["masks"].float().cpu()
             self.last_inference_seconds = perf_counter() - started
+        padded_masks, scale = expand_masks(masks, padding=1)
+        expanded_boxes = expand_boxes(boxes, scale).to(dtype=torch.int64)
         raw = []
-        for box, score, label, mask in zip(boxes, scores, labels, masks):
+        for box, score, label, mask, expanded_box in zip(boxes, scores, labels, padded_masks, expanded_boxes):
             conf = float(score)
             class_id = int(label) - 1
             if not np.isfinite(conf) or conf < floor or class_id not in SOURCE_CLASSES:
@@ -594,14 +616,7 @@ class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
             bounded = clamp_bbox(tuple(float(v) for v in box), width, height)
             if bounded is None:
                 continue
-            # Paste one mask at a time to avoid retaining an N x full-frame tensor.
-            pasted = paste_masks_in_image(mask.unsqueeze(0), box.unsqueeze(0), (height, width))[0, 0].numpy()
-            contours, _ = cv2.findContours((pasted >= 0.5).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-            poly = None
-            if contours:
-                contour = max(contours, key=cv2.contourArea).reshape(-1, 2)
-                if len(contour) >= 3:
-                    poly = [(float(x), float(y)) for x, y in contour]
+            poly = _maskrcnn_part_contour(mask[0], expanded_box, height, width)
             raw.append(PartDetection.from_source_class(class_id, conf, bounded, mask=poly))
         return [p for p in raw if p.confidence >= conf_threshold], raw
 

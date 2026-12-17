@@ -1,0 +1,8 @@
+feature,configured_weight,measurement,production_requirement,replay_status,needed_for_field_validation
+Model 2,0.70,Assigned Head Body and optional Tail class evidence,Part ownership and regional support,Three Class A verdicts used model evidence,Independent whole-fish and region labels
+Size,0.15,Owned complete silhouette and scoped Body or torso geometry,Protocol-specific paired holdout calibration,Whole-fish calibration excluded,Verified extent and Body-width labels across grades and acquisitions
+Crack,0.05,Owned surface candidate union and skeleton measures,Verified damage and source-matched paired calibration,Whole-fish calibration excluded,Crack and tear masks with severity and hard negative regions
+Color,0.05,Owned HSV chromaticity and normalized exposure descriptors,Source-specific paired calibration,Whole-fish calibration excluded,Verified severity of yellowing across lighting and capture groups
+Texture,0.05,Owned GLCM LBP and gradient descriptors,Holdout calibration and separation from the same crack signal,Whole-fish calibration excluded,Verified grades paired with clean and cracked texture observations
+Anatomical integrity,,Source-bound presence or absence and endpoint evidence,Independent rejection gates,Two automatic Head-absence rejections with no expert label for this sample,Verified physical absence and occlusion labels
+Brightness and reflectance,,Owned brightness and specular highlight percentages,Independent demonstrated incremental grading value,Descriptive,Controlled exposure and reflectance references

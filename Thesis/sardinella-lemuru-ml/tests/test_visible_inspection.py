@@ -159,26 +159,28 @@ def analysis_fixture(grade="Class A"):
             "texture":{"calculated":True,"values":{"glcm_contrast":3}}}}
 
 
-def test_class_a_cannot_average_away_reliable_suspected_damage():
+def test_suspected_damage_prompts_review_without_vetoing_supported_class_a():
     a=analysis_fixture();result=apply_inspection_policy(a)
-    assert result["final_grade"]=="Ungraded"
-    assert "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE" in result["reason_codes"]
+    assert result["final_grade"]=="Class A"
+    assert "UG_CLASS_A_CONFLICTING_DEFECT_EVIDENCE" in result["supporting_feature_fusion"]["experimental_review_reasons"]
     usage=result["inspection_evidence"]["utilization"]
-    assert usage["crack"]["applied"] and usage["crack"]["effective_weight"]<=.05
+    assert usage["crack"]["calculated"] and not usage["crack"]["applied"] and usage["crack"]["effective_weight"] == 0
     assert usage["size"]["calculated"] and usage["size"]["partial"] and not usage["size"]["applied"]
-    assert result["feature_fusion"]["final_grade"]==result["final_grade"]
+    assert result["supporting_feature_fusion"]["final_grade"]==result["final_grade"]
 
 
-def test_class_c_requires_yellowing_and_matching_complete_size_reference():
+def test_experimental_class_c_checks_cannot_veto_existing_model_supported_class_c():
     a=analysis_fixture("Class C")
-    assert apply_inspection_policy(a)["final_grade"]=="Ungraded"
+    assert apply_inspection_policy(a)["final_grade"]=="Class C"
     g=a["inspection_evidence"]["geometry"]
     g.update(partial=False,measurement_protocol=VERSION+":complete_anatomical_body",measurement_reliability=.9)
     a["inspection_evidence"]["color"]["values"]["yellow_coverage_percent"]=20
     refs={g["measurement_protocol"]:{"fit_role":"calibration_reference","independent_groups":8,"q25":.1,"q75":.2,"approved_class_c_width_criterion":True}}
     assert apply_inspection_policy(a,size_references=refs)["final_grade"]=="Class C"
     g["partial"]=True
-    assert apply_inspection_policy(a,size_references=refs)["final_grade"]=="Ungraded"
+    result = apply_inspection_policy(a,size_references=refs)
+    assert result["final_grade"]=="Class C"
+    assert not result["inspection_evidence"]["utilization"]["size"]["applied"]
 
 
 def test_existing_rejection_and_unresolved_ownership_survive_fusion():
@@ -204,7 +206,7 @@ def test_telemetry_and_export_have_same_scoped_values():
     assert json.loads(row["feature_utilization"])==a["inspection_evidence"]["utilization"]
     totals=utilization_totals([event])
     assert totals["size"]["partial"]==1 and totals["size"]["unavailable"]==0
-    assert totals["crack"]["applied"]==1
+    assert totals["crack"]["calculated"]==1 and totals["crack"]["applied"]==0
 
 
 def test_historical_scoped_body_wins_over_legacy_unavailable_without_regrading():
@@ -253,7 +255,9 @@ def test_unapproved_size_quantiles_cannot_authorize_class_c():
     g.update(partial=False,measurement_reliability=.9)
     a["inspection_evidence"]["color"]["values"]["yellow_coverage_percent"]=30
     refs={g["measurement_protocol"]:{"fit_role":"calibration_reference","independent_groups":100,"q25":.1,"q75":.2}}
-    assert apply_inspection_policy(a,size_references=refs)["final_grade"]=="Ungraded"
+    result = apply_inspection_policy(a,size_references=refs)
+    assert result["final_grade"]=="Class C"
+    assert not result["inspection_evidence"]["utilization"]["size"]["applied"]
 
 
 def test_whole_fish_protocol_uses_whole_length_and_anatomical_width():
@@ -274,7 +278,8 @@ def test_later_damage_survives_selection_of_earlier_complete_geometry():
     assert selected["positive_damage_observation"]["source"]["frame_id"]==2
     a=analysis_fixture();a["inspection_evidence"].update(selected)
     result=apply_inspection_policy(a)
-    assert result["final_grade"]=="Ungraded"
+    assert result["final_grade"]=="Class A"
+    assert not result["inspection_evidence"]["utilization"]["crack"]["applied"]
     assert result["inspection_evidence"]["utilization"]["crack"]["evidence_frame_id"]==2
 
 

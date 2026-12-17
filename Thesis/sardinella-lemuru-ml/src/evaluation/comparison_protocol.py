@@ -14,7 +14,7 @@ from src.preprocessing.audit_v7_exports import SOURCE_CLASSES
 from src.training.train_yolo_parts import part_dataset_preflight
 
 PROTOCOL = "parts-box-101point-v1"
-METRICS = ("Precision", "Recall", "mAP50", "mAP50_95")
+METRICS = ("Precision", "Recall", "F1", "mAP50", "mAP50_95")
 MODELS = {"yolo": "YOLOv8n-seg", "faster_rcnn": "Faster R-CNN ResNet50-FPN", "efficientdet_d3": "EfficientDet-D3"}
 
 
@@ -81,6 +81,32 @@ def iou(box, boxes):
     return intersection / np.maximum(area + np.prod(np.maximum(0, np.array(box[2:]) - box[:2])) - intersection, 1e-12)
 
 
+def detection_confusion(truth, predictions, confidence):
+    """Match boxes by IoU regardless of class to expose label substitutions."""
+    labels = list(SOURCE_CLASSES.values()) + ["Background"]
+    background = len(labels) - 1
+    counts = [[0] * len(labels) for _ in labels]
+    by_image = {row["image"]: row for row in truth}
+    for row in predictions:
+        target = by_image[row["image"]]
+        unmatched = set(range(len(target["boxes"])))
+        ranked = sorted(range(len(row["scores"])), key=lambda index: -row["scores"][index])[:100]
+        for index in ranked:
+            if row["scores"][index] < confidence:
+                break
+            overlaps = iou(row["boxes"][index], target["boxes"])
+            candidates = [j for j in unmatched if overlaps[j] >= .5]
+            match = max(candidates, key=lambda j: (overlaps[j], -j), default=None)
+            actual = background if match is None else target["labels"][match]
+            counts[actual][row["labels"][index]] += 1
+            if match is not None:
+                unmatched.remove(match)
+        for index in unmatched:
+            counts[target["labels"][index]][background] += 1
+    return {"labels": labels, "rows": "annotated", "columns": "predicted", "iou": .5,
+            "matching": "confidence_ordered_greedy_class_agnostic", "counts": counts}
+
+
 def evaluate_boxes(truth, predictions, confidence=0.25):
     """Class-aware greedy matching, 101-point AP at IoU .50:.05:.95.
 
@@ -129,7 +155,8 @@ def evaluate_boxes(truth, predictions, confidence=0.25):
                 recall = true_positive / total if total else None
                 errors.append({"class_id": class_id, "class": name, "false_positives": selected - true_positive,
                                "missed_instances": total - true_positive, "true_positives": true_positive})
-        per_class.append({"class_id": class_id, "class": name, "support": total,
+        f1 = (2 * precision * recall / (precision + recall) if precision + recall else 0.) if total else None
+        per_class.append({"class_id": class_id, "class": name, "support": total, "F1": f1,
                           "Precision": precision if total else None, "Recall": recall,
                           "mAP50": aps[0], "mAP50_95": float(np.mean(aps)) if total else None})
     def macro(rows):
@@ -137,4 +164,5 @@ def evaluate_boxes(truth, predictions, confidence=0.25):
                 if any(r[key] is not None for r in rows) else None for key in METRICS}
     grouped = {quality: macro(per_class[index*3:index*3+3]) for index, quality in enumerate(("Class A", "Class B", "Class C", "Rejected"))}
     grouped.update({region: macro(per_class[index::3]) for index, region in enumerate(("Body", "Head", "Tail"))})
-    return {"overall": macro(per_class), "per_class": per_class, "groups_macro_mean": grouped, "errors": errors}
+    return {"overall": macro(per_class), "per_class": per_class, "groups_macro_mean": grouped, "errors": errors,
+            "confusion_matrix": detection_confusion(truth, predictions, confidence)}

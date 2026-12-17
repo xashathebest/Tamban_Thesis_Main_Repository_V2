@@ -252,6 +252,9 @@ class YoloQualityModel:
         self.last_full_frame_roi_seconds: float | None = None
         self.last_raw_parts: tuple[PartDetection, ...] = ()
         self.last_selected_parts: tuple[PartDetection, ...] = ()
+        self._photo_parts_cache_key = None
+        self._photo_parts_cache: dict = {}
+        self.last_photo_part_cache_hits = 0
         self.debug_raw_output = os.getenv("LEMURU_RUNTIME_DIAGNOSTICS", "false").strip().lower() in {"1", "true", "yes", "on"}
         self.checkpoint_sha256: str | None = None
         self.checkpoint_sha256_full: str | None = None
@@ -442,6 +445,8 @@ class YoloQualityModel:
             self.error = None
             self.last_raw_parts = ()
             self.last_selected_parts = ()
+            self._photo_parts_cache.clear()
+            self._photo_parts_cache_key = None
             if old_adapter is not None:
                 try:
                     old_adapter.unload()
@@ -505,6 +510,20 @@ class YoloQualityModel:
             self.last_raw_parts, self.last_selected_parts = tuple(raw), tuple(selected)
         return selected, raw
 
+    def _infer_photo_parts(self, image, pixel_digest, *, image_size=None):
+        """Reuse immutable model output for exactly matching pixels within one upload."""
+        key = (pixel_digest, image.shape, image.dtype.str, image_size or self.image_size)
+        cached = self._photo_parts_cache.get(key)
+        if cached is not None:
+            self.last_photo_part_cache_hits += 1
+            self.last_inference_seconds = 0.
+            self.last_selected_parts, self.last_raw_parts = cached
+            return list(cached[0]), list(cached[1])
+        selected, raw = self._infer_parts(image, image_size=image_size)
+        if len(self._photo_parts_cache) < 5:  # original + at most four genuinely distinct photo retries
+            self._photo_parts_cache[key] = (tuple(selected), tuple(raw))
+        return selected, raw
+
     def _grade_parts(
         self,
         crop: np.ndarray,
@@ -524,6 +543,7 @@ class YoloQualityModel:
         mask_context: RuntimeMaskContext | None = None,
         model2_available: bool = True,
         original_parts: Sequence[PartDetection] | None = None,
+        debug_part_cache: dict[int, dict] | None = None,
     ) -> FishQualityObservation:
         """Apply the one canonical temporal grading engine to selected parts."""
 
@@ -781,11 +801,23 @@ class YoloQualityModel:
             if not native_inside:
                 geometry_mask_metadata["clipped"] = True
         supporting_config = self._grading_engine.supporting_fusion_config
-        supporting_enabled = supporting_config.enabled and supporting_config.mode != "baseline"
         feature_source = dict(quality_payload.get("source_context") or width_context.get("source_context") or {})
         from src.inference.feature_runtime import measurement_plan
-        work_plan = measurement_plan(supporting_config, feature_source)
+        sampling = quality_payload.get("adaptive_segmentation") or {}
+        native_backend = context_crop_matches and mask_context.backend == "mobilesam_experimental"
+        adaptive_deferral = stabilize and context_crop_matches and sampling.get("backend") == "geometry_only"
+        scoring_available = (supporting_config.mode != "assisted" or
+                             (native_backend or adaptive_deferral) and feature_source.get("apply_visible_grading", True))
+        if (not stabilize and not feature_source.get("analysis_profile")) or not scoring_available:
+            feature_source.setdefault("feature_measurement_profile", "research")
+        work_plan = measurement_plan(supporting_config, feature_source, scoring_available=scoring_available)
+        supporting_enabled = bool(work_plan["families"])
+        assisted = supporting_enabled and supporting_config.mode == "assisted"
+        if assisted:
+            quality_payload["assisted_supporting_fusion"] = True
+        native_integrity_enabled = supporting_config.enabled and supporting_config.mode != "baseline"
         defer_diagnostics = work_plan["skip_optional"]
+        defer_visible_diagnostics = defer_diagnostics or assisted and not work_plan["research"]
         geometry_started = perf_counter()
         body_mask, body_metadata = (mask_context.trusted_body_mask(track_id, context_crop_bounds)
                                    if mask_context is not None and context_crop_matches else (None, {}))
@@ -796,7 +828,7 @@ class YoloQualityModel:
                             and mask_context is not None and mask_context.backend == "mobilesam_experimental"
                             and measurement_frame is not None and context_crop_matches
                             and mask_context.is_for_frame(measurement_frame))
-        if sam_feature_path and (supporting_enabled or work_plan["research"]):
+        if sam_feature_path and (supporting_enabled or work_plan["research"] or self._grading_engine.body_feature_enabled):
             diagnostic_mask, diagnostic_metadata = mask_context.experimental_fish_mask(track_id, context_crop_bounds)
             if supporting_enabled and diagnostic_mask is not None:
                 if diagnostic_metadata.get("measurement_validated") is not True:
@@ -889,7 +921,7 @@ class YoloQualityModel:
         inspection = None
         from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
         inspection_context = None if crop_ownership_blockers else mask_context
-        if not defer_diagnostics and os.getenv("TAMBAN_SUPPORTING_MODE", "").strip().lower() != "measure_only":
+        if not defer_visible_diagnostics and os.getenv("TAMBAN_SUPPORTING_MODE", "").strip().lower() != "measure_only":
             try:
                 inspection = inspect_model_observation(crop, parts, feature_mask=feature_mask, metadata=geometry_mask_metadata,
                     mask_context=inspection_context, track_id=track_id, frame_id=frame_id, bounds=bounds, frame_shape=frame_shape,
@@ -946,8 +978,9 @@ class YoloQualityModel:
                 "context_reliability_reasons": geometry_context_reasons,
                 "feature_mask_blockers": list(observed_body_meta.get("feature_mask_blockers") or [])+geometry_context_reasons}
             try:
+                needs_body_features = work_plan['supplementary_body'] or assisted and diagnostic_mask is None
                 analysis["body_feature_measurements"] = (measure_body_window(crop, observed_body, observed_body_meta)
-                    if work_plan['supplementary_body'] else {'mask_metadata': observed_body_meta, 'features': {},
+                    if needs_body_features else {'mask_metadata': observed_body_meta, 'features': {},
                         'reason': 'supplementary_native_diagnostics_deferred'})
             except Exception as error:
                 # A failed optional pixel calculation cannot erase the
@@ -965,6 +998,12 @@ class YoloQualityModel:
             else:
                 from src.inference.scoped_body_geometry import measure_scoped_body
                 assigned_body = [part for part in parts if part.region == 'Body']
+                if ('color' in work_plan['families'] and supporting_config.mode in {'assisted', 'experimental'}
+                        and len(assigned_body) == 1 and not body_crop_clipped):
+                    from src.inference.owned_color_profile import measure_owned_body_highlights
+                    body_highlights = measure_owned_body_highlights(crop, observed_body, observed_body_meta, assigned_body[0])
+                    if body_highlights:
+                        analysis['body_feature_measurements']['body_highlights'] = body_highlights
                 try:
                     analysis['scoped_body_geometry'] = measure_scoped_body(
                         observed_body, observed_body_meta, assigned_body[0] if len(assigned_body) == 1 else None,
@@ -992,7 +1031,7 @@ class YoloQualityModel:
                 if getattr(row,'status',None)=='ASSIGNED' and getattr(row,'track_id',None)==track_id]
             analysis['whole_fish_feature_measurements']['anatomical_clipping']=anatomical_clipping(whole_mask,owned_native,
                 {**whole_metadata,'native_frame_shape':list(measurement_frame.shape[:2])})
-            if supporting_config.enabled and supporting_config.mode == 'experimental':
+            if supporting_enabled and supporting_config.mode in {'assisted', 'experimental'}:
                 from src.inference.owned_color_profile import measure_owned_color
                 whole_measurement = analysis['whole_fish_feature_measurements']
                 profile = measure_owned_color(measurement_frame, whole_mask, whole_measurement['mask_metadata'], color_reference)
@@ -1022,7 +1061,8 @@ class YoloQualityModel:
                                   "feature_mask_blockers": list(owner.get("feature_mask_blockers") or [])+reasons},
             }
         supporting_measurement_seconds = perf_counter()-support_started if sam_feature_path else None
-        segmentation_report = mask_context.segmentation_report(track_id) if mask_context is not None else None
+        segmentation_report = (mask_context.segmentation_report(track_id, include_visuals=feature_source.get("analysis_profile") != "quick")
+                               if mask_context is not None else None)
         if segmentation_report is not None:
             analysis["segmentation"] = segmentation_report
         analysis["fish_mask"] = {
@@ -1113,12 +1153,23 @@ class YoloQualityModel:
         }
         raw_detections = inference_metadata.get("raw_detections", ())
         selected_detections = inference_metadata.get("selected_detections", ())
+        include_debug_masks = feature_source.get("analysis_profile") != "quick"
         if isinstance(raw_detections, Sequence) and not isinstance(raw_detections, (str, bytes)):
-            raw_payload = [item.to_dict() if isinstance(item, PartDetection) else dict(item) for item in raw_detections if isinstance(item, (PartDetection, Mapping))]
-            selected_payload = [item.to_dict() if isinstance(item, PartDetection) else dict(item) for item in selected_detections if isinstance(item, (PartDetection, Mapping))]
+            def debug_row(item):
+                if isinstance(item, PartDetection):
+                    if debug_part_cache is None or not include_debug_masks:
+                        return item.to_dict(include_mask=include_debug_masks)
+                    key = id(item)
+                    if key not in debug_part_cache:
+                        debug_part_cache[key] = item.to_dict()
+                    return dict(debug_part_cache[key])
+                return dict(item) if include_debug_masks else {**item, "mask": None}
+
+            raw_payload = [debug_row(item) for item in raw_detections if isinstance(item, (PartDetection, Mapping))]
+            selected_payload = [debug_row(item) for item in selected_detections if isinstance(item, (PartDetection, Mapping))]
             selected_keys = {
                 (item.get("source_class_id"), tuple(item.get("bbox", ())), item.get("confidence"))
-                for item in (part.to_dict() if isinstance(part, PartDetection) else part
+                for item in (part.to_dict(include_mask=False) if isinstance(part, PartDetection) else part
                              for part in inference_metadata.get("detector_selected_detections", selected_payload))
             }
             rejected_payload = []
@@ -1140,6 +1191,7 @@ class YoloQualityModel:
                 "raw_scope": "decoded_native_detections_after_model_NMS; pre_NMS_logits_unavailable",
                 "raw_confidence_floor": .001 if self.debug_raw_output else self.confidence_threshold,
                 "detector_selected_count": len(selected_keys),
+                "debug_masks_included": include_debug_masks,
             }
             for rows in (raw_payload, selected_payload, rejected_payload):
                 for row in rows:
@@ -1150,7 +1202,7 @@ class YoloQualityModel:
             unassigned = inference_metadata.get("unassigned_detections", ())
             if isinstance(unassigned, Sequence) and not isinstance(unassigned, (str, bytes)):
                 analysis["model2_debug"]["unassigned_detections"] = [
-                    item.to_dict() if isinstance(item, PartDetection) else dict(item)
+                    debug_row(item)
                     for item in unassigned
                     if isinstance(item, (PartDetection, Mapping))
                 ]
@@ -1160,7 +1212,7 @@ class YoloQualityModel:
         from src.inference.inspection_runtime import inspect_model_observation, TrackMeasurements
         from src.inference.inspection_policy import apply_inspection_policy, load_size_references
         try:
-            if defer_diagnostics:
+            if defer_visible_diagnostics:
                 deferred = {
                     "calculated": False,
                     "reason": "Optional pixel analysis deferred by the live execution profile.",
@@ -1190,7 +1242,7 @@ class YoloQualityModel:
             measurement_timings = inspection.get("performance", {})
             performance["supporting_measurement_ms"] = measurement_timings.get("total_ms")
             performance["masked_damage_ms"] = measurement_timings.get("damage_ms")
-            if not supporting_enabled:
+            if not supporting_enabled or decision_fusion.get("mode") == "calibrated_fusion":
                 analysis = apply_inspection_policy(analysis, size_references=load_size_references())
             # Keep all downstream grade consumers aligned with this decision.
             final_grade = analysis.get("final_grade")
@@ -1203,7 +1255,7 @@ class YoloQualityModel:
             final_grade = None
         from src.inference.anatomical_resolution import apply_physical_rejection
         from src.inference.inspection_evidence import sync_inspection_evidence
-        if not supporting_enabled:
+        if not native_integrity_enabled:
             observation = FishQualityObservation(track_id, final_grade, final_support, tuple(parts), votes, analysis)
             observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
             return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
@@ -1238,14 +1290,14 @@ class YoloQualityModel:
         published_score = (None if analysis.get("head_integrity", {}).get("grade_effect") in {"reject", "withhold"}
                            else final_support)
         observation = FishQualityObservation(track_id, published_grade, published_score, tuple(parts), votes, analysis)
-        if supporting_config.enabled:
+        if supporting_enabled and decision_fusion.get("mode") != "calibrated_fusion":
             fusion_started = perf_counter()
             damage = {}
             owned_metadata = {}
             source = feature_source
             source["frame_id"] = mask_context.frame_id if mask_context is not None else frame_id
             source["model2_checkpoint_sha256"] = self.checkpoint_sha256_full or self.checkpoint_sha256
-            if (measurement_frame is not None and mask_context is not None
+            if (measurement_frame is not None and mask_context is not None and sam_feature_path
                     and mask_context.is_for_frame(measurement_frame) and bounds is not None
                     and "whole_fish_feature_measurements" not in analysis):
                 from src.inference.frame_diagnostics import parent_damage
@@ -1302,13 +1354,16 @@ class YoloQualityModel:
         fusion = analysis.get("feature_fusion") or {}
         analysis["feature_fusion"] = {**fusion, "final_grade": "Ungraded", "final_support": None,
             "contributions_applied": [source for source in fusion.get("contributions_applied", ()) if source != "head_integrity"]}
+        from src.inference.inspection_evidence import supersede_supporting_decision
+        supersede_supporting_decision(analysis, "anatomical_rejection_pending")
         return None
 
     def _fuse_supporting_evidence(self, observation, damage, metadata, source, *, stabilize):
         from src.inference.supporting_feature_fusion import apply_supporting_fusion
         return apply_supporting_fusion(observation, damage, metadata,
             self._grading_engine.supporting_fusion_config, self._grading_engine.config.to_policy(), source_context=source,
-            feature_window=self._feature_windows.setdefault(observation.track_id, deque(maxlen=4)) if stabilize else None)
+            feature_window=self._feature_windows.setdefault(observation.track_id, deque(maxlen=4)) if stabilize else None,
+            retention_limit=self._grading_engine.config.temporal_evidence_limit)
 
     @staticmethod
     def _mask_space_part(part: PartDetection, origin: tuple[float, float] | None) -> PartDetection:
@@ -1613,13 +1668,26 @@ class YoloQualityModel:
             selected_ids = set(parent_ids) if grade_track_ids is None else set(grade_track_ids)
             if not selected_ids.issubset(parent_ids):
                 raise ValueError("Every grading track ID must have a visible parent.")
-            frame_parts, raw_parts = self._infer_parts(frame)
-            association_started = perf_counter()
-            associations = associate_parts_to_parents(frame_parts, parents)
             source_context = ({"source_id": source_context} if isinstance(source_context, str) else dict(source_context or {}))
             source_context.setdefault("source_id", "live_camera" if stabilize else "unidentified_capture")
-            source_context.update(frame_pixels_sha256=hashlib.sha256(memoryview(np.ascontiguousarray(frame))).hexdigest(),
+            frame_digest = hashlib.sha256(memoryview(np.ascontiguousarray(frame))).hexdigest()
+            source_context.update(frame_pixels_sha256=frame_digest,
                                   frame_width_px=frame.shape[1], frame_height_px=frame.shape[0])
+            self.last_photo_part_cache_hits = 0
+            cache_photo = (not stabilize and source_context["source_id"] == "uploaded_photo"
+                           and source_context.get("analysis_profile") in {"quick", "full"}
+                           and self.adapter is not None and self.checkpoint_sha256_full is not None)
+            if cache_photo:
+                cache_key = (frame_digest, frame.shape, frame.dtype.str, self.checkpoint_sha256_full,
+                             self.confidence_threshold, self.debug_raw_output, self.fp16, str(self.device))
+                if cache_key != self._photo_parts_cache_key:
+                    self._photo_parts_cache.clear()
+                    self._photo_parts_cache_key = cache_key
+                frame_parts, raw_parts = self._infer_photo_parts(frame, frame_digest)
+            else:
+                frame_parts, raw_parts = self._infer_parts(frame)
+            association_started = perf_counter()
+            associations = associate_parts_to_parents(frame_parts, parents)
             from src.inference.reviewed_features import load_reviewed_instances, refine_reviewed_associations
             reviewed, review_status = load_reviewed_instances(frame, parents, source_context)
             if reviewed:
@@ -1665,9 +1733,16 @@ class YoloQualityModel:
                 saved_inference=(self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts)
                 try:
                     live_budget = stabilize and source_context.get("performance_profile") != "research"
+                    def infer_retry(image):
+                        size = max(1024, self.image_size)
+                        if cache_photo:
+                            digest = hashlib.sha256(memoryview(np.ascontiguousarray(image))).hexdigest()
+                            return self._infer_photo_parts(image, digest, image_size=size)
+                        return self._infer_parts(image, image_size=size)
+
                     recovered,recovered_associations,retry_raw,crop_recovery=recover_missing_parts(
                         frame,parents,frame_parts,associations,mask_context,
-                        lambda image:self._infer_parts(image,image_size=max(1024,self.image_size)),
+                        infer_retry,
                         threshold=max(self.confidence_threshold,self._grading_engine.config.minimum_part_confidence),
                         selected_ids=selected_ids, maximum_crops=2 if live_budget else 4,
                         recent_attempts=self._crop_retry_frames if live_budget else None,
@@ -1682,6 +1757,7 @@ class YoloQualityModel:
                 finally:
                     self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts=saved_inference
             results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
+            debug_part_cache = {}
             roi_seconds = 0.0
             assignment_seconds = 0.0
             for parent in parents:
@@ -1708,7 +1784,8 @@ class YoloQualityModel:
                     for part in owned_parts
                     if (translated := self._part_to_crop(part, bounds.origin, crop.shape)) is not None
                 ]
-                summary = association_summary(associations, parent.track_id)
+                summary = association_summary(associations, parent.track_id,
+                                              include_masks=source_context.get("analysis_profile") not in {"quick", "full"})
                 summary.update(coordinate_space="original_frame", frame_id=frame_id,
                                frame_width_px=frame.shape[1], frame_height_px=frame.shape[0])
                 summary["native_instance_refinement"] = instance_reports
@@ -1792,6 +1869,7 @@ class YoloQualityModel:
                     parent_bbox=parent.bbox,
                     frame_shape=frame.shape,
                     original_parts=owned_parts,
+                    debug_part_cache=debug_part_cache,
                     measurement_frame=frame,
                     mask_context=mask_context,
                     inference_metadata={

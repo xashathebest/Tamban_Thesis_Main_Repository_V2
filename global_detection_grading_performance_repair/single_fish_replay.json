@@ -1,0 +1,48 @@
+{
+  "source_name": "_trace_fish_3.jpg",
+  "analysis_runs": [
+    {
+      "profile": "quick",
+      "frame_analysis_ms": 5952.54909999494,
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 1,
+        "Ungraded": 0
+      },
+      "fish": [
+        {
+          "id": 1,
+          "grade": "Rejected",
+          "support": null,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "full",
+      "frame_analysis_ms": 6545.019400000456,
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 1,
+        "Ungraded": 0
+      },
+      "fish": [
+        {
+          "id": 1,
+          "grade": "Rejected",
+          "support": null,
+          "reason_codes": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ]
+        }
+      ]
+    }
+  ],
+  "verdict_parity": true
+}

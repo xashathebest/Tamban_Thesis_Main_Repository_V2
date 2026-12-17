@@ -118,6 +118,12 @@ class RuntimeMaskContext:
 
     def __init__(self, frame: Any, *, frame_id: int | str | None = None, settings: RuntimeMaskSettings | None = None, backend: str | None = None) -> None:
         self._frame = validate_image(frame, name="Runtime mask source")
+        backing = self._frame
+        while isinstance(backing, np.ndarray):
+            backing = backing.base
+        # A read-only NumPy view can still have a writable alias. An actual
+        # bytes backing makes it safe to reuse a digest across fish and masks.
+        self._roi_digests = {} if isinstance(backing, bytes) else None
         if settings is not None and not isinstance(settings, RuntimeMaskSettings):
             raise PreprocessingError("Runtime masks require RuntimeMaskSettings.")
         self._settings = settings or RuntimeMaskSettings.from_environment()
@@ -159,8 +165,8 @@ class RuntimeMaskContext:
                 self._features.clear()
                 self._mask_dependencies.clear()
 
-    def segmentation_report(self, parent_id):
-        return self._experimental.report(parent_id) if self._experimental is not None else None
+    def segmentation_report(self, parent_id, *, include_visuals=True):
+        return self._experimental.report(parent_id, include_visuals=include_visuals) if self._experimental is not None else None
 
     def trusted_body_mask(self, parent_id, bounds):
         return self._experimental.body_mask(parent_id, bounds) if self._experimental is not None else (None, {})
@@ -219,7 +225,11 @@ class RuntimeMaskContext:
         if not (0 <= bounds.x1 < bounds.x2 <= width and 0 <= bounds.y1 < bounds.y2 <= height):
             raise PreprocessingError("Runtime mask bounds must lie inside their original frame.")
         crop = frame[bounds.y1:bounds.y2, bounds.x1:bounds.x2]
-        digest = blake2b(np.ascontiguousarray(crop), digest_size=16).digest()
+        digest = self._roi_digests.get(bounds) if self._roi_digests is not None else None
+        if digest is None:
+            digest = blake2b(np.ascontiguousarray(crop), digest_size=16).digest()
+            if self._roi_digests is not None:
+                self._roi_digests[bounds] = digest
         return (parent_id, bounds, digest, settings or self._settings), crop
 
     @staticmethod

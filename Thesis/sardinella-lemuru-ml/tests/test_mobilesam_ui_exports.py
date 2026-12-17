@@ -99,9 +99,15 @@ function include(name) {
 '''
 
 
+INCLUDE_CSV = INCLUDE + r'''
+for (const name of ["analysisFor", "eventValue", "observedRegions", "verdictStatus", "readableVerdictStatus",
+  "surfaceDamageEvidence", "flattenResultData", "resultExportRecord"]) include(name);
+'''
+
+
 def test_candidate_overlay_checks_identity_dimensions_and_source_frame():
     script = INCLUDE + r'''
-for (const name of ["fishZoomId", "segmentationEvidenceRows", "segmentationOverlayEvidence", "segmentationSnapshotObservation"]) include(name);
+for (const name of ["fishZoomId", "fishZoomAnalysis", "segmentationEvidenceRows", "segmentationOverlayEvidence", "segmentationSnapshotObservation"]) include(name);
 const fish = JSON.parse(fs.readFileSync(0,"utf8"));
 const cases = [fish];
 for (const patch of [{parent_track_id:8}, {mask_overlay:{frame_id:"other"}}, {mask_overlay:{frame_width_px:99}},
@@ -112,7 +118,11 @@ for (const patch of [{parent_track_id:8}, {mask_overlay:{frame_id:"other"}}, {ma
   else Object.assign(changed.analysis.segmentation, patch);
   cases.push(changed);
 }
-console.log(JSON.stringify({evidence:segmentationEvidenceRows(fish), overlays:cases.map(item=>segmentationOverlayEvidence(item,"frame-2",100,80)),
+const scored = structuredClone(fish);
+scored.analysis.supporting_feature_fusion = {feature_observation_frame_id:"frame-2", components:{
+  color:{used_in_final_decision:true, measurement_method:"whole_fish_normalized_color_v2"},
+  texture:{used_in_final_decision:false, measurement_method:"whole_fish_normalized_texture_v2"}}};
+console.log(JSON.stringify({evidence:segmentationEvidenceRows(fish), applied:segmentationEvidenceRows(scored), overlays:cases.map(item=>segmentationOverlayEvidence(item,"frame-2",100,80)),
   unknown:segmentationOverlayEvidence(fish,null,100,80), snapshot:segmentationSnapshotObservation(fish,"frame-2"), raw:fish}));
 '''
     specimen = event(); actual = node(script, specimen)
@@ -124,6 +134,7 @@ console.log(JSON.stringify({evidence:segmentationEvidenceRows(fish), overlays:ca
     assert evidence["Validation"] == "Not independently validated (experimental)"
     assert "not fish-ownership confidence" in evidence["Model mask score"]
     assert evidence["Mask effect on grading"].startswith("None")
+    assert dict(actual["applied"])["Mask effect on grading"] == "Grading used color measurements from owned pixels (frame frame-2)"
     assert actual["snapshot"]["bbox"] == [10, 10, 60, 50]
     assert actual["snapshot"]["parts"] == specimen["analysis"]["segmentation"]["source_parts"]
     assert actual["raw"] == specimen
@@ -153,23 +164,23 @@ segmentationCompletionNote([{analysis:{segmentation:{status:"candidate",ownershi
     assert actual[3] == ""
 
 
-def test_run_analysis_requests_the_selected_backend_and_measurement_profile():
+def test_run_analysis_requests_a_profile_without_changing_the_grading_backend():
     script = INCLUDE + r'''
 const marker='elements.analyze.addEventListener("click", async () => {';
 let listener; const calls=[]; const status={textContent:""};
 global.$=()=>null; // Optional Review & Teach dataset widgets are absent here.
-global.elements={analyze:{addEventListener(_name,fn){listener=fn;},classList:{add(){},remove(){}},textContent:""}, uploadStatus:status, uploadAnalysisProfile:{value:"geometry_only"}};
+global.elements={analyze:{addEventListener(_name,fn){listener=fn;},classList:{add(){},remove(){}},textContent:""}, uploadStatus:status, uploadAnalysisProfile:{value:"quick"}};
 global.selectedUpload={name:"fish.jpg",type:"image/jpeg"}; global.uploadInFlight=false;global.uploadRequestVersion=0;global.uploadController=null;
 for(const name of ["setUploadSelection","closeFishZoom","startUploadTimer","stopUploadTimer","updateUploadTimer","updateUploadControls"]) global[name]=()=>{};
 global.isVideoUpload=()=>false;global.uploadElapsedSeconds=()=>1.2;
 global.fetch=async(_url,options)=>{calls.push(options.headers);return {ok:false,status:409,json:async()=>({detail:"Test response before inference"})};};
 const start=source.indexOf(marker); const end=source.indexOf("function pixelBox(",start);
 vm.runInThisContext(source.slice(start,end));
-(async()=>{await listener();elements.uploadAnalysisProfile.value="mobilesam_experimental";await listener();console.log(JSON.stringify(calls));})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{await listener();elements.uploadAnalysisProfile.value="full";await listener();console.log(JSON.stringify(calls));})().catch(error=>{console.error(error);process.exitCode=1;});
 '''
     actual = node(script)
     assert len(actual) == 2
-    assert [headers["X-Segmentation-Backend"] for headers in actual] == ["geometry_only", "mobilesam_experimental"]
+    assert all("X-Segmentation-Backend" not in headers for headers in actual)
     assert [headers["X-Analysis-Profile"] for headers in actual] == ["quick", "full"]
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     assert 'id="upload-mobilesam"' not in html
@@ -235,8 +246,8 @@ def test_actual_sam_sampling_exports_estimates_without_promoting_measurement_or_
 @pytest.mark.parametrize("contradictory", [False, True])
 def test_actual_sam_sampling_is_visible_as_unvalidated_estimate_in_node_ui_and_csv(contradictory):
     specimen = sam_geometry_event(contradictory)
-    script = INCLUDE + r'''
-for(const name of ["surfaceDamageEvidence","bodyWidthRows","flattenResultData","resultExportRecord"])include(name);
+    script = INCLUDE_CSV + r'''
+include("bodyWidthRows");
 global.pixelBox=()=>null;global.resultsSource="upload";
 global.resultDatasets={upload:{scope:"sam",metadata:{source_name:"Synthetic SAM candidate fixture"}}};
 global.recordedResultTimestamp=()=>"2026-11-02T12:00:00Z";
@@ -272,8 +283,7 @@ def test_frontend_export_reports_zero_applied_weight_for_protected_decisions(app
         'model2': {'effective_weight': .875, 'weighted_contribution': {'Class B': .7}},
         'color': {'effective_weight': .0625, 'weighted_contribution': {'Class B': .05}},
         'texture': {'effective_weight': .0625, 'weighted_contribution': {'Class B': .025}}}}
-    script = INCLUDE + r'''
-for(const name of ["surfaceDamageEvidence","flattenResultData","resultExportRecord"])include(name);
+    script = INCLUDE_CSV + r'''
 global.pixelBox=()=>null;global.resultsSource="upload";
 global.resultDatasets={upload:{scope:"sam",metadata:{source_name:"Synthetic fixture"}}};
 global.recordedResultTimestamp=()=>"2026-11-12T12:00:00Z";

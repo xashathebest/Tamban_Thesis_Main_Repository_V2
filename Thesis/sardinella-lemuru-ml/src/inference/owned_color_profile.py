@@ -1,8 +1,67 @@
 """Exposure and chromatic coverage from exclusive pixels."""
 
+import cv2
 import numpy as np
 
 from src.features.color import ColorSettings, rgb_to_hsv
+
+
+def measure_owned_body_highlights(frame, owned, metadata, body):
+    """Measure brightness contrast, shine, and diffuse color on an exclusive Body contour."""
+    if (owned is None or metadata.get('feature_pixels_reliable') is not True
+            or metadata.get('body_window_complete') is not True or metadata.get('body_window_clipped') is not False
+            or metadata.get('feature_mask_blockers') or metadata.get('context_reliability_reasons')):
+        return {}
+    if metadata.get('body_region_validated') is True:
+        x, y, w, h = cv2.boundingRect(owned.view(np.uint8))
+        local = owned[y:y+h, x:x+w].astype(np.uint8)
+        source = 'reviewed_body_contour'
+    else:
+        if body.mask is None or len(body.mask) < 3:
+            return {}
+        contour = np.rint(body.mask).astype(np.int32)
+        x, y, w, h = cv2.boundingRect(contour)
+        if x < 0 or y < 0 or x+w > frame.shape[1] or y+h > frame.shape[0]:
+            return {}
+        local = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(local, [contour - np.array([x, y], dtype=np.int32)], 1)
+        area = local.sum()
+        local &= owned[y:y+h, x:x+w]
+        if local.sum() < .95 * area:
+            return {}
+        source = 'assigned_model2_body_contour_intersected_with_owned_pixels'
+    indices = np.flatnonzero(local)
+    if len(indices) < 128:
+        return {}
+    step = max(1, (len(indices) + 59999) // 60000)
+    rows, cols = np.divmod(indices[::step], w)
+    rgb = frame[y+rows, x+cols, ::-1].astype(np.float64) / 255.
+    hue, saturation, value = rgb_to_hsv(rgb[:, None, :])[:, 0, :].T
+    settings = ColorSettings()
+    specular = (value >= settings.specular_value_min) & (saturation <= settings.specular_saturation_max)
+    diffuse = ~specular
+    if diffuse.sum() < 128 or specular.mean() > .30:
+        return {}
+    exposure = float(np.quantile(value[diffuse], .9))
+    if exposure < .08:
+        return {}
+    margin = max(1, round(.025 * min(w, h)))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*margin+1, 2*margin+1))
+    interior = cv2.erode(local, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)[rows, cols] > 0
+    if interior.sum() < 128:
+        return {}
+    yellow = ((hue >= settings.yellow_hue_min_deg) & (hue <= settings.yellow_hue_max_deg)
+              & (saturation >= settings.yellow_saturation_min) & (value >= .28 * exposure))
+    upper_value = float(np.quantile(value[interior], .99))
+    interior_rgb = rgb[interior & diffuse]
+    warmth = None
+    if len(interior_rgb) >= 128:
+        warmth = float(np.median((interior_rgb[:, 0] - interior_rgb[:, 2])
+                                 / np.maximum(interior_rgb.sum(axis=1), 1./255.)))
+    return {'source': source, 'body_highlight_contrast': upper_value / exposure - 1.,
+            'body_highlight_yellow_fraction': float(yellow[diffuse].mean()),
+            'body_highlight_diffuse_warmth': warmth, 'body_highlight_specular_fraction': float(specular.mean()),
+            'body_highlight_exposure_v90': exposure, 'body_highlight_interior_sample_count': int(interior.sum())}
 
 
 def measure_owned_color(frame, mask, metadata, reference=None):

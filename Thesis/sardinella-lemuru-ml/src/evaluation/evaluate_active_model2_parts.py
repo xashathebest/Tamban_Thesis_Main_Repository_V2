@@ -1,4 +1,4 @@
-"""Evaluate the active Model 2 detector against COCO *part* bounding boxes.
+"""Evaluate the active Model 2 checkpoint against local COCO *part* bounding boxes.
 
 This command deliberately measures only the checkpoint's 12 trained
 grade-and-anatomy part classes.  It does not associate parts to physical fish,
@@ -12,12 +12,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 import hashlib
 import json
 import math
 from pathlib import Path
+from statistics import median
+from time import perf_counter
 from typing import Any, Iterable
 
 from src.evaluation.comparison_protocol import PROTOCOL, evaluate_boxes
@@ -236,9 +239,9 @@ def _load_active_model(
     compatible, reason = registry.validate_compatibility(entry.id, "model2_grading")
     if not compatible:
         raise CocoPartEvaluationError(reason or f"Model {entry.id!r} is not compatible with Model 2 grading.")
-    if entry.task != "detect" or entry.input_size <= 0:
+    if entry.task not in {"detect", "segment"} or entry.input_size <= 0:
         raise CocoPartEvaluationError(
-            f"This evaluator requires a registered detection model with a positive input size; got {entry.id!r}."
+            f"This evaluator requires a registered detection or segmentation model with a positive input size; got {entry.id!r}."
         )
     normalized_names = {int(index): str(name) for index, name in entry.class_names.items()}
     if normalized_names != SOURCE_CLASSES:
@@ -296,6 +299,7 @@ def predict_part_boxes(
                 f"metadata={record['width']}x{record['height']}, pixels={width}x{height}."
             )
         # debug_raw=True is the adapter's explicit, documented .001 floor.
+        started = perf_counter()
         _, raw = model.adapter.predict(
             image=image,
             conf_threshold=prediction_floor,
@@ -308,6 +312,7 @@ def predict_part_boxes(
                 "boxes": [list(part.bbox) for part in raw],
                 "labels": [part.source_class_id for part in raw],
                 "scores": [part.confidence for part in raw],
+                "adapter_wall_ms": (perf_counter() - started) * 1000,
             }
         )
         if index == len(records) or index % 10 == 0:
@@ -363,18 +368,34 @@ def _split_payload(
         for record in split.records
     ]
     metrics = evaluate_boxes(truth, predictions, confidence=operating_confidence)
+    times = [row["adapter_wall_ms"] for row in predictions if "adapter_wall_ms" in row]
     class_counts = {name: 0 for name in SOURCE_CLASSES.values()}
+    duplicate_boxes = contradictory_boxes = 0
+    images_digest = hashlib.sha256()
     for record in split.records:
         for label in record["labels"]:
             class_counts[SOURCE_CLASSES[label]] += 1
+        boxes = Counter((tuple(box), label) for box, label in zip(record["boxes"], record["labels"]))
+        duplicate_boxes += sum(count - 1 for count in boxes.values())
+        grades_by_region = {}
+        for box, label in boxes:
+            grades_by_region.setdefault((box, label % 3), set()).add(label)
+        contradictory_boxes += sum(len(labels) > 1 for labels in grades_by_region.values())
+        images_digest.update(f"{record['image']}:{sha256_file(record['path'])}\n".encode("utf-8"))
     return {
         "images": len(split.records),
         "annotations": split.annotation_count,
         "annotation_path": str(split.annotation_path.resolve()),
         "annotation_sha256": split.annotation_sha256,
+        "ordered_image_manifest_sha256": images_digest.hexdigest(),
         "class_support": class_counts,
+        "annotation_flags": {"classes_without_examples": [name for name, count in class_counts.items() if not count],
+                             "exact_duplicate_part_boxes": duplicate_boxes,
+                             "exact_boxes_with_conflicting_grade_for_same_region": contradictory_boxes},
         "category_id_to_model_class_id": {str(key): value for key, value in sorted(split.category_mapping.items())},
         "metrics": metrics,
+        "timing": {"median_adapter_wall_ms_per_image": median(times), "images_timed": len(times),
+                   "includes": "production adapter preprocessing, inference and decoding"} if times else None,
         "historical_training_manifest_overlap": training_manifest_overlap(split.records, manifest_path),
     }
 
@@ -430,7 +451,7 @@ def build_report(
             "device_resolved": str(model.device),
             "prediction_floor": prediction_floor,
             "operating_confidence": model.confidence_threshold,
-            "nms": "Ultralytics default adapter settings (the production runtime path)",
+            "nms": "Registered production adapter settings",
             "per_image_execution": True,
         },
         "metrics_protocol": {
@@ -468,6 +489,7 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dataset-root", type=Path, default=_default_dataset_root())
     parser.add_argument("--model-id", default=None, help="Registered Model 2 ID (defaults to the persisted active ID).")
     parser.add_argument("--device", default="auto", help="Production adapter device request (default: auto).")
+    parser.add_argument("--cpu-threads", type=int, help="Set the PyTorch worker count for a reproducible CPU replay.")
     parser.add_argument(
         "--operating-confidence",
         type=float,
@@ -512,6 +534,14 @@ def main(argv: list[str] | None = None) -> int:
         raise CocoPartEvaluationError("--prediction-floor must be in (0, 1].")
     if not 0.0 <= args.operating_confidence <= 1.0:
         raise CocoPartEvaluationError("--operating-confidence must be in [0, 1].")
+    if args.cpu_threads is not None and args.cpu_threads < 1:
+        raise CocoPartEvaluationError("--cpu-threads must be positive.")
+
+    import cv2
+    import torch
+    if args.cpu_threads is not None:
+        torch.set_num_threads(args.cpu_threads)
+        cv2.setNumThreads(1)
 
     print("Loading and validating the active Model 2 production adapter...", flush=True)
     model, entry = _load_active_model(args.model_id, args.device, args.operating_confidence)
@@ -543,6 +573,8 @@ def main(argv: list[str] | None = None) -> int:
         prediction_floor=args.prediction_floor,
         device=args.device,
     )
+    report["inference"].update(torch_threads=torch.get_num_threads(), opencv_threads=cv2.getNumThreads(),
+                               torch_version=str(torch.__version__), opencv_version=cv2.__version__)
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")

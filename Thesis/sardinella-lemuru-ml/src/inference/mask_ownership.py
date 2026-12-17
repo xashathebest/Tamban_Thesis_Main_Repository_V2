@@ -321,8 +321,13 @@ def validate_candidate_masks(
             a, b = masks.get(first.track_id), masks.get(second.track_id)
             if a is None or b is None:
                 continue
-            area = int(np.count_nonzero(a & b))
-            fraction = area / max(1, min(results[first.track_id]["metrics"]["foreground_pixels"], results[second.track_id]["metrics"]["foreground_pixels"]))
+            first_metrics = results[first.track_id]["metrics"]
+            second_metrics = results[second.track_id]["metrics"]
+            ax1, ay1, ax2, ay2 = first_metrics["foreground_bbox"]
+            bx1, by1, bx2, by2 = second_metrics["foreground_bbox"]
+            x1, y1, x2, y2 = max(ax1, bx1), max(ay1, by1), min(ax2, bx2), min(ay2, by2)
+            area = int(np.count_nonzero(a[y1:y2, x1:x2] & b[y1:y2, x1:x2])) if x1 < x2 and y1 < y2 else 0
+            fraction = area / max(1, min(first_metrics["foreground_pixels"], second_metrics["foreground_pixels"]))
             for owner, other in ((first, second), (second, first)):
                 results[owner.track_id]["metrics"].setdefault("pair_overlap_fraction", {})[str(other.track_id)] = fraction
                 owner_area = results[owner.track_id]["metrics"]["foreground_pixels"]

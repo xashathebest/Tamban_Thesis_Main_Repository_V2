@@ -23,7 +23,8 @@ def specimen():
     values = {'size': {'body_region_length_px':200., 'body_region_max_width_px':40.,
         'body_height_to_width_ratio':5., 'body_width_to_length_ratio':.2},
         'crack': {'candidate_count':0, 'candidate_area_to_body_area':0.},
-        'color': {'mean_hue_deg':45., 'mean_saturation':.3, 'mean_value':.6, 'yellow_ratio_proxy':0.},
+        'color': {'mean_hue_deg':45., 'mean_saturation':.3, 'mean_value':.6, 'yellow_ratio_proxy':0.,
+            'body_highlight_contrast':.28, 'body_highlight_yellow_fraction':.50, 'body_highlight_exposure_v90':.49},
         'texture': {'glcm_contrast':2.5, 'glcm_homogeneity':.7, 'lbp_entropy':1.2}}
     for name, raw in values.items():
         event['analysis']['supporting_feature_fusion']['components'][name]['raw_measurements'] = deepcopy(raw)

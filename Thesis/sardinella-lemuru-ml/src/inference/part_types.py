@@ -8,7 +8,7 @@ research-only structural-fusion logic.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Iterable
 
 from src.preprocessing.audit_v7_exports import FINAL_CLASSES, SOURCE_CLASSES, map_part_category
@@ -60,8 +60,13 @@ class PartDetection:
     def center(self) -> Point:
         return ((self.bbox[0] + self.bbox[2]) / 2.0, (self.bbox[1] + self.bbox[3]) / 2.0)
 
-    def to_dict(self) -> dict[str, object]:
-        payload = asdict(self)
-        payload["bbox"] = list(self.bbox)
-        payload["mask"] = [list(point) for point in self.mask] if self.mask else None
-        return payload
+    def to_dict(self, *, include_mask: bool = True) -> dict[str, object]:
+        return {
+            "source_class_id": self.source_class_id,
+            "source_class_name": self.source_class_name,
+            "region": self.region,
+            "grade": self.grade,
+            "confidence": self.confidence,
+            "bbox": list(self.bbox),
+            "mask": [list(point) for point in self.mask] if include_mask and self.mask else None,
+        }

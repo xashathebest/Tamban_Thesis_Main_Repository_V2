@@ -22,6 +22,11 @@ from src.api.research_provenance import inside_root, learning_snapshot, load_ref
 
 
 SCHEMA = "tamban_research_dataset_v1"
+EXPORT_DETAILS = ("recorded", "full")
+SHARED_FIELDS = ('frame_performance', 'mask_context', 'grading_config', 'frame_quality', 'quality_inference',
+                 'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'whole_fish_feature_measurements',
+                 'fish_geometry', 'body_feature_measurements', 'feature_fusion', 'supporting_feature_fusion')
+SHARED_MODEL2_FIELDS = ('raw_detections', 'selected_detections', 'rejected_detections', 'unassigned_detections')
 README = """Fish inspection research dataset
 
 Start with manifest.json, summary/fish.csv, summary/features.csv and
@@ -41,6 +46,13 @@ images/decoded contains lossless BGR-decoded source pixels used for features.
 Crop bounds are half-open original-image coordinates. Per-fish directories
 contain the immutable recorded AI event, feature evidence, decision trace,
 geometry, pixel distributions, predictions and learning evidence.
+
+JSON objects containing $tamban_ref and sha256 point to a shared archive
+member. Verify the SHA-256 of that member's bytes and replace the object
+with the member's decoded JSON value to recover the recorded field.
+provenance/grading_policy.json identifies the recorded policy and decision
+path for each fish. Files under calibration/snapshots describe the server
+at export time. Older inspections may lack a recorded configuration.
 
 masks/.../raw_mobilesam is unedited model output. exclusive_feature_sample
 is the exact owned sample used by whole-fish features; display_context is
@@ -88,26 +100,52 @@ def clean(value):
     return value
 
 
+def serialize_json(value):
+    try:
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    except (TypeError, ValueError):
+        return json.dumps(clean(value), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
 class Archive:
     def __init__(self, maximum):
         self.stream = tempfile.SpooledTemporaryFile(max_size=32*1024*1024, mode="w+b")
-        self.zip = zipfile.ZipFile(self.stream, "w", zipfile.ZIP_DEFLATED, compresslevel=6)
+        self.zip = zipfile.ZipFile(self.stream, "w", zipfile.ZIP_DEFLATED, compresslevel=1)
         self.maximum, self.size, self.artifacts, self.names = maximum, 0, [], set()
 
-    def add(self, path, data, **provenance):
+    def add(self, path, data, *, already_compressed=False, **provenance):
         if path in self.names or path.startswith("/") or ".." in Path(path).parts or "\\" in path:
             raise ValueError("Invalid or duplicate research archive path")
         self.size += len(data)
         if self.size > self.maximum:
             raise ValueError("Research archive exceeds its uncompressed byte limit; export fewer fish or a shorter date range")
-        self.zip.writestr(path, data)
+        if already_compressed:
+            self.zip.writestr(path, data, compress_type=zipfile.ZIP_STORED)
+        else:
+            self.zip.writestr(path, data)
         self.names.add(path)
         self.artifacts.append({"path": path, "status": "available", "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(), **provenance})
         return path
 
     def json(self, path, value, **provenance):
-        return self.add(path, (json.dumps(clean(value), ensure_ascii=False, allow_nan=False, indent=2)+"\n").encode(), **provenance)
+        return self.add(path, (serialize_json(value)+"\n").encode(), **provenance)
+
+    def share_fields(self, row, fields):
+        result = dict(row)
+        for field in fields:
+            value = row.get(field)
+            if not isinstance(value, (dict, list)) or not value:
+                continue
+            data = (serialize_json(value)+"\n").encode()
+            if len(data) < 8192:
+                continue
+            digest = hashlib.sha256(data).hexdigest()
+            path = f'shared/evidence/{digest}.json'
+            if path not in self.names:
+                self.add(path, data, provenance='exact_recorded_shared_json')
+            result[field] = {'$tamban_ref': path, 'sha256': digest}
+        return result
 
     def csv(self, path, rows, fields):
         stream = io.StringIO(newline="")
@@ -118,7 +156,7 @@ class Archive:
             for key in fields:
                 value = row.get(key)
                 if isinstance(value, (list, dict)):
-                    value = json.dumps(clean(value), ensure_ascii=False, allow_nan=False)
+                    value = serialize_json(value)
                 if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@"))):
                     value = "'"+value
                 values[key] = value
@@ -129,7 +167,7 @@ class Archive:
         ok, encoded = cv2.imencode(".png", pixels)
         if not ok:
             raise ValueError("Research PNG encoding failed")
-        return self.add(path, encoded.tobytes(), **provenance)
+        return self.add(path, encoded.tobytes(), already_compressed=True, **provenance)
 
     def missing(self, kind, reason, **provenance):
         self.artifacts.append({"artifact": kind, "status": "unavailable", "reason": reason, **provenance})
@@ -181,13 +219,18 @@ def _read_source(source, media_root):
     return data, frame, None
 
 
-def _add_source_images(archive, source, data, frame, images):
+def _add_source_images(archive, source, data, frame, images, *, full):
     digest = source['content_sha256']
     if digest in images:
         return
-    archive.add(f'images/original/{digest}.{_source_extension(data)}', data, source_id=source['source_id'],
+    extension = _source_extension(data)
+    archive.add(f'images/original/{digest}.{extension}', data, already_compressed=extension in {'jpg', 'png', 'webp'},
+        source_id=source['source_id'],
         original_name=(source.get('metadata') or {}).get('name'), format='original_encoded_bytes')
-    archive.png(f'images/decoded/{digest}.png', frame, source_id=source['source_id'], pixel_sha256=source['pixel_sha256'])
+    if full:
+        archive.png(f'images/decoded/{digest}.png', frame, source_id=source['source_id'], pixel_sha256=source['pixel_sha256'])
+    else:
+        archive.missing('decoded_source_png', 'full_export_only', source_id=source['source_id'])
     images.add(digest)
 
 
@@ -386,7 +429,8 @@ def _fish_assets(archive, fish_id, event, frame, source):
                 'hsv_units': ['hue_degrees_0_to_360', 'saturation_0_to_1', 'value_0_to_1'], 'rgb_dtype': 'uint8', 'hsv_dtype': 'float64',
                 'load_protocol': 'numpy.load(file, allow_pickle=False)', 'sampling': 'every_exact_owned_pixel_row_major_no_subsampling'}
             archive.json(base+"/pixel_distributions.json", distributions, provenance="derived_from_verified_source_and_exact_owned_sample")
-            archive.add(base+'/pixel_values.npz', pixel_table(frame, owned), provenance='all_original_owned_pixels_full_precision_hsv')
+            archive.add(base+'/pixel_values.npz', pixel_table(frame, owned), already_compressed=True,
+                        provenance='all_original_owned_pixels_full_precision_hsv')
         else:
             archive.missing("pixel_distributions", "verified_source_hash_and_reliable_owned_sample_required", fish_id=fish_id)
     else:
@@ -438,8 +482,16 @@ def _fish_assets(archive, fish_id, event, frame, source):
         archive.missing("anatomical_masks", "no_pixel_anatomical_masks_retained; detection_rectangles_are_not_tissue_masks", fish_id=fish_id)
 
 
-def build_research_zip(events, *, root, database, media_root, sessions=(), observation_ids=(), source_id=None):
+def build_research_zip(events, *, root, database, media_root, sessions=(), observation_ids=(), source_id=None,
+                       detail="full", progress=None):
     """Return an owned seekable temporary file; caller must close it after send."""
+    if detail not in EXPORT_DETAILS:
+        raise ValueError("Research ZIP detail must be recorded or full.")
+    full = detail == "full"
+    if progress is None:
+        def progress(_stage, _processed, _total):
+            pass
+    progress('Loading recorded evidence', 0, 0)
     root = Path(root).resolve()
     sessions = list(sessions)
     video_job = next((session for session in sessions
@@ -473,13 +525,16 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
     audit = split_audit(audit_rows)
     archive = Archive(min(2*1024**3, int(config.get("maximum_uncompressed_bytes", 2*1024**3))))
     try:
-        archive.add("README.txt", README.encode())
+        archive.add("README.txt", (README if full else
+            "This ZIP contains recorded grading and feature evidence, original images, and the split audit.\n"
+            "Use the full export for decoded images, reconstructed mask files, and derived pixel tables and transects.\n\n"
+            + README).encode())
         archive.json("provenance/split_audit.json", audit)
         archive.json("provenance/sessions.json", sessions, provenance="recorded_session_configurations_not_current_defaults")
         archive.json("learning/bank_snapshot.json", snapshot['bank'])
         archive.json("learning/review_audit.json", snapshot['audit'])
-        for detail in missing:
-            archive.missing(detail['artifact'], detail['reason'])
+        for entry in missing:
+            archive.missing(entry['artifact'], entry['reason'])
         calibration_summary = []
         for relative in config.get('calibration_files', ['configs/supporting_feature_calibration.json', 'configs/weighted_support.yaml']):
             path = inside_root(root, relative)
@@ -487,10 +542,13 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 archive.add('calibration/snapshots/'+relative.replace('/', '__'), path.read_bytes(), provenance="current_server_snapshot_not_retroactive_inspection_configuration")
                 if path.name == 'supporting_feature_calibration.json':
                     for name, feature in read_json(path).get('features', {}).items():
-                        calibration_summary.append({'feature': name, **{k: feature.get(k) for k in ('enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'reference_records', 'validation_records', 'validation_failure_reasons')}})
+                        calibration_summary.append({'feature': name, **{k: feature.get(k) for k in ('enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'validation_failure_reasons')},
+                            'reference_records': len(feature.get('reference_records') or []),
+                            'validation_records': len(feature.get('validation_records') or []),
+                            'snapshot_path': 'calibration/snapshots/'+relative.replace('/', '__')})
             else:
                 archive.missing('calibration/'+relative, 'calibration_snapshot_not_retained')
-        archive.csv('summary/calibration.csv', calibration_summary, ['feature', 'enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'reference_records', 'validation_records', 'validation_failure_reasons'])
+        archive.csv('summary/calibration.csv', calibration_summary, ['feature', 'enabled', 'calibration_validated', 'measurement_method', 'measurement_implementation_sha256', 'normalization_protocol', 'reference_records', 'validation_records', 'validation_failure_reasons', 'snapshot_path'])
         for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
             partition = [{**row, 'split_guard': audit['records'][row['research_record_id']]} for row in references
                 if ('quarantine' if audit['records'][row['research_record_id']]['quarantined'] else row['research_role']) == role]
@@ -504,14 +562,16 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                         'split_guard': guard, 'original_ai_grade_preserved': case.get('original_ai_grade')})
             archive.json(f'ground_truth/{role}/learning_case_index.json', cases, provenance='recorded_review_and_neighbor_index_not_new_verified_labels')
         summary, features, contributions, ground_truth, identities, seen, images = [], [], [], [], [], set(), set()
+        policies, decision_paths = {}, []
         last_source_id, last_source_read = None, None
         if selected_source:
             data, frame, reason = _read_source(selected_source, media_root)
             if reason:
                 archive.missing('original_image', reason, source_id=source_id)
             else:
-                _add_source_images(archive, selected_source, data, frame, images)
-        for event, observation_id in items:
+                _add_source_images(archive, selected_source, data, frame, images, full=full)
+        for index, (event, observation_id) in enumerate(items):
+            progress('Writing fish evidence', index, len(items))
             observation = snapshot['observations'].get(observation_id) or {}
             original = observation.get('original') or event
             source = snapshot['sources'].get(observation.get('source_id') or (event.get('learning') or {}).get('source_id'))
@@ -556,17 +616,27 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             identities.append(identity)
             base = 'fish/'+fish_id
             archive.json(base+'/identity.json', identity)
-            archive.json(base+'/recorded_ai_event.json', original, provenance='immutable_learning_observation' if observation else 'durable_inspection_event')
+            debug = analysis.get('model2_debug')
+            exported_analysis = analysis
+            if analysis and len(items) > 1:
+                exported_analysis = archive.share_fields(analysis, SHARED_FIELDS)
+                if isinstance(debug, dict):
+                    debug = archive.share_fields(debug, SHARED_MODEL2_FIELDS)
+                    exported_analysis['model2_debug'] = debug
+            analysis_key = 'analysis' if original.get('analysis') else 'quality_analysis'
+            exported_event = original if exported_analysis is analysis else {**original, analysis_key: exported_analysis}
+            archive.json(base+'/recorded_ai_event.json', exported_event,
+                provenance='immutable_learning_observation' if observation else 'durable_inspection_event')
             whole = analysis.get('whole_fish_feature_measurements') or {}
-            archive.json(base+'/features.json', {k: analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage')})
-            archive.json(base+'/head_orientation_occlusion.json', {k: analysis.get(k) for k in ('anatomical_verification', 'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'fish_mask', 'quality_inference', 'mask_context')})
-            archive.json(base+'/model_predictions.json', {'model1': analysis.get('model1_detection'), 'model2': analysis.get('model2_debug'),
+            archive.json(base+'/features.json', {k: exported_analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage')})
+            archive.json(base+'/head_orientation_occlusion.json', {k: exported_analysis.get(k) for k in ('anatomical_verification', 'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'fish_mask', 'quality_inference', 'mask_context')})
+            archive.json(base+'/model_predictions.json', {'model1': analysis.get('model1_detection'), 'model2': debug,
                 'model2_evidence': analysis.get('model2_evidence'), 'parts': original.get('parts'), 'association': original.get('association'),
                 'original_model2_class_support': ((analysis.get('feature_fusion') or {}).get('primary_anatomical') or {}).get('scores'),
                 'class_support': analysis.get('weighted_scores'), 'traceability': analysis.get('traceability'), 'pipeline': observation.get('pipeline'),
                 'raw_model1_unfiltered_candidates_unavailable_reason': 'only_recorded_model1_output_is_retained; no_inference_is_rerun'})
             verdict_source = grade_sources(original)['verdict_source']
-            grading_decision = {k: analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution')}
+            grading_decision = {k: exported_analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution')}
             archive.json(base+'/grading_decision.json', {**grading_decision, 'verdict_source': verdict_source,
                 'anatomical_rejection_temporal': analysis.get('anatomical_rejection_temporal'),
                 'video_tracking': analysis.get('video_tracking')})
@@ -619,10 +689,23 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                         features.append({'fish_id': fish_id, 'scope': family, 'feature': name, 'metric': metric, 'value': value,
                             'reliable': evidence.get('measurement_reliable'), 'reason': evidence.get('measurement_reason'), 'method': evidence.get('measurement_method')})
             fusion = analysis.get('supporting_feature_fusion') or {}
+            configuration = fusion.get('configuration') or (analysis.get('grading_config') or {}).get('supporting_features')
+            config_id = None
+            if configuration:
+                config_id = hashlib.sha256(serialize_json(configuration).encode()).hexdigest()
+                policies[config_id] = configuration
+            decision_paths.append({'fish_id': fish_id, 'recorded_configuration_id': config_id,
+                'recorded_path': fusion.get('schema_version'), 'recorded_mode': fusion.get('mode') or analysis.get('grading_evidence_mode'),
+                'decision_fusion_mode': ((analysis.get('feature_fusion') or {}).get('decision_fusion') or {}).get('mode'),
+                'weighted_mixture_applied': bool(fusion.get('contribution_applied')),
+                'verdict_source': verdict_source, 'decision_file': base+'/grading_decision.json'})
             for name, component in (fusion.get('components') or {}).items():
                 contributions.append({'fish_id': fish_id, 'feature': name, **{k: component.get(k) for k in ('configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution')},
                     'exclusion_reason': component.get('exclusion_reason') or component.get('exclusion_reasons'),
-                    'mixture_applied': fusion.get('contribution_applied')})
+                    'mixture_applied': fusion.get('contribution_applied'),
+                    'used_in_final_decision': component.get('used_in_final_decision'),
+                    'decision_rule': component.get('decision_rule'), 'measurement_method': component.get('measurement_method'),
+                    'feature_observation_frame_id': fusion.get('feature_observation_frame_id')})
             size = (whole.get('features') or {}).get('size') or {}
             size_raw = size.get('raw_measurements') or {}
             summary.append({'fish_id': fish_id, 'original_ai_grade': ai_grade, 'verdict_source': verdict_source, 'confidence': original.get('quality_confidence'),
@@ -642,7 +725,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 archive.missing('original_image', reason, fish_id=fish_id)
                 archive.missing('individual_crop', reason, fish_id=fish_id)
             else:
-                _add_source_images(archive, source, data, frame, images)
+                _add_source_images(archive, source, data, frame, images, full=full)
                 bbox = original.get('bbox')
                 if isinstance(bbox, list) and len(bbox) == 4 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in bbox):
                     x0, y0 = max(0, math.floor(bbox[0])), max(0, math.floor(bbox[1]))
@@ -654,10 +737,16 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                         archive.missing('individual_crop', 'bbox_does_not_intersect_retained_source', fish_id=fish_id)
                 else:
                     archive.missing('individual_crop', 'original_parent_bbox_not_recorded', fish_id=fish_id)
-            _fish_assets(archive, fish_id, original, frame, source)
+            if full:
+                _fish_assets(archive, fish_id, original, frame, source)
+            else:
+                archive.missing('reconstructed_masks_and_derived_pixel_evidence', 'full_export_only', fish_id=fish_id)
+        progress('Writing summaries and closing archive', len(items), len(items))
+        archive.json('provenance/grading_policy.json', {'recorded_configurations': policies, 'observations': decision_paths})
         archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied', *DIAGNOSTIC_FIELDS])
         archive.csv('summary/features.csv', features, ['fish_id', 'scope', 'feature', 'metric', 'value', 'reliable', 'reason', 'method'])
-        archive.csv('summary/grading_components.csv', contributions, ['fish_id', 'feature', 'configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution', 'mixture_applied'])
+        archive.csv('summary/grading_components.csv', contributions, ['fish_id', 'feature', 'configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution', 'mixture_applied',
+            'used_in_final_decision', 'decision_rule', 'measurement_method', 'feature_observation_frame_id'])
         for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
             archive.csv(f'ground_truth/{role}/annotations.csv', [r for r in ground_truth if r['research_role'] == role],
                 ['fish_id', 'research_role', 'verified_grade', 'head_condition', 'crack_severity', 'abnormal_proportions', 'verification_status', 'verification_basis', 'annotation_source', 'annotation_reference', 'unavailable_reason'])
@@ -688,6 +777,8 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 implementation[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
         archive.json('manifest.json', {'schema_version': SCHEMA, 'created_at_utc': datetime.now(timezone.utc).isoformat(),
             'fish_count': len(summary), 'original_image_count': len(images), 'external_reference_count': len(references),
+            'export_detail': detail,
+            'shared_evidence_reference': '$tamban_ref',
             'selection_scope': 'source_only' if selected_source else 'fish_observations',
             'python_version': platform.python_version(), 'opencv_version': cv2.__version__, 'numpy_version': np.__version__,
             'export_pixel_protocol': PROTOCOL, 'implementation_sha256': implementation, 'configured_weights': {'model2': .70, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05},
@@ -698,6 +789,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
         archive.csv('summary/artifacts.csv', archive.artifacts, ['path', 'artifact', 'status', 'reason', 'fish_id', 'bytes', 'sha256', 'provenance', 'source_id'])
         archive.json('artifact_manifest.json', {'schema_version': SCHEMA, 'artifacts': list(archive.artifacts),
             'self_hash_excluded': True})
+        progress('Closing archive', len(items), len(items))
         archive.zip.close()
         archive.stream.seek(0)
         return archive.stream

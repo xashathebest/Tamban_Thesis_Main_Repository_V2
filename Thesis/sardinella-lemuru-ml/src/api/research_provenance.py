@@ -1,6 +1,7 @@
 """Read-only research snapshot and conservative source-level leakage audit."""
 from __future__ import annotations
 
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -22,7 +23,7 @@ def learning_snapshot(database, observation_ids=()):
     result = {"sources": {}, "observations": {}, "cases": {}, "assessments": {}, "bank": None, "audit": []}
     if not Path(database).is_file():
         return result
-    with sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(Path(database).resolve().as_uri()+"?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN")
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}

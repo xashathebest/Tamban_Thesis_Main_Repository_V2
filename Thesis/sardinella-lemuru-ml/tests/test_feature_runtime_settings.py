@@ -27,12 +27,13 @@ def settings(monkeypatch,tmp_path):
     return engine,quality,tmp_path/'configs/feature_runtime.json'
 
 
-def test_setting_executes_and_persists_actual_engine_mode(settings):
+@pytest.mark.parametrize('mode', ['assisted', 'experimental'])
+def test_setting_executes_and_persists_actual_engine_mode(settings, mode):
     engine,quality,path=settings
-    response=app._update_settings_locked({'feature_fusion_mode':'experimental','feature_measurement_profile':'realtime'})
-    assert response['supporting_features']['mode']==engine.supporting_fusion_config.mode=='experimental'
+    response=app._update_settings_locked({'feature_fusion_mode':mode,'feature_measurement_profile':'realtime'})
+    assert response['supporting_features']['mode']==engine.supporting_fusion_config.mode==mode
     assert engine.supporting_fusion_config.measurement_profile=='realtime'
-    assert json.loads(path.read_text())=={'mode':'experimental','measurement_profile':'realtime'}
+    assert json.loads(path.read_text())=={'mode':mode,'measurement_profile':'realtime'}
     quality.reset_tracks.assert_called_once()
     assert not any(response['supporting_features']['calibration_approved'].values())
 

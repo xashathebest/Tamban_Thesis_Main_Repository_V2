@@ -1,0 +1,7 @@
+measurement,environment,result,unit,scope
+Camera preview FPS,physical conveyor,,frames_per_second,Not measured in this run
+Model inference FPS,physical conveyor,,frames_per_second,Not measured in this run
+Inspection throughput,physical conveyor,,fish_per_minute,Not measured in this run
+Long-running track lock and counters,software regression,,test coverage,No hardware throughput inference
+Video worker Quick Grade,two-frame positive replay,41.359,seconds,Archived photo encoded as two translated frames
+Video worker Full Evidence,two-frame positive replay,50.156,seconds,Identical selected evidence frames and grades across profiles

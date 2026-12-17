@@ -211,7 +211,8 @@ def _preview_analysis(frame, item, provider, report):
     return analysis
 
 
-def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1_inference_ms=0., reused=False, mask_context=None):
+def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1_inference_ms=0., reused=False,
+                          mask_context=None, recorded_fish_refs=False):
     started = perf_counter()
     provider = getattr(mask_context, "_experimental", None) if mask_context is not None and mask_context.is_for_frame(frame) else None
     if provider is not None:
@@ -248,8 +249,10 @@ def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1
             generated += 1
         needs_review = report.get("ownership_status") != "checks_passed_unvalidated"
         review_required += int(usable and needs_review)
-        records.append({"id": item["id"], "bbox": list(item["bbox"]), "parts": deepcopy(item.get("parts", [])),
-                        "segmentation": report, "analysis": _preview_analysis(frame, item, provider, report)})
+        record = {"id": item["id"], "bbox": list(item["bbox"]), "segmentation": report}
+        if not recorded_fish_refs:
+            record.update(parts=deepcopy(item.get("parts", [])), analysis=_preview_analysis(frame, item, provider, report))
+        records.append(record)
     # HSV heatmaps and native endpoints must use the analyzed source pixels.
     # JPEG recompression and preview downsampling change those measurements.
     ok, encoded = cv2.imencode(".png", frame, [cv2.IMWRITE_PNG_COMPRESSION, 3])
@@ -262,6 +265,7 @@ def generate_mask_preview(frame, fish, *, image_sha256, sam_service=None, model1
                "Segmentation failed: " + ("; ".join(errors) or "No usable pixel masks returned."))
     return {"status": status, "message": message, "generated_masks": generated, "review_required_masks": review_required,
             "errors": errors, "used_for_grading": False, "detector_snapshot_reused": reused,
+            "recorded_fish_refs": recorded_fish_refs,
             "source": {"frame_id": frame_id, "frame_width_px": frame.shape[1], "frame_height_px": frame.shape[0],
                        "image_sha256": image_sha256},
             "preview_image": "data:image/png;base64," + base64.b64encode(encoded).decode("ascii"), "fish": records,

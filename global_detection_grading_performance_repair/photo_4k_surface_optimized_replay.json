@@ -1,0 +1,1590 @@
+{
+  "source_name": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300.jpg",
+  "source_sha256": "e812bbbbd27a3b6ef9dd9daa0efc4f80f79fa033f858d4f796c7c7fc22b8d300",
+  "model1": "model1_v4_best.pt",
+  "model2": "resnet50_maskrcnn_v3",
+  "model_loading_ms": 237.7662000071723,
+  "torch_threads": 6,
+  "device": "cpu",
+  "analysis_runs": [
+    {
+      "profile": "full",
+      "api_wall_ms": 104617.26129999442,
+      "response_bytes": 66300893,
+      "json_parse_ms": 923.5225000011269,
+      "counts": {
+        "Class A": 6,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 4
+      },
+      "fish": [
+        {
+          "id": 1,
+          "bbox": [
+            31.77,
+            0.0,
+            881.11,
+            1599.9
+          ],
+          "grade": "Class A",
+          "support": 0.9224241551230936,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 2,
+          "bbox": [
+            2423.32,
+            602.35,
+            3712.14,
+            2126.43
+          ],
+          "grade": "Class A",
+          "support": 0.6833700031042099,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 3,
+          "bbox": [
+            2040.41,
+            492.78,
+            2456.66,
+            2151.6
+          ],
+          "grade": "Class A",
+          "support": 0.8839831918478012,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 4,
+          "bbox": [
+            1176.95,
+            41.05,
+            2120.27,
+            1118.51
+          ],
+          "grade": "Class A",
+          "support": 0.9726848497110255,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 5,
+          "bbox": [
+            532.79,
+            656.87,
+            1592.58,
+            2126.52
+          ],
+          "grade": "Ungraded",
+          "support": null,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_ANATOMY_UNCERTAIN"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 6,
+          "bbox": [
+            1172.63,
+            400.91,
+            1740.83,
+            2126.53
+          ],
+          "grade": "Class A",
+          "support": 0.7999574840068817,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 7,
+          "bbox": [
+            430.31,
+            3.65,
+            1205.61,
+            1236.41
+          ],
+          "grade": "Class A",
+          "support": 0.6932265337775736,
+          "reason_codes": [
+            "GR_CONFIDENT"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 8,
+          "bbox": [
+            2044.63,
+            3.09,
+            2530.97,
+            798.76
+          ],
+          "grade": "Ungraded",
+          "support": null,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_ANATOMY_UNCERTAIN"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 9,
+          "bbox": [
+            2321.67,
+            5.19,
+            2962.29,
+            593.59
+          ],
+          "grade": "Ungraded",
+          "support": null,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_ANATOMY_UNCERTAIN"
+          ],
+          "verdict_source": null
+        },
+        {
+          "id": 10,
+          "bbox": [
+            1624.34,
+            1187.38,
+            2066.33,
+            2129.33
+          ],
+          "grade": "Ungraded",
+          "support": null,
+          "reason_codes": [
+            "UG_MISSING_PART_EVIDENCE",
+            "UG_INSUFFICIENT_REGIONS",
+            "UG_LOW_GRADE_SUPPORT",
+            "UG_ANATOMY_UNCERTAIN"
+          ],
+          "verdict_source": null
+        }
+      ],
+      "performance": {
+        "total_processing_ms": 100123.471,
+        "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+        "scope": "whole_original_frame",
+        "model1_inference_ms": 325.759,
+        "segmentation_backend": "mobilesam_experimental",
+        "mask_context": {
+          "scope": "one_original_frame",
+          "frame_id": "still-full-frame",
+          "segmentation_calls": 0,
+          "cache_misses": 0,
+          "grabcut_executions": 0,
+          "cache_hits": 0,
+          "cache_entries": 10,
+          "segmentation_ms": 7870.297,
+          "lookup_ms": 106.917,
+          "feature_calls": 30,
+          "feature_cache_hits": 14,
+          "feature_ms": 43590.889,
+          "projection_calls": 0,
+          "projection_fallbacks": 0,
+          "projection_ms": 0.0,
+          "segmentation_backend": "mobilesam_experimental",
+          "experimental_segmentation": {
+            "backend": "mobilesam_experimental",
+            "experimental": true,
+            "embedding_calls": 1,
+            "prompt_calls": 11,
+            "segmentation_ms": 7870.297,
+            "used_for_grading": false,
+            "validation_status": "Not validated",
+            "candidate_generation_runs": 1,
+            "crowded_refinement": {
+              "plans": {
+                "1": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      269,
+                      280
+                    ],
+                    [
+                      319,
+                      480
+                    ],
+                    [
+                      175,
+                      113
+                    ],
+                    [
+                      1245,
+                      1594
+                    ],
+                    [
+                      996,
+                      892
+                    ],
+                    [
+                      884,
+                      692
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        269,
+                        280
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        319,
+                        480
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        175,
+                        113
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": "Head",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1245,
+                        1594
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        996,
+                        892
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        884,
+                        692
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "2": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "initial_candidate_already_eligible"
+                  ]
+                },
+                "3": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      2245,
+                      1286
+                    ],
+                    [
+                      2256,
+                      1257
+                    ],
+                    [
+                      2222,
+                      860
+                    ],
+                    [
+                      2937,
+                      1337
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      2333,
+                      116
+                    ],
+                    [
+                      2587,
+                      246
+                    ],
+                    [
+                      1889,
+                      1600
+                    ],
+                    [
+                      1900,
+                      1633
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        2245,
+                        1286
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2256,
+                        1257
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2222,
+                        860
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": "Head",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2937,
+                        1337
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 2,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2333,
+                        116
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 8,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2587,
+                        246
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 9,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1889,
+                        1600
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 10,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1900,
+                        1633
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 10,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "4": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      1880,
+                      789
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      1385,
+                      291
+                    ],
+                    [
+                      2250,
+                      1271
+                    ],
+                    [
+                      1245,
+                      1594
+                    ],
+                    [
+                      1476,
+                      1278
+                    ],
+                    [
+                      795,
+                      541
+                    ],
+                    [
+                      2333,
+                      116
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        1880,
+                        789
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1385,
+                        291
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": "Head",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2250,
+                        1271
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1245,
+                        1594
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1476,
+                        1278
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        795,
+                        541
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2333,
+                        116
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 8,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "5": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      1043,
+                      1365
+                    ],
+                    [
+                      1083,
+                      1417
+                    ],
+                    [
+                      319,
+                      480
+                    ],
+                    [
+                      1558,
+                      458
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      1287,
+                      553
+                    ],
+                    [
+                      1585,
+                      1275
+                    ],
+                    [
+                      734,
+                      381
+                    ],
+                    [
+                      795,
+                      541
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        1043,
+                        1365
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1083,
+                        1417
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        319,
+                        480
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1558,
+                        458
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1287,
+                        553
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1585,
+                        1275
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        734,
+                        381
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        795,
+                        541
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "6": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      1608,
+                      1203
+                    ],
+                    [
+                      1583,
+                      1235
+                    ],
+                    [
+                      1594,
+                      1955
+                    ],
+                    [
+                      1880,
+                      789
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      1016,
+                      1283
+                    ],
+                    [
+                      1041,
+                      1308
+                    ],
+                    [
+                      795,
+                      541
+                    ],
+                    [
+                      1900,
+                      1633
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        1608,
+                        1203
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1583,
+                        1235
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1594,
+                        1955
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": "Tail",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1880,
+                        789
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1016,
+                        1283
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1041,
+                        1308
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        795,
+                        541
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1900,
+                        1633
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 10,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "7": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      943,
+                      594
+                    ],
+                    [
+                      879,
+                      665
+                    ],
+                    [
+                      269,
+                      280
+                    ],
+                    [
+                      319,
+                      480
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      1245,
+                      1594
+                    ],
+                    [
+                      1424,
+                      1076
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        943,
+                        594
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        879,
+                        665
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 7,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        269,
+                        280
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        319,
+                        480
+                      ],
+                      "label": 0,
+                      "source": "uniquely_assigned_neighbor_part_roi_foreground",
+                      "supporting_parent_id": 1,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1245,
+                        1594
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 5,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1424,
+                        1076
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 6,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "8": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      2235,
+                      404
+                    ],
+                    [
+                      2229,
+                      391
+                    ],
+                    [
+                      2937,
+                      1337
+                    ],
+                    [
+                      2252,
+                      1247
+                    ],
+                    [
+                      1681,
+                      577
+                    ],
+                    [
+                      2695,
+                      137
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        2235,
+                        404
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 8,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2229,
+                        391
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 8,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2937,
+                        1337
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 2,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2252,
+                        1247
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        1681,
+                        577
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 4,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2695,
+                        137
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 9,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "9": {
+                  "status": "planned",
+                  "point_coords": [
+                    [
+                      2673,
+                      147
+                    ],
+                    [
+                      2695,
+                      137
+                    ],
+                    [
+                      2252,
+                      1247
+                    ],
+                    [
+                      2226,
+                      422
+                    ]
+                  ],
+                  "point_labels": [
+                    1,
+                    1,
+                    0,
+                    0
+                  ],
+                  "point_evidence": [
+                    {
+                      "point": [
+                        2673,
+                        147
+                      ],
+                      "label": 1,
+                      "source": "own_exclusive_parent_foreground",
+                      "supporting_parent_id": 9,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2695,
+                        137
+                      ],
+                      "label": 1,
+                      "source": "uniquely_assigned_part_roi_foreground",
+                      "supporting_parent_id": 9,
+                      "region_roi": "Body",
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2252,
+                        1247
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 3,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    },
+                    {
+                      "point": [
+                        2226,
+                        422
+                      ],
+                      "label": 0,
+                      "source": "neighbor_exclusive_parent_foreground",
+                      "supporting_parent_id": 8,
+                      "region_roi": null,
+                      "estimated": true,
+                      "reviewed": false,
+                      "eroded_native_foreground_support": true
+                    }
+                  ],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "crowded_candidate_requires_fresh_model_inference"
+                  ]
+                },
+                "10": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "initial_candidate_already_eligible"
+                  ]
+                }
+              },
+              "selection": {
+                "selected_variant": "initial",
+                "attempts": [
+                  {
+                    "variant": "joint_refinement",
+                    "eligible_parent_ids": [
+                      2,
+                      10
+                    ],
+                    "preserves_initial_eligible_fish": true,
+                    "selected_at_evaluation": false,
+                    "rank": [
+                      2,
+                      -7,
+                      -15
+                    ]
+                  },
+                  {
+                    "variant": "individual_refinement_5",
+                    "eligible_parent_ids": [
+                      2,
+                      10
+                    ],
+                    "preserves_initial_eligible_fish": true,
+                    "selected_at_evaluation": false,
+                    "rank": [
+                      2,
+                      -7,
+                      -15
+                    ]
+                  }
+                ],
+                "protected_initial_eligible_parent_ids": [
+                  2,
+                  10
+                ],
+                "selected_eligible_parent_ids": [
+                  2,
+                  10
+                ],
+                "replaced_parent_ids": [],
+                "selection_basis": "unchanged_native_mask_ownership_checks",
+                "headless_geometry_used_for_selection": false,
+                "native_pixels_modified": false,
+                "ownership_validated": false
+              },
+              "retry_count": 1,
+              "maximum_refined_parents": 8,
+              "same_model_and_device": true,
+              "native_pixels_modified": false
+            },
+            "frame_key": "still-full-frame:e39ccc33e90b38d646ad34828e2eb41b",
+            "embedding_ms": 1063.412,
+            "actual_encoder_forward_calls": 1,
+            "prompt_ms": 1119.276,
+            "prompt_cache_hits": 0,
+            "cpu_fallbacks": 0,
+            "prompt_requests": 11,
+            "decoder_attempts": 11,
+            "cached_mask_bytes": 91238400,
+            "lock_wait_ms": 0.001,
+            "model_load_ms": 382.953,
+            "device": "cpu",
+            "gpu_memory": {
+              "status": "not_measured",
+              "reason": "MobileSAM is running on CPU."
+            },
+            "scope": "shared image embedding plus sequential candidate prompts; child timings are not per-fish totals",
+            "ownership_revalidation_runs": 1,
+            "candidate_count": 10,
+            "engineering_checks_passed": 2,
+            "applied_to_grading": false
+          },
+          "segmentation_stage_ms": {},
+          "native_pixels_processed": 0,
+          "working_pixels_processed": 0,
+          "downsized_calls": 0,
+          "generation_failures": 0,
+          "segmentation_rejections": 0,
+          "settings_fallbacks": 0,
+          "segmentation_settings": {
+            "maximum_dimension": 640,
+            "maximum_pixels": 200000,
+            "configuration_warnings": []
+          }
+        },
+        "segmentation_processing_ms": 7870.297,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 106.917,
+        "segmentation_stage_ms": {},
+        "segmentation_child_timings_complete": false,
+        "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+        "color_processing_ms": 0.0,
+        "texture_processing_ms": 0.0,
+        "feature_processing_ms": 5256.757,
+        "grading_engine_ms": 5317.052,
+        "grading_policy_ms": 60.293,
+        "geometry_processing_ms": 397.734,
+        "structural_damage_ms": 43502.329,
+        "model2_crop_retry_ms": 8332.734,
+        "supporting_measurement_ms": 0.0,
+        "supporting_fusion_ms": null,
+        "model2_inference_ms": 4733.897,
+        "annotation_rendering_ms": 48.603,
+        "jpeg_encoding_ms": 20.592,
+        "exclusive_wall_ms": {
+          "input_preparation": 12.463,
+          "model1": 325.759,
+          "grading_setup": 0.217,
+          "grading_and_association": 48420.24,
+          "supplementary_surface": 43501.888,
+          "annotation": 48.603,
+          "jpeg_encoding": 20.592,
+          "result_and_evidence_preparation": 7793.448
+        },
+        "gpu_memory": {
+          "status": "unavailable",
+          "scope": "this_process_allocator",
+          "reason": "CUDA is not initialized in this process; no initialization was requested."
+        },
+        "timing_relationships": {
+          "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+          "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+          "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+          "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+          "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+          "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+          "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+          "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+        },
+        "compute_report": {
+          "requested_device": "cuda:0",
+          "device": "cpu",
+          "backend": "cpu",
+          "cuda_available": false,
+          "cuda_version": null,
+          "device_name": null,
+          "fp16_requested": "auto",
+          "fp16_enabled": false,
+          "fallback_reason": "CUDA was requested but PyTorch reports no CUDA device; using CPU.",
+          "precision_status": "FP32; FP16 requires validated CUDA execution",
+          "fp16_reason": "FP32; FP16 requires validated CUDA execution"
+        },
+        "upload_decode_ms": 75.537,
+        "upload_model_wait_ms": 0.009,
+        "upload_timing_scope": "server processing after receiving the file through research retention; excludes response serialization and network",
+        "upload_research_retention_ms": 3814.743,
+        "upload_processing_ms": 104095.217
+      }
+    }
+  ],
+  "exports": [],
+  "verdict_parity": true
+}

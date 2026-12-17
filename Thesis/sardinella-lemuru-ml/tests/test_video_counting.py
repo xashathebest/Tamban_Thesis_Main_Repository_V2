@@ -126,15 +126,37 @@ def test_continuous_observations_survive_a_sampling_interval_longer_than_timeout
 
 
 @pytest.mark.parametrize("report_length", [True, False])
-def test_quick_video_retains_at_most_thirty_sampled_frames(monkeypatch, report_length):
-    sequence = [[(BOX, "Class A")]] * 180
+def test_video_profiles_use_identical_frames_and_final_verdicts(monkeypatch, report_length):
+    sequence = [[(BOX, "Ungraded")]] * 180
+    sequence[10] = [(BOX, "Class B")]
+    quick = analyze_sequence(monkeypatch, sequence, analysis_profile="quick", report_length=report_length)
+    full = analyze_sequence(monkeypatch, sequence, analysis_profile="full", report_length=report_length)
 
-    result = analyze_sequence(monkeypatch, sequence, analysis_profile="quick", report_length=report_length)
+    assert quick["frame_detection_counts"] == full["frame_detection_counts"]
+    assert quick["counting"]["sample_limit"] == full["counting"]["sample_limit"] == 90
+    assert quick["frames_processed"] == full["frames_processed"] == (90 if report_length else 36)
+    assert quick["total_frames"] == full["total_frames"] == 180
+    assert quick["fish"] == full["fish"]
+    assert quick["quality_counters"]["Class B"] == 1
 
-    assert result["fish_detected"] == 1
-    assert result["frames_processed"] == len(result["annotated_frames"]) == 30
-    assert result["counting"]["sampling_stopped_at_limit"] is not report_length
-    assert result["total_frames"] == (180 if report_length else None)
+
+def test_offline_segmentation_choices_ignore_processing_delays():
+    from src.inference.association import ParentAnchor
+    from src.inference.segmentation_schedule import AdaptiveSegmentationSchedule
+
+    def selected(scale):
+        now = 0.
+        schedule = AdaptiveSegmentationSchedule(minimum_frame_interval=2, refresh_frame_interval=4,
+                                                clock=lambda: now, latency_aware=False)
+        sampled = []
+        for frame in range(8):
+            now = scale * frame
+            if schedule.choose([ParentAnchor(1, BOX, .9)], frame) == 'mobilesam_experimental':
+                sampled.append(frame)
+                schedule.record(scale * 1500)
+        return sampled
+
+    assert selected(.02) == selected(90) == [0, 4]
 
 
 def test_video_counts_confirmed_ungraded_tracks_and_discards_transient_detections(monkeypatch):

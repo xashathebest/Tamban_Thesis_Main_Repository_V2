@@ -55,6 +55,8 @@ def surface_export_record(event):
     review = damage.get("crack_review") or {}
     record.update({column: review.get(key) if review.get(key) is not None else ""
                    for column, key in CRACK_REVIEW_FIELDS.items()})
+    if not record["crack_review_status"]:
+        record["crack_review_status"] = "deferred" if damage.get("status") == "deferred" else "unavailable"
     record["crack_review_assessment"] = _json(review)
     # Session CSVs remain one row per fish. Candidate arrays share the same
     # order; the dedicated candidate CSV/XLSX sheet is one row per candidate.

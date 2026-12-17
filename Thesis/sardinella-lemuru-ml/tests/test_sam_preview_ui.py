@@ -119,6 +119,27 @@ console.log(JSON.stringify({parts:maskPreviewEntries(data)[0].parts,unchanged:be
     assert result["unchanged"]
 
 
+def test_photo_preview_reuses_grades_and_parts_only_from_its_recorded_frame():
+    preview = payload()
+    preview["recorded_fish_refs"] = True
+    fish = deepcopy(preview["fish"])
+    for record in preview["fish"]:
+        record.pop("parts")
+    for record, frame_id in zip(fish, ("native-source", "stale-source")):
+        record.update(quality="Class B", analysis={"final_grade": "Class B",
+            "inspection_source": {"frame_id": frame_id}})
+    result = node(INCLUDE + HARNESS + r'''
+const analysis=JSON.parse(fs.readFileSync(0,"utf8"));
+uploadMaskPreview.analysis=analysis;
+(async()=>{
+  await prepareRecordedMaskPreview(analysis,selectedUpload);
+  console.log(JSON.stringify(maskPreviewEntries(uploadMaskPreview.data)
+    .map(({id,grade,parts})=>({id,grade,parts:parts.map(part=>part.region)}))));
+})();
+''', {"segmentation_preview": preview, "fish": fish})
+    assert result == [{"id": 1, "grade": "Class B", "parts": ["Body"]}]
+
+
 def test_inspect_performs_real_preview_request_reusing_analysis_token_and_original_file():
     actual = node(INCLUDE + HARNESS + r'''
 const payload=JSON.parse(fs.readFileSync(0,"utf8"));let request;

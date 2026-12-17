@@ -72,7 +72,9 @@
       modelOnly: {grade: typeof report.original_grade === 'string' || Object.hasOwn(primary, 'grade') ? grade(report.original_grade ?? primary.grade) : 'Not recorded', support: report.original_support ?? primary.support ?? null},
       combined: {grade: grade(locked.locked === true ? locked.grade : report.final_grade ?? a.final_grade ?? event.quality),
         support: locked.locked === true ? a.final_score ?? event.quality_confidence ?? null : report.final_support ?? event.quality_confidence ?? null},
-      mixtureApplied, experimental: report.experimental === true, evidenceFrameId: report.feature_observation_frame_id,
+      mixtureApplied, experimental: report.experimental === true, assisted: configuration.mode === 'assisted',
+      colorRejection: components.color?.decision_rule === 'corroborated_provisional_color_rejection',
+      evidenceFrameId: report.feature_observation_frame_id,
       decisionReason: report.reason || a.verdict_reason_text || "Weighted scoring diagnostics not recorded",
       changed: mixtureApplied ? grade(report.original_grade) !== grade(report.final_grade) : false,
       frameId: object(a.inspection_source).frame_id || object(a.fish_mask).observation_frame_id || event.frame_id || null,
@@ -108,12 +110,13 @@
       const configuredWeight = finite(c.configured_weight) ? c.configured_weight : object(configuration.weights)[name] ?? null;
       const evidence = object(name === "model2" ? c.class_evidence || primaryScores : c.class_evidence);
       const candidateContribution = object(c.weighted_contribution);
+      const decisionRule = c.used_in_final_decision === true && c.decision_rule;
       const modelOnlyApplied = name === "model2" && !mixtureApplied && !protectedDecision && essential === true
-        && calculated && (report.reason === "model_only_all_supporting_features_excluded"
+        && calculated && (report.original_model2_decision?.used === true || report.reason === "model_only_all_supporting_features_excluded"
           || !result.reportRecorded && a.verdict_status === "AUTO_GRADED" && a.final_grade === event.quality);
       let applied = recorded ? mixtureApplied && (positive(candidateContribution) || effectiveWeight > 0 && c.eligible === true) : modelOnlyApplied;
       if (modelOnlyApplied) applied = true;
-      if (engineApplied) applied = c.applied_weight > 0 && c.used_in_final_decision === true;
+      if (engineApplied) applied = Boolean(decisionRule) || c.applied_weight > 0 && c.used_in_final_decision === true;
       const actualContribution = applied ? engineApplied ? object(c.actual_weighted_contribution)
         : modelOnlyApplied ? primaryScores : object(c.actual_weighted_contribution || candidateContribution) : {};
       const warnings = [];
@@ -129,7 +132,7 @@
         warnings.push("Scoring reliability contradicts the matching feature measurement protocol.");
       if (name !== "model2" && recorded && c.measurement_reliable === true && !bodyProtocol && ["unavailable", "error", "disabled"].includes(producer.status))
         warnings.push(`Scoring reliability contradicts producer status: ${producer.status}.`);
-      if ((c.used_in_final_decision === true || c.actual_influence?.used === true) && !mixtureApplied && !modelOnlyApplied)
+      if ((c.used_in_final_decision === true || c.actual_influence?.used === true) && !mixtureApplied && !modelOnlyApplied && !decisionRule)
         warnings.push("Feature reports actual use while the weighted mixture is not applied.");
       if (!mixtureApplied && !modelOnlyApplied && positive(c.actual_weighted_contribution)) warnings.push("Nonzero actual contribution recorded for an unapplied mixture.");
       if (mixtureApplied && c.eligible === true && finite(effectiveWeight)) {
@@ -146,7 +149,7 @@
       const error = c.error || producer.error || (producer.status === 'error' ? producer.reason || 'Producer reported an error' : null);
       const reason = error ? typeof error === 'object' ? error.message || JSON.stringify(error) : error
         : name === 'model2' && essential === false ? `Missing essential ${['Head', 'Body'].filter(r => !a.observed_regions.includes(r)).join(' / ')} evidence`
-        : c.exclusion_reason || c.reason || producer.measurement_reason || producer.missing_value_reason || producer.reason
+        : decisionRule || c.exclusion_reason || c.reason || producer.measurement_reason || producer.missing_value_reason || producer.reason
         || (a.verdict_source === "Model 1 Direct Rejection" ? "Excluded from the Model 1 direct verdict"
           : name === "model2" ? essential === false ? "Essential Head / Body evidence missing" : "Model 2 diagnostic record unavailable" : "No scoring-stage feature record");
       const disabled = configuration.enabled === false || c.disabled === true || c.status === 'disabled' || producer.status === 'disabled' || /disabled/.test(String(c.reason || ""));
@@ -164,7 +167,8 @@
         normalization: object(c.normalization),
         calibrationFailures: c.calibration_failure_reasons || [], additionalEvidence: c.additional_evidence_needed,
         influence: object(c.actual_influence), labelScope: c.label_scope,
-        applicationReason: applied ? modelOnlyApplied ? "Original Model 2 evidence used; no supporting mixture applied."
+        applicationReason: applied ? decisionRule ? "Used in the corroborated rejection rule."
+          : modelOnlyApplied ? "Original Model 2 evidence used; no supporting mixture applied."
           : "Recorded weighted contribution used by the scoring engine." : report.reason || "No confirmed grading contribution",
         runtimeNote: bodyProtocol && legacyTexture.status === "unavailable" && name === "texture"
           ? "Legacy whole-fish texture is unavailable; the scoring engine uses the separate Body-window texture protocol shown here." : ""});
@@ -320,9 +324,10 @@
     container.classList.add("feature-monitor-fish");
     const header = el("div", "fm-heading"); header.append(el("h4", "", "Feature monitoring"), el("span", "fm-source", "Recorded runtime evidence"));
     const comparison = el("div", "fm-comparison");
+    const verdictLabel = state.assisted && state.experimental ? "Feature-assisted AI" : state.experimental ? "Experimental AI (unvalidated)" : "Final AI";
     comparison.append(el("div", "", `Model-only: ${state.modelOnly.grade} · ${percent(state.modelOnly.support)}`),
-      el("div", "", `${state.experimental ? "Experimental AI (unvalidated)" : "Final AI"}: ${state.combined.grade} · ${percent(state.combined.support)}`),
-      el("strong", "", state.changed ? "Supporting evidence changed the grade" : state.mixtureApplied ? "Supporting evidence used · grade unchanged" : "Supporting mixture not applied"));
+      el("div", "", `${verdictLabel}: ${state.combined.grade} · ${percent(state.combined.support)}`),
+      el("strong", "", state.colorRejection ? "Color corroborated rejection" : state.changed ? "Supporting evidence changed the grade" : state.mixtureApplied ? "Supporting evidence used · grade unchanged" : "Supporting mixture not applied"));
     const provenance=gradeSources(event);
     const sources=el('div','fm-grade-sources');
     sources.append(entry('Original AI Grade',provenance.original_ai_grade),entry('Human-Verified Grade',provenance.human_verified_grade||'Not reviewed'),entry('Learning-Assisted Grade',provenance.learning_assisted_grade||'Unavailable'));
@@ -411,7 +416,12 @@
     crack:[['candidate_count','Candidate count',['candidate_count']],['extent_px','Candidate extent (px; not confirmed fracture length)',['candidate_length_px','estimated_length_px']],
       ['area_ratio','Candidate / sampled area',['candidate_area_to_body_area','candidate_area_to_fish_area']]],
     color:[['mean_hue_deg','Hue (degrees)'],['mean_saturation','Saturation (0-1)'],['mean_value','Brightness / V (0-1)'],
-      ['yellow_ratio_proxy','Yellow proxy (0-1)'],['brown_ratio_proxy','Brown proxy (0-1)'],['dark_patch_ratio_proxy','Dark proxy (0-1)']],
+      ['yellow_ratio_proxy','Yellow proxy (0-1)'],['brown_ratio_proxy','Brown proxy (0-1)'],['dark_patch_ratio_proxy','Dark proxy (0-1)'],
+      ['body_highlight_contrast','Body brightness contrast (V99 / diffuse V90 minus 1)'],
+      ['body_highlight_yellow_fraction','Body yellow fraction outside highlights (0-1)'],
+      ['body_highlight_diffuse_warmth','Body diffuse red-blue chromaticity (-1 to 1)'],
+      ['body_highlight_specular_fraction','Body specular highlight fraction (0-1)'],
+      ['body_highlight_exposure_v90','Body diffuse brightness V90 (0-1)']],
     texture:[['glcm_contrast','GLCM contrast'],['glcm_homogeneity','GLCM homogeneity'],['glcm_energy','GLCM energy'],['glcm_entropy','GLCM entropy'],['lbp_entropy','LBP entropy'],['edge_density_proxy','Edge density proxy']]};
   function exportFieldKeys(){return Object.keys(exportLabels).flatMap(name=>[...Object.keys(exportDetails),...(exportMetrics[name]||[]).map(row=>row[0])].map(key=>`feature_${name}_${key}`));}
   function exportRows(event={}) {
@@ -419,19 +429,23 @@
     return Object.entries(exportLabels).map(([name,label])=>{
       const f=state.features.find(feature=>feature.name===name),c=object(object(report.components)[name]);
       const original=name==='model2'?object(report.original_model2_decision):{};
-      const used=original.used===true||report.contribution_applied===true&&c.eligible===true&&c.used_in_final_decision!==false;
+      const rule=c.used_in_final_decision===true&&c.decision_rule;
+      const used=Boolean(rule)||original.used===true||report.contribution_applied===true&&c.eligible===true&&c.used_in_final_decision!==false;
       const raw=f.raw,configured=c.configured_weight??object(object(report.configuration).weights)[name],effective=c.effective_weight;
       const weight=original.used===true?original.applied_weight:used?c.applied_weight??effective:0;
       const contribution=original.used===true?original.actual_weighted_contribution:used?c.actual_weighted_contribution||c.weighted_contribution||{}:{};
       const values={raw:JSON.stringify(raw),calculation:c.calculation_status||(f.calculated?(c.measurement_reliable===false?'calculated_unreliable':'measured'):'unavailable'),
         validation:name==='model2'&&Array.isArray(a.observed_regions)&&!['Head','Body'].every(r=>a.observed_regions.includes(r))?'essential_anatomy_unavailable':c.validation_status||(c.eligible===true?'validated_for_grading':f.calculated?'not_validated_for_grading':'unavailable'),
         configured_weight:finite(configured)?configured*100:'',effective_weight:finite(effective)?effective*100:'',applied_weight:finite(weight)?weight*100:'',
-        used:used?'Yes':'No',contribution:JSON.stringify(contribution||{}),reason:c.exclusion_reason||c.reason||f.measurementReason||f.reason||'No recorded feature evidence',
+        used:used?'Yes':'No',contribution:JSON.stringify(contribution||{}),reason:rule||c.exclusion_reason||c.reason||f.measurementReason||f.reason||'No recorded feature evidence',
         reliability:c.measurement_reliability??'',eligibility:Object.keys(c).length?(c.eligible?'Yes':'No'):'',
         evidence:JSON.stringify(c.class_evidence||{}),
         method:c.measurement_method||(f.method==='Not recorded'?'':f.method),scope:c.measurement_scope||(String(f.method).startsWith('owned_body_')?'assigned_body_observation_window':f.scope==='Not recorded'?'':f.scope)};
       const metrics=exportMetrics[name]||[];
-      for(const [key,,aliases] of metrics)values[key]=(aliases||[key]).map(alias=>raw[alias]).find(finite)??'';
+      const profile=name==='color'&&c.scoring_basis==='experimental_unvalidated'&&raw.owned_color_profile;
+      const metricSource=profile?{...raw,yellow_ratio_proxy:profile.yellow_nonspecular_fraction,
+        brown_ratio_proxy:profile.brown_nonspecular_fraction,dark_patch_ratio_proxy:profile.dark_nonspecular_fraction}:raw;
+      for(const [key,,aliases] of metrics)values[key]=(aliases||[key]).map(alias=>metricSource[alias]).find(finite)??'';
       if(name==='crack'&&values.extent_px===''&&f.calculated) {
         const body=String(f.method).startsWith('owned_body_'),damage=object(a[body?'body_surface_damage':'surface_damage']);
         if(finite(damage.estimated_length_px))values.extent_px=damage.estimated_length_px;

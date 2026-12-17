@@ -1,9 +1,9 @@
-# Overall evidence weights. Model 2 retains its own 50/30/20 anatomy policy.
-# Whole-fish normalized references are source-bound; a failed statistical
-# validation remains excluded even though its measurement protocol matches.
-enabled: false
-mode: experimental
-measurement_profile: research
+# Overall evidence weights. Model 2 retains its configured anatomical policy.
+# Validated artifacts take precedence. Provisional measurements can adjust an
+# existing grade or resolve a score-only hold with corroborating Model 2 evidence.
+enabled: true
+mode: assisted
+measurement_profile: realtime
 size_reference_file: configs/scoped_size_references.json
 policy_id: weighted_support_70_30_v1
 weights:
@@ -13,3 +13,29 @@ weights:
   color: 0.05
   texture: 0.05
 calibration_file: configs/supporting_feature_calibration.json
+# Provisional B-to-C decision rule for complete, owned fish in photo uploads.
+class_c_appearance:
+  enabled: true
+  minimum_brightness_contrast: 0.26
+  minimum_yellow_fraction: 0.38
+  minimum_diffuse_warmth: 0.06
+# Provisional signal ranges [start, full support]. The size range midpoint
+# is the cutoff on the reference-normalized width signal.
+# The brown and dark upper bounds also set the corroborated rejection cutoffs.
+provisional_thresholds:
+  size_support: [0.00, 1.00]
+  yellow_fraction: [0.07, 0.26]
+  # Trial range for the current lighting. At 7% highlight coverage, shine can corroborate Class C.
+  shine_fraction: [0.04, 0.10]
+  # Complete owned Body only. Contrast is V99 / diffuse V90 minus 1.
+  # Both signals must exceed the lower bound inside the tested exposure band.
+  body_highlight_contrast: [0.216, 0.29]
+  body_highlight_yellow_fraction: [0.34, 0.51]
+  body_highlight_exposure_v90: [0.30, 0.60]
+  brown_fraction: [0.12, 0.55]
+  dark_fraction: [0.12, 0.50]
+  crack_density: [0.12, 0.85]
+  texture_edge_density: [0.06, 0.23]
+  texture_homogeneity: [0.45, 0.91]
+  texture_entropy: [1.50, 6.00]
+  texture_gradient: [0.02, 0.22]

@@ -99,6 +99,24 @@ def test_preview_has_distinct_native_masks_one_encoder_no_grading_metadata(frame
     assert result["performance"]["segmentation_ms"] > 0
 
 
+def test_recorded_preview_uses_fish_references_and_retains_exact_source(frame, optional_model, monkeypatch):
+    import base64
+    from src.api import segmentation_preview
+
+    def unexpected(*args):
+        pytest.fail("Recorded preview should reuse the saved analysis")
+
+    monkeypatch.setattr(segmentation_preview, "_preview_analysis", unexpected)
+    result = generate_mask_preview(frame, FISH, image_sha256="source",
+                                   sam_service=optional_model, recorded_fish_refs=True)
+    assert result["recorded_fish_refs"]
+    assert [fish["id"] for fish in result["fish"]] == [7, 9]
+    assert all("analysis" not in fish and "parts" not in fish and fish["segmentation"]["preview_usable"]
+               for fish in result["fish"])
+    source_png = base64.b64decode(result["preview_image"].split(",", 1)[1])
+    assert np.array_equal(cv2.imdecode(np.frombuffer(source_png, np.uint8), cv2.IMREAD_COLOR), frame)
+
+
 @pytest.mark.parametrize("mode", ["empty", "rectangle", "whole_image"])
 def test_empty_or_rectangle_fills_never_report_preview_success(frame, optional_model, monkeypatch, mode):
     monkeypatch.setattr(Engine, "mode", mode)

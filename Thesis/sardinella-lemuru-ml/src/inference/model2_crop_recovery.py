@@ -9,7 +9,7 @@ from time import perf_counter
 import cv2
 import numpy as np
 
-from src.inference.association import PartAssociation
+from src.inference.association import PartAssociation, required_pair_geometry
 from src.inference.instance_association import part_support_region
 from src.inference.preprocessing import CropBounds
 
@@ -21,7 +21,9 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
     bounds=CropBounds(0,0,frame.shape[1],frame.shape[0])
     for parent in parents:
         if selected_ids is not None and parent.track_id not in selected_ids: continue
-        owned={row.part.region for row in associations if row.status=='ASSIGNED' and row.track_id==parent.track_id}
+        owned_parts = [row.part for row in associations if row.status == 'ASSIGNED'
+                       and row.track_id == parent.track_id and row.part.confidence >= threshold]
+        owned = {part.region for part in owned_parts}
         missing={'Head','Body'}-owned
         if not missing: continue
         record={'status':'withheld','missing_before':sorted(missing),'accepted':[], 'rejected':[],
@@ -35,12 +37,12 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
             continue
         if maximum_crops is not None and attempted>=maximum_crops:
             record['reason']='per_frame_retry_budget';continue
-        if any(row.status=='AMBIGUOUS' and parent.track_id in row.ambiguous_track_ids and row.part.region in {'Head','Body'} for row in associations):
+        if any(row.status == 'AMBIGUOUS' and parent.track_id in row.ambiguous_track_ids
+               and row.part.region in {'Head', 'Body'} and row.part.confidence >= threshold for row in associations):
             record['reason']='existing_required_part_ownership_ambiguous';continue
         mask,metadata=context.whole_fish_feature_mask(parent.track_id,bounds)
         if mask is None or metadata.get('feature_pixels_reliable') is not True:
             record['reason']='exclusive_source_mask_unavailable';continue
-        owned_parts=[row.part for row in associations if row.status=='ASSIGNED' and row.track_id==parent.track_id]
         if 'Head' in missing and any(part.region=='Body' and part.grade=='Rejected' for part in owned_parts):
             # The retry is for a detector miss, not permission to convert an
             # existing anatomical rejection signal into a quality-class fish.
@@ -87,10 +89,11 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
             record.update(reason='crop_inference_failed',error_type=type(error).__name__,inference_ms=(perf_counter()-started)*1000)
             continue
         record['inference_ms']=(perf_counter()-started)*1000
-        candidates={region:[] for region in missing}
+        candidates={region:[] for region in sorted(missing)}
         for part in raw:
             box=tuple(v+origin[i%2] for i,v in enumerate(part.bbox))
-            if box[0]<0 or box[1]<0 or box[2]>frame.shape[1] or box[3]>frame.shape[0]: continue
+            if not (left <= box[0] < box[2] <= right and top <= box[1] < box[3] <= bottom):
+                continue
             translated=replace(part,bbox=box,mask=tuple((px+origin[0],py+origin[1]) for px,py in part.mask) if part.mask else None)
             raw_additions.append(translated)
         head_axis = None
@@ -137,12 +140,24 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
                 if not valid_endpoint:
                     record['rejected'].append({'region':'Head','reason':'head_not_at_separate_anatomical_endpoint'});continue
             candidates[part.region].append(translated)
+        proposed = {}
         for region,options in candidates.items():
             options.sort(key=lambda part:-part.confidence)
             if not options: continue
             if len(options)>1 and options[0].grade!=options[1].grade and options[0].confidence-options[1].confidence<.05:
                 record['rejected'].append({'region':region,'reason':'conflicting_crop_class_evidence'});continue
-            candidate=options[0];additions.append(candidate)
+            proposed[region] = options[0]
+        required = {part.region: part for part in owned_parts if part.region in {'Head', 'Body'}}
+        required.update(proposed)
+        axis = parent.orientation if parent.orientation_reliable else None
+        if {'Head', 'Body'} <= required.keys():
+            checks = required_pair_geometry(required['Head'].bbox, required['Body'].bbox, reliable_axis=axis)
+            if checks['required_pair_inconsistent']:
+                record['rejected'].extend({'region': region, 'reason': 'required_anatomical_group_inconsistent'}
+                                          for region in proposed)
+                proposed.clear()
+        for region, candidate in proposed.items():
+            additions.append(candidate)
             associations.append(PartAssociation(candidate,'ASSIGNED',parent.track_id,1.,1.,(),
                 reason='same_checkpoint_isolated_native_mask_crop_retry'))
             record['accepted'].append(candidate.to_dict())

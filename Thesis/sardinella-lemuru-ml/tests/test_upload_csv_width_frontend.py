@@ -65,7 +65,7 @@ def node_case(script, value):
     if shutil.which("node") is None:
         pytest.skip("Node.js is required for structured frontend export tests")
     result = subprocess.run([shutil.which("node"), "-e", HARNESS + script], input=json.dumps(value),
-                            cwd=ROOT, capture_output=True, text=True, check=True)
+                            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(result.stdout)
 
 
@@ -141,11 +141,12 @@ def test_old_backend_cannot_silently_export_empty_width_objects_or_invent_a_time
     assert result["uploadMessage"] == result["message"]
 
 
-def test_upload_csv_records_an_empty_analysis_and_keeps_direct_rejection_evidence():
+@pytest.mark.parametrize('technical', [False, True])
+def test_upload_csv_records_an_empty_analysis_and_keeps_direct_rejection_evidence(technical):
     result = node_case(r'''
 (async () => {
   global.fetch = async () => { throw new Error("Completed results must not be normalized again"); };
-  await exportResultsCsv(true);
+  await exportResultsCsv(true, input.technical);
   const emptyCsv = csvText;
   const rejection = {id: 1, quality: "Rejected", analysis: {
     verdict_source: "Model 1 Direct Rejection",
@@ -155,10 +156,10 @@ def test_upload_csv_records_an_empty_analysis_and_keeps_direct_rejection_evidenc
   const rows = await normalizeInspectionFish([rejection], input.metadata);
   resultDatasets.upload.rows = rows;
   resultsEvents = rows;
-  await exportResultsCsv(true);
+  await exportResultsCsv(true, input.technical);
   console.log(JSON.stringify({emptyCsv, rejectionCsv: csvText}));
 })().catch(error => {console.error(error); process.exitCode=1;});
-''', {"raw": [], "metadata": {"analysis_mode": "whole_fish", "source_name": "sample.png",
+''', {"raw": [], "technical": technical, "metadata": {"analysis_mode": "whole_fish", "source_name": "sample.png",
                                "time_to_result_ms": 344, "segmentation_backend_requested": "geometry_only"}})
     empty, = csv.DictReader(StringIO(result["emptyCsv"].lstrip("\ufeff")))
     rejected, = csv.DictReader(StringIO(result["rejectionCsv"].lstrip("\ufeff")))
@@ -167,6 +168,10 @@ def test_upload_csv_records_an_empty_analysis_and_keeps_direct_rejection_evidenc
     assert rejected["Final AI grade"] == "Rejected"
     assert rejected["Grade rationale"] == "Direct detector rejection"
     assert rejected["Verdict reason codes"] == "MODEL1_DIRECT_REJECTION"
+    if not technical:
+        assert list(empty) == list(rejected)
+        assert rejected['Schema version'] == 'tamban_grading_csv_v1'
+        assert 'Complete fish event' not in rejected
 
 
 def test_partial_normalization_response_is_rejected_instead_of_dropping_a_fish():

@@ -58,9 +58,16 @@ def test_validated_automatic_severe_damage_corroborates_rejection_and_syncs_payl
         'validation_provenance':{'reference':'synthetic'},'evidence_source':'validated_automatic_measurement',
         'rejection_rule':{'validated':True,'grade':'Rejected','validation_reference':'synthetic'}}
     original.analysis['feature_fusion']['structural']=severe
+    original.analysis['supporting_feature_fusion'] = {'contribution_applied': True, 'applied_weight_total': 1.,
+        'components': {'color': {'eligible': True, 'used_in_final_decision': True, 'applied_weight': .05,
+                                 'actual_weighted_contribution': {'Class B': .05}}}}
     output=apply_physical_rejection(original,GradingPolicy(),source=source)
     assert output.quality==output.analysis['final_grade']==output.analysis['feature_fusion']['final_grade']=='Rejected'
     assert output.quality_confidence==output.analysis['final_support']
+    fusion = output.analysis['supporting_feature_fusion']
+    assert fusion['final_grade'] == 'Rejected' and not fusion['contribution_applied']
+    assert fusion['components']['color']['eligible'] and fusion['components']['color']['applied_weight'] == 0.
+    assert not fusion['components']['color']['used_in_final_decision']
     severe['evidence_source']='manual_correction'
     assert apply_physical_rejection(original,GradingPolicy(),source=source).quality is None
     severe['evidence_source']='validated_automatic_measurement';severe['frame_pixels_sha256']='b'*64

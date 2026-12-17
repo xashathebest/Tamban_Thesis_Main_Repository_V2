@@ -357,13 +357,21 @@ function fishZoomAnalysis(fish) {
   return fish?.quality_analysis && typeof fish.quality_analysis === "object" ? fish.quality_analysis : {};
 }
 function segmentationEvidenceRows(event) {
-  const segmentation = event?.analysis?.segmentation || event?.quality_analysis?.segmentation || {};
+  const analysis = fishZoomAnalysis(event);
+  const segmentation = analysis.segmentation || {};
   const isExperimental = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true;
   const reasons = Array.isArray(segmentation.reasons) ? segmentation.reasons.filter(Boolean).join("; ") : segmentation.reason || "";
   const score = segmentation.mask_score_unvalidated ?? segmentation.mask_score;
   const timings = segmentation.timings || {};
   const ms = value => typeof value === "number" && Number.isFinite(value) && value >= 0 ? `${Number(value.toFixed(3))} ms` : "Unavailable: not recorded";
   const ownership = String(segmentation.ownership_status || "unavailable").replaceAll("_", " ");
+  const fusion = analysis.supporting_feature_fusion || {};
+  const featureLabels = {size: "size", crack: "crack", color: "color", texture: "texture"};
+  const applied = Object.entries(fusion.components || {}).filter(([name, feature]) => featureLabels[name]
+    && feature.used_in_final_decision === true && /whole_fish|owned_body|exclusive/.test(feature.measurement_method || ""));
+  let gradingEffect = "None recorded for this verdict";
+  if (analysis.head_integrity?.used_for_grading === true) gradingEffect = "Owned silhouette corroborated the Head integrity decision";
+  if (applied.length) gradingEffect = `Grading used ${applied.map(([name]) => featureLabels[name]).join(", ")} measurements from owned pixels${fusion.feature_observation_frame_id == null ? "" : ` (frame ${fusion.feature_observation_frame_id})`}`;
   return [
     ["Segmentation backend", segmentation.backend || "Not recorded"],
     ["Mask state", segmentation.status || "Unavailable"],
@@ -375,7 +383,7 @@ function segmentationEvidenceRows(event) {
     ["Shared image embedding", ms(timings.embedding_ms ?? timings.image_embedding_ms ?? segmentation.shared_embedding_ms)],
     ["Candidate decoding", ms(timings.mask_decode_ms ?? timings.prompt_ms)],
     ["Checkpoint fingerprint", segmentation.checkpoint_sha256 || segmentation.checkpointsha || "Unavailable"],
-    ["Mask effect on grading", "None; experimental mask-assisted association is shadow evidence only"],
+    ["Mask effect on grading", gradingEffect],
     ["Shadow ownership", segmentation.shadow_association ? "Recorded for comparison; not applied to the active verdict" : "Unavailable: no shadow association recorded"],
   ];
 }
@@ -988,7 +996,8 @@ function latestFeatureRows(event) {
 }
 function surfaceDamageEvidence(event) {
   const analysis = event?.analysis || {};
-  const damage = (analysis.whole_fish_feature_measurements ? analysis.whole_fish_surface_damage : analysis.surface_damage) || {};
+  const nativeSurface = analysis.surface_damage;
+  const damage = (nativeSurface?.crack_review ? nativeSurface : analysis.whole_fish_surface_damage || nativeSurface) || {};
   const finite = (value) => typeof value === "number" && Number.isFinite(value);
   const bounds = damage.crop_bounds;
   const validBounds = bounds == null || (Array.isArray(bounds) && bounds.length === 4 && bounds.every(finite) && bounds[0] >= 0 && bounds[1] >= 0 && bounds[2] > bounds[0] && bounds[3] > bounds[1]);
@@ -2124,7 +2133,7 @@ function flattenResultData(value, prefix = "", output = {}) {
   });
   return output;
 }
-function resultExportRecord(event) {
+function resultExportRecord(event, technical = true) {
   const analysis = event.analysis || {}; const geometry = analysis.geometric_support || {};
   const overall = analysis.supporting_feature_fusion || {};
   const overallApplied = overall.contribution_applied === true;
@@ -2132,7 +2141,7 @@ function resultExportRecord(event) {
   const appliedWeight = {}, actualContribution = {};
   for (const [name, component] of Object.entries(overall.components || {})) {
     const originalUsed = name === "model2" && originalModel2.used === true;
-    const used = overallApplied && component.eligible !== false && component.used_in_final_decision !== false;
+    const used = component.used_in_final_decision ?? (overallApplied && component.eligible !== false);
     appliedWeight[name] = originalUsed ? originalModel2.applied_weight ?? 0
       : used ? component.applied_weight ?? component.effective_weight ?? 0 : 0;
     const recorded = originalUsed ? originalModel2.actual_weighted_contribution
@@ -2173,6 +2182,86 @@ function resultExportRecord(event) {
   }
   const regions = observedRegions(event);
   const missingRegions = ["Head", "Body", "Tail"].filter(region => !regions.includes(region));
+  if (technical === false) {
+    const whole = analysis.whole_fish_feature_measurements?.features || {};
+    const utilization = analysis.inspection_evidence?.utilization || {};
+    const components = overall.components || {};
+    const measurements = family => utilization[family]?.applied ? utilization[family].measurements || {}
+      : whole[family]?.measurement_reliable ? whole[family].raw_measurements || {} : utilization[family]?.measurements || {};
+    const size = measurements("size"), crack = measurements("crack"), color = measurements("color");
+    const texture = measurements("texture"), brightness = analysis.brightness || {};
+    const crackReview = damage.crack_review || {};
+    return {
+      "Schema version": "tamban_grading_csv_v1",
+      "Analysis outcome": "Fish detected",
+      "Fish ID": event.track_id ?? event.id ?? event.fish_id ?? "",
+      "Observation ID": event.learning?.observation_id || "",
+      "Source ID": event.learning?.source_id || metadata.learning_source_id || metadata.video_job_id || event.session_id || "",
+      "Source": metadata.source_name || resultsSource,
+      "Frame ID": analysis.inspection_source?.frame_id ?? "",
+      "Timestamp": timestamp,
+      "Original weighted grade": geometry.original_grade || "Not recorded",
+      "Original weighted support (0-1)": geometry.original_support ?? "",
+      "Final AI grade": aiGrade,
+      "Final classification": resultGrade(event),
+      "Human-verified grade": verifiedGrade,
+      "Verified comparison": reviewOutcome,
+      "Provisional grade": analysis.provisional_grade || "",
+      "Verdict status": readableVerdictStatus(verdictStatus(event)),
+      "Verdict source": analysis.verdict_source || "",
+      "Grade rationale": reason.text || "",
+      "Verdict reason codes": reason.label || "",
+      "Ungraded reason": aiGrade === "Ungraded" ? reason.text || analysis.verdict_reason_code || "" : "",
+      "Rejection reason": aiGrade === "Rejected" ? reason.text || analysis.verdict_reason_code || "" : "",
+      "Detection confidence (0-1)": event.detector_confidence ?? analysis.model1_detection?.confidence ?? "",
+      "Final combined support (0-1)": weightedFinalSupport(event) ?? "",
+      "Class support scores": JSON.stringify(analysis.weighted_scores || {}),
+      "Detected anatomical regions": regions.join(", "),
+      "Head anatomical state": analysis.anatomical_verification?.parts?.Head?.state || "",
+      "Body anatomical state": analysis.anatomical_verification?.parts?.Body?.state || "",
+      "Structural damage evidence state": damageState,
+      "Structural damage validation status": damageValidated ? "validated" : "unvalidated",
+      "Structural discontinuity support extent (px)": damageValidated || damageSuspected ? damage.estimated_length_px ?? "" : "",
+      "Crack candidate area (%)": crackReview.area_percent ?? "",
+      "Crack candidate area fraction": crack.candidate_area_to_fish_area ?? damage.crack_density ?? "",
+      "Crack candidate component count": crackReview.component_count ?? "",
+      "Crack longest candidate span (%)": crackReview.longest_span_percent ?? "",
+      "Crack candidate length (px)": damage.total_crack_length_px ?? crack.candidate_length_px ?? "",
+      "Crack review status": crackReview.status || "",
+      "Yellow coverage (%)": color.yellow_coverage_percent ?? "",
+      "Yellow ratio": color.yellow_ratio ?? color.yellow_ratio_proxy ?? "",
+      "Mean HSV value": brightness.mean_brightness ?? color.mean_value ?? "",
+      "Specular highlights (%)": analysis.oiliness?.highlight_fraction_percent ?? "",
+      "Texture GLCM contrast": texture.glcm_contrast ?? texture.normalized_glcm_contrast ?? "",
+      "Texture LBP entropy": texture.lbp_entropy ?? "",
+      "Measured fish length (px)": size.fish_length_px ?? measuredNumber(fishGeometry.fish_length_px),
+      "Maximum body width (px)": size.max_perpendicular_width_px ?? measuredNumber(fishGeometry.max_body_width_px),
+      "Relative body width ratio (segmentation)": size.anatomical_width_to_length_ratio ?? measuredNumber(fishGeometry.relative_width_ratio),
+      "Relative body width proxy": width.relative_width_proxy ?? "",
+      "Body width reliability": width.reliability || "",
+      "Calibration status": calibration,
+      "Class C width points (0-10)": points ?? (String(calibration).toLowerCase() === "not calibrated" ? "Not calibrated" : ""),
+      "Width score contributed": width.score_contributed ?? geometry.contribution_applied ?? false,
+      "Width contribution reason": geometry.contribution_reason || width.contribution_reason || "",
+      "Feature reliability": JSON.stringify(Object.fromEntries(["size", "crack", "color", "texture"].map(name =>
+        [name, components[name]?.measurement_reliable ?? whole[name]?.measurement_reliable ?? null]))),
+      "Overall weighted mixture applied": overallApplied,
+      "Overall applied feature weights": JSON.stringify(appliedWeight),
+      "Overall actual weighted contributions": JSON.stringify(actualContribution),
+      "Model 1 checkpoint": trace.model1_checkpoint || "",
+      "Model 2 ID": trace.model2_id || metadata.model2_id || "",
+      "Model 2 checkpoint": trace.model2_checkpoint || "",
+      "Requested segmentation backend": metadata.segmentation_backend_requested || "",
+      "Upload processing (ms)": metadata.performance?.upload_processing_ms ?? "",
+      "Time to result (ms)": metadata.time_to_result_ms ?? "",
+      "Analysis processing (ms)": metadata.performance?.total_processing_ms ?? framePerformance.total_processing_ms ?? "",
+      "Model 1 inference (ms)": framePerformance.model1_inference_ms ?? "",
+      "Model 2 inference (ms)": stagePerformance.model2_inference_ms ?? "",
+      "Segmentation processing (ms)": framePerformance.segmentation_processing_ms ?? "",
+      "Video frames analyzed": metadata.frames_processed ?? "",
+      "Video frame sample interval": metadata.counting?.frame_sample_interval ?? "",
+    };
+  }
   const record = {
     "Overall weighted mixture applied": overallApplied,
     "Overall applied feature weights": JSON.stringify(appliedWeight),
@@ -2387,21 +2476,24 @@ function resultExportRecord(event) {
     "Raw Model 2 detection diagnostics": JSON.stringify(analysis.model2_debug || {}),
   };
 }
-async function exportResultsCsv(allUploadRows = false) {
+async function exportResultsCsv(allUploadRows = false, technical = true) {
   if (allUploadRows && resultsSource !== "upload") return;
   const rows = allUploadRows ? resultDatasets.upload.rows : selectedResultEvents();
   if (!rows.every(hasCompleteInspectionAnalysis) && !await ensureNormalizedResultsForExport()) return;
-  const records = allUploadRows ? resultDatasets.upload.rows.map(resultExportRecord) : selectedResultEvents().map(resultExportRecord);
+  const exportRows = allUploadRows ? resultDatasets.upload.rows : selectedResultEvents();
+  const records = exportRows.map(event => resultExportRecord(event, technical));
   const metadata = resultDatasets[resultsSource].metadata;
   if (!records.length && resultsSource === "upload" && !resultDatasets.upload.rows.length && ["whole_fish", "video"].includes(metadata.analysis_mode)) {
-    records.push({"Source": metadata.source_name, "Timestamp": metadata.analyzed_at,
+    const blank = technical ? {} : Object.fromEntries(Object.keys(resultExportRecord({}, false)).map(field => [field, ""]));
+    records.push({...blank, "Source": metadata.source_name, "Timestamp": metadata.analyzed_at,
       "Analysis outcome": "No fish detected", "Upload processing (ms)": metadata.performance?.upload_processing_ms ?? "",
       "Analysis processing (ms)": metadata.performance?.total_processing_ms ?? "",
       "Time to result (ms)": metadata.time_to_result_ms ?? "",
       "Video frames analyzed": metadata.frames_processed ?? "",
       "Video frame sample interval": metadata.counting?.frame_sample_interval ?? "",
       "Requested segmentation backend": metadata.segmentation_backend_requested,
-      "Review focus": "Check fish visibility, framing and Model 1 detection."});
+      [technical ? "Review focus" : "Grade rationale"]: "Check fish visibility, framing and Model 1 detection."});
+    if (!technical) records[0]["Schema version"] = "tamban_grading_csv_v1";
   }
   const appendedFields = ["Estimated fish length (px; sampled mask)", "Estimated maximum body width (px; sampled mask)", "Estimated relative body width ratio", "Estimated geometry interpretation", "Geometry sampling and uncertainty", "Shared Frame Stage Performance", "Process GPU Memory", "Fish segmentation backend", "Fish candidate mask status", "Fish candidate ownership checks", "Fish candidate validation", "Segmentation model mask score (not ownership confidence)", "Fish candidate reliability explanation", "Segmentation checkpoint SHA-256", "Segmentation original frame ID", "Shared image embedding (ms; do not sum across fish)", "Fish candidate mask decoding (ms)", "Experimental mask used for grading", "Experimental shadow ownership (not applied)", "Fish candidate segmentation evidence (previews omitted)"];
   appendedFields.push("Anatomical association diagnostics", "Anatomical part decisions and candidate scores", "Anatomical inference and clipping provenance", "Raw Model 2 detection diagnostics");
@@ -2418,19 +2510,26 @@ async function exportResultsCsv(allUploadRows = false) {
   const link = document.createElement("a");
   const filter = allUploadRows ? "all" : resultsFilter.toLowerCase().replaceAll(" ", "-");
   link.href = URL.createObjectURL(blob);
-  link.download = `fish-inspection-${resultsSource}-${filter}.csv`;
+  link.download = `fish-inspection-${resultsSource}-${filter}${technical ? "-technical" : ""}.csv`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 let researchExportInFlight = false;
-async function exportResearchDataset(fromHistory = false, fromUploadMenu = false) {
+async function exportResearchDataset(fromHistory = false, fromUploadMenu = false, complete = false) {
   if (researchExportInFlight || (fromHistory && exportInFlight)) return;
   const status = $(fromHistory ? "export-feedback" : fromUploadMenu ? "upload-research-status" : "results-research-status");
-  const buttons = [$("results-export-research"), $("export-research-button"), $("upload-research-zip")].filter(Boolean);
+  const buttons = [$("results-export-research"), $("export-research-button"), $("upload-research-zip"), $("upload-complete-zip")].filter(Boolean);
   const uploadScope = resultDatasets.upload.scope;
   const isCurrent = () => !fromUploadMenu || uploadScope === resultDatasets.upload.scope;
   let payload;
   let missingFishCount = 0;
+  let cancelRequested = false;
+  const cancelButton = document.querySelector(`[data-cancel-research="${fromHistory ? "history" : fromUploadMenu ? "upload" : "results"}"]`);
+  const cancel = () => {
+    cancelRequested = true;
+    cancelButton.disabled = true;
+    status.textContent = "Cancelling research ZIP…";
+  };
   try {
     if (fromHistory) {
       const scope = exportScope();
@@ -2460,26 +2559,54 @@ async function exportResearchDataset(fromHistory = false, fromUploadMenu = false
     researchExportInFlight = true;
     buttons.forEach(button => { button.disabled = true; });
     if (fromHistory) updateExportSelection({ preserveFeedback: true });
-    status.textContent = "Preparing research ZIP with source pixels, feature evidence and split audit…";
-    const response = await fetch("/api/export/research", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    if (fromUploadMenu) payload.detail = complete ? "full" : "recorded";
+    if (cancelButton) {
+      cancelButton.disabled = false;
+      cancelButton.classList.remove("hidden");
+      cancelButton.addEventListener("click", cancel);
+    }
+    status.textContent = "Preparing research ZIP…";
+    const response = await fetch("/api/export/research?background=true", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
       throw new Error(error.detail || `HTTP ${response.status}`);
     }
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
+    const {job_id: jobId} = await response.json();
+    const jobUrl = `/api/export/research/${encodeURIComponent(jobId)}`;
+    for (;;) {
+      if (cancelRequested) {
+        const cancelled = await fetch(jobUrl, {method: "DELETE"});
+        if (!cancelled.ok) throw new Error(`Cancellation request failed (HTTP ${cancelled.status}).`);
+        if (isCurrent()) status.textContent = "Research ZIP cancelled.";
+        return;
+      }
+      const check = await fetch(jobUrl, {cache: "no-store"});
+      const job = await check.json();
+      if (!check.ok || job.status === "error") throw new Error(job.error || job.detail || `HTTP ${check.status}`);
+      if (cancelRequested) continue;
+      if (job.status === "ready") break;
+      if (job.status === "cancelled" || job.status === "cancelling") {
+        if (isCurrent()) status.textContent = "Research ZIP cancelled.";
+        return;
+      }
+      if (isCurrent()) status.textContent = job.total_fish ? `${job.stage} (${job.processed_fish}/${job.total_fish})` : job.stage;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
     const link = document.createElement("a");
-    link.href = url;
-    link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "fish-research-dataset.zip";
+    link.href = `${jobUrl}/download`;
+    link.download = "";
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
     if (isCurrent()) status.textContent = payload.source_id
-      ? "Research ZIP downloaded with the retained source image. Use the grading CSV for the current analysis results."
-      : "Research ZIP downloaded. See summary/fish.csv for saved observations and provenance/split_audit.json for split checks." +
+      ? "Research ZIP ready with the retained source image. Use the grading CSV for the current analysis results."
+      : "Research ZIP ready. See summary/fish.csv for saved observations and provenance/split_audit.json for split checks." +
         (missingFishCount ? ` The grading CSV includes ${missingFishCount} fish whose research observations could not be retained.` : "");
   } catch (error) {
     if (isCurrent()) status.textContent = `Research export unavailable: ${error instanceof Error ? error.message : String(error)}`;
   } finally {
+    if (cancelButton) {
+      cancelButton.removeEventListener("click", cancel);
+      cancelButton.classList.add("hidden");
+    }
     researchExportInFlight = false;
     $("results-export-research").disabled = !selectedResultEvents().length;
     updateUploadControls();
@@ -2893,10 +3020,13 @@ function syncSettings(data) {
     profile.value = support.measurement_profile;
     mode.disabled = policyLocked;
     profile.disabled = policyLocked || !support.measurement_profile;
-    const approved = Object.entries(support.calibration_approved || {}).filter(([, value]) => value).map(([name]) => name);
-    $("feature-mode-status").textContent = support.mode === "experimental"
+    const approved = support.scoring_families || Object.entries(support.calibration_approved || {}).filter(([, value]) => value).map(([name]) => name);
+    $("feature-mode-status").textContent = support.mode === "assisted"
+      ? "Owned measurements adjust the score. A low-support verdict requires agreement with Model 2. Provisional contributions are labeled."
+      : support.mode === "experimental"
       ? "Experimental scoring is active. Review the recorded evidence and applied weights for each fish."
-      : approved.length ? "Validated components: " + approved.join(", ") : "";
+      : support.mode === "validated" ? (approved.length ? `Validated components: ${approved.join(", ")}`
+        : "No supporting calibration passed the 70/30 policy gates. Each verdict includes the decision path used.") : "";
   }
 }
 
@@ -3642,31 +3772,32 @@ function maskPreviewEntries(data) {
   return (Array.isArray(data.fish) ? data.fish : []).flatMap(fish => {
     const id = fish?.id;
     if (!Number.isInteger(id) || seen.has(id) || !validBox(fish.bbox)) return [];
+    const savedFish = recorded.get(String(id));
+    if (data.recorded_fish_refs && savedFish?.analysis?.inspection_source?.frame_id !== source.frameId) return [];
     seen.add(id);
+    const analysis = (data.recorded_fish_refs ? savedFish.analysis : fish.analysis) || {};
     const segmentation = fish.segmentation || fish.analysis?.segmentation || {};
     const overlay = segmentationOverlayEvidence({id, analysis: {segmentation}}, source.frameId, source.width, source.height);
     if (segmentation.preview_usable === false) overlay.contours = [];
-    const sourceParentId = fish.source_parent_id ?? fish.analysis?.quality_inference?.association?.source_parent_id ?? id;
-    const sourceNamespace = fish.source_parent_id != null || fish.analysis?.quality_inference?.association?.source_parent_id != null || segmentation.source_detection_id != null;
-    const sourceIdentityVerified = fish.source_parent_id != null || fish.analysis?.quality_inference?.association?.source_parent_id != null
+    const sourceParentId = fish.source_parent_id ?? analysis.quality_inference?.association?.source_parent_id ?? id;
+    const sourceNamespace = fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null || segmentation.source_detection_id != null;
+    const sourceIdentityVerified = fish.source_parent_id != null || analysis.quality_inference?.association?.source_parent_id != null
       || segmentation.source_detection_id == null || String(segmentation.source_detection_id) === String(id);
     const ownsPart = part => !sourceIdentityVerified ? false : sourceNamespace ? part.source_parent_id != null
       ? String(part.source_parent_id) === String(sourceParentId)
       : part.parent_id_space === "display" ? String(part.parent_track_id) === String(id)
       : part.parent_track_id != null && String(part.parent_track_id) === String(sourceParentId)
       : part.parent_track_id == null || String(part.parent_track_id) === String(id);
-    const parts = overlay.frame_matches && Array.isArray(fish.parts) ? fish.parts.filter(part => validBox(part?.bbox)
+    const rawParts = data.recorded_fish_refs ? savedFish.parts : fish.parts;
+    const parts = overlay.frame_matches && Array.isArray(rawParts) ? rawParts.filter(part => validBox(part?.bbox)
       && (!part.coordinate_space || part.coordinate_space === "original_frame")
       && ownsPart(part)
       && (!part.association?.status || part.association.status === "ASSIGNED")
       && (!part.association_status || part.association_status === "ASSIGNED")) : [];
     const review = segmentation.ownership_status !== "checks_passed_unvalidated" || segmentation.engineering_checks_passed !== true;
     const reasons = Array.isArray(segmentation.reasons) ? segmentation.reasons.filter(value => typeof value === "string" && value).join("; ") : "";
-    const savedFish = recorded.get(String(id));
-    const savedEvidence = savedFish?.analysis;
     const grade = aiFinalGrade(savedFish || fish);
-    const analysis = fish.analysis || {};
-    const inspection = analysis.inspection_evidence || savedEvidence?.inspection_evidence;
+    const inspection = analysis.inspection_evidence || savedFish?.analysis?.inspection_evidence;
     return [{id, sourceParentId, sourceIdNamespace: sourceNamespace,
       associationIdMap: mappingComplete ? identityMap : null,
       sourceIdentityVerified,
@@ -3808,6 +3939,7 @@ function surfaceFeatureExport(event) {
   const review = damage.crack_review || {};
   const reviewFields = {crack_area_percent: "area_percent", crack_component_count: "component_count", crack_longest_span_percent: "longest_span_percent", crack_review_status: "status", crack_review_threshold_exceeded: "threshold_exceeded"};
   for (const [column, key] of Object.entries(reviewFields)) record[column] = review[key] ?? "";
+  record.crack_review_status ||= damage.status === "deferred" ? "deferred" : "unavailable";
   record.crack_review_assessment = JSON.stringify(review);
   const fields = {crack_candidate_id: "candidate_id", crack_candidate_type: "candidate_type", crack_confidence: "confidence", crack_length: "estimated_length_px", crack_width: "median_width_px", crack_area: "area_px", crack_density: "crack_density", crack_aspect_ratio: "aspect_ratio", crack_skeleton_length: "skeleton_length_px", crack_owner_fish_id: "owner_fish_id", crack_validation_status: "validation_status", crack_exclusion_reason: "exclusion_reason"};
   for (const [column, key] of Object.entries(fields)) record[column] = JSON.stringify(candidates.map(candidate => candidate[key] ?? null));
@@ -4693,10 +4825,12 @@ function updateUploadControls() {
   const uploadDataset = resultDatasets.upload;
   const analysisReady = state.hasResults && uploadDataset.metadata.analysis_mode !== "part_preview";
   $("upload-research-csv").disabled = !analysisReady || uploadInFlight;
+  $("upload-technical-csv").disabled = $("upload-research-csv").disabled;
   $("upload-research-zip").disabled = !analysisReady || uploadInFlight || researchExportInFlight ||
     !(uploadDataset.metadata.learning_source_id ||
       (uploadDataset.metadata.video_job_id && uploadDataset.rows.length) ||
       uploadDataset.rows.some(row => row.learning?.observation_id));
+  $("upload-complete-zip").disabled = $("upload-research-zip").disabled;
   if (elements.inspectMasks) elements.inspectMasks.disabled = uploadInFlight || !selectedUpload || isVideoUpload(selectedUpload) || uploadMaskPreview.inFlight;
 }
 function stopUploadTimer() {
@@ -4730,7 +4864,7 @@ function clearUploadAnalysisState() {
   uploadInFlight = false;
   stopUploadTimer();
   resultDatasets.upload = {scope: "", rows: [], metadata: {}};
-  $("upload-research-status").textContent = "Run analysis to prepare the dataset.";
+  $("upload-research-status").textContent = "Run analysis to enable downloads.";
   $("results-research-status").textContent = "";
   resultsSelection.upload = null;
   globalThis.ViewerUI?.syncAnalysis(null);
@@ -4998,8 +5132,8 @@ async function waitForVideoAnalysis(jobId, requestVersion, upload) {
 elements.analyze.addEventListener("click", async () => {
   if (!selectedUpload || uploadInFlight) return;
   const upload = selectedUpload;
-  const requestedSegmentationBackend = elements.uploadAnalysisProfile.value;
-  const fullEvidence = requestedSegmentationBackend === "mobilesam_experimental";
+  const analysisProfile = elements.uploadAnalysisProfile.value;
+  const fullEvidence = analysisProfile === "full";
   setUploadSelection(upload);
   closeFishZoom();
   const requestVersion = ++uploadRequestVersion;
@@ -5012,17 +5146,12 @@ elements.analyze.addEventListener("click", async () => {
   updateUploadTimer(videoUpload ? "Uploading video" : "Analyzing");
   updateUploadControls();
   try {
-    const datasetSplit = $("learning-dataset-split")?.value;
-    const captureGroup = $("learning-capture-group")?.value.trim();
     const response = await fetch(videoUpload ? "/api/analyze-video" : "/api/analyze-image", {
       method: "POST",
       headers: {
         "Content-Type": upload.type || "application/octet-stream",
         "X-Filename": upload.name,
-        ...(datasetSplit ? {"X-Dataset-Split": datasetSplit} : {}),
-        ...(captureGroup ? {"X-Capture-Group": captureGroup} : {}),
-        "X-Analysis-Profile": fullEvidence ? "full" : "quick",
-        ...(requestedSegmentationBackend ? {"X-Segmentation-Backend": requestedSegmentationBackend} : {}),
+        "X-Analysis-Profile": analysisProfile,
       },
       body: upload,
       signal: uploadController.signal,
@@ -5033,7 +5162,7 @@ elements.analyze.addEventListener("click", async () => {
     const analysis = videoUpload ? await waitForVideoAnalysis(payload.job_id, requestVersion, upload) : payload;
     if (!analysis) return;
     if (!videoUpload && typeof rememberMaskPreviewAnalysis === "function") rememberMaskPreviewAnalysis(analysis, upload);
-    const maskBackendWarning = fullEvidence && Array.isArray(analysis.fish) && analysis.fish.length && !analysis.fish.some(fish => fish.analysis?.segmentation?.backend === requestedSegmentationBackend) ? " MobileSAM evidence is unavailable." : "";
+    const gradingBackend = analysis.performance?.segmentation_backend || analysis.counting?.segmentation_backend || "";
     const isVideo = videoUpload;
     const isPartPreview = analysis.analysis_mode === "part_preview";
     revokeUploadPreview();
@@ -5054,7 +5183,7 @@ elements.analyze.addEventListener("click", async () => {
       performance: analysis.performance || analysis.source_metadata?.performance || {},
       counting: analysis.counting || analysis.source_metadata?.counting || null,
       frames_processed: analysis.frames_processed ?? null,
-      segmentation_backend_requested: requestedSegmentationBackend,
+      segmentation_backend_requested: gradingBackend,
       video_job_id: videoUpload ? payload.job_id : null,
       learning_source_id: analysis.learning_source?.source_id || null,
       results_schema_version: analysis.results_schema_version || null,
@@ -5080,7 +5209,7 @@ elements.analyze.addEventListener("click", async () => {
         : "No fish were detected. The CSV records the run outcome.");
     elements.uploadStatus.textContent = normalizationError || (isPartPreview
       ? `Part preview: ${analysis.parts_detected || 0} parts; individual fish grading is unavailable.`
-      : `${fullEvidence ? "Full evidence" : "Quick grade"} · ${elapsed.toFixed(1)}s${videoUpload ? ` · ${analysis.frames_processed} sampled frames` : ""}${fullEvidence ? segmentationCompletionNote(fish) : ""}${maskBackendWarning}`);
+      : `${fullEvidence ? "Full evidence" : "Quick grade"} · ${elapsed.toFixed(1)}s${videoUpload ? ` · ${analysis.frames_processed} sampled frames` : ""}${fullEvidence && gradingBackend === "mobilesam_experimental" ? segmentationCompletionNote(fish) : ""}`);
     if (!isPartPreview) {
       void acceptAutomaticMaskPreview(analysis, upload)
         .then(ready => {
@@ -5149,9 +5278,11 @@ $("feature-legacy").addEventListener("toggle", () => {
 });
 $("results-export-research").addEventListener("click", () => exportResearchDataset());
 $("upload-research-zip").addEventListener("click", () => exportResearchDataset(false, true));
-$("upload-research-csv").addEventListener("click", () => exportResultsCsv(true));
+$("upload-complete-zip").addEventListener("click", () => exportResearchDataset(false, true, true));
+$("upload-research-csv").addEventListener("click", () => exportResultsCsv(true, false));
+$("upload-technical-csv").addEventListener("click", () => exportResultsCsv(true, true));
 $("export-research-button").addEventListener("click", () => exportResearchDataset(true));
-elements.resultsExportCsv.addEventListener("click", () => exportResultsCsv()); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
+elements.resultsExportCsv.addEventListener("click", () => exportResultsCsv(false, false)); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
 elements.reviewPrev.addEventListener("click", () => { if (reviewState.page > 1) { reviewState.page -= 1; loadReviewQueue(); } }); elements.reviewNext.addEventListener("click", () => { if (reviewState.page < reviewState.totalPages) { reviewState.page += 1; loadReviewQueue(); } });
 elements.settingsButton.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
 elements.exportButton.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);

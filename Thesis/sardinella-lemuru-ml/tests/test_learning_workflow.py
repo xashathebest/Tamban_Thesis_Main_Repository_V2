@@ -54,6 +54,14 @@ def observe(store, *, seed=1, grade="Ungraded", split="learning_train", pipeline
     return store.observe(source["source_id"], fish(grade), pipeline=pipeline or PIPELINE)
 
 
+def test_unspecified_upload_split_reuses_registered_split_and_defaults_for_new_sources(store):
+    held_out = store.register_source(image(), split="held_out_test")
+    assert store.register_source(image(), split=None) == held_out
+    assert store.register_source(image(17), split=None)["split"] == "learning_train"
+    with pytest.raises(ValueError, match="Source split is immutable"):
+        store.register_source(image(), split="learning_train")
+
+
 @pytest.mark.parametrize("grade", ["Class A", "Class B", "Class C", "Rejected"])
 def test_graded_fish_cannot_be_taught_or_overwritten(store, grade):
     item = observe(store, grade=grade)

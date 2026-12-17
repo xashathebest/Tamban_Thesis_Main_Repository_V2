@@ -252,9 +252,9 @@ class PartAssociation:
     def ambiguous(self) -> bool:
         return self.status == "AMBIGUOUS"
 
-    def to_dict(self) -> dict[str, object]:
+    def to_dict(self, *, include_mask: bool = True) -> dict[str, object]:
         return {
-            "part": self.part.to_dict(),
+            "part": self.part.to_dict(include_mask=include_mask),
             "status": self.status,
             "track_id": self.track_id,
             "association_confidence": round(self.confidence, 6) if self.confidence is not None else None,
@@ -440,12 +440,15 @@ def associate_parts_to_parents(
     # fish orientation. A guessed horizontal/vertical projection must not
     # invalidate a diagonal fish. A reliable supplied axis additionally checks
     # Body alignment and directionless Head–Body–Tail ordering.
+    final_assignments: dict[int, list[tuple[int, PartAssociation]]] = {}
+    for index, item in enumerate(results):
+        if item.status == "ASSIGNED" and item.track_id is not None:
+            final_assignments.setdefault(item.track_id, []).append((index, item))
     for parent in parents:
         track_id = parent.track_id
-        assigned = [
-            (index, item) for index, item in enumerate(results)
-            if item.track_id == track_id and item.status == "ASSIGNED"
-        ]
+        assigned = final_assignments.get(track_id)
+        if not assigned:
+            continue
         by_region = {item.part.region: (index, item) for index, item in assigned}
         head = by_region.get("Head")
         tail = by_region.get("Tail")
@@ -522,7 +525,7 @@ def associate_parts_to_parents(
     return tuple(results)
 
 
-def association_summary(associations: Iterable[PartAssociation], track_id: int) -> dict[str, object]:
+def association_summary(associations: Iterable[PartAssociation], track_id: int, *, include_masks: bool = True) -> dict[str, object]:
     """Return JSON-safe per-track association diagnostics."""
 
     def ambiguous_for(item: PartAssociation) -> bool:
@@ -560,5 +563,5 @@ def association_summary(associations: Iterable[PartAssociation], track_id: int) 
             item.reason for item in relevant
             if item.reason
         }),
-        "parts": [item.to_dict() for item in relevant],
+        "parts": [item.to_dict(include_mask=include_masks) for item in relevant],
     }

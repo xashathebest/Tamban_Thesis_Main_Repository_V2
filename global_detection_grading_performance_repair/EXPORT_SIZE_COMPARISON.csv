@@ -1,0 +1,6 @@
+artifact,scope,compressed_or_file_bytes,uncompressed_bytes,files,columns,wall_ms
+historical_grading_csv,supplied,82842153,,,17108,
+standard_grading_csv,supplied_decisions_current_exporter,17490,,,67,
+historical_research_zip,supplied,26741091,252854365,276,,
+recorded_research_zip,local_full_evidence_replay,9201341,41647452,202,,2455.17
+full_research_zip,local_full_evidence_replay,18862360,54433773,356,,6188.17

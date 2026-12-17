@@ -1,0 +1,55 @@
+{
+  "source": "results/tamban_inference/20260919_032226/camera_annotated.mp4",
+  "derivative": "first four frames, resized 640 by 360, 5 fps",
+  "analyses": [
+    {
+      "profile": "quick",
+      "api_wall_ms": 657.0000000065193,
+      "sampled_frames": 4,
+      "segmentation_schedule": {
+        "mode": "adaptive_identity_geometry_overlap_frames",
+        "last_reason": "no_fish",
+        "samples": 0,
+        "deferred_frames": 0,
+        "last_segmentation_ms": 0.0,
+        "minimum_frame_interval": 5,
+        "refresh_frame_interval": 15,
+        "latency_multiplier": 2.0,
+        "masks_reused_across_frames": false
+      },
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "fish": []
+    },
+    {
+      "profile": "full",
+      "api_wall_ms": 217.99999999348074,
+      "sampled_frames": 4,
+      "segmentation_schedule": {
+        "mode": "adaptive_identity_geometry_overlap_frames",
+        "last_reason": "no_fish",
+        "samples": 0,
+        "deferred_frames": 0,
+        "last_segmentation_ms": 0.0,
+        "minimum_frame_interval": 5,
+        "refresh_frame_interval": 15,
+        "latency_multiplier": 2.0,
+        "masks_reused_across_frames": false
+      },
+      "counts": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "fish": []
+    }
+  ],
+  "verdict_parity": true
+}

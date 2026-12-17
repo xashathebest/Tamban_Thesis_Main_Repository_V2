@@ -527,6 +527,8 @@ def apply_head_integrity(
         "classification": payload.get("classification"),
         "evidence": list(payload.get("evidence") or []),
     }
+    from src.inference.inspection_evidence import supersede_supporting_decision
+    supersede_supporting_decision(analysis, analysis["override"]["source"])
     fusion = analysis.get("feature_fusion")
     if isinstance(fusion, dict):
         fusion["final_grade"] = grade

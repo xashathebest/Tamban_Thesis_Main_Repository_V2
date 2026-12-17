@@ -18,7 +18,7 @@ FEATURE_DETAILS = {
 # measurements from different Body/whole-fish protocols.
 FEATURE_METRICS = {
     'size': [('length_px', 'Length (px)', ('body_region_length_px', 'fish_length_px')),
-             ('width_px', 'Width (px)', ('body_region_max_width_px', 'max_body_width_px')),
+             ('width_px', 'Width (px)', ('body_region_max_width_px', 'max_perpendicular_width_px', 'max_body_width_px')),
              ('height_width_ratio', 'H/W ratio', ('anatomical_height_to_width_ratio', 'body_height_to_width_ratio')),
              ('width_length_ratio', 'W/L ratio', ('anatomical_width_to_length_ratio', 'body_width_to_length_ratio'))],
     'crack': [('candidate_count', 'Candidate count', ('candidate_count',)),
@@ -27,8 +27,13 @@ FEATURE_METRICS = {
     'color': [(key, title, (key,)) for key, title in [
         ('mean_hue_deg', 'Hue (degrees)'), ('mean_saturation', 'Saturation (0-1)'), ('mean_value', 'Brightness / V (0-1)'),
         ('yellow_ratio_proxy', 'Yellow proxy (0-1)'), ('brown_ratio_proxy', 'Brown proxy (0-1)'),
-        ('dark_patch_ratio_proxy', 'Dark proxy (0-1)')]],
-    'texture': [(key, title, (key,)) for key, title in [
+        ('dark_patch_ratio_proxy', 'Dark proxy (0-1)'),
+        ('body_highlight_contrast', 'Body brightness contrast (V99 / diffuse V90 minus 1)'),
+        ('body_highlight_yellow_fraction', 'Body yellow fraction outside highlights (0-1)'),
+        ('body_highlight_diffuse_warmth', 'Body diffuse red-blue chromaticity (-1 to 1)'),
+        ('body_highlight_specular_fraction', 'Body specular highlight fraction (0-1)'),
+        ('body_highlight_exposure_v90', 'Body diffuse brightness V90 (0-1)')]],
+    'texture': [(key, title, (f'normalized_{key}', key)) for key, title in [
         ('glcm_contrast', 'GLCM contrast'), ('glcm_homogeneity', 'GLCM homogeneity'),
         ('glcm_energy', 'GLCM energy'), ('glcm_entropy', 'GLCM entropy'), ('lbp_entropy', 'LBP entropy'),
         ('edge_density_proxy', 'Edge density proxy')]],
@@ -70,7 +75,8 @@ def feature_export_values(analysis):
             if name == 'crack' and not body_protocol and not whole_protocol and observed.get('status') in {'suspected', 'not_detected'}:
                 raw = {'candidate_count': len(observed.get('locations') or []), 'estimated_length_px': observed.get('estimated_length_px')}
         original = (report.get('original_model2_decision') or {}) if name == 'model2' else {}
-        used = original.get('used') is True or report.get('contribution_applied') is True and component.get('eligible') is True and component.get('used_in_final_decision') is not False
+        rule = component.get('decision_rule') if component.get('used_in_final_decision') is True else None
+        used = bool(rule) or original.get('used') is True or report.get('contribution_applied') is True and component.get('eligible') is True and component.get('used_in_final_decision') is not False
         calculated = bool(raw) and (_has_values(raw) or name == 'model2')
         reliable = component.get('measurement_reliable', observed.get('measurement_reliable', observed.get('status') == 'measured'))
         if name == 'model2':
@@ -91,13 +97,19 @@ def feature_export_values(analysis):
             'reliability': component.get('measurement_reliability', ''),
             'eligibility': ('Yes' if component.get('eligible') else 'No') if component else '',
             'evidence': json.dumps(component.get('class_evidence') or {}, sort_keys=True),
-            'reason': component.get('exclusion_reason') or component.get('reason') or observed.get('measurement_reason') or observed.get('reason') or (
+            'reason': rule or component.get('exclusion_reason') or component.get('reason') or observed.get('measurement_reason') or observed.get('reason') or (
                 'Excluded from the Model 1 direct verdict' if analysis.get('verdict_source') == MODEL1_DIRECT_REJECTION
                 else 'No recorded feature evidence'),
             'method': component.get('measurement_method') or observed.get('measurement_method') or observed.get('method') or '',
             'scope': component.get('measurement_scope') or observed.get('measurement_scope') or ('assigned_body_observation_window' if body_protocol else observed.get('scope')) or ''}
+        metrics = raw
+        if name == 'color' and component.get('scoring_basis') == 'experimental_unvalidated' and raw.get('owned_color_profile'):
+            profile = raw['owned_color_profile']
+            metrics = {**raw, 'yellow_ratio_proxy': profile.get('yellow_nonspecular_fraction'),
+                       'brown_ratio_proxy': profile.get('brown_nonspecular_fraction'),
+                       'dark_patch_ratio_proxy': profile.get('dark_nonspecular_fraction')}
         for key, _, aliases in FEATURE_METRICS.get(name, []):
-            data[key] = next((raw[k] for k in aliases if _finite(raw.get(k))), '')
+            data[key] = next((metrics[k] for k in aliases if _finite(metrics.get(k))), '')
         if name == 'crack' and data['extent_px'] == '' and calculated:
             damage = analysis.get('whole_fish_surface_damage' if whole_protocol else 'body_surface_damage' if body_protocol else 'surface_damage') or {}
             if _finite(damage.get('estimated_length_px')):

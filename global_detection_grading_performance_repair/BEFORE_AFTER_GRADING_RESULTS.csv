@@ -1,0 +1,8 @@
+run,sample,wall_ms,Class A,Class B,Class C,Rejected,Ungraded,verified_labels
+supplied_export,reported,358223,0,0,0,0,10,0
+quick,first,28749.14,3,0,0,2,5,0
+full,second,40937.55,3,0,0,2,5,0
+quick,repeated,22784.11,3,0,0,2,5,0
+4k_quick,first,31808,6,0,0,0,4,0
+4k_full,initial_full,154138,6,0,0,0,4,0
+4k_full,surface_optimized,104617,6,0,0,0,4,0

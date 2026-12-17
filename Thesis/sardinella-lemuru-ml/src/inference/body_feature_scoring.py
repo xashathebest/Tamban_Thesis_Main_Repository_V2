@@ -192,8 +192,10 @@ def apply_body_features(baseline, policy_input, policy, measurements, artifact, 
     if active_weight<=0:return baseline,report
     scores["Body"]=dict(zip(GRADE_NAMES,np.clip(raw+adjustment,0,1).tolist()))
     candidate=grade_fish(replace(policy_input,part_scores=scores),policy)
-    if candidate.final_grade in restricted_grades:
-        report["exclusion_reasons"].append("candidate_grade_restricted_by_reviewed_anatomy")
+    unvalidated_hold = baseline.final_grade is not None and candidate.final_grade is None
+    if unvalidated_hold or candidate.final_grade in restricted_grades:
+        report["exclusion_reasons"].append("unvalidated_conflict_retains_supported_grade" if unvalidated_hold
+                                            else "candidate_grade_restricted_by_reviewed_anatomy")
         for info in report["features"].values():
             info.update(used_for_grading=False,effective_whole_fish_weight=0.,weighted_class_contributions=dict.fromkeys(GRADE_NAMES,0.),class_score_change=dict.fromkeys(GRADE_NAMES,0.))
         report["effective_whole_fish_weights"]={"model2":1.,**dict.fromkeys(FAMILY_KEYS,0.)}

@@ -14,6 +14,7 @@ from src.evaluation.evaluate_active_model2_parts import (
     load_coco_part_split,
     training_manifest_overlap,
 )
+from src.evaluation.comparison_protocol import evaluate_boxes
 from src.preprocessing.audit_v7_exports import SOURCE_CLASSES
 
 
@@ -76,3 +77,15 @@ def test_training_manifest_overlap_uses_exact_image_hashes(tmp_path: Path) -> No
     assert overlap["matching_export_images"] == 1
     assert overlap["evaluated_export_images"] == 1
     assert overlap["independent"] is False
+
+
+def test_fixed_threshold_f1_and_confusion_distinguish_wrong_class_and_missed_part():
+    truth = [{"image": "fish", "boxes": [[0, 0, 10, 10], [15, 0, 25, 10], [30, 0, 40, 10]], "labels": [6, 6, 7]}]
+    predictions = [{"image": "fish", "boxes": [[0, 0, 10, 10], [15, 0, 25, 10], [45, 0, 55, 10]],
+                    "labels": [6, 0, 6], "scores": [.95, .9, .8]}]
+    report = evaluate_boxes(truth, predictions)
+    assert report["per_class"][6]["F1"] == .5
+    assert report["per_class"][7]["F1"] == 0
+    assert report["per_class"][0]["F1"] is None
+    matrix = report["confusion_matrix"]["counts"]
+    assert (matrix[6][6], matrix[6][0], matrix[7][-1], matrix[-1][6]) == (1, 1, 1, 1)

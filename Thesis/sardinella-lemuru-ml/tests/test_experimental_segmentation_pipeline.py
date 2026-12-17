@@ -1,5 +1,6 @@
 """Optional native-frame candidates cannot alter the established verdict."""
 from contextlib import contextmanager
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -155,10 +156,13 @@ def test_full_frame_prompts_share_session_and_native_crop_without_point_inventio
 
 @pytest.mark.parametrize("mode", ["normal", "merged", "unavailable", "failed_first"])
 def test_candidate_success_or_failure_never_changes_existing_weighted_grade(frame, monkeypatch, mode):
-    baseline = model().predict_full_frame(frame, PARENTS, stabilize=False, frame_id="base",
+    quality = model()
+    engine = quality._grading_engine
+    engine.supporting_fusion_config = replace(engine.supporting_fusion_config, mode="validated")
+    baseline = quality.predict_full_frame(frame, PARENTS, stabilize=False, frame_id="base",
                                          mask_context=RuntimeMaskContext(frame, backend="geometry_only"))
     masks = context(frame, Service(mode), monkeypatch)
-    actual = model().predict_full_frame(frame, PARENTS, stabilize=False, frame_id="native-1", mask_context=masks)
+    actual = quality.predict_full_frame(frame, PARENTS, stabilize=False, frame_id="native-1", mask_context=masks)
     for identity in (1, 2):
         original, candidate = baseline[identity][0], actual[identity][0]
         assert candidate.quality == original.quality == "Class A"

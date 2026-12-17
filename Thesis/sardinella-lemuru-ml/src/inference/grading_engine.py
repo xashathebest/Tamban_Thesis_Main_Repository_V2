@@ -720,22 +720,31 @@ class WeightedGradingEngine:
         if body_feature_artifact is not None:
             self.body_feature_artifact=deepcopy(dict(body_feature_artifact));self.body_feature_sha256=fingerprint(body_feature_artifact)
             self.body_feature_error=None
-        self.body_feature_enabled=(self.config.config_version=="4.2" and bool((self.body_feature_artifact or {}).get("enabled"))) if body_feature_enabled is None else bool(body_feature_enabled)
+        legacy_body_policy = self.config.config_version in {"4.2", "4.3"}
+        self.body_feature_enabled = (legacy_body_policy and bool((self.body_feature_artifact or {}).get("enabled"))
+                                     if body_feature_enabled is None else bool(body_feature_enabled))
         from src.inference.color_support import load_color_support_config
         self.color_config = color_config or load_color_support_config()
         from src.inference.supporting_feature_fusion import load_supporting_fusion_config
         self.supporting_fusion_config = (supporting_fusion_config if supporting_fusion_config is not None
                                         else load_supporting_fusion_config())
+        if (supporting_fusion_config is None and body_feature_enabled is True
+                and self.supporting_fusion_config.mode == "assisted"
+                and "FISH_FEATURE_FUSION_MODE" not in self.supporting_fusion_config.snapshot()["environment_overrides"]):
+            # Explicit legacy Body scoring keeps its original policy when no
+            # whole-fish policy was supplied by the caller.
+            self.supporting_fusion_config = replace(self.supporting_fusion_config, mode="validated")
         self._tracks: dict[int, _TrackEvidence] = {}
         self.last_hsv_processing_seconds: float | None = None
         self.last_feature_timings: dict[str, object] = {}
         self.last_evaluation_seconds: float | None = None
 
-    def configuration_snapshot(self) -> dict[str, object]:
+    def configuration_snapshot(self, *, body_feature_enabled: bool | None = None) -> dict[str, object]:
+        use_body = self.body_feature_enabled if body_feature_enabled is None else body_feature_enabled
         snapshot = {**self.config.to_dict(), "body_width": self.body_width_config.to_dict(),
-                "experimental_body_features":{"enabled":self.body_feature_enabled,"artifact_sha256":self.body_feature_sha256,
-                    "artifact":deepcopy(self.body_feature_artifact) if self.body_feature_enabled else None,
-                    "parameters_sha256":fingerprint(self.body_feature_artifact) if self.body_feature_enabled and self.body_feature_artifact else None,
+                "experimental_body_features":{"enabled":use_body,"artifact_sha256":self.body_feature_sha256,
+                    "artifact":deepcopy(self.body_feature_artifact) if use_body else None,
+                    "parameters_sha256":fingerprint(self.body_feature_artifact) if use_body and self.body_feature_artifact else None,
                     "status":"experimental_annotation_trained" if self.body_feature_artifact else "unavailable",
                     "accuracy_improvement_validated":False,"error":self.body_feature_error},
                 "structural_features": self.structural_config.to_dict(),
@@ -743,8 +752,7 @@ class WeightedGradingEngine:
                     "calibration_id": self.fusion_calibration.get("calibration_id") if self.fusion_calibration else None,
                     "calibration_sha256": self._fusion_calibration_sha256,
                     "calibration_status": self.fusion_calibration_error or "Loaded; each fish still requires validation"}}
-        if self.supporting_fusion_config.enabled and self.supporting_fusion_config.mode != "baseline":
-            snapshot["supporting_features"] = self.supporting_fusion_config.snapshot()
+        snapshot["supporting_features"] = self.supporting_fusion_config.snapshot()
         if self.color_config.enabled or self.color_config.calibration_validated:
             snapshot["color_support"] = self.color_config.to_dict()
         return snapshot
@@ -1097,6 +1105,10 @@ class WeightedGradingEngine:
         }
 
         latest_quality = dict(latest_frame_quality or {})
+        assisted_handoff = (self.supporting_fusion_config.mode == "assisted"
+                            and latest_quality.get("assisted_supporting_fusion") is True)
+        use_supporting_families = bool(self.supporting_fusion_config.scoring_families) and (
+            self.supporting_fusion_config.mode != "assisted" or assisted_handoff)
         latest_reasons = latest_quality.get("reasons", ())
         current_rejected_reasons = Counter(
             str(reason).lower() for reason in latest_reasons
@@ -1107,7 +1119,7 @@ class WeightedGradingEngine:
         # redistribution is available only for explicitly versioned replay.
         raw_scores = {region: dict(scores) for region, scores in aggregate_scores.items()}
         width = dict(body_width or analyze_body_width(None, (), config=self.body_width_config))
-        legacy_width = self.body_width_config.scoring_method == "body_component_v1" and not self.supporting_fusion_config.enabled
+        legacy_width = self.body_width_config.scoring_method == "body_component_v1" and not use_supporting_families
         if legacy_width:
             aggregate_scores, width = supplement_body_scores(aggregate_scores, width, config=self.body_width_config)
         else:
@@ -1248,14 +1260,14 @@ class WeightedGradingEngine:
         if not legacy_width:
             decision, width, geometric_support = integrate_geometric_support(
                 decision, width, replace(self.body_width_config, scoring_enabled=False)
-                if self.supporting_fusion_config.enabled else self.body_width_config, policy, part_scores=raw_scores,
+                if use_supporting_families else self.body_width_config, policy, part_scores=raw_scores,
             )
         structural_payload = latest_quality.get("structural_evidence")
         structural_source = latest_quality.get("source_context")
         from src.inference.color_support import integrate_color_support
         decision, color_support = integrate_color_support(decision, colors, self.color_config, policy,
             source_context=structural_source, adjustment_enabled=self.config.color_adjustments_enabled
-            and not self.supporting_fusion_config.enabled)
+            and not use_supporting_families)
         supporting["color_support"] = color_support
         supporting["used_for_final_grade"] = color_support["contribution_applied"]
         if color_support["contribution_applied"]:
@@ -1264,7 +1276,7 @@ class WeightedGradingEngine:
         current_frame_id = diagnostic_frame.frame_id if diagnostic_frame is not None else None
         decision, structural_support, eligibility = integrate_structural_support(
             decision, structural_payload, replace(self.structural_config, maximum_structural_contribution=0., severity_support={})
-            if self.supporting_fusion_config.enabled else self.structural_config, policy,
+            if use_supporting_families else self.structural_config, policy,
             fish_id=fish_id, frame_id=current_frame_id, source_context=structural_source,
         )
         latest_feature_usable = (latest_quality.get("usable", True) and diagnostic_frame is not None
@@ -1282,13 +1294,14 @@ class WeightedGradingEngine:
         intelligent_fusion["anatomical_policy"] = policy.to_dict()
         prior_scoring=(intelligent_fusion["mode"]!="model2_only" or bool(geometric_support.get("contribution_applied"))
                        or bool(structural_support.get("score_shift")) or bool(width.get("score_applied")))
+        use_body_scoring = self.body_feature_enabled and not assisted_handoff
         body_measurements = latest_quality.get("body_feature_evidence") if latest_feature_usable else {}
         body_measurement_frame_id = current_frame_id
         # Adaptive sampling deliberately leaves stable frames without a mask.
         # Retain an actual observation from this track's active window instead
         # of erasing its feature points. Never project its pixels onto this frame.
         sampling = latest_quality.get("adaptive_segmentation", {})
-        if (self.body_feature_enabled and latest_feature_usable and isinstance(body_measurements, Mapping)
+        if (use_body_scoring and latest_feature_usable and isinstance(body_measurements, Mapping)
                 and body_measurements.get("status") == "unavailable"
                 and isinstance(sampling, Mapping) and sampling.get("backend") == "geometry_only"
                 and sampling.get("last_reason") == "stable_geometry_waiting_for_refresh"):
@@ -1324,12 +1337,12 @@ class WeightedGradingEngine:
         decision,body_scoring=apply_body_features(decision,
             replace(policy_input,part_scores=raw_scores,temporal_grade_stddev=max_winner_stddev),policy,
             body_measurements,self.body_feature_artifact,
-            fish_id=fish_id,frame_id=body_measurement_frame_id,enabled=self.body_feature_enabled,
+            fish_id=fish_id,frame_id=body_measurement_frame_id,enabled=use_body_scoring,
             prior_scoring_applied=prior_scoring,restricted_grades=eligibility["restricted_grades"],
             anatomy=latest_quality.get("anatomical_verification"))
         body_scoring.update(observation_retained=body_measurement_frame_id != current_frame_id,
                             observation_frame_id=current_frame_id)
-        if self.body_feature_enabled and not prior_scoring:
+        if use_body_scoring and not prior_scoring:
             configured_body=(self.body_feature_artifact or {}).get("body_feature_weights",{})
             intelligent_fusion.update(
                 configured_weights={"model2":1-policy.body_weight*sum(configured_body.values()),
@@ -1559,7 +1572,7 @@ class WeightedGradingEngine:
             color=colors,
             supporting_image_measurements=supporting,
             explanation=tuple(explanations),
-            grading_config=self.configuration_snapshot(),
+            grading_config=self.configuration_snapshot(body_feature_enabled=use_body_scoring),
             body_width=width,
             geometric_support=geometric_support,
             feature_fusion=fusion,

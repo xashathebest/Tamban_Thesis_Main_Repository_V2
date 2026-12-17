@@ -18,11 +18,13 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 import cv2
 import numpy as np
 
+from src.features.pixel_records import FrozenSequence
 from src.inference.case_learning import DEFAULT_POLICY, SCHEMA, descriptors, retrieve
 
 
 GRADES = {"Class A", "Class B", "Class C", "Rejected"}
 SPLITS = {"learning_train", "validation", "held_out_test"}
+_EXCLUDED_SNAPSHOT_KEYS = {"learning", "grade_sources", "human_verified_grade", "learning_assisted"}
 
 
 def now():
@@ -34,8 +36,13 @@ def dump(value):
 
 
 def clean(value):
+    kind = type(value)
+    if kind in (str, int, bool, type(None), FrozenSequence):
+        return value
+    if kind is float:
+        return value if math.isfinite(value) else None
     if isinstance(value, dict):
-        return {k: clean(v) for k, v in value.items() if k not in {"learning", "grade_sources", "human_verified_grade", "learning_assisted"}
+        return {k: clean(v) for k, v in value.items() if k not in _EXCLUDED_SNAPSHOT_KEYS
                 and not (isinstance(v, str) and v.startswith("data:image/"))}
     if isinstance(value, (list, tuple)):
         return [clean(v) for v in value]
@@ -120,7 +127,7 @@ class LearningStore:
                 db.close()
 
     def register_source(self, frame, *, original_bytes=None, name="camera frame", split="learning_train", group_id=None, provenance=None):
-        if split not in SPLITS:
+        if split is not None and split not in SPLITS:
             raise ValueError("Unknown dataset split")
         if not isinstance(frame, np.ndarray) or frame.ndim != 3:
             raise ValueError("Original source image is required")
@@ -135,9 +142,11 @@ class LearningStore:
         with self.connection() as db:
             existing = db.execute("SELECT * FROM learning_sources WHERE content_sha256=?", (digest,)).fetchone()
             if existing:
-                if split != existing["split"]:
+                if split is not None and split != existing["split"]:
                     raise ValueError("Source split is immutable; this image already belongs to " + existing["split"])
                 return dict(existing)
+            if split is None:
+                split = "learning_train"
             related = []
             for row in db.execute("SELECT * FROM learning_sources"):
                 near = min((int(a, 16) ^ int(b, 16)).bit_count() for a in hashes for b in json.loads(row["fingerprints_json"])) <= 4
@@ -165,30 +174,42 @@ class LearningStore:
             return dict(db.execute("SELECT * FROM learning_sources WHERE source_id=?", (source_id,)).fetchone())
 
     def observe(self, source_id, fish, *, pipeline=None):
-        original = clean(fish)
-        grade = original.get("quality") or (original.get("analysis") or {}).get("final_grade") or "Ungraded"
-        final = (original.get("analysis") or {}).get("final_grade")
+        observation_id = self._record_observation(source_id, fish, pipeline)
+        return self.observation(observation_id)
+
+    def _record_observation(self, source_id, fish, pipeline):
+        final = (fish.get("analysis") or {}).get("final_grade")
+        grade = fish.get("quality") or final or "Ungraded"
         if final and final != grade:
             raise ValueError("Inconsistent original AI result")
-        box = original.get("bbox")
+        box = clean(fish.get("bbox"))
         if not isinstance(box, (list, tuple)) or len(box) != 4 or any(not isinstance(v, (int, float)) or not math.isfinite(v) for v in box) or box[2] <= box[0] or box[3] <= box[1]:
             raise ValueError("Original-image parent bounding box is required")
         pipeline = clean(pipeline or {})
-        identity = dump({"source": source_id, "bbox": list(box), "parent": original.get("track_id", original.get("id")), "pipeline": pipeline})
+        identity = dump({"source": source_id, "bbox": list(box), "parent": fish.get("track_id", fish.get("id")), "pipeline": pipeline})
         observation_id = str(uuid5(NAMESPACE_URL, "tamban-observation:" + identity))
         with self.connection() as db:
+            if db.execute("SELECT 1 FROM learning_observations WHERE observation_id=?", (observation_id,)).fetchone():
+                return observation_id
+            original = clean(fish)
             db.execute("INSERT OR IGNORE INTO learning_observations VALUES(?,?,?,?,?,?,?)",
                 (observation_id, source_id, grade, dump(original), dump(descriptors(original)), dump(pipeline), now()))
-        return self.observation(observation_id)
+        return observation_id
 
-    def observation(self, observation_id):
+    def observation(self, observation_id, *, recorded_bbox=None):
+        # The attachment path already supplied the bounding box used in the
+        # immutable observation ID. Read only the fields needed for retrieval.
+        columns = "o.*" if recorded_bbox is None else "o.observation_id,o.source_id,o.original_ai_grade,o.descriptors_json,o.pipeline_json,o.created_at"
         with self.connection() as db:
-            row = db.execute("SELECT o.*,s.group_id,s.split,s.metadata_json,s.content_sha256,s.pixel_sha256 FROM learning_observations o JOIN learning_sources s USING(source_id) WHERE observation_id=?", (observation_id,)).fetchone()
+            row = db.execute(f"""SELECT {columns},s.group_id,s.split,s.metadata_json,s.content_sha256,s.pixel_sha256
+                FROM learning_observations o JOIN learning_sources s USING(source_id) WHERE observation_id=?""",
+                (observation_id,)).fetchone()
             if row is None:
                 raise KeyError("Learning observation not found")
             result = dict(row)
-            for key in ("original", "descriptors", "pipeline", "metadata"):
+            for key in ("descriptors", "pipeline", "metadata"):
                 result[key] = json.loads(result.pop(key + "_json"))
+            result["original"] = json.loads(result.pop("original_json")) if recorded_bbox is None else {"bbox": list(recorded_bbox)}
             case = db.execute("SELECT * FROM learning_cases WHERE observation_id=? AND deleted=0", (observation_id,)).fetchone()
             result["case"] = self._case(case) if case else None
             tombstone = db.execute("SELECT revision FROM learning_cases WHERE observation_id=? AND deleted=1", (observation_id,)).fetchone()
@@ -301,7 +322,9 @@ class LearningStore:
             return [dict(row) for row in db.execute("SELECT * FROM learning_case_audit WHERE case_id=? ORDER BY audit_id", (case_id,))]
 
     def assist(self, observation_id):
-        query = self.observation(observation_id)
+        return self._assist_observation(self.observation(observation_id))
+
+    def _assist_observation(self, query):
         if query["original_ai_grade"] != "Ungraded":
             return {"grade": None, "category": "Ineligible", "decision_reasons": ["original_ai_already_graded"]}
         with self.connection() as db:
@@ -318,7 +341,7 @@ class LearningStore:
                 candidates.append(case)
             result = retrieve(query, candidates, version=bank["version"], policy=json.loads(bank["policy_json"]))
             result["assessment_id"] = str(uuid4())
-            db.execute("INSERT INTO learning_assessments VALUES(?,?,?,?,?)", (result["assessment_id"], observation_id, bank["version"], dump(result), now()))
+            db.execute("INSERT INTO learning_assessments VALUES(?,?,?,?,?)", (result["assessment_id"], query["observation_id"], bank["version"], dump(result), now()))
             return result
 
     def _review_for_observation(self, observation):
@@ -375,8 +398,9 @@ class LearningStore:
         return self._case({key: row[key] for key in fields}), match
 
     def attach(self, source_id, fish, *, pipeline):
-        observation = self.observe(source_id, fish, pipeline=pipeline)
-        assistance = self.assist(observation["observation_id"])
+        observation_id = self._record_observation(source_id, fish, pipeline)
+        observation = self.observation(observation_id, recorded_bbox=fish["bbox"])
+        assistance = self._assist_observation(observation)
         case, review_match = self._review_for_observation(observation)
         fish["learning"] = {"observation_id": observation["observation_id"], "source_id": source_id,
             "original_ai_grade": observation["original_ai_grade"], "eligible_for_review": observation["eligible_for_review"],

@@ -133,7 +133,8 @@ def test_exports_viewer_and_scoring_use_whole_protocol_and_reject_body_calibrati
     assert fields['feature_color_scope'] == 'whole_fish_exclusive_native_mask'
     assert fields['feature_size_length_px'] == pytest.approx(241,abs=2)
     source = {'frame_pixels_sha256':meta['frame_pixels_sha256']}
-    config = load_supporting_fusion_config()
+    from dataclasses import replace
+    config = replace(load_supporting_fusion_config(), mode='validated')
     observed = measurements(analysis,{},meta,1,source,config)
     assert all(value['measurement_reliable'] for value in observed.values())
     from src.inference.whole_fish_normalization import CALIBRATION_METHODS

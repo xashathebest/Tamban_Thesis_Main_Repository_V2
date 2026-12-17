@@ -199,6 +199,18 @@ def test_neighbor_exclusive_region_diagnostics_explain_existing_guard():
     assert check["exclusive_region_check_passed"] is False
 
 
+def test_pair_overlap_counts_native_foreground_outside_parent_box():
+    first = fish() | fish(center=(465, 60))
+    second = fish(center=(487, 60))
+    neighbor = ParentAnchor(2, (340, 30, 600, 90))
+    pair = {1: candidate(first), 2: candidate(second, parent_id=2, bbox_global=neighbor.bbox)}
+    result = validate_candidate_masks(pair, (PARENT, neighbor), (), frame_shape=SHAPE)
+    expected = int(np.count_nonzero(first & second))
+    assert expected > 0
+    assert result[1]["metrics"]["neighbor_mask_intersections"]["2"]["intersection_pixels"] == expected
+    assert result[2]["metrics"]["neighbor_mask_intersections"]["1"]["intersection_pixels"] == expected
+
+
 def test_neighbor_head_inside_own_box_still_contaminates_candidate():
     neighbor_head = SimpleNamespace(part=parts()[1], status="ASSIGNED", track_id=2)
     result = validate(candidate(), associations=assigned() + [neighbor_head])

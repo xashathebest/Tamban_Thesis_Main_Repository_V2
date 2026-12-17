@@ -37,10 +37,11 @@ def test_reports_use_structured_evidence_instead_of_expanded_dom():
     start = script.index("function selectedResultEvents(")
     end = script.index("function manualChoiceForDisplay(", start)
     exporters = script[start:end]
-    assert "selectedResultEvents().map(resultExportRecord)" in exporters
+    assert "const exportRows = allUploadRows ? resultDatasets.upload.rows : selectedResultEvents()" in exporters
+    assert "exportRows.map(event => resultExportRecord(event, technical))" in exporters
     assert '"Complete fish event": JSON.stringify(event)' in exporters
     assert 'flattenResultData(event, "record")' in exporters
-    assert "document.querySelector" not in exporters
+    assert "document.querySelector" not in exporters.split("let researchExportInFlight", 1)[0]
     assert "table-header-group" in exporters
     assert "counter(page)" in exporters
 

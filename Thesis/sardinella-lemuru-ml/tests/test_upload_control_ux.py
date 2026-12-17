@@ -36,6 +36,16 @@ def test_live_view_has_one_start_stop_action_and_a_camera_setup():
     assert 'postControl(running ? "/api/inspection/stop" : "/api/inspection/start")' in javascript
 
 
+def test_analyze_media_downloads_have_no_dataset_assignment_controls():
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    javascript = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
+    downloads = html.split('id="upload-dataset">', 1)[1].split("</details>", 1)[0]
+    assert "<summary>Downloads</summary>" in downloads
+    assert 'id="upload-research-csv"' in downloads and 'id="upload-research-zip"' in downloads
+    assert "learning-dataset-split" not in html + javascript
+    assert "learning-capture-group" not in html + javascript
+
+
 def test_upload_flow_focuses_the_picker_and_guards_selection_during_analysis():
     javascript = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 

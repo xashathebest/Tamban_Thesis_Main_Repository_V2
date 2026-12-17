@@ -170,8 +170,9 @@ def independently_rejected(analysis: dict) -> bool:
     physical = analysis.get("physical_rejection_assessment") or {}
     return (analysis.get("verdict_source") == PHYSICAL_REJECTION
             and physical.get("automatic_rejection") is True
-            and physical.get("validated_severe_damage") is True
-            and physical.get("validated_rejection_rule") is True)
+            and ((physical.get("validated_severe_damage") is True and physical.get("validated_rejection_rule") is True)
+                 or (override.get("source") == "corroborated_provisional_color_rejection"
+                     and physical.get("corroborated_provisional_color_rejection") is True)))
 
 
 def is_lockable_verdict(grade: QualitySummary, *, require_temporal_evidence: bool = False) -> bool:

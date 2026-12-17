@@ -32,7 +32,15 @@ class TailOptionalPolicyTests(unittest.TestCase):
     def test_runtime_config_selects_versioned_tail_optional_policy(self):
         config = load_grading_config()
         self.assertEqual(config.grading_mode, "tail_optional_v1")
-        self.assertEqual(config.config_version, "4.2")
+        self.assertEqual(config.config_version, "4.3")
+        grader = WeightedGradingEngine(config)
+        required = [part("Body", "Class A", .9), part("Head", "Class A", .9)]
+        full = grader.evaluate(1, IMAGE, [*required, part("Tail", "Class A", .9)], stabilize=False)
+        no_tail = grader.evaluate(2, IMAGE, required, stabilize=False)
+        self.assertEqual(full.to_dict()["effective_weights"], {"Body": .50, "Head": .25, "Tail": .25})
+        self.assertAlmostEqual(no_tail.to_dict()["effective_weights"]["Body"], 2 / 3)
+        self.assertAlmostEqual(no_tail.to_dict()["effective_weights"]["Head"], 1 / 3)
+        self.assertEqual(no_tail.to_dict()["effective_weights"]["Tail"], 0)
 
     def test_three_parts_and_absent_or_weak_tail(self):
         body, head = part("Body", "Class A", .87), part("Head", "Class A", .79)

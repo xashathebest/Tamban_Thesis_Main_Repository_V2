@@ -1,0 +1,35 @@
+[
+  {
+    "case": "thin",
+    "dimensions": [
+      190,
+      580
+    ],
+    "baseline_ms": 312.20179999945685,
+    "optimized_ms": 173.3784999960335,
+    "candidate_count": 1,
+    "identical_all_fields_and_mask": true
+  },
+  {
+    "case": "wide",
+    "dimensions": [
+      370,
+      1100
+    ],
+    "baseline_ms": 1387.3457000008784,
+    "optimized_ms": 1202.3379000020213,
+    "candidate_count": 1,
+    "identical_all_fields_and_mask": true
+  },
+  {
+    "case": "ownership_overlap",
+    "dimensions": [
+      280,
+      820
+    ],
+    "baseline_ms": 186.89290000475012,
+    "optimized_ms": 145.79979999689385,
+    "candidate_count": 2,
+    "identical_all_fields_and_mask": true
+  }
+]

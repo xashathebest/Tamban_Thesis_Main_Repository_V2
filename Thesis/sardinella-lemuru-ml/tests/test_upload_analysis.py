@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 
 import cv2
 import numpy as np
@@ -72,6 +73,14 @@ class UploadAnalysisTests(unittest.TestCase):
 
     def analyzer(self, detections=(), segmenter=None):
         return StillImageAnalyzer(_Detector(detections), segmenter)
+
+    def test_model1_rejection_requires_fish_inside_original_frame(self) -> None:
+        detections = [
+            SimpleNamespace(bbox=(3, 3, 30, 25), confidence=.97, rejected_evidence=True),
+            SimpleNamespace(bbox=(45, 5, 80, 33), confidence=.97, rejected_evidence=True),
+        ]
+        result = self.analyzer(detections).analyze(self.frame)
+        self.assertEqual([fish["quality"] for fish in result["fish"]], ["Rejected", "Ungraded"])
 
     def test_model1_unavailable_is_explicit(self) -> None:
         detector = _Detector()

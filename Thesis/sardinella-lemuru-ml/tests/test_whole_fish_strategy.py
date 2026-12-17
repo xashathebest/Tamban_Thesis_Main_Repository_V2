@@ -94,6 +94,35 @@ def test_retry_translates_real_parts_preserves_confidence_and_does_not_replace_e
     assert context._experimental.candidates[1]['mask'] is original
 
 
+def test_retry_ignores_weak_head_and_excludes_synthetic_pixels_from_raw_evidence(monkeypatch):
+    image, context, initial, associations = crop_scene(monkeypatch)
+    weak = PartDetection.from_source_class(1, .20, (40, 54, 65, 66))
+    associations.append(PartAssociation(weak, 'ASSIGNED', 1, .9, 1., ()))
+    accepted = PartDetection.from_source_class(1, .81, (68, 74, 93, 86))
+    padding = PartDetection.from_source_class(1, .99, (17, 72, 26, 83))
+    recovered, assigned, raw, reports = recover_missing_parts(image, PARENTS, [*initial, weak], associations,
+        context, lambda _: ([accepted, padding], [accepted, padding]), threshold=.25, selected_ids={1})
+    assert reports[1]['missing_before'] == ['Head']
+    assert reports[1]['status'] == 'recovered'
+    assert reports[1]['rejected'] == [{'region': 'Head', 'reason': 'part_extends_into_synthetic_padding'}]
+    assert raw == [recovered[-1]] and assigned[-1].part == recovered[-1]
+    assert recovered[-1].confidence == .81
+
+
+def test_retry_cannot_submit_a_body_at_the_same_center_as_an_existing_head(monkeypatch):
+    image, context, initial, _ = crop_scene(monkeypatch)
+    body = initial[0]
+    head = PartDetection.from_source_class(1, .90, body.bbox)
+    existing = PartAssociation(head, 'ASSIGNED', 1, .9, 1., ())
+    # The crop-scene fixture pads the native source with origin (-28, -20).
+    retry = replace(body, bbox=tuple(value + (28, 20)[index % 2] for index, value in enumerate(body.bbox)))
+    recovered, assigned, _, reports = recover_missing_parts(
+        image, PARENTS, [head], [existing], context, lambda _: ([retry], [retry]), selected_ids={1})
+    assert recovered == [head] and assigned == [existing]
+    assert reports[1]['missing_after'] == ['Body']
+    assert reports[1]['rejected'] == [{'region': 'Body', 'reason': 'required_anatomical_group_inconsistent'}]
+
+
 @pytest.mark.parametrize(
     ("source_id", "stabilize", "override", "should_retry"),
     [

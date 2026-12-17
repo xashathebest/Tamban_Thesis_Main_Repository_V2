@@ -22,6 +22,7 @@ from threading import Event, RLock, Thread
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from src.api.research_jobs import ResearchExportJobs
 
 from src.api.camera import CameraInspectionService
 from src.api import lan_security
@@ -754,6 +755,7 @@ async def lifespan(_: FastAPI):
     try:
         yield
     finally:
+        research_export_jobs.close()
         activity_stop.set()
         activity_worker.join(timeout=2)
         stop_learning_maintenance()
@@ -2216,6 +2218,7 @@ def _feature_settings_snapshot():
 def _update_feature_settings(payload):
     """Commit one stopped-inspection policy and its restart settings atomically."""
     from dataclasses import replace
+    from src.inference.supporting_feature_fusion import MODES
     if set(payload) - {'feature_fusion_mode', 'feature_measurement_profile'}:
         raise HTTPException(status_code=422, detail='Submit feature settings in a separate settings request.')
     if state.snapshot()['inspection_status'] in {'starting', 'running', 'stopping'} or service.has_live_worker():
@@ -2226,8 +2229,8 @@ def _update_feature_settings(payload):
         raise HTTPException(status_code=503, detail='Supporting-feature grading is unavailable.')
     mode = payload.get('feature_fusion_mode', previous.snapshot()['mode'])
     profile = payload.get('feature_measurement_profile', previous.measurement_profile)
-    if not isinstance(mode, str) or mode not in {'baseline', 'validated', 'experimental'} or not isinstance(profile, str) or profile not in {'realtime', 'research'}:
-        raise HTTPException(status_code=422, detail='Choose baseline, validated or experimental and realtime or research.')
+    if not isinstance(mode, str) or mode not in MODES or not isinstance(profile, str) or profile not in {'realtime', 'research'}:
+        raise HTTPException(status_code=422, detail='Choose assisted, baseline, validated or experimental and realtime or research.')
     if os.getenv('FISH_FEATURE_FUSION_MODE') not in {None, mode} or os.getenv('FISH_WEIGHTED_SUPPORT') == '0' and mode != 'baseline':
         raise HTTPException(status_code=409, detail='A startup environment override locks the feature mode; remove that override before changing it here.')
     updated = replace(previous, enabled=(mode != 'baseline'), mode=mode, measurement_profile=profile)
@@ -2598,18 +2601,23 @@ async def export_history(request: Request) -> Response:
     )
 
 
+research_export_jobs = ResearchExportJobs()
+
+
 @app.post("/api/export/research")
-async def export_research_dataset(request: Request):
+async def export_research_dataset(request: Request, background: bool = False):
     """Export trusted saved observations or a drained durable history snapshot."""
-    from starlette.background import BackgroundTask
     from starlette.concurrency import run_in_threadpool
-    from src.api.research_export import build_research_zip
+    from src.api.research_export import EXPORT_DETAILS, build_research_zip
     try:
         payload = json.loads(await _read_bounded_upload(request, 128*1024))
     except (ValueError, UnicodeDecodeError):
         raise HTTPException(400, detail="Research export settings must be valid JSON.") from None
     if not isinstance(payload, dict):
         raise HTTPException(422, detail="Research export settings must be an object.")
+    detail = payload.pop("detail", "full")
+    if detail not in EXPORT_DETAILS:
+        raise HTTPException(422, detail="Research ZIP detail must be recorded or full.")
     if set(payload) - {"observation_ids", "source_id", "session_id", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids"}:
         raise HTTPException(422, detail="Use saved fish or image identifiers or history selectors.")
     if any(payload.get(name) is not None and not isinstance(payload[name], str) for name in ("start_date", "end_date")):
@@ -2672,11 +2680,55 @@ async def export_research_dataset(request: Request):
                 sessions = [inspection_database.session(identifier) for identifier in session_ids]
         except ValueError as exc:
             raise HTTPException(422, detail=str(exc)) from exc
+    database_path = inspection_database.path
+
+    def build(progress=None):
+        return build_research_zip(events, root=REPO_ROOT, database=database_path,
+            media_root=database_path.parent/"learning_media", sessions=sessions, observation_ids=identifiers or (),
+            source_id=source_id, detail=detail, progress=progress)
+
+    if background:
+        job_id = research_export_jobs.start(build)
+        if job_id is None:
+            raise HTTPException(429, detail="A research export is already being prepared.")
+        return {"job_id": job_id, "status": "running"}
     try:
-        stream = await run_in_threadpool(build_research_zip, events, root=REPO_ROOT, database=inspection_database.path,
-            media_root=inspection_database.path.parent/"learning_media", sessions=sessions, observation_ids=identifiers or (), source_id=source_id)
+        stream = await run_in_threadpool(build)
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
+    return _research_zip_response(stream)
+
+
+@app.get("/api/export/research/{job_id}")
+def research_export_status(job_id: str):
+    try:
+        return research_export_jobs.status(job_id)
+    except KeyError:
+        raise HTTPException(404, detail="Research export expired or unavailable.") from None
+
+
+@app.delete("/api/export/research/{job_id}")
+def cancel_research_export(job_id: str):
+    try:
+        return research_export_jobs.cancel(job_id)
+    except KeyError:
+        raise HTTPException(404, detail="Research export expired or unavailable.") from None
+
+
+@app.get("/api/export/research/{job_id}/download")
+def download_research_export(job_id: str):
+    try:
+        stream = research_export_jobs.take(job_id)
+    except KeyError:
+        raise HTTPException(404, detail="Research export expired or unavailable.") from None
+    if stream is None:
+        raise HTTPException(409, detail="Research export is unavailable for download.")
+    return _research_zip_response(stream)
+
+
+def _research_zip_response(stream):
+    from starlette.background import BackgroundTask
+
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     def chunks():
         try:
@@ -2767,7 +2819,7 @@ async def analyze_image(request: Request) -> dict[str, object]:
         return await run_in_threadpool(
             _analyze_uploaded_image, image_bytes, filename, requested_segmentation,
             request.headers.get("x-model-id") or request.query_params.get("model_id"),
-            request.headers.get("x-dataset-split", "learning_train"),
+            request.headers.get("x-dataset-split"),
             request.headers.get("x-capture-group") or None,
             perf_counter(),
             analysis_profile,
@@ -2823,7 +2875,7 @@ def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model
             options = {}
             if isinstance(image_analyzer, StillImageAnalyzer) and isinstance(quality_model, YoloQualityModel):
                 if requested_segmentation is None:
-                    requested_segmentation = "geometry_only" if analysis_profile == "quick" else inspection_segmentation_backend()
+                    requested_segmentation = inspection_segmentation_backend()
                 if analysis_profile is not None:
                     options["analysis_profile"] = analysis_profile
             if requested_segmentation is not None:
@@ -2852,6 +2904,9 @@ def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model
         try:
             learning_store = get_learning_store()
             pipelines = [_learning_pipeline(fish) for fish in fish_records]
+            if analysis_profile is not None:
+                for pipeline in pipelines:
+                    pipeline["upload_analysis_profile"] = analysis_profile
             if requested_segmentation in {"geometry_only", "grabcut"}:
                 for pipeline in pipelines:
                     pipeline["segmentation_backend"] = requested_segmentation
@@ -3024,8 +3079,6 @@ async def analyze_video(request: Request) -> dict[str, object]:
             requested_segmentation = segmentation_backend(requested_segmentation)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
-    if analysis_profile == "quick" and requested_segmentation is None:
-        requested_segmentation = "geometry_only"
     filename = request.headers.get("x-filename", "")
     suffix = Path(filename).suffix.lower()
     if suffix not in ALLOWED_VIDEO_SUFFIXES:

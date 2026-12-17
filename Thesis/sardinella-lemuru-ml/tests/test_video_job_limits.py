@@ -106,13 +106,14 @@ def test_completed_slot_is_reusable_and_all_existing_analysis_frames_are_preserv
     assert jobs.app.video_jobs[second]["status"] == jobs.app.video_jobs[third]["status"] == "queued"
 
 
-def test_quick_video_profile_reaches_worker_and_defaults_to_geometry_only(jobs):
-    job_id = accept(jobs, analysis_profile="quick")
+@pytest.mark.parametrize('profile', ['quick', 'full'])
+def test_video_profile_reaches_worker_without_forcing_a_backend(jobs, profile):
+    job_id = accept(jobs, analysis_profile=profile)
 
     run_next(jobs)
 
     assert jobs.app.analyze_video_status(job_id)["status"] == "complete"
-    assert jobs.analysis_options == [{"analysis_profile": "quick", "segmentation_backend": "geometry_only"}]
+    assert jobs.analysis_options == [{"analysis_profile": profile}]
 
 
 @pytest.mark.parametrize("failure", [RuntimeError("model unavailable"), VideoUploadError("invalid video"), ValueError("unexpected decoder error")])

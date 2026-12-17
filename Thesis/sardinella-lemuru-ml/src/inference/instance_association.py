@@ -226,6 +226,10 @@ def refine_instance_associations(
         relied = {row.track_id for row in proposed if row.status == "ASSIGNED" and row.part not in locked
                   and row.track_id in active and row.candidates
                   and any(score.track_id == row.track_id and score.mask_support > 0 for score in row.candidates)}
+        diagnostics["refinement_iterations"] = iteration + 1
+        if not relied:
+            final = proposed
+            break
         checked = validate_candidate_masks(candidates, parents, parts, associations=proposed,
                                            frame_shape=shape, expected_frame_key=expected_frame_key)
         invalid = set()
@@ -236,7 +240,6 @@ def refine_instance_associations(
             if reasons:
                 invalid.add(parent.track_id)
                 excluded[parent.track_id] = ["post_association_native_recheck_failed", *reasons]
-        diagnostics["refinement_iterations"] = iteration + 1
         if not invalid:
             final = proposed
             break

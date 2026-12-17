@@ -414,10 +414,10 @@
                   <button class="button quiet hidden" id="media-remove" type="button">Remove</button>
                   <div class="media-run-controls">
                     <select id="upload-analysis-profile" aria-label="Analysis mode" aria-describedby="upload-analysis-profile-help">
-                      <option value="geometry_only">Quick grade</option>
-                      <option value="mobilesam_experimental">Full evidence</option>
+                      <option value="quick">Quick grade</option>
+                      <option value="full">Full evidence</option>
                     </select>
-                    <span id="upload-analysis-profile-help" class="visually-hidden">Quick grade prioritizes grading evidence and samples up to 30 frames per video. Full evidence adds MobileSAM and research measurements.</span>
+                    <span id="upload-analysis-profile-help" class="visually-hidden">Both modes use the same grading evidence and sample up to 90 frames per video. Full evidence adds research measurements and overlays.</span>
                     <button class="button primary" id="analyze-button" type="button" disabled>Run analysis</button>
                   </div>
                 </div>
@@ -516,23 +516,18 @@
                 </aside>
               </div>
               <details class="media-dataset learning-upload-options" id="upload-dataset">
-                <summary>Research dataset</summary>
+                <summary>Downloads</summary>
                 <div class="media-dataset-content">
-                  <label>Dataset split
-                    <select id="learning-dataset-split">
-                      <option value="learning_train">Learning / future training</option>
-                      <option value="validation">Validation</option>
-                      <option value="held_out_test">Held-out testing</option>
-                    </select>
-                  </label>
-                  <label>Capture group <input type="text" id="learning-capture-group" maxlength="120"></label>
                   <div class="media-dataset-exports">
                     <button class="button quiet" id="upload-research-csv" type="button" disabled>Download grading CSV</button>
-                    <button class="button quiet" id="upload-research-zip" type="button" disabled>Download research ZIP</button>
+                    <button class="button quiet" id="upload-research-zip" type="button" disabled>Standard research ZIP</button>
+                    <button class="button quiet" id="upload-complete-zip" type="button" disabled>Complete research ZIP</button>
+                    <button class="button quiet hidden" data-cancel-research="upload" type="button">Cancel research ZIP</button>
+                    <button class="button quiet" id="upload-technical-csv" type="button" disabled>Technical CSV</button>
                     <button class="button quiet hidden" id="upload-surface-export" type="button">Export surface evidence CSV</button>
                     <a href="/annotations" target="_blank" rel="noopener">Open Dataset Annotation</a>
                   </div>
-                  <p class="muted" id="upload-research-status" role="status" aria-live="polite">Run analysis to prepare the dataset.</p>
+                  <p class="muted" id="upload-research-status" role="status" aria-live="polite">Run analysis to enable downloads.</p>
                 </div>
               </details>
               <details class="media-results-disclosure hidden" id="upload-results-disclosure">
@@ -551,6 +546,7 @@
                   <button class="button quiet" id="results-export-csv" type="button">Export CSV</button>
                   <button class="button quiet" id="results-export-pdf" type="button">Export PDF</button>
                   <button class="button quiet" id="results-export-research" type="button">Export research ZIP</button>
+                  <button class="button quiet hidden" data-cancel-research="results" type="button">Cancel research ZIP</button>
                 </div>
               </div>
               <label class="results-source-label hidden">Inspection source
@@ -1063,6 +1059,7 @@
         <h3>Supporting features</h3>
         <label for="feature-fusion-mode">Grading mode</label>
         <select id="feature-fusion-mode" disabled>
+          <option value="assisted">Feature-assisted</option>
           <option value="baseline">Model 2 baseline</option>
           <option value="validated">Validated feature support</option>
           <option value="experimental">Experimental feature-assisted</option>
@@ -1370,6 +1367,7 @@
         <div class="modal-actions">
           <button class="button quiet" id="cancel-export-button" type="button">Cancel</button>
           <button class="button quiet" id="export-research-button" type="button">Export research ZIP</button>
+          <button class="button quiet hidden" data-cancel-research="history" type="button">Cancel research ZIP</button>
           <button class="button primary" id="confirm-export-button" type="submit">Export</button>
         </div>
       </form>
@@ -1434,10 +1432,10 @@
     <link rel="stylesheet" href="/assets/analytics-workspace.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/model-workspace.css?v=1">
     <link rel="stylesheet" href="/assets/feature-monitor.css?v=consolidation-1">
-    <script src="/assets/feature-monitor.js?v=inspection-layout-3" defer></script>
+    <script src="/assets/feature-monitor.js?v=body-appearance-grading-1" defer></script>
     <script src="/assets/learning-review.js?v=consolidation-1" defer></script>
     <script src="/assets/analytics-workspace.js?v=workspace-2" defer></script>
-    <script src="/assets/app.js?v=inspection-layout-3" defer></script>
+    <script src="/assets/app.js?v=feature-assisted-grading-1" defer></script>
     <script src="/assets/viewer-ui.js?v=inspection-layout-3" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=annotation-review-3" defer></script>

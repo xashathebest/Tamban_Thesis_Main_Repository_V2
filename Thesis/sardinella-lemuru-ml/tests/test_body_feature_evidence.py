@@ -106,18 +106,18 @@ def test_outside_body_box_cannot_wrap_negative_indices():
     assert measure_associated_body(image,mask,detection)["status"]=="unavailable"
 
 
-def test_active_policy_body60_head25_tail15_changes_conflicting_vote():
+def test_active_policy_body50_head25_tail25_withholds_conflicting_vote():
     config=load_grading_config()
-    assert (config.body_weight,config.head_weight,config.tail_weight)==(.60,.25,.15)
-    assert config.config_version=="4.2"
+    assert (config.body_weight,config.head_weight,config.tail_weight)==(.50,.25,.25)
+    assert config.config_version=="4.3"
     image,mask=sample()
     evidence=[part("Body","Class C"),part("Head","Class A"),part("Tail","Class A")]
     result=WeightedGradingEngine(config).evaluate(1,image,evidence,stabilize=False,frame_id=1,fish_mask=mask)
-    assert result.final_grade=="Class C"
-    assert result.weighted_scores["Class C"]==pytest.approx(.54)
-    assert result.weighted_scores["Class A"]==pytest.approx(.36)
-    old=replace(config,body_weight=.5,head_weight=.3,tail_weight=.2)
-    assert WeightedGradingEngine(old).evaluate(1,image,evidence,stabilize=False,frame_id=1).final_grade is None
+    assert result.final_grade is None
+    assert result.weighted_scores["Class C"]==pytest.approx(.45)
+    assert result.weighted_scores["Class A"]==pytest.approx(.45)
+    old=replace(config,config_version="4.2",body_weight=.60,head_weight=.25,tail_weight=.15)
+    assert WeightedGradingEngine(old).evaluate(1,image,evidence,stabilize=False,frame_id=1).final_grade == "Class C"
     body=result.to_dict()["frame_quality"]["latest"]["body_feature_evidence"]
     assert body["status"]=="estimated_measurements"
     assert body["used_for_grading"] is False
@@ -128,8 +128,8 @@ def test_active_policy_optional_tail_and_required_head():
     engine=WeightedGradingEngine(config)
     verdict=engine.evaluate(1,image,[part("Body","Class A"),part("Head","Class A")],stabilize=False)
     assert verdict.final_grade=="Class A"
-    assert verdict.effective_weights["Body"]==pytest.approx(.60/.85)
-    assert verdict.effective_weights["Head"]==pytest.approx(.25/.85)
+    assert verdict.effective_weights["Body"]==pytest.approx(2/3)
+    assert verdict.effective_weights["Head"]==pytest.approx(1/3)
     missing=engine.evaluate(2,image,[part("Body","Class A")],stabilize=False)
     assert missing.final_grade is None
 

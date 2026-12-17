@@ -66,6 +66,86 @@ def one_json(archive, suffix):
     return json.loads(archive.read(paths[0]))
 
 
+def test_shared_evidence_and_policy_are_traceable_to_the_recorded_fish(tmp_path):
+    root, store, _, _, _, _, fish = setup_case(tmp_path)
+    fish['analysis']['frame_performance']['fixture'] = 'x' * 10000
+    fish['analysis']['grading_config'] = {'supporting_features': {'enabled': True, 'mode': 'validated'}}
+    fish['analysis']['supporting_feature_fusion']['schema_version'] = 'recorded_policy_projection_v1'
+    fish['analysis']['supporting_feature_fusion']['mode'] = 'measure_only'
+    second = {**fish, 'id': 2, 'bbox': [24., 48., 237., 72.]}
+    stream = build_research_zip([fish, second], root=root, database=store.path, media_root=store.media_root, detail='recorded')
+    with stream, zipfile.ZipFile(stream) as archive:
+        files = [name for name in archive.namelist() if name.endswith('/recorded_ai_event.json')]
+        first, second = [json.loads(archive.read(name)) for name in files]
+        reference = first['analysis']['frame_performance']
+        assert second['analysis']['frame_performance'] == reference
+        content = archive.read(reference['$tamban_ref'])
+        assert hashlib.sha256(content).hexdigest() == reference['sha256']
+        assert json.loads(content) == fish['analysis']['frame_performance']
+        policy = json.loads(archive.read('provenance/grading_policy.json'))
+        assert list(policy['recorded_configurations'].values()) == [{'enabled': True, 'mode': 'validated'}]
+        assert [row['recorded_mode'] for row in policy['observations']] == ['measure_only'] * 2
+        assert all(not row['weighted_mixture_applied'] for row in policy['observations'])
+
+
+@pytest.mark.parametrize('detail', ['recorded', 'full'])
+def test_export_preserves_active_assisted_policy_and_used_score_components(tmp_path, detail):
+    from test_assisted_feature_grading import evidence, score
+
+    root, store, _, _, _, _, fish = setup_case(tmp_path)
+    result = score(evidence(frame=1))
+    assert result.quality == 'Class B'
+    fish.update(quality=result.quality, quality_confidence=result.quality_confidence, analysis=result.analysis)
+    stream = build_research_zip([fish], root=root, database=store.path, media_root=store.media_root, detail=detail)
+    with stream, zipfile.ZipFile(stream) as archive:
+        assert archive.testzip() is None
+        policy = json.loads(archive.read('provenance/grading_policy.json'))
+        captured, = policy['recorded_configurations'].values()
+        assert captured['enabled'] is True and captured['mode'] == 'assisted'
+        assert policy['observations'][0]['weighted_mixture_applied'] is True
+        components = list(csv.DictReader(io.StringIO(archive.read('summary/grading_components.csv').decode('utf-8-sig'))))
+        color, = [row for row in components if row['feature'] == 'color']
+        assert color['used_in_final_decision'] == 'True' and float(color['applied_weight']) > 0.
+        assert color['feature_observation_frame_id'] == '1'
+        actual = [json.loads(row['actual_weighted_contribution'])['Class B'] for row in components]
+        assert sum(actual) == pytest.approx(result.quality_confidence)
+
+
+def test_background_api_streams_the_completed_archive(tmp_path, monkeypatch):
+    from importlib import import_module
+    from time import monotonic, sleep
+    from fastapi.testclient import TestClient
+    from src.api.research_jobs import ResearchExportJobs
+
+    root, store, _, observation, _, _, _ = setup_case(tmp_path)
+    app = import_module('src.api.app')
+    jobs = ResearchExportJobs()
+    monkeypatch.setattr(app, 'REPO_ROOT', root)
+    monkeypatch.setattr(app, 'inspection_database', SimpleNamespace(path=store.path))
+    monkeypatch.setattr(app, 'research_export_jobs', jobs)
+    client = TestClient(app.app)
+    try:
+        submitted = client.post('/api/export/research?background=true', json={
+            'observation_ids': [observation['observation_id']], 'detail': 'recorded'})
+        assert submitted.status_code == 200
+        url = '/api/export/research/' + submitted.json()['job_id']
+        deadline = monotonic() + 5
+        while monotonic() < deadline:
+            status = client.get(url).json()
+            if status['status'] != 'running':
+                break
+            sleep(.01)
+        assert status['status'] == 'ready', status
+        assert status['processed_fish'] == status['total_fish'] == 1
+        response = client.get(url + '/download')
+        assert response.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            assert archive.testzip() is None
+        assert client.get(url + '/download').status_code == 404
+    finally:
+        jobs.close()
+
+
 def test_exact_pixels_masks_geometry_and_no_state_mutation(tmp_path):
     root, store, source, observation, frame, mask, fish = setup_case(tmp_path)
     before_db = hashlib.sha256(store.path.read_bytes()).hexdigest()
@@ -120,6 +200,31 @@ def test_exact_pixels_masks_geometry_and_no_state_mutation(tmp_path):
         assert archive.testzip() is None
     assert fish == before_fish
     assert hashlib.sha256(store.path.read_bytes()).hexdigest() == before_db
+
+
+def test_recorded_zip_keeps_grade_source_and_saved_evidence_without_rebuilding_pixels(tmp_path, monkeypatch):
+    from src.api import research_export
+
+    root, store, source, observation, _, mask, _ = setup_case(tmp_path)
+
+    def unexpected(*args):
+        pytest.fail("The recorded export must not rebuild pixel-level artifacts")
+
+    monkeypatch.setattr(research_export, "geometry_detail", unexpected)
+    monkeypatch.setattr(research_export, "pixel_distributions", unexpected)
+    monkeypatch.setattr(research_export, "pixel_table", unexpected)
+    stream = build_research_zip([], root=root, database=store.path, media_root=store.media_root,
+        observation_ids=[observation['observation_id']], detail="recorded")
+    with stream, zipfile.ZipFile(stream) as archive:
+        source_name = f"images/original/{source['content_sha256']}.png"
+        assert hashlib.sha256(archive.read(source_name)).hexdigest() == source["content_sha256"]
+        assert json.loads(archive.read("manifest.json"))["export_detail"] == "recorded"
+        assert "provenance/split_audit.json" in archive.namelist()
+        assert one_json(archive, "/grading_decision.json")["final_grade"] == "Ungraded"
+        recorded = one_json(archive, "/recorded_ai_event.json")
+        assert np.array_equal(decode_runs(recorded["analysis"]["whole_fish_mask_overlay"], mask.shape), mask)
+        assert not any("/decoded/" in name or name.endswith("pixel_values.npz") for name in archive.namelist())
+        assert archive.testzip() is None
 
 
 def test_partial_or_missing_evidence_is_explained_not_invented(tmp_path):
@@ -265,6 +370,11 @@ def test_research_route_uses_saved_records_and_rejects_client_labels(tmp_path, m
         assert response.headers['cache-control'] == 'private,no-store'
         with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
             assert json.loads(archive.read('manifest.json'))['fish_count'] == 1
+        response = client.post('/api/export/research', json={
+            'observation_ids': [observation['observation_id']], 'detail': 'recorded'})
+        assert response.status_code == 200
+        with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+            assert json.loads(archive.read('manifest.json'))['export_detail'] == 'recorded'
         response = client.post('/api/export/research', json={'source_id': source['source_id']})
         assert response.status_code == 200
         with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
@@ -277,7 +387,7 @@ def test_research_route_uses_saved_records_and_rejects_client_labels(tmp_path, m
             assert row['original_image_available'] == 'True'
         for payload in ({'events': []}, {'observation_ids': []}, {'observation_ids': ['x'], 'grade': 'Class A'},
                         {'track_ids': [1]}, {'observation_ids': [False]}, {'start_date': 12}, {'range': 'unknown'},
-                        {'fish_ids': [1]}, {'video_job_id': 'x', 'fish_ids': [False]}, {'source_id': 'unknown'},
+                        {'detail': 'unsupported'}, {'fish_ids': [1]}, {'video_job_id': 'x', 'fish_ids': [False]}, {'source_id': 'unknown'},
                         {'source_id': source['source_id'], 'observation_ids': [observation['observation_id']]}):
             assert client.post('/api/export/research', json=payload).status_code == 422
         assert client.post('/api/export/research', content=b'bad json').status_code == 400

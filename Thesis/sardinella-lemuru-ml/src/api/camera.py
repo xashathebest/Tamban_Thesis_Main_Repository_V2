@@ -1482,6 +1482,8 @@ class CameraInspectionService:
         previous = self._track_grades.get(track_id)
         if previous and previous.analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION:
             return True
+        if self._frame_damage_flags.get(track_id, {}).get("clipped"):
+            return False
         evidence = verifier.direct_rejection(track_id - self._track_id_epoch_offset)
         if evidence is None:
             return False
@@ -1558,10 +1560,9 @@ class CameraInspectionService:
         eligible: list[Any] = []
         scheduled_track_ids: set[int] = set()
         foreground_budget = 2
-        # Use the same monotonic instant for expiry and the later domain
-        # update. Clear expired identities before inference, including when a
-        # detector immediately reuses an ID after a long gap.
-        frame_timestamp = monotonic()
+        # Detector association and evidence expiry share the frame's capture
+        # time. Slow inference must not age an already captured observation.
+        frame_timestamp = captured_at if captured_at is not None else processing_started
         existing_tracks = {
             int(item["track_id"]): item
             for item in self.state.tracking.active_tracks()
@@ -1614,7 +1615,7 @@ class CameraInspectionService:
                 continue
             scheduled_track_ids.add(track_id)
             eligible.append(detection)
-        if self.quality_model is not None and eligible and frame_timestamp < self._model2_retry_after:
+        if self.quality_model is not None and eligible and monotonic() < self._model2_retry_after:
             self._record_model2_failures(frame, eligible, "Model 2 retry is temporarily delayed after an inference failure.")
         elif self.quality_model is not None and eligible:
             completed_ids: set[int] = set()

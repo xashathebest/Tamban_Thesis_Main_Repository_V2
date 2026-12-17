@@ -6,11 +6,12 @@ from time import monotonic
 
 class AdaptiveSegmentationSchedule:
     def __init__(self, *, minimum_frame_interval=3, refresh_frame_interval=15,
-                 minimum_seconds=.5, refresh_seconds=5., latency_multiplier=2., clock=monotonic):
+                 minimum_seconds=.5, refresh_seconds=5., latency_multiplier=2., clock=monotonic, latency_aware=True):
         self.minimum_frame_interval = max(1, int(minimum_frame_interval))
         self.refresh_frame_interval = max(self.minimum_frame_interval, int(refresh_frame_interval))
         self.minimum_seconds, self.refresh_seconds = max(0., minimum_seconds), max(.1, refresh_seconds)
         self.latency_multiplier, self.clock = max(1., latency_multiplier), clock
+        self.latency_aware = latency_aware
         self.reset()
 
     def reset(self):
@@ -49,13 +50,15 @@ class AdaptiveSegmentationSchedule:
         elif any(max(abs(a-b) for a,b in zip(box, old)) > .025 * max(1., box[2]-box[0], box[3]-box[1])
                  for (_, box), (_, old) in zip(signature[0], self.last[0])):
             reason = "geometry_moved"
-        elif frame_number - self.last_frame >= self.refresh_frame_interval or now - self.last_finished >= self.refresh_seconds:
+        elif (frame_number - self.last_frame >= self.refresh_frame_interval
+              or self.latency_aware and now - self.last_finished >= self.refresh_seconds):
             reason = "periodic_refresh"
         if reason is None:
             self.last_reason = "stable_geometry_waiting_for_refresh"
             self.deferred += 1
             return "geometry_only"
-        if now < self.next_allowed or (self.last_frame is not None and frame_number - self.last_frame < self.minimum_frame_interval):
+        if ((self.latency_aware and now < self.next_allowed)
+                or (self.last_frame is not None and frame_number - self.last_frame < self.minimum_frame_interval)):
             self.last_reason = "deferred_for_latency_budget:" + reason
             self.deferred += 1
             return "geometry_only"
@@ -74,7 +77,8 @@ class AdaptiveSegmentationSchedule:
         self.samples += 1
 
     def diagnostics(self):
-        return {"mode": "adaptive_identity_geometry_overlap_latency", "last_reason": self.last_reason,
+        return {"mode": "adaptive_identity_geometry_overlap_latency" if self.latency_aware else "adaptive_identity_geometry_overlap_frames",
+                "last_reason": self.last_reason,
                 "samples": self.samples, "deferred_frames": self.deferred,
                 "last_segmentation_ms": self.last_segmentation_ms,
                 "minimum_frame_interval": self.minimum_frame_interval,
