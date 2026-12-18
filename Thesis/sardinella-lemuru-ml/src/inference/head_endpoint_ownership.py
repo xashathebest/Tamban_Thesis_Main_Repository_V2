@@ -102,6 +102,7 @@ def inspect_head_endpoint_ownership(
         fail("owner_native_mask_not_verified")
         result["owner_source_reasons"] = source_reasons
         return result
+    result["native_owner_verified"] = True
     measured = dict(measurements) if isinstance(measurements, Mapping) else {}
     confidence = measured.get("orientation_confidence") or {}
     anterior = measured.get("cut_end_axis")
@@ -150,14 +151,17 @@ def inspect_head_endpoint_ownership(
     if not fresh_ends or fresh_ends.get("cut_end_confirmed") is not True or fresh_ends.get("cut_end_axis") != anterior:
         fail("anterior_endpoint_does_not_match_native_mask")
         return result
-    ys, xs = np.nonzero(component)
+    xs, ys = cv2.findNonZero(component.view(np.uint8)).reshape(-1, 2).T
     projection = xs * axis[0] + ys * axis[1]
     low, high = float(projection.min()), float(projection.max())
     if high <= low or not 0 < end_settings.slanted_rise_fraction < 1:
         fail("anterior_window_unavailable")
         return result
-    own_y, own_x = np.nonzero(native)
-    own_projection = own_x * axis[0] + own_y * axis[1]
+    if count == 2:
+        own_y, own_x, own_projection = ys, xs, projection
+    else:
+        own_x, own_y = cv2.findNonZero(native.astype(np.uint8, copy=False)).reshape(-1, 2).T
+        own_projection = own_x * axis[0] + own_y * axis[1]
     fraction = end_settings.slanted_rise_fraction
     threshold = low + fraction * (high - low) if anterior == "minimum_projection" else high - fraction * (high - low)
     is_anterior = own_projection <= threshold if anterior == "minimum_projection" else own_projection >= threshold

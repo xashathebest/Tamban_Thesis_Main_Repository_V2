@@ -885,15 +885,27 @@ function anatomicalVerificationRows(event) {
     rows.push([`Model 2 ${region}`, `${detection}; confidence ${confidence(unavailable ? null : primary.confidence)}${region === "Tail" ? "; optional" : ""}`]);
     rows.push([`Model 2 ${region} association`, primary.detected !== true ? "No accepted detection to associate" : primary.association_valid === true ? `Verified for Fish ${primary.fish_id ?? "(ID not recorded)"}; frame ${primary.frame_id ?? "(ID not recorded)"}` : primary.association_valid === false ? "UNVERIFIED; detection cannot establish anatomy for this fish and frame" : "Not recorded"]);
     if (region === "Tail") continue;
-    rows.push([`${region} anatomical state`, ["PRESENT", "MISSING", "UNCERTAIN"].includes(part.state) ? part.state : "UNAVAILABLE"],
+    rows.push([`${region} anatomical state`, ["PRESENT", "MISSING", "UNCERTAIN", "CONFIRMED_ABSENT", "OCCLUDED_OR_OUT_OF_FRAME"].includes(part.state) ? part.state : "UNAVAILABLE"],
       [`${region} verification source`, part.source ? String(part.source).replaceAll("_", " ") : "Not recorded"],
       [`${region} verification confidence`, confidence(part.confidence)],
       [`${region} verification reason`, part.reason || "Anatomical verification was not recorded for this observation."],
       [`${region} supporting independent evidence`, supportingEvidence(part.evidence)]);
   }
+  const integrity = event?.analysis?.head_integrity;
+  if (integrity?.state) {
+    const view = integrity.endpoint_review || {};
+    const contact = value => value === true ? "Touches frame" : value === false ? "Inside frame" : "Unresolved";
+    rows.push(["Head endpoint", view.anterior_margin_underexposed ? "Inside frame, dark margin obscures visibility" : contact(view.head_contact)], ["Tail endpoint", contact(view.tail_contact)],
+      ["Head integrity decision", integrity.summary],
+      ["Head absence gates withheld", (integrity.failed_rejection_gates || []).map(g => g.reason.replaceAll("_", " ")).join(", ") || "None"],
+      ["Final decision", [event.analysis.verdict_reason_code, event.analysis.verdict_reason_text].filter(Boolean).join(" \u00b7 ")]);
+    const retry = event.analysis.quality_inference?.association?.crop_recovery;
+    if (retry?.anatomy_verifier) rows.push(["Anatomy model (diagnostic only)", retry.anatomy_verifier.status],
+      ["Isolated part recovery", [retry.status, retry.reason].filter(Boolean).join(" \u00b7 ").replaceAll("_", " ")]);
+  }
   rows.push(["Automatic anatomical rejection", evidence.automatic_rejection === true ? "Applied" : evidence.automatic_rejection === false ? "Not applied" : "Not recorded"],
     ["Anatomical rejection reason", evidence.rejection_reason || "None recorded"],
-    ["Evidence supporting rejection", evidence.automatic_rejection === true ? ["Head", "Body"].filter(region => evidence.parts?.[region]?.state === "MISSING").map(region => `${region}: ${supportingEvidence(evidence.parts[region].evidence)}`).join(" | ") || "No supporting evidence recorded" : "No anatomical rejection applied"],
+    ["Evidence supporting rejection", evidence.automatic_rejection === true ? ["Head", "Body"].filter(region => ["MISSING", "CONFIRMED_ABSENT"].includes(evidence.parts?.[region]?.state)).map(region => `${region}: ${evidence.parts[region].source === "head_integrity_v2" ? evidence.parts[region].reason : supportingEvidence(evidence.parts[region].evidence)}`).join(" | ") || "No supporting evidence recorded" : "No anatomical rejection applied"],
     ["Reason for NEEDS REVIEW", reviewReason || "None recorded"],
     ["Anatomical uncertainty causes", Array.isArray(evidence.uncertainty_causes) && evidence.uncertainty_causes.length ? evidence.uncertainty_causes.map(cause => String(cause).replaceAll("_", " ")).join("; ") : "None recorded"],
     ["Verification explanation", evidence.reason || "Anatomical verification was not recorded for this observation."],
@@ -1865,7 +1877,10 @@ function appendResultCard(parent, event) {
   details.dataset.fishKey = key; details.dataset.disclosureKey = `fish:${key}`;
   details.dataset.inspectionFishId = String(event.track_id ?? event.id ?? event.fish_id ?? "");
   const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`;
-  const support = document.createElement("b"); support.textContent = `Final support: ${scoreText(weightedFinalSupport(event))}`;
+  const support = document.createElement("b");
+  const absence = (event.analysis?.reason_codes || []).find(code => /^RJ_CONFIRMED_(HEAD|BODY)_ABSENCE$/.test(code));
+  support.textContent = absence ? (absence.includes("HEAD") ? "Confirmed missing head" : "Confirmed missing body")
+    : `Final support: ${scoreText(weightedFinalSupport(event))}`;
   const status = document.createElement("span"); status.textContent = grade; summary.append(title, status, support); details.append(summary);
   const mask = maskReliabilitySummary(event);
   const maskStatus = document.createElement("span");
@@ -1880,6 +1895,7 @@ function appendResultCard(parent, event) {
     if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(body, event);
     if (event._inspection_source === "upload") globalThis.TambanLearning?.appendAction(body, event, refreshUploadLearning);
     lazyResultSection(body, "A. Grading Evidence", `${key}:A`, (section) => {
+      globalThis.InspectionUI?.appendBreakdown?.(section, event);
       appendResultTable(section, ["Evidence", "Recorded value"], resultEvidenceRows(event));
       const directRejection = event.analysis?.model1_direct_rejection;
       if (directRejection?.established || directRejection?.observations) {
@@ -2182,6 +2198,20 @@ function resultExportRecord(event, technical = true) {
   }
   const regions = observedRegions(event);
   const missingRegions = ["Head", "Body", "Tail"].filter(region => !regions.includes(region));
+  const scope = analysis.geometry_summary;
+  const scopedDimensions = {
+    "Visible specimen length (px)": scope?.visible_length_px ?? "",
+    "Visible specimen maximum width (px)": scope?.visible_max_width_px ?? "",
+    "Complete fish length (px)": scope?.whole_fish_length_px ?? "",
+    "Complete fish width (px)": scope?.whole_fish_width_px ?? "",
+    "Body length (px)": scope?.body_length_px ?? "",
+    "Body maximum width (px)": scope?.body_width_px ?? "",
+    "Body H/W ratio": scope?.body_height_to_width_ratio ?? "",
+    "Body geometry reliable": scope?.body_reliable ?? "",
+    "Complete fish geometry reliable": scope?.whole_fish_reliable ?? "",
+    "Grading geometry scope": scope?.grading_geometry_scope ?? "",
+    "Grading geometry method": scope?.grading_geometry_method ?? "",
+  };
   if (technical === false) {
     const whole = analysis.whole_fish_feature_measurements?.features || {};
     const utilization = analysis.inspection_evidence?.utilization || {};
@@ -2230,13 +2260,17 @@ function resultExportRecord(event, technical = true) {
       "Crack review status": crackReview.status || "",
       "Yellow coverage (%)": color.yellow_coverage_percent ?? "",
       "Yellow ratio": color.yellow_ratio ?? color.yellow_ratio_proxy ?? "",
-      "Mean HSV value": brightness.mean_brightness ?? color.mean_value ?? "",
+      "Mean HSV value": brightness.status === "measured" ? brightness.mean_brightness ?? "" :
+        (Number.isFinite(whole.color?.raw_measurements?.mean_value) && whole.color.measurement_reliable ?
+          100 * whole.color.raw_measurements.mean_value : ""),
+      "Mean HSV value unit": "percent",
       "Specular highlights (%)": analysis.oiliness?.highlight_fraction_percent ?? "",
       "Texture GLCM contrast": texture.glcm_contrast ?? texture.normalized_glcm_contrast ?? "",
       "Texture LBP entropy": texture.lbp_entropy ?? "",
-      "Measured fish length (px)": size.fish_length_px ?? measuredNumber(fishGeometry.fish_length_px),
-      "Maximum body width (px)": size.max_perpendicular_width_px ?? measuredNumber(fishGeometry.max_body_width_px),
-      "Relative body width ratio (segmentation)": size.anatomical_width_to_length_ratio ?? measuredNumber(fishGeometry.relative_width_ratio),
+      "Measured fish length (px)": scope ? scope.whole_fish_length_px ?? "" : measuredNumber(fishGeometry.fish_length_px),
+      "Maximum body width (px)": scope ? scope.body_width_px ?? "" : measuredNumber(fishGeometry.max_body_width_px),
+      "Relative body width ratio (segmentation)": scope ? size.body_width_to_length_ratio ?? "" : measuredNumber(fishGeometry.relative_width_ratio),
+      ...scopedDimensions,
       "Relative body width proxy": width.relative_width_proxy ?? "",
       "Body width reliability": width.reliability || "",
       "Calibration status": calibration,
@@ -2284,8 +2318,9 @@ function resultExportRecord(event, technical = true) {
     "Width contribution reason": geometry.contribution_reason || width.contribution_reason || "Unavailable",
     "Ungraded reason": aiFinalGrade(event) === "Ungraded" ? verdictReason(event).text || analysis.verdict_reason_code || "Insufficient reliable evidence" : "",
     "Body Width Analysis": JSON.stringify(analysis.body_width || {}),
-    "Measured fish length (px)": measuredNumber(fishGeometry.fish_length_px),
-    "Maximum body width (px)": measuredNumber(fishGeometry.max_body_width_px),
+    "Measured fish length (px)": scope ? scope.whole_fish_length_px ?? "" : measuredNumber(fishGeometry.fish_length_px),
+    "Maximum body width (px)": scope ? scope.body_width_px ?? "" : measuredNumber(fishGeometry.max_body_width_px),
+    ...scopedDimensions,
     "Relative body width ratio (segmentation)": measuredNumber(fishGeometry.relative_width_ratio),
     "Fish measurement status": fishGeometry.status || "unavailable",
     "Fish measurement reliability": fishGeometry.reliability || "Unavailable",
@@ -2515,10 +2550,10 @@ async function exportResultsCsv(allUploadRows = false, technical = true) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 let researchExportInFlight = false;
-async function exportResearchDataset(fromHistory = false, fromUploadMenu = false, complete = false) {
+async function exportResearchDataset(fromHistory = false, fromUploadMenu = false, complete = false, summary = false) {
   if (researchExportInFlight || (fromHistory && exportInFlight)) return;
   const status = $(fromHistory ? "export-feedback" : fromUploadMenu ? "upload-research-status" : "results-research-status");
-  const buttons = [$("results-export-research"), $("export-research-button"), $("upload-research-zip"), $("upload-complete-zip")].filter(Boolean);
+  const buttons = [$("results-export-research"), $("export-research-button"), $("upload-summary-zip"), $("upload-research-zip"), $("upload-complete-zip")].filter(Boolean);
   const uploadScope = resultDatasets.upload.scope;
   const isCurrent = () => !fromUploadMenu || uploadScope === resultDatasets.upload.scope;
   let payload;
@@ -2560,6 +2595,8 @@ async function exportResearchDataset(fromHistory = false, fromUploadMenu = false
     buttons.forEach(button => { button.disabled = true; });
     if (fromHistory) updateExportSelection({ preserveFeedback: true });
     if (fromUploadMenu) payload.detail = complete ? "full" : "recorded";
+    else payload.detail = $(fromHistory ? "history-zip-level" : "results-zip-level")?.value || "full";
+    if (summary) payload.detail = "summary";
     if (cancelButton) {
       cancelButton.disabled = false;
       cancelButton.classList.remove("hidden");
@@ -2596,7 +2633,9 @@ async function exportResearchDataset(fromHistory = false, fromUploadMenu = false
     link.href = `${jobUrl}/download`;
     link.download = "";
     link.click();
-    if (isCurrent()) status.textContent = payload.source_id
+    if (isCurrent()) status.textContent = payload.detail === "summary"
+      ? "Summary ZIP ready. See summary/fish.csv and summary/fish.json."
+      : payload.source_id
       ? "Research ZIP ready with the retained source image. Use the grading CSV for the current analysis results."
       : "Research ZIP ready. See summary/fish.csv for saved observations and provenance/split_audit.json for split checks." +
         (missingFishCount ? ` The grading CSV includes ${missingFishCount} fish whose research observations could not be retained.` : "");
@@ -3872,7 +3911,15 @@ function measurementOverlayEvidence(entry, source) {
   return {status, reason: explanation || (status === "Validated" ? "Reviewed measurement and ownership evidence recorded." : "Computed silhouette geometry; anatomical accuracy has not been independently validated."), lines, values, geometry};
 }
 function surfaceBrightnessEvidence(entry, source) {
-  const record = entry.analysis?.brightness || {};
+  let record = entry.analysis?.brightness || {};
+  const whole = entry.analysis?.whole_fish_feature_measurements;
+  const color = whole?.features?.color, value = color?.raw_measurements?.mean_value, meta = whole?.mask_metadata;
+  if (record.status !== "measured" && color?.measurement_reliable && meta?.feature_pixels_reliable &&
+      !meta.stale_source_frame && !meta.feature_mask_blockers?.length && !meta.context_reliability_reasons?.length &&
+      Number.isFinite(value) && value >= 0 && value <= 1) {
+    record = {status: "measured", mean_brightness: 100 * value, frame_id: meta.frame_id,
+      parent_track_id: meta.parent_track_id, frame_height_px: meta.native_frame_shape?.[0], frame_width_px: meta.native_frame_shape?.[1]};
+  }
   const reason = inspectionEvidenceScope(record, entry, source);
   return {record, available: !reason && record.status === "measured" && typeof record.mean_brightness === "number" && Number.isFinite(record.mean_brightness) && record.mean_brightness >= 0 && record.mean_brightness <= 100, reason: reason || record.reason || "Whole-fish brightness was not recorded."};
 }
@@ -4376,6 +4423,44 @@ function anatomicalAssociationOverlay(entry, source) {
   }
   return output;
 }
+function drawHeadEndpoints(context, entry, source, line) {
+  const integrity = entry?.analysis?.head_integrity, view = integrity?.endpoint_review;
+  const valid = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
+    && p[0] >= 0 && p[0] < source.width && p[1] >= 0 && p[1] < source.height;
+  if (entry?.sourceIdentityVerified === false || entry?.frameMatches === false || !view || view.frame_id == null
+      || String(view.frame_id) !== String(source.frameId) || view.coordinate_space !== "original_frame"
+      || String(view.parent_id) !== String(entry.sourceParentId ?? entry.id)
+      || view.frame_shape?.[0] !== source.height || view.frame_shape?.[1] !== source.width
+      || !Array.isArray(view.ends) || view.ends.length !== 2 || !view.ends.every(end => valid(end?.xy))
+      || !Array.isArray(view.outline) || view.outline.length < 3 || !view.outline.every(valid)) return "";
+  context.save();
+  context.lineWidth = line;
+  context.strokeStyle = "#67e8f9"; context.fillStyle = "rgba(34,211,238,.13)";
+  context.beginPath(); context.moveTo(...view.outline[0]);
+  for (const point of view.outline.slice(1)) context.lineTo(...point);
+  context.closePath(); context.fill(); context.stroke();
+  const head = view.ends.find(end => end.axis === view.anterior);
+  const tail = view.ends.find(end => end !== head);
+  if (head) {
+    const [x, y] = head.xy, angle = Math.atan2(y - tail.xy[1], x - tail.xy[0]);
+    context.beginPath(); context.moveTo(...tail.xy); context.lineTo(x, y);
+    for (const a of [angle - .45, angle + .45]) {
+      context.moveTo(x, y); context.lineTo(x - 8*line*Math.cos(a), y - 8*line*Math.sin(a));
+    }
+    context.stroke();
+  }
+  const suspected = integrity.cut_end_confirmed && integrity.state !== "PRESENT";
+  for (const end of view.ends) {
+    context.fillStyle = end.frame_contact || (end === head && view.anterior_margin_underexposed) ? "#fbbf24" : end === head && suspected ? "#fb7185" : "#67e8f9";
+    context.beginPath(); context.arc(...end.xy, 3*line, 0, Math.PI*2); context.fill();
+  }
+  context.restore();
+  const describe = end => end.frame_contact ? "frame contact" : end === head && view.anterior_margin_underexposed ? "dark margin, visibility uncertain" : "inside frame";
+  return [head ? "Arrow points toward Head" : "Orientation uncertain", "cyan candidate mask",
+    ...view.ends.map((end, i) => (head ? end === head ? "Head" : "Tail" : "End " + (i+1)) + " " + describe(end)),
+    suspected && head && !head.frame_contact && !view.anterior_margin_underexposed ? "Rose marks suspected cut" : "",
+    integrity.state, integrity.summary, entry.analysis.verdict_reason_text].filter(Boolean).join(" \u00b7 ");
+}
 function renderAnatomicalAssociationDebug(context, entries, source, selection, line, font) {
   const status = elements.maskPreviewAssociationStatus, legend = elements.maskPreviewAssociationLegend;
   const enabled = elements.maskPreviewAssociation?.checked === true;
@@ -4384,6 +4469,7 @@ function renderAnatomicalAssociationDebug(context, entries, source, selection, l
   if (selection === "all") { if (status) status.textContent = "Highlight one Fish ID to inspect its raw detections and candidate ownership. The debug toggle reuses this analysis."; return; }
   const entry = entries.find(item => String(item.id) === selection);
   const records = entry ? anatomicalAssociationOverlay(entry, source) : [];
+  const details = typeof drawHeadEndpoints === "function" && drawHeadEndpoints(context, entry, source, line);
   for (const row of records) {
     const [left, top, right, bottom] = row.bbox;
     context.save(); context.globalAlpha = 1; context.strokeStyle = row.color; context.fillStyle = row.color;
@@ -4395,6 +4481,7 @@ function renderAnatomicalAssociationDebug(context, entries, source, selection, l
     context.restore();
   }
   if (status) status.textContent = records.length ? `Fish #${selection}: ${records.length} recorded diagnostic overlays. Raw and candidate boxes do not establish ownership. Expand this fish's Anatomical Association Debug View for scores and rejection reasons. No models or grading were rerun.` : `Fish #${selection}: no source-matched native-pixel association overlays were recorded. Its diagnostic table remains available; uncertain coordinates are not drawn.`;
+  if (details && status) status.textContent = `Fish #${selection} \u00b7 ${details}`;
 }
 function renderMaskPreview() {
   const data = uploadMaskPreview.data, image = uploadMaskPreview.image;
@@ -4831,6 +4918,7 @@ function updateUploadControls() {
       (uploadDataset.metadata.video_job_id && uploadDataset.rows.length) ||
       uploadDataset.rows.some(row => row.learning?.observation_id));
   $("upload-complete-zip").disabled = $("upload-research-zip").disabled;
+  $("upload-summary-zip").disabled = $("upload-research-zip").disabled || !uploadDataset.rows.length;
   if (elements.inspectMasks) elements.inspectMasks.disabled = uploadInFlight || !selectedUpload || isVideoUpload(selectedUpload) || uploadMaskPreview.inFlight;
 }
 function stopUploadTimer() {
@@ -5152,6 +5240,8 @@ elements.analyze.addEventListener("click", async () => {
         "Content-Type": upload.type || "application/octet-stream",
         "X-Filename": upload.name,
         "X-Analysis-Profile": analysisProfile,
+        ...(fullEvidence && !videoUpload && inspectionTokens.has(upload)
+          ? {"X-Inspection-Token": inspectionTokens.get(upload)} : {}),
       },
       body: upload,
       signal: uploadController.signal,
@@ -5160,6 +5250,8 @@ elements.analyze.addEventListener("click", async () => {
     if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
     if (requestVersion !== uploadRequestVersion || upload !== selectedUpload) return;
     const analysis = videoUpload ? await waitForVideoAnalysis(payload.job_id, requestVersion, upload) : payload;
+    if (analysis?.inspection_token) inspectionTokens.set(upload, analysis.inspection_token);
+    else inspectionTokens.delete(upload);
     if (!analysis) return;
     if (!videoUpload && typeof rememberMaskPreviewAnalysis === "function") rememberMaskPreviewAnalysis(analysis, upload);
     const gradingBackend = analysis.performance?.segmentation_backend || analysis.counting?.segmentation_backend || "";
@@ -5240,6 +5332,8 @@ elements.analyze.addEventListener("click", async () => {
     updateUploadControls();
   }
 });
+// Associate each one-use receipt with the selected File until it is released.
+const inspectionTokens = new WeakMap();
 function pixelBox(box) {
   if (!Array.isArray(box) || box.length < 4) return null;
   const [left, top, right, bottom] = box.slice(0, 4).map(finiteNumber);
@@ -5277,6 +5371,7 @@ $("feature-legacy").addEventListener("toggle", () => {
   renderResultsDashboard(null, {renderOnly: true});
 });
 $("results-export-research").addEventListener("click", () => exportResearchDataset());
+$("upload-summary-zip").addEventListener("click", () => exportResearchDataset(false, true, false, true));
 $("upload-research-zip").addEventListener("click", () => exportResearchDataset(false, true));
 $("upload-complete-zip").addEventListener("click", () => exportResearchDataset(false, true, true));
 $("upload-research-csv").addEventListener("click", () => exportResultsCsv(true, false));

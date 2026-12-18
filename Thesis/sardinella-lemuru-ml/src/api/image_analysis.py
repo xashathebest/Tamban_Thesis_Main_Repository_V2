@@ -28,6 +28,7 @@ from src.inference.experimental_segmentation import inspection_segmentation_back
 from src.inference.inspection_results import normalize_inspection_results
 from src.inference.inspection_runtime import TrackMeasurements
 from src.inference.frame_diagnostics import parent_damage, draw_damage, draw_geometry
+from src.inference.inspection_timing import profile_frame, stage
 from src.inference.stage_metrics import TIMING_RELATIONSHIPS, gpu_memory_snapshot, mask_stage_metrics, milliseconds
 from src.inference.part_types import PartDetection
 from src.inference.part_model import YoloPartModel
@@ -217,6 +218,8 @@ class StillImageAnalyzer:
 
     def __init__(self, detector: YoloFishDetector, quality_model: YoloQualityModel | None, roi_padding: int = 0,
                  *, development_feature_config=None) -> None:
+        from src.api.photo_evidence import PhotoExtension
+        self.photo_extension = PhotoExtension()
         self.detector = detector
         self.quality_model = quality_model
         self.roi_padding = roi_padding
@@ -367,8 +370,9 @@ class StillImageAnalyzer:
         if fish.damage_bounds is not None:
             draw_damage(frame, fish.damage_result, fish.damage_bounds)
 
+    @profile_frame
     def analyze(self, frame: np.ndarray, *, frame_id="still-full-frame", source_type="uploaded_photo", segmentation_backend=None,
-                segmentation_schedule=None, segmentation_sequence=0, analysis_profile=None) -> dict[str, object]:
+                segmentation_schedule=None, segmentation_sequence=0, analysis_profile=None, inspection_token=None, upload_scope=None) -> dict[str, object]:
         processing_started = perf_counter()
         if self.detector.model is None:
             raise RuntimeError(self.detector.error or "Model 1 Fish detector is unavailable.")
@@ -381,9 +385,20 @@ class StillImageAnalyzer:
         # high-resolution photo on every fish/feature lookup. Annotation uses
         # a separate writable copy below; live/mutable contexts retain checks.
         frame = np.frombuffer(frame.tobytes(), dtype=frame.dtype).reshape(frame.shape)
+        from src.api.photo_evidence import photo_key, extend_measurements, PROTOCOL
+        photo = source_type == "uploaded_photo" and analysis_profile in {"quick", "full"}
+        key = photo_key(self, frame, frame_id, segmentation_backend, upload_scope) if photo else None
+        extension = self.photo_extension.take(inspection_token, key) if key and analysis_profile == "full" else None
         detection_started = perf_counter()
-        detections: list[FishDetection] = self.detector.detect(frame)
-        model1_ms = round((perf_counter() - detection_started) * 1000, 3)
+        if extension:
+            mask_context, detections, cached_results = extension
+            frame = mask_context._frame
+            model1_ms = 0.
+        else:
+            first_detection = getattr(self.detector, "first_inference_pending", False)
+            with stage("model1_detection"):
+                detections: list[FishDetection] = self.detector.detect(frame)
+            model1_ms = round((perf_counter() - detection_started) * 1000, 3)
         class_names = getattr(self.detector, "class_names", ())
         rejection_threshold = getattr(self.detector, "rejection_threshold", 0.0)
         labels = {index: fish_detection_label(detection, class_names)
@@ -401,11 +416,16 @@ class StillImageAnalyzer:
                 segmentation_sequence)
         if analysis_profile is not None:
             segmentation_backend = inspection_segmentation_backend(segmentation_backend)
-        mask_context = RuntimeMaskContext(frame, frame_id=frame_id, backend=segmentation_backend)
+        if not extension:
+            mask_context = RuntimeMaskContext(frame, frame_id=frame_id, backend=segmentation_backend)
         development_requested = source_type == "uploaded_photo" and self.development_feature_config.enabled
         grading_context = {"source_id": source_type}
         engine = getattr(self.quality_model, "_grading_engine", None)
         quick = analysis_profile == "quick"
+        core = False
+        token = None
+        if photo and upload_scope:
+            grading_context["upload_scope"] = upload_scope
         if development_requested:
             grading_context["apply_visible_grading"] = False
         if analysis_profile is not None:
@@ -414,9 +434,16 @@ class StillImageAnalyzer:
                 engine.fusion_calibration or engine.color_config.enabled
                 or os.getenv("TAMBAN_SUPPORTING_MODE", "").strip().lower() == "experimental"
             )
-            active_families = engine is not None and engine.supporting_fusion_config.scoring_families
+            # Both profiled uploads use the same assisted core. Legacy calibrated
+            # consumers keep their complete inputs, regardless of the UI choice.
+            core = (engine is not None and engine.supporting_fusion_config.mode == "assisted"
+                    and bool(engine.supporting_fusion_config.scoring_families)
+                    and not (engine.structural_config.enabled
+                             or legacy_measurements_required or development_requested)
+                    and mask_context.backend == "mobilesam_experimental")
             grading_context["feature_measurement_profile"] = (
-                "research" if development_requested or legacy_measurements_required or active_families else "realtime"
+                "realtime" if core else "research" if (development_requested or legacy_measurements_required
+                    or engine is not None and engine.supporting_fusion_config.scoring_families) else "realtime"
             )
         grading_started = perf_counter()
         supplementary_surface_ms = 0.
@@ -438,7 +465,9 @@ class StillImageAnalyzer:
                 if bounded_parent is not None:
                     parents.append(ParentAnchor(index, detection.bbox, detection.confidence))
             grade_ids = {parent.track_id for parent in parents} - rejected_ids
-            if grade_ids:
+            if extension:
+                full_frame_results = cached_results
+            elif grade_ids:
                 full_frame_results = self.quality_model.predict_full_frame(
                     frame,
                     parents,
@@ -450,6 +479,8 @@ class StillImageAnalyzer:
                         index: {'predicted_label':labels[index], 'confidence':d.confidence, 'bbox':list(d.bbox)}
                         for index,d in enumerate(detections,1)}},
                 )
+        if key and core and quick:
+            token = self.photo_extension.save(key, mask_context, detections, full_frame_results)
         for index, detection in enumerate(detections, start=1):
             bounded = clamp_bbox(detection.bbox, frame.shape[1], frame.shape[0])
             if bounded is None:
@@ -518,8 +549,27 @@ class StillImageAnalyzer:
             association = inference.get("association", {}) if isinstance(inference, dict) else {}
             damage_started = perf_counter()
             execution = quality_analysis.get("measurement_execution") or {}
+            if core and not quick and execution.get("profile") == "realtime" and not execution.get("research"):
+                extend_measurements(quality_analysis, frame, mask_context, index, crop_bounds)
+                if crop_bounds is not None:
+                    # The visible inspector also populates the owned-surface
+                    # cache used by parent_damage. Keep it out of grading.
+                    from src.inference.inspection_runtime import inspect_model_observation
+                    from src.inference.inspection_evidence import sync_inspection_evidence
+                    try:
+                        visible = inspect_model_observation(
+                            frame[crop_bounds.y1:crop_bounds.y2, crop_bounds.x1:crop_bounds.x2],
+                            quality_result.parts, mask_context=mask_context, track_id=index,
+                            frame_id=frame_id, bounds=crop_bounds, frame_shape=frame.shape)
+                        visible.update(policy_enabled=False, origin="post_inspection_research")
+                        quality_analysis["inspection_evidence"] = visible
+                        quality_analysis["post_inspection_research"]["visible_inspection"] = "inspection_evidence"
+                        sync_inspection_evidence(quality_analysis)
+                    except Exception as exc:
+                        quality_analysis["post_inspection_research"]["visible_error"] = type(exc).__name__
             surface_already_measured = (engine is not None and engine.supporting_fusion_config.mode == 'assisted'
                                         and not development_requested)
+            surface_started = perf_counter()
             damage_result = ({'status':'deferred', 'reason':'native_surface_already_measured_or_disabled_by_active_policy',
                               'locations':[], 'used_for_grading':False} if quick and (
                                   execution.get('profile') == 'realtime' or surface_already_measured) else parent_damage(
@@ -532,6 +582,9 @@ class StillImageAnalyzer:
             ))
             if analysis_profile == 'full' and execution.get('profile') == 'realtime':
                 supplementary_surface_ms += (perf_counter() - damage_started) * 1000
+            if quality_analysis.get("post_inspection_research"):
+                quality_analysis["post_inspection_research"]["total_including_visible_and_damage_ms"] = round(
+                    (perf_counter() - damage_started) * 1000, 3)
             supporting_report = quality_analysis.get("supporting_feature_fusion") or {}
             recorded_projection = supporting_report.get("schema_version") == "recorded_policy_projection_v1"
             decision = (quality_analysis.get("feature_fusion") or {}).get("decision_fusion") or {}
@@ -555,7 +608,7 @@ class StillImageAnalyzer:
                         "provisional_grade_support": dict(provisional_surface),
                         "grade_adjustment": provisional_surface["applied_shift"]}
             fish = _UploadFish(index, bounded, detection.confidence, quality_result, crop_bounds, damage_result, damage_bounds,
-                               round((perf_counter() - damage_started) * 1000, 3), model1_label=labels[index])
+                               round((perf_counter() - surface_started) * 1000, 3), model1_label=labels[index])
             results.append(fish)
 
         annotation_started = perf_counter()
@@ -581,7 +634,7 @@ class StillImageAnalyzer:
         encoding_ms = round((perf_counter() - encoding_started) * 1000, 3)
         analyzed_at = datetime.now().astimezone().isoformat(timespec="seconds")
         evidence_started = perf_counter()
-        payloads = [self._fish_payload(fish, frame.shape[1], frame.shape[0], include_part_masks=not quick) for fish in results]
+        payloads = [self._fish_payload(fish, frame.shape[1], frame.shape[0], include_part_masks=not quick or core and photo) for fish in results]
         source_preview = None
         if payloads and not quick and mask_context.backend == "mobilesam_experimental" and source_type == "uploaded_video":
             scale = min(1.0, 1024 / max(frame.shape[:2]))
@@ -593,7 +646,23 @@ class StillImageAnalyzer:
             payload["timestamp"] = analyzed_at
             payload["analysis"]["inspection_source"].update(type=source_type, frame_id=frame_id)
             if analysis_profile is not None:
-                payload["analysis"]["inspection_source"]["analysis_profile"] = analysis_profile
+                a = payload["analysis"]
+                a["inspection_source"]["analysis_profile"] = analysis_profile
+                plan = a.get("measurement_execution") or {}
+                post = a.get("post_inspection_research", {})
+                a["execution_provenance"] = {
+                    "requested": analysis_profile, "grading": plan.get("grading_profile", "model1_or_unavailable"),
+                    "executed": "core_plus_research" if post else "research" if plan.get("research")
+                                else plan.get("profile", "model1_or_unavailable"),
+                    "measurement_protocol": PROTOCOL, "core_origin": "cached_quick" if extension else "inspection",
+                    "deferred_at_grading": [name for name in ("native_texture", "supplementary_body", "diagnostic_overlays")
+                                            if plan.get(name) is False and not (name == "supplementary_body"
+                                                and (a.get("body_feature_measurements") or {}).get("features"))],
+                    "additional_research": sorted(post), "research_changes_decision": False}
+                if extension:
+                    current = a.pop("performance", {})
+                    a["recorded_core_timing"] = {k: v for k, v in current.items() if k != "structural_damage_ms"}
+                    a["performance"] = {"scope": "extension_only", "structural_damage_ms": current.get("structural_damage_ms")}
             debug = payload["analysis"].get("model2_debug")
             if isinstance(debug, dict) and debug.get("coordinate_space") == "original_frame":
                 # A crop observation may have a per-fish grading token. The
@@ -604,17 +673,28 @@ class StillImageAnalyzer:
                 if not quick and (not whole or whole.get('status') == 'deferred'):
                     from src.inference.whole_fish_measurements import analyze_whole_fish_context
                     blockers = (whole.get('mask_metadata') or {}).get('context_reliability_reasons') or ()
-                    payload['analysis'].update(analyze_whole_fish_context(frame, mask_context, payload['id'], context_reasons=blockers))
+                    extra = analyze_whole_fish_context(frame, mask_context, payload['id'], context_reasons=blockers)
+                    post = payload["analysis"].setdefault("post_inspection_research",
+                        {"origin": "full_evidence", "used_for_grading": False})
+                    post["additional_whole_fish_measurements"] = extra.pop("whole_fish_feature_measurements")
+                    payload["analysis"].update(extra)
+                    if not whole:
+                        # Detector-only observations have no prior measurement to preserve.
+                        payload["analysis"]["whole_fish_feature_measurements"] = post["additional_whole_fish_measurements"]
+                    provenance = payload["analysis"].get("execution_provenance")
+                    if provenance:
+                        provenance.update(executed="core_plus_research", additional_research=sorted(post))
                     from src.inference.inspection_evidence import sync_inspection_evidence
                     sync_inspection_evidence(payload['analysis'])
                 report = mask_context.segmentation_report(payload["id"], include_visuals=not quick)
                 payload["analysis"]["segmentation"] = report
-                if not quick:
+                if not quick or core and photo:
                     from src.api.research_pixels import retain_candidate_mask
                     candidate_mask = retain_candidate_mask(mask_context, payload["id"])
                     if candidate_mask is not None:
                         payload["analysis"]["research_masks"] = {"raw_mobilesam": candidate_mask}
-                    report["source_parts"] = payload.get("parts", [])
+                    if not quick:
+                        report["source_parts"] = payload.get("parts", [])
                 if source_preview:
                     report["mask_overlay"]["source_preview_image"] = source_preview
         payload = {
@@ -632,6 +712,8 @@ class StillImageAnalyzer:
             payload, frame_shape=frame.shape,
             body_width_config=getattr(engine, "body_width_config", None),
         )
+        if token:
+            completed["inspection_token"] = token
         if mask_context.backend == "mobilesam_experimental" and not quick:
             from src.api.segmentation_preview import generate_mask_preview
             completed["segmentation_preview"] = generate_mask_preview(
@@ -646,6 +728,9 @@ class StillImageAnalyzer:
         total_ms = round((finished - processing_started) * 1000, 3)
         compute = getattr(self.quality_model, "compute", None)
         context_metrics = mask_context.diagnostics()
+        if extension:
+            context_metrics = {"segmentation_backend": mask_context.backend, "segmentation_ms": 0.,
+                               "origin": "cached_quick", "recorded_core": context_metrics}
 
         def summed_stage(name):
             values = [item["analysis"].get("performance", {}).get(name) for item in completed["fish"]
@@ -664,11 +749,24 @@ class StillImageAnalyzer:
             **{key: summed_stage(key) for key in (
                 "color_processing_ms", "texture_processing_ms", "feature_processing_ms", "grading_engine_ms",
                 "grading_policy_ms", "geometry_processing_ms", "structural_damage_ms", "model2_crop_retry_ms",
-                "supporting_measurement_ms", "supporting_fusion_ms",
+                "supporting_measurement_ms", "supporting_fusion_ms", "visible_inspection_ms",
             )},
-            "model2_inference_ms": milliseconds(getattr(self.quality_model, "last_inference_seconds", None))
+            "requested_profile": analysis_profile, "core_cache_hit": bool(extension),
+            "startup_ms_outside_frame": {"model1": getattr(self.detector, "load_ms", None),
+                "model2": getattr(self.quality_model, "load_ms", None),
+                "grading_config_and_calibration": getattr(self.quality_model, "config_and_calibration_load_ms", None)},
+            "first_call_includes_lazy_warmup": {
+                "model1": bool(not extension and first_detection),
+                "model2": bool(not extension and full_frame_results and not getattr(self.quality_model, "last_photo_frame_cache_hit", False)
+                               and getattr(self.quality_model, "last_inference_was_first", False))},
+            "extension_status": "reused" if extension else "miss" if inspection_token else "not_requested",
+            "model1_execution": "cached_core" if extension else "executed",
+            "model2_execution": ("cached_core" if extension else
+                "cached_parts" if full_frame_results and getattr(self.quality_model, "last_photo_frame_cache_hit", False) else
+                "executed" if full_frame_results else "per_crop_or_skipped"),
+            "model2_inference_ms": 0. if extension else milliseconds(getattr(self.quality_model, "last_inference_seconds", None))
             if full_frame_results else summed_stage("model2_inference_ms"),
-            "model2_photo_part_cache_hits": getattr(self.quality_model, "last_photo_part_cache_hits", 0) if full_frame_results else 0,
+            "model2_photo_part_cache_hits": 0 if extension else getattr(self.quality_model, "last_photo_part_cache_hits", 0) if full_frame_results else 0,
             "annotation_rendering_ms": annotation_ms,
             "jpeg_encoding_ms": encoding_ms,
             "exclusive_wall_ms": {

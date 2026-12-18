@@ -3,7 +3,8 @@
 Uses the same checkpoint and confidence floor. Existing detections are never
 overwritten, confidence is never boosted, and ambiguous ownership is retained.
 """
-from dataclasses import replace
+from src.inference.inspection_timing import timed
+from src.inference.endpoint_crop import native_part, normalize_crop, shadow_review
 from time import perf_counter
 
 import cv2
@@ -14,6 +15,7 @@ from src.inference.instance_association import part_support_region
 from src.inference.preprocessing import CropBounds
 
 
+@timed("crop_retry_screen_and_inference")
 def recover_missing_parts(frame,parents,parts,associations,context,infer,*,threshold=.25,selected_ids=None,
                           maximum_crops=None, recent_attempts=None, minimum_retry_gap=0):
     parts,associations=list(parts),list(associations)
@@ -43,26 +45,7 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
         mask,metadata=context.whole_fish_feature_mask(parent.track_id,bounds)
         if mask is None or metadata.get('feature_pixels_reliable') is not True:
             record['reason']='exclusive_source_mask_unavailable';continue
-        if 'Head' in missing and any(part.region=='Body' and part.grade=='Rejected' for part in owned_parts):
-            # The retry is for a detector miss, not permission to convert an
-            # existing anatomical rejection signal into a quality-class fish.
-            missing.discard('Head')
-            record['head_retry_withheld_reason']='model2_rejected_body_evidence_preserved'
-            if not missing:
-                record.update(status='not_needed',reason='model2_rejected_body_evidence_preserved');continue
-        if 'Head' in missing:
-            from src.inference.head_integrity import assess_head_integrity
-            integrity_mask,integrity_meta=context.head_integrity_mask(parent.track_id,bounds)
-            prior_integrity=assess_head_integrity(integrity_mask,owned_parts,mask_metadata=integrity_meta,
-                minimum_part_confidence=threshold,
-                native_instance_context={'candidates':context._experimental.candidates,'ownership':context._experimental.ownership,
-                    'parents':parents,'parent_id':parent.track_id,'frame_key':context._experimental.frame_key,'frame_shape':frame.shape})
-            record['original_head_integrity']=prior_integrity.get('classification')
-            if prior_integrity.get('grade_effect')=='reject':
-                missing.discard('Head')
-                record['head_retry_withheld_reason']='independent_headless_rejection_preserved'
-                if not missing:
-                    record.update(status='not_needed',reason='independent_headless_rejection_preserved');continue
+        record["rejected_body_preserved"] = any(p.region == "Body" and p.grade == "Rejected" for p in owned_parts)
         x,y,w,h=cv2.boundingRect(mask.astype(np.uint8));padding=min(128,max(16,round(max(w,h)*.12)))
         left,top,right,bottom=max(0,x-padding),max(0,y-padding),min(frame.shape[1],x+w+padding),min(frame.shape[0],y+h+padding)
         local=mask[top:bottom,left:right]
@@ -81,6 +64,13 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
             native_crop_shape=list(isolated.shape[:2]),input_size_requested=1024,
             resize_note='Native source pixels retained; backend transform remains authoritative',
             neighbor_pixels_removed=True)
+        inverse = np.array([[1., 0., origin[0]], [0., 1., origin[1]]])
+        if "Head" in missing:
+            padded = np.pad(local, padding)
+            isolated, owned_view, inverse, angle = normalize_crop(isolated, padded, origin)
+            record.update(rotation_degrees=angle, crop_to_frame=inverse.tolist(),
+                          orientation_normalized=True, source_pixels_modified=False,
+                          anatomy_verifier=shadow_review(isolated, owned_view, inverse))
         attempted+=1;started=perf_counter()
         if recent_attempts is not None and isinstance(context.frame_id, int):
             recent_attempts[parent.track_id] = context.frame_id
@@ -91,20 +81,17 @@ def recover_missing_parts(frame,parents,parts,associations,context,infer,*,thres
         record['inference_ms']=(perf_counter()-started)*1000
         candidates={region:[] for region in sorted(missing)}
         for part in raw:
-            box=tuple(v+origin[i%2] for i,v in enumerate(part.bbox))
-            if not (left <= box[0] < box[2] <= right and top <= box[1] < box[3] <= bottom):
-                continue
-            translated=replace(part,bbox=box,mask=tuple((px+origin[0],py+origin[1]) for px,py in part.mask) if part.mask else None)
-            raw_additions.append(translated)
+            translated = native_part(part, inverse, record["crop_bounds"])
+            if translated is not None:
+                raw_additions.append(translated)
         head_axis = None
         for part in selected:
             if part.region not in missing or part.confidence<threshold: continue
-            box=tuple(v+origin[i%2] for i,v in enumerate(part.bbox))
-            # Padding can map to valid full-frame coordinates even though it
-            # did not contain source pixels in this inference crop.
-            if not (left<=box[0]<box[2]<=right and top<=box[1]<box[3]<=bottom):
-                record['rejected'].append({'region':part.region,'reason':'part_extends_into_synthetic_padding'});continue
-            translated=replace(part,bbox=box,mask=tuple((px+origin[0],py+origin[1]) for px,py in part.mask) if part.mask else None)
+            translated = native_part(part, inverse, record["crop_bounds"])
+            if translated is None:
+                record["rejected"].append({"region": part.region, "reason": "part_extends_into_synthetic_padding"})
+                continue
+            box = translated.bbox
             region = part_support_region(translated, frame.shape)
             if region is None:
                 record['rejected'].append({'region':part.region,'reason':'invalid_part_support_region'});continue

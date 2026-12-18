@@ -49,6 +49,8 @@ def supersede_supporting_decision(analysis, authority):
 
 def sync_inspection_evidence(analysis):
     """Project producer and decision facts, never infer use from a nonzero value."""
+    from src.inference.measurement_contract import project_measurements
+    project_measurements(analysis)
     fusion = analysis.get("supporting_feature_fusion") or {}
     inspection = analysis.get("inspection_evidence") or {}
     if not inspection:

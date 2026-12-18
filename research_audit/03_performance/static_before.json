@@ -1,0 +1,381 @@
+{
+  "startup_with_model2_ms": 2668.8293999905,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.4",
+  "opencv": "5.0.0",
+  "source_sha256": "b80cb7c509bea6a6ccf5745a4ea812084fd2eef9120ef1634655f789cae20018",
+  "runs": [
+    {
+      "frames_processed": 12,
+      "quality_counters": {
+        "Class A": 1,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 3,
+        "Ungraded": 0
+      },
+      "performance": {
+        "total_processing_ms": 9015.407,
+        "video_decode_ms": 33.302,
+        "timing_scope": "video decode, selected-frame analysis and temporal association; excludes upload/network"
+      },
+      "counting": {
+        "scope": "sampled_video_detections",
+        "analysis_profile": "quick",
+        "segmentation_backend": "mobilesam_experimental",
+        "sample_limit": 90,
+        "sampling_stopped_at_limit": false,
+        "frame_sample_interval": 1,
+        "association_max_gap_frames": 15,
+        "unconfirmed_tracks_discarded": 0,
+        "duplicate_detections_discarded": 0,
+        "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association. This mode analyzes up to 90 frames."
+      },
+      "frame_detection_counts": [
+        {
+          "frame_index": 0,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 1,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 2,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 3,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 4,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 5,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 6,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 7,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 8,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 9,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 10,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 11,
+          "fish_detected": 4
+        }
+      ],
+      "tracks": [
+        [
+          1,
+          "Class A",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          2,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          3,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          4,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 0,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ]
+      ]
+    },
+    {
+      "frames_processed": 12,
+      "quality_counters": {
+        "Class A": 1,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 3,
+        "Ungraded": 0
+      },
+      "performance": {
+        "total_processing_ms": 9573.572,
+        "video_decode_ms": 34.719,
+        "timing_scope": "video decode, selected-frame analysis and temporal association; excludes upload/network"
+      },
+      "counting": {
+        "scope": "sampled_video_detections",
+        "analysis_profile": "full",
+        "segmentation_backend": "mobilesam_experimental",
+        "sample_limit": 90,
+        "sampling_stopped_at_limit": false,
+        "frame_sample_interval": 1,
+        "association_max_gap_frames": 15,
+        "unconfirmed_tracks_discarded": 0,
+        "duplicate_detections_discarded": 0,
+        "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association. This mode analyzes up to 90 frames."
+      },
+      "frame_detection_counts": [
+        {
+          "frame_index": 0,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 1,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 2,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 3,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 4,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 5,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 6,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 7,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 8,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 9,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 10,
+          "fish_detected": 4
+        },
+        {
+          "frame_index": 11,
+          "fish_detected": 4
+        }
+      ],
+      "tracks": [
+        [
+          1,
+          "Class A",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          2,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          3,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 5,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ],
+        [
+          4,
+          "Rejected",
+          {
+            "first_sample_frame": 0,
+            "last_sample_frame": 11,
+            "selected_evidence_frame": 0,
+            "matched_sample_count": 12,
+            "confirmation": "repeated_detection",
+            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+          }
+        ]
+      ]
+    }
+  ],
+  "exports": [],
+  "threads": 6,
+  "model1": {
+    "already_loaded": false,
+    "load_call_ms": 191.62240000150632,
+    "device": "cuda:0",
+    "checkpoint": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648"
+  },
+  "model2": {
+    "already_loaded": true,
+    "load_call_ms": 0.006699992809444666,
+    "device": "cuda:0",
+    "checkpoint": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc"
+  },
+  "camera_replay": {
+    "frame_ms": [
+      4737.779,
+      674.664,
+      332.394,
+      369.913,
+      56.03,
+      48.531,
+      281.331,
+      50.489,
+      48.353,
+      282.715,
+      49.476,
+      49.458
+    ],
+    "observations": [
+      [
+        0,
+        1,
+        null
+      ],
+      [
+        0,
+        2,
+        null
+      ],
+      [
+        0,
+        3,
+        null
+      ],
+      [
+        0,
+        4,
+        null
+      ],
+      [
+        3,
+        1,
+        "Class A"
+      ],
+      [
+        3,
+        2,
+        null
+      ],
+      [
+        3,
+        4,
+        null
+      ],
+      [
+        3,
+        3,
+        null
+      ],
+      [
+        6,
+        2,
+        null
+      ],
+      [
+        6,
+        4,
+        null
+      ],
+      [
+        6,
+        3,
+        null
+      ],
+      [
+        9,
+        2,
+        null
+      ],
+      [
+        9,
+        4,
+        null
+      ],
+      [
+        9,
+        3,
+        null
+      ]
+    ],
+    "counters": {
+      "Fish": 0,
+      "total": 0
+    },
+    "quality": {
+      "Class A": 0,
+      "Class B": 0,
+      "Class C": 0,
+      "Rejected": 0,
+      "Ungraded": 0
+    },
+    "interval": 3,
+    "median_ms": 168.6805,
+    "p95_ms": 2503.0657499999975,
+    "processing_fps": 1.7189186912783354
+  }
+}

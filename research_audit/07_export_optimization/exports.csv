@@ -1,0 +1,9 @@
+run,inspection,derived_measurements,detail,api_ms,bytes,members,pixel_tables,sampling_masks,derived_visualizations,integrity,artifact_ms,zip_write_ms
+baseline_replay,quick,0,recorded,995.4151999991154,14976871,102,0,0,0,passed,,
+baseline_replay,quick,0,full,7670.868700006395,44783098,182,4,4,0,passed,,
+zip_quick,quick,0,summary,119.23099998966791,7289,7,0,0,0,passed,0.789,0.287
+zip_quick,quick,0,recorded,631.4480000000913,10815362,112,0,4,0,passed,458.252,48.701
+zip_quick,quick,4,full,7877.781800008961,40514484,204,4,4,4,passed,7545.578,125.763
+zip_full,full,0,summary,386.0228000121424,7550,7,0,0,0,passed,0.846,0.297
+zip_full,full,0,recorded,1478.843799995957,16048293,133,0,4,0,passed,760.661,110.084
+zip_full,full,0,full,6953.690199996345,46052722,225,4,4,0,passed,6252.835,174.64

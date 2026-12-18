@@ -1,0 +1,18 @@
+{
+  "val": {
+    "counts": {},
+    "precision": null,
+    "recall": null,
+    "false_rejection_rate": null,
+    "occlusion_rejection_rate": null,
+    "ungraded_rate": null
+  },
+  "test": {
+    "counts": {},
+    "precision": null,
+    "recall": null,
+    "false_rejection_rate": null,
+    "occlusion_rejection_rate": null,
+    "ungraded_rate": null
+  }
+}

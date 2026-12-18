@@ -4,10 +4,11 @@ A missing Model 2 Head detection is not absence. Rejection uses a separate
 Head-integrity pathway: a MobileSAM candidate that passes geometry, isolation,
 clipping, and neighbor checks, a Body silhouette, one wide severed end opposite
 a narrow posterior end, and no Head tissue on that fish. Overlap, occlusion,
-and frame truncation stay unrejected.
+and uncertain or clipped anterior endpoints stay unrejected.
 """
 
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from typing import Any, Mapping, Sequence
 
@@ -87,6 +88,7 @@ def _head_intersects(mask: np.ndarray, parts: Sequence[Any], minimum_confidence:
     return False
 
 
+@timed("head_absence_assessment")
 def assess_head_integrity(
     mask: np.ndarray | None,
     parts: Sequence[Any] = (),
@@ -133,6 +135,24 @@ def assess_head_integrity(
     ownership_gap, eligibility = mobilesam_ownership_gap(mask_metadata,
         geometric_body_supported=torso.get("eligible") is True, independent_head_endpoint=independent_endpoint)
     metadata = _mapping(mask_metadata)
+    from src.inference.endpoint_review import endpoint_review
+    visibility = endpoint_review(mask, metadata, measurements, native_instance_context, endpoint,
+                                 _selected(parts, "Head", minimum_part_confidence))
+    # A supplied native record must belong to this parent, frame and exact
+    # foreground. A favorable summary cannot rescue a failed native check.
+    native_match = native_instance_context is None or visibility.get("native_mask_matches") is True
+    obscured_margin = visibility.get("anterior_margin_underexposed") is True
+    posterior_only = visibility["verified_posterior_contact_only"]
+    # Only waive frame contact in the Head pathway. Native mask checks, Body
+    # measurement eligibility and analysis-crop retention keep their original values.
+    frame_reasons = {"mask_touches_frame_boundary", "parent_touches_frame_boundary"}
+    blockers = set(eligibility.get("blocking_reasons") or ())
+    if (posterior_only and ownership_gap == "frame_clipped" and blockers and blockers <= frame_reasons
+            and not eligibility.get("ownership_conflicts") and not eligibility.get("analysis_crop_truncated")
+            and not eligibility.get("ambiguous_anatomical_regions")):
+        eligibility.update(eligible=True, withheld_category=None, blocking_reasons=[],
+                           posterior_only_frame_reasons=sorted(blockers))
+        ownership_gap = None
     from src.inference.mathematical_head_geometry import measure_mathematical_head_geometry
     try:
         mathematical = (measure_mathematical_head_geometry(mask, parts, anatomy=measurements,
@@ -194,6 +214,7 @@ def assess_head_integrity(
         "model2_available": model2_available is True and model2_failed is not True,
         "prior_grade": None,
         "head_endpoint_ownership": endpoint,
+        "endpoint_review": visibility,
         "body_association_status": {
             "ambiguous_regions": list(eligibility.get("ambiguous_anatomical_regions") or []),
             "preserved_for_quality_grading": "AMBIGUOUS" if eligibility.get("body_ambiguity_scope_verified") else None,
@@ -237,10 +258,12 @@ def assess_head_integrity(
     frame_contact = clipped or metadata.get("explicit_native_clipping") is True or eligibility.get("native_frame_clipped") is True or eligibility.get("withheld_category") == "frame_clipped" or (
         "silhouette_touches_frame_boundary" in measurements["reasons"] and crop_meets_frame is not False
     )
-    fragmented = (eligibility.get("withheld_category") == "occluded_or_fragmented"
+    frame_contact = frame_contact or metadata.get("head_out_of_frame") is True
+    fragmented = (metadata.get("head_occluded") is True or eligibility.get("withheld_category") == "occluded_or_fragmented"
                   or bool(blocking & {"fragmented_or_merged_foreground_components", "implausible_silhouette_holes"})
                   or "multiple_foreground_components" in measurements["reasons"])
-    contaminated = (eligibility.get("withheld_category") == "overlap_or_contamination"
+    contaminated = (bool(endpoint.get("anterior_shared_pixels")) and not eligibility.get("body_ambiguity_scope_verified")
+                    or eligibility.get("withheld_category") == "overlap_or_contamination"
                     or bool(eligibility.get("ownership_conflicts"))
                     or bool(blocking & {"foreground_in_neighbor_exclusive_region",
                                        "candidate_contains_neighbor_anatomical_evidence",
@@ -265,12 +288,16 @@ def assess_head_integrity(
         ("usable_silhouette", measurements["status"] == "measured", "silhouette_unusable"),
         ("source_context", not report["source_context_reasons"] and metadata.get("stale_source_frame") is not True,
          "unreliable_source_context"),
+        ("native_mask_identity", native_match, "native_mask_identity_unverified"),
         ("mask_ownership", eligibility.get("eligible") is True, ownership_gap or "mask_not_eligible"),
         ("no_mask_contamination", not contaminated, "overlapping_fish"),
-        ("native_frame_complete", not frame_contact, "head_may_be_outside_frame"),
+        ("native_frame_complete", not frame_contact or posterior_only,
+         "posterior_contact_not_independently_verified" if visibility.get("head_contact") is False
+         and not visibility.get("middle_contact") else "head_may_be_outside_frame"),
         ("analysis_crop_complete", not crop_truncated,
          "analysis_crop_truncates_silhouette"),
         ("no_occlusion_evidence", not fragmented, "partial_occlusion"),
+        ("anterior_visibility", not obscured_margin, "anterior_margin_underexposed"),
         ("part_association", association_reliable, "association_uncertain"),
         ("independent_head_endpoint", not eligibility.get("body_ambiguity_scope_verified") or independent_endpoint,
          "head_endpoint_not_independently_clear"),
@@ -305,6 +332,14 @@ def assess_head_integrity(
 
     def finish(classification: str, effect: str, summary: str, *evidence: str) -> dict[str, Any]:
         report.update(classification=classification, grade_effect=effect, summary=summary)
+        report["clipping_checks"].update(posterior_contact_only_verified=posterior_only,
+                                         headless_rejection_approved=effect == "reject")
+        report["state"] = ("CONFIRMED_ABSENT" if effect == "reject" else
+                           "PRESENT" if classification == "present" else
+                           "OCCLUDED_OR_OUT_OF_FRAME" if classification in {
+                               "ungraded_occluded", "ungraded_out_of_frame", "unverified_crop_truncation",
+                               "ungraded_overlapping"} else
+                           "UNCERTAIN")
         report["decision_reason"] = evidence[0] if evidence else classification
         report["evidence"] = list(dict.fromkeys([*report["evidence"], *evidence]))
         report["used_for_grading"] = effect == "reject"
@@ -333,6 +368,11 @@ def assess_head_integrity(
             "The source frame, parent detection, or crop is unreliable. Head removal was not inferred.",
             "unreliable_source_context",
         )
+    if (association_reliable and report["head_detection_status"]["accepted_count"] == 1
+            and measurements.get("head_pixels") and measurements.get("head_to_body_size_ratio") is not None
+            and not contaminated and not fragmented and frame_contact):
+        return finish("present", "none", "An owned Head is visible despite frame contact.",
+                      "owned_head_on_silhouette")
     if contaminated:
         return finish(
             "ungraded_overlapping", "none",
@@ -341,10 +381,15 @@ def assess_head_integrity(
         )
     if overlapping and eligibility.get("eligible") is True:
         report["evidence"].append("detector_boxes_overlap_without_mask_contamination")
-    if frame_contact:
+    if frame_contact and not posterior_only:
+        if (visibility.get("head_contact") is False and not visibility.get("middle_contact")
+                and not metadata.get("head_out_of_frame") and not metadata.get("head_occluded")):
+            return finish("unverified_nondetection", "none",
+                          "The apparent cut is inside the frame but independent Tail polarity is unresolved.",
+                          "posterior_contact_not_independently_verified")
         return finish(
             "ungraded_out_of_frame", "none",
-            "The fish meets the image boundary, so a Head outside the frame is not rejected. The existing grade is not replaced.",
+            "The anterior endpoint is clipped or its visibility cannot be resolved. Head absence is unverified.",
             "head_may_be_outside_frame",
         )
     if crop_truncated:
@@ -453,6 +498,15 @@ def assess_head_integrity(
             "The silhouette centerline is bent, discontinuous, or unreliable for terminal anatomy. Head removal was not inferred.",
             "unreliable_centerline_geometry", *geometry_failures,
         )
+    if not native_match:
+        return finish("unverified_source", "none",
+                      "The candidate could not be matched to this fish, frame and exact silhouette.",
+                      "native_mask_identity_unverified")
+    if obscured_margin:
+        return finish("ungraded_occluded", "withhold",
+                      "The area between the suspected Head endpoint and the frame edge is too dark "
+                      "to rule out an obstruction. Head absence cannot be verified.",
+                      "anterior_margin_underexposed")
     character = measurements.get("cut_character") or "severed"
     return finish(
         "confirmed_absent", "reject",
@@ -511,7 +565,8 @@ def apply_head_integrity(
     # rejection. Preserve it above without inventing a geometry probability.
     analysis["final_score"] = None
     analysis["final_support"] = None
-    payload["confidence_basis"] = "Anatomical gates passed; no calibrated probability is available."
+    payload["confidence_basis"] = ("Anatomical gates passed; no calibrated probability is available."
+                                   if effect == "reject" else "Head visibility could not be verified.")
     analysis["verdict_status"] = "AUTO_GRADED" if grade == "Rejected" else "NEEDS_REVIEW"
     code = "RJ_CONFIRMED_HEAD_ABSENCE" if grade == "Rejected" else "UG_HEAD_NOT_VISIBLE"
     analysis["verdict_reason_code"] = code

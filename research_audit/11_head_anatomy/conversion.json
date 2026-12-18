@@ -1,0 +1,74 @@
+{
+  "train": {
+    "images": 1688,
+    "source_images": 706,
+    "original_counts": {
+      "Grade_A_Head": 2778,
+      "Grade_A_Body": 3913,
+      "Grade_A_Tail": 2607,
+      "Grade_C_Head": 2023,
+      "Grade_C_Body": 2133,
+      "Grade_C_Tail": 1626,
+      "Grade_B_Head": 2738,
+      "Grade_B_Body": 2696,
+      "Grade_B_Tail": 2925,
+      "Rejected_Body": 1227,
+      "Rejected_Tail": 710,
+      "Rejected_Head": 540
+    },
+    "sha256": "2a73f7984f909b4bc22194a0f3d9975837ff947c1d9603ace423ec5966c22620",
+    "anatomical_counts": {
+      "Head": 8079,
+      "Body": 9969,
+      "Tail": 7868
+    }
+  },
+  "val": {
+    "images": 154,
+    "source_images": 154,
+    "original_counts": {
+      "Grade_B_Head": 321,
+      "Grade_B_Body": 382,
+      "Grade_B_Tail": 330,
+      "Grade_A_Head": 229,
+      "Grade_A_Body": 329,
+      "Grade_A_Tail": 220,
+      "Grade_C_Head": 135,
+      "Grade_C_Body": 150,
+      "Grade_C_Tail": 107,
+      "Rejected_Body": 83,
+      "Rejected_Head": 29,
+      "Rejected_Tail": 49
+    },
+    "sha256": "1bcfe055f775eb2564beba9030d7bd7a45796df960c662ce5eb6554674e70a9d",
+    "anatomical_counts": {
+      "Head": 714,
+      "Body": 944,
+      "Tail": 706
+    }
+  },
+  "test": {
+    "images": 150,
+    "source_images": 150,
+    "original_counts": {
+      "Grade_A_Tail": 210,
+      "Grade_A_Body": 310,
+      "Grade_A_Head": 230,
+      "Grade_C_Head": 137,
+      "Grade_C_Body": 136,
+      "Grade_C_Tail": 109,
+      "Grade_B_Body": 244,
+      "Rejected_Body": 89,
+      "Grade_B_Tail": 251,
+      "Rejected_Tail": 60,
+      "Grade_B_Head": 236,
+      "Rejected_Head": 27
+    },
+    "sha256": "3a6c19367384e1be6dd5e7301b1b715e38b03dc5f6d8b6ba84a71f5629223631",
+    "anatomical_counts": {
+      "Tail": 630,
+      "Body": 779,
+      "Head": 630
+    }
+  }
+}

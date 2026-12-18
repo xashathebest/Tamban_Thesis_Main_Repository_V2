@@ -1,0 +1,767 @@
+[
+  {
+    "file": "1090_16300.png",
+    "image_id": 1090,
+    "annotation_id": 16300,
+    "source_image_id": 1,
+    "group": "group_00001",
+    "image_sha256": "942cbad321387f81eba0d4deca20891512d064e566e65d4f27d864eec4e0502a",
+    "source_file": "images/train/00000001_view0.png",
+    "source_crop_xyxy": [
+      1185,
+      0,
+      1681,
+      383
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Head"
+  },
+  {
+    "file": "1090_16301.png",
+    "image_id": 1090,
+    "annotation_id": 16301,
+    "source_image_id": 1,
+    "group": "group_00001",
+    "image_sha256": "942cbad321387f81eba0d4deca20891512d064e566e65d4f27d864eec4e0502a",
+    "source_file": "images/train/00000001_view0.png",
+    "source_crop_xyxy": [
+      179,
+      0,
+      1748,
+      680
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Body"
+  },
+  {
+    "file": "1090_16302.png",
+    "image_id": 1090,
+    "annotation_id": 16302,
+    "source_image_id": 1,
+    "group": "group_00001",
+    "image_sha256": "942cbad321387f81eba0d4deca20891512d064e566e65d4f27d864eec4e0502a",
+    "source_file": "images/train/00000001_view0.png",
+    "source_crop_xyxy": [
+      389,
+      29,
+      678,
+      280
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Tail"
+  },
+  {
+    "file": "1092_16334.png",
+    "image_id": 1092,
+    "annotation_id": 16334,
+    "source_image_id": 2,
+    "group": "group_00002",
+    "image_sha256": "10a2cb751f9da11e0350c315fdeec0374c210ceab1fc0944a4977c51eec427d0",
+    "source_file": "images/train/00000002_view0.png",
+    "source_crop_xyxy": [
+      1131,
+      608,
+      1612,
+      1021
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Head"
+  },
+  {
+    "file": "1092_16335.png",
+    "image_id": 1092,
+    "annotation_id": 16335,
+    "source_image_id": 2,
+    "group": "group_00002",
+    "image_sha256": "10a2cb751f9da11e0350c315fdeec0374c210ceab1fc0944a4977c51eec427d0",
+    "source_file": "images/train/00000002_view0.png",
+    "source_crop_xyxy": [
+      169,
+      345,
+      1642,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Body"
+  },
+  {
+    "file": "1092_16336.png",
+    "image_id": 1092,
+    "annotation_id": 16336,
+    "source_image_id": 2,
+    "group": "group_00002",
+    "image_sha256": "10a2cb751f9da11e0350c315fdeec0374c210ceab1fc0944a4977c51eec427d0",
+    "source_file": "images/train/00000002_view0.png",
+    "source_crop_xyxy": [
+      281,
+      682,
+      702,
+      1043
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Tail"
+  },
+  {
+    "file": "1094_16358.png",
+    "image_id": 1094,
+    "annotation_id": 16358,
+    "source_image_id": 3,
+    "group": "group_00003",
+    "image_sha256": "b5fc7bd762df68efa36098e72643602eb4745b4a3356df6a53af59c8cc14472b",
+    "source_file": "images/train/00000003_view0.png",
+    "source_crop_xyxy": [
+      203,
+      202,
+      652,
+      589
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Head"
+  },
+  {
+    "file": "1094_16359.png",
+    "image_id": 1094,
+    "annotation_id": 16359,
+    "source_image_id": 3,
+    "group": "group_00003",
+    "image_sha256": "b5fc7bd762df68efa36098e72643602eb4745b4a3356df6a53af59c8cc14472b",
+    "source_file": "images/train/00000003_view0.png",
+    "source_crop_xyxy": [
+      188,
+      8,
+      1452,
+      870
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Body"
+  },
+  {
+    "file": "1094_16362.png",
+    "image_id": 1094,
+    "annotation_id": 16362,
+    "source_image_id": 3,
+    "group": "group_00003",
+    "image_sha256": "b5fc7bd762df68efa36098e72643602eb4745b4a3356df6a53af59c8cc14472b",
+    "source_file": "images/train/00000003_view0.png",
+    "source_crop_xyxy": [
+      154,
+      534,
+      631,
+      867
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Tail"
+  },
+  {
+    "file": "1096_16374.png",
+    "image_id": 1096,
+    "annotation_id": 16374,
+    "source_image_id": 4,
+    "group": "group_00004",
+    "image_sha256": "68e854cf9afc0c5c7d36d872678c9448fea3a111b33fdb5cd8ccdbd826dbe5a5",
+    "source_file": "images/train/00000004_view0.png",
+    "source_crop_xyxy": [
+      780,
+      0,
+      1200,
+      344
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Head"
+  },
+  {
+    "file": "1096_16375.png",
+    "image_id": 1096,
+    "annotation_id": 16375,
+    "source_image_id": 4,
+    "group": "group_00004",
+    "image_sha256": "68e854cf9afc0c5c7d36d872678c9448fea3a111b33fdb5cd8ccdbd826dbe5a5",
+    "source_file": "images/train/00000004_view0.png",
+    "source_crop_xyxy": [
+      96,
+      0,
+      1185,
+      566
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Body"
+  },
+  {
+    "file": "1096_16376.png",
+    "image_id": 1096,
+    "annotation_id": 16376,
+    "source_image_id": 4,
+    "group": "group_00004",
+    "image_sha256": "68e854cf9afc0c5c7d36d872678c9448fea3a111b33fdb5cd8ccdbd826dbe5a5",
+    "source_file": "images/train/00000004_view0.png",
+    "source_crop_xyxy": [
+      196,
+      146,
+      520,
+      424
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Tail"
+  },
+  {
+    "file": "1100_16440.png",
+    "image_id": 1100,
+    "annotation_id": 16440,
+    "source_image_id": 8,
+    "group": "group_00007",
+    "image_sha256": "fdfbd39f3c2aeb0fb9db000150cb283d4e3feb210b6a4b77d7a3c08b263d6151",
+    "source_file": "images/train/00000008_view0.png",
+    "source_crop_xyxy": [
+      1130,
+      94,
+      1539,
+      435
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Head"
+  },
+  {
+    "file": "1100_16441.png",
+    "image_id": 1100,
+    "annotation_id": 16441,
+    "source_image_id": 8,
+    "group": "group_00007",
+    "image_sha256": "fdfbd39f3c2aeb0fb9db000150cb283d4e3feb210b6a4b77d7a3c08b263d6151",
+    "source_file": "images/train/00000008_view0.png",
+    "source_crop_xyxy": [
+      407,
+      188,
+      704,
+      390
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Tail"
+  },
+  {
+    "file": "1100_16444.png",
+    "image_id": 1100,
+    "annotation_id": 16444,
+    "source_image_id": 8,
+    "group": "group_00007",
+    "image_sha256": "fdfbd39f3c2aeb0fb9db000150cb283d4e3feb210b6a4b77d7a3c08b263d6151",
+    "source_file": "images/train/00000008_view0.png",
+    "source_crop_xyxy": [
+      1384,
+      449,
+      1796,
+      818
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Head"
+  },
+  {
+    "file": "1100_16448.png",
+    "image_id": 1100,
+    "annotation_id": 16448,
+    "source_image_id": 8,
+    "group": "group_00007",
+    "image_sha256": "fdfbd39f3c2aeb0fb9db000150cb283d4e3feb210b6a4b77d7a3c08b263d6151",
+    "source_file": "images/train/00000008_view0.png",
+    "source_crop_xyxy": [
+      0,
+      110,
+      1379,
+      1019
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_A_Body"
+  },
+  {
+    "file": "1100_16453.png",
+    "image_id": 1100,
+    "annotation_id": 16453,
+    "source_image_id": 8,
+    "group": "group_00007",
+    "image_sha256": "fdfbd39f3c2aeb0fb9db000150cb283d4e3feb210b6a4b77d7a3c08b263d6151",
+    "source_file": "images/train/00000008_view0.png",
+    "source_crop_xyxy": [
+      667,
+      110,
+      1847,
+      960
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Body"
+  },
+  {
+    "file": "1102_16468.png",
+    "image_id": 1102,
+    "annotation_id": 16468,
+    "source_image_id": 9,
+    "group": "group_00008",
+    "image_sha256": "415b19a2f1aec6d30c8e6fdd94524c991be567cfd35d8e190541b53bcb06025d",
+    "source_file": "images/train/00000009_view0.png",
+    "source_crop_xyxy": [
+      630,
+      0,
+      1006,
+      310
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Head"
+  },
+  {
+    "file": "1102_16474.png",
+    "image_id": 1102,
+    "annotation_id": 16474,
+    "source_image_id": 9,
+    "group": "group_00008",
+    "image_sha256": "415b19a2f1aec6d30c8e6fdd94524c991be567cfd35d8e190541b53bcb06025d",
+    "source_file": "images/train/00000009_view0.png",
+    "source_crop_xyxy": [
+      710,
+      0,
+      1495,
+      449
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Body"
+  },
+  {
+    "file": "1102_16480.png",
+    "image_id": 1102,
+    "annotation_id": 16480,
+    "source_image_id": 9,
+    "group": "group_00008",
+    "image_sha256": "415b19a2f1aec6d30c8e6fdd94524c991be567cfd35d8e190541b53bcb06025d",
+    "source_file": "images/train/00000009_view0.png",
+    "source_crop_xyxy": [
+      676,
+      220,
+      1009,
+      420
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Tail"
+  },
+  {
+    "file": "1106_16526.png",
+    "image_id": 1106,
+    "annotation_id": 16526,
+    "source_image_id": 12,
+    "group": "group_00010",
+    "image_sha256": "923cb0e27e6098756e9403232c6c8caceba7f9ece3113e2ca42bfd868c9f9cf9",
+    "source_file": "images/train/00000012_view0.png",
+    "source_crop_xyxy": [
+      422,
+      718,
+      688,
+      1047
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_B_Tail"
+  },
+  {
+    "file": "1173_17466.png",
+    "image_id": 1173,
+    "annotation_id": 17466,
+    "source_image_id": 54,
+    "group": "group_00023",
+    "image_sha256": "27a9baa772cecd35b15601d7d2c14cb96c7a4302a85604aaf3bdaafd5ef3773f",
+    "source_file": "images/train/00000054_view0.png",
+    "source_crop_xyxy": [
+      981,
+      518,
+      1473,
+      924
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Tail"
+  },
+  {
+    "file": "1173_17467.png",
+    "image_id": 1173,
+    "annotation_id": 17467,
+    "source_image_id": 54,
+    "group": "group_00023",
+    "image_sha256": "27a9baa772cecd35b15601d7d2c14cb96c7a4302a85604aaf3bdaafd5ef3773f",
+    "source_file": "images/train/00000054_view0.png",
+    "source_crop_xyxy": [
+      392,
+      844,
+      749,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Head"
+  },
+  {
+    "file": "1173_17468.png",
+    "image_id": 1173,
+    "annotation_id": 17468,
+    "source_image_id": 54,
+    "group": "group_00023",
+    "image_sha256": "27a9baa772cecd35b15601d7d2c14cb96c7a4302a85604aaf3bdaafd5ef3773f",
+    "source_file": "images/train/00000054_view0.png",
+    "source_crop_xyxy": [
+      341,
+      490,
+      1361,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Body"
+  },
+  {
+    "file": "1177_17508.png",
+    "image_id": 1177,
+    "annotation_id": 17508,
+    "source_image_id": 57,
+    "group": "group_00028",
+    "image_sha256": "63474bd333a217bf4fcabe3672d363d48123c26463dc9af665c52ae7c9928897",
+    "source_file": "images/train/00000057_view0.png",
+    "source_crop_xyxy": [
+      944,
+      0,
+      1322,
+      344
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Head"
+  },
+  {
+    "file": "1177_17509.png",
+    "image_id": 1177,
+    "annotation_id": 17509,
+    "source_image_id": 57,
+    "group": "group_00028",
+    "image_sha256": "63474bd333a217bf4fcabe3672d363d48123c26463dc9af665c52ae7c9928897",
+    "source_file": "images/train/00000057_view0.png",
+    "source_crop_xyxy": [
+      524,
+      0,
+      1526,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Body"
+  },
+  {
+    "file": "1177_17510.png",
+    "image_id": 1177,
+    "annotation_id": 17510,
+    "source_image_id": 57,
+    "group": "group_00028",
+    "image_sha256": "63474bd333a217bf4fcabe3672d363d48123c26463dc9af665c52ae7c9928897",
+    "source_file": "images/train/00000057_view0.png",
+    "source_crop_xyxy": [
+      645,
+      726,
+      998,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Class_C_Tail"
+  },
+  {
+    "file": "1209_17926.png",
+    "image_id": 1209,
+    "annotation_id": 17926,
+    "source_image_id": 74,
+    "group": "group_00030",
+    "image_sha256": "d498c545ca055eaad777cecc51e53dddd6d65c2bb0e594b1aeff0f2861146f20",
+    "source_file": "images/train/00000074_view0.png",
+    "source_crop_xyxy": [
+      674,
+      73,
+      1834,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Body"
+  },
+  {
+    "file": "1209_17927.png",
+    "image_id": 1209,
+    "annotation_id": 17927,
+    "source_image_id": 74,
+    "group": "group_00030",
+    "image_sha256": "d498c545ca055eaad777cecc51e53dddd6d65c2bb0e594b1aeff0f2861146f20",
+    "source_file": "images/train/00000074_view0.png",
+    "source_crop_xyxy": [
+      717,
+      210,
+      1077,
+      514
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Tail"
+  },
+  {
+    "file": "1209_17933.png",
+    "image_id": 1209,
+    "annotation_id": 17933,
+    "source_image_id": 74,
+    "group": "group_00030",
+    "image_sha256": "d498c545ca055eaad777cecc51e53dddd6d65c2bb0e594b1aeff0f2861146f20",
+    "source_file": "images/train/00000074_view0.png",
+    "source_crop_xyxy": [
+      0,
+      0,
+      1089,
+      985
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Body"
+  },
+  {
+    "file": "1209_17934.png",
+    "image_id": 1209,
+    "annotation_id": 17934,
+    "source_image_id": 74,
+    "group": "group_00030",
+    "image_sha256": "d498c545ca055eaad777cecc51e53dddd6d65c2bb0e594b1aeff0f2861146f20",
+    "source_file": "images/train/00000074_view0.png",
+    "source_crop_xyxy": [
+      636,
+      47,
+      924,
+      289
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Tail"
+  },
+  {
+    "file": "1209_17935.png",
+    "image_id": 1209,
+    "annotation_id": 17935,
+    "source_image_id": 74,
+    "group": "group_00030",
+    "image_sha256": "d498c545ca055eaad777cecc51e53dddd6d65c2bb0e594b1aeff0f2861146f20",
+    "source_file": "images/train/00000074_view0.png",
+    "source_crop_xyxy": [
+      0,
+      422,
+      351,
+      899
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Head"
+  },
+  {
+    "file": "1211_17962.png",
+    "image_id": 1211,
+    "annotation_id": 17962,
+    "source_image_id": 76,
+    "group": "group_00032",
+    "image_sha256": "3aebb5ee08f23c8d7cdeb68a76410d012b4fd674e68f0075aeb0edaccca413b3",
+    "source_file": "images/train/00000076_view0.png",
+    "source_crop_xyxy": [
+      0,
+      0,
+      801,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Body"
+  },
+  {
+    "file": "1211_17963.png",
+    "image_id": 1211,
+    "annotation_id": 17963,
+    "source_image_id": 76,
+    "group": "group_00032",
+    "image_sha256": "3aebb5ee08f23c8d7cdeb68a76410d012b4fd674e68f0075aeb0edaccca413b3",
+    "source_file": "images/train/00000076_view0.png",
+    "source_crop_xyxy": [
+      174,
+      738,
+      362,
+      943
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Tail"
+  },
+  {
+    "file": "1211_17970.png",
+    "image_id": 1211,
+    "annotation_id": 17970,
+    "source_image_id": 76,
+    "group": "group_00032",
+    "image_sha256": "3aebb5ee08f23c8d7cdeb68a76410d012b4fd674e68f0075aeb0edaccca413b3",
+    "source_file": "images/train/00000076_view0.png",
+    "source_crop_xyxy": [
+      479,
+      452,
+      784,
+      742
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Tail"
+  },
+  {
+    "file": "1211_17971.png",
+    "image_id": 1211,
+    "annotation_id": 17971,
+    "source_image_id": 76,
+    "group": "group_00032",
+    "image_sha256": "3aebb5ee08f23c8d7cdeb68a76410d012b4fd674e68f0075aeb0edaccca413b3",
+    "source_file": "images/train/00000076_view0.png",
+    "source_crop_xyxy": [
+      377,
+      293,
+      1625,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Body"
+  },
+  {
+    "file": "1211_17972.png",
+    "image_id": 1211,
+    "annotation_id": 17972,
+    "source_image_id": 76,
+    "group": "group_00032",
+    "image_sha256": "3aebb5ee08f23c8d7cdeb68a76410d012b4fd674e68f0075aeb0edaccca413b3",
+    "source_file": "images/train/00000076_view0.png",
+    "source_crop_xyxy": [
+      1149,
+      575,
+      1713,
+      1030
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Head"
+  },
+  {
+    "file": "1216_18062.png",
+    "image_id": 1216,
+    "annotation_id": 18062,
+    "source_image_id": 78,
+    "group": "group_00033",
+    "image_sha256": "4059f55b2268b366e75025dd79c86530c00643758fb61604e48ea161abce071f",
+    "source_file": "images/train/00000078_view0.png",
+    "source_crop_xyxy": [
+      506,
+      167,
+      675,
+      388
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Tail"
+  },
+  {
+    "file": "1216_18063.png",
+    "image_id": 1216,
+    "annotation_id": 18063,
+    "source_image_id": 78,
+    "group": "group_00033",
+    "image_sha256": "4059f55b2268b366e75025dd79c86530c00643758fb61604e48ea161abce071f",
+    "source_file": "images/train/00000078_view0.png",
+    "source_crop_xyxy": [
+      148,
+      0,
+      1041,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Body"
+  },
+  {
+    "file": "1216_18064.png",
+    "image_id": 1216,
+    "annotation_id": 18064,
+    "source_image_id": 78,
+    "group": "group_00033",
+    "image_sha256": "4059f55b2268b366e75025dd79c86530c00643758fb61604e48ea161abce071f",
+    "source_file": "images/train/00000078_view0.png",
+    "source_crop_xyxy": [
+      466,
+      120,
+      955,
+      521
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Head"
+  },
+  {
+    "file": "1216_18065.png",
+    "image_id": 1216,
+    "annotation_id": 18065,
+    "source_image_id": 78,
+    "group": "group_00033",
+    "image_sha256": "4059f55b2268b366e75025dd79c86530c00643758fb61604e48ea161abce071f",
+    "source_file": "images/train/00000078_view0.png",
+    "source_crop_xyxy": [
+      1056,
+      347,
+      1501,
+      716
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Body"
+  },
+  {
+    "file": "1216_18067.png",
+    "image_id": 1216,
+    "annotation_id": 18067,
+    "source_image_id": 78,
+    "group": "group_00033",
+    "image_sha256": "4059f55b2268b366e75025dd79c86530c00643758fb61604e48ea161abce071f",
+    "source_file": "images/train/00000078_view0.png",
+    "source_crop_xyxy": [
+      1306,
+      476,
+      1559,
+      705
+    ],
+    "endpoint_subtype": null,
+    "class": "Grade_C_Tail"
+  },
+  {
+    "file": "1231_18340.png",
+    "image_id": 1231,
+    "annotation_id": 18340,
+    "source_image_id": 88,
+    "group": "group_00035",
+    "image_sha256": "aba8bcde91fbb4d482e84e179aa2d8f79f842415b705166847a37d917aa3050a",
+    "source_file": "images/train/00000088_view0.png",
+    "source_crop_xyxy": [
+      204,
+      692,
+      625,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Head"
+  },
+  {
+    "file": "1253_18683.png",
+    "image_id": 1253,
+    "annotation_id": 18683,
+    "source_image_id": 101,
+    "group": "group_00044",
+    "image_sha256": "d6a0695764576b4aea81f587a3ebc42c5479c7384dcff4c9b07b3a0a24c7b488",
+    "source_file": "images/train/00000101_view0.png",
+    "source_crop_xyxy": [
+      65,
+      0,
+      537,
+      361
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Head"
+  },
+  {
+    "file": "1267_18931.png",
+    "image_id": 1267,
+    "annotation_id": 18931,
+    "source_image_id": 108,
+    "group": "group_00045",
+    "image_sha256": "12acf9f06b65d26c4e0c1c7a4649427a01ac4cede65f7d4b6f0c0fabefc88708",
+    "source_file": "images/train/00000108_view0.png",
+    "source_crop_xyxy": [
+      1395,
+      667,
+      1772,
+      1080
+    ],
+    "endpoint_subtype": null,
+    "class": "Rejected_Head"
+  }
+]

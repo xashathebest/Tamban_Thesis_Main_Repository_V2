@@ -1,0 +1,8 @@
+{
+  "baseline_commit": "ceff90b48c017d5ae71323444b26b67342b35d9f",
+  "checks": "status, reason, raw record, widths and axes",
+  "saved_samples": 4,
+  "generated": 60,
+  "resolved": 57,
+  "withheld": 7
+}

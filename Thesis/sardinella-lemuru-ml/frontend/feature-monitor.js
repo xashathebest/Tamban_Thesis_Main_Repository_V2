@@ -36,8 +36,8 @@
     const anatomy = a.anatomical_verification;
     const reviewedAbsence = anatomy?.status === "MISSING" && anatomy.automatic_rejection === true
       && (anatomy.missing_regions || []).some(region => ["Head", "Body"].includes(region)
-        && anatomy.parts?.[region]?.state === "MISSING" && anatomy.parts[region].source === "reviewed_anatomy"
-        && anatomy.parts[region].evidence?.length && a.reason_codes?.includes(`RJ_CONFIRMED_MISSING_${region.toUpperCase()}`));
+        && ["MISSING", "CONFIRMED_ABSENT"].includes(anatomy.parts?.[region]?.state) && anatomy.parts[region].source === "reviewed_anatomy"
+        && anatomy.parts[region].evidence?.length && (a.reason_codes?.includes(`RJ_CONFIRMED_MISSING_${region.toUpperCase()}`) || (region === "Head" && a.reason_codes?.includes("RJ_CONFIRMED_HEAD_ABSENCE"))));
     const physical = a.physical_rejection_assessment;
     const severeDamage = a.verdict_source === "Independent Physical Rejection" && a.verdict_status === "AUTO_GRADED"
       && a.final_grade === "Rejected" && physical?.automatic_rejection === true

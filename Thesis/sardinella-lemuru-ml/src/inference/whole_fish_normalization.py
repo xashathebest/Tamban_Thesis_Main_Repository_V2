@@ -14,6 +14,7 @@ from src.inference.fish_geometry import _aligned_profile
 
 
 CANONICAL_LENGTH = 128
+MIN_EXPOSURE_V90 = .08
 NORMALIZATION_ID = 'whole_fish_128px_relative_exposure_v1'
 CALIBRATION_METHODS = {name:f'whole_fish_normalized_{name}_v2' for name in ('size','crack','color','texture')}
 CALIBRATION_METHODS['size'] = 'whole_fish_normalized_size_v3'
@@ -52,7 +53,7 @@ def normalize_whole_fish(rgb, mask, native_features, *, families=None):
     for name in set(result) - families:
         result[name].update(measurement_reliable=False, raw_measurements={},
                             measurement_reason='not_required_by_active_policy')
-    if exposure < .08 or saturation_fraction > .25:
+    if exposure < MIN_EXPOSURE_V90 or saturation_fraction > .25:
         for name in ('color','texture','crack'):
             result[name]['measurement_reason'] = 'insufficient_exposure_or_excessive_sensor_clipping'
         return result,context

@@ -9,10 +9,10 @@ def mask_runs(mask, dx=0, dy=0):
     """Half-open horizontal runs [y, left, right]; preserve holes and thin pixels."""
     padded = np.pad(np.asarray(mask, dtype=np.int8), ((0, 0), (1, 1)))
     changes = np.diff(padded, axis=1)
-    rows, left = np.where(changes == 1)
-    end_rows, right = np.where(changes == -1)
-    if not np.array_equal(rows, end_rows):
-        raise ValueError('Unpaired foreground runs')
+    # Zero padding guarantees alternating starts and ends on every row.
+    indices = np.flatnonzero(changes).reshape(-1, 2)
+    rows, left = np.divmod(indices[:, 0], changes.shape[1])
+    right = indices[:, 1] - rows * changes.shape[1]
     return np.column_stack((rows+dy, left+dx, right+dx)).astype(int).tolist()
 
 

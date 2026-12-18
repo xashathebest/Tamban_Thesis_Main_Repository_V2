@@ -1,0 +1,455 @@
+{
+  "startup_with_model2_ms": 2720.0728000025265,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.4",
+  "opencv": "5.0.0",
+  "source_sha256": "f22a4dad5e52bc2daf71434ff60fb89fd49ebdeef1845b2f48f01a6059beb982",
+  "runs": [
+    {
+      "frames_processed": 39,
+      "quality_counters": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "performance": {
+        "total_processing_ms": 776.606,
+        "video_decode_ms": 21.485,
+        "timing_scope": "video decode, selected-frame analysis and temporal association; excludes upload/network"
+      },
+      "counting": {
+        "scope": "sampled_video_detections",
+        "analysis_profile": "quick",
+        "segmentation_backend": "mobilesam_experimental",
+        "sample_limit": 90,
+        "sampling_stopped_at_limit": false,
+        "frame_sample_interval": 1,
+        "association_max_gap_frames": 45,
+        "unconfirmed_tracks_discarded": 0,
+        "duplicate_detections_discarded": 0,
+        "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association. This mode analyzes up to 90 frames."
+      },
+      "frame_detection_counts": [
+        {
+          "frame_index": 0,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 1,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 2,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 3,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 4,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 5,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 6,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 7,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 8,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 9,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 10,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 11,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 12,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 13,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 14,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 15,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 16,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 17,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 18,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 19,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 20,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 21,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 22,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 23,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 24,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 25,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 26,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 27,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 28,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 29,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 30,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 31,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 32,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 33,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 34,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 35,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 36,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 37,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 38,
+          "fish_detected": 0
+        }
+      ],
+      "tracks": []
+    },
+    {
+      "frames_processed": 39,
+      "quality_counters": {
+        "Class A": 0,
+        "Class B": 0,
+        "Class C": 0,
+        "Rejected": 0,
+        "Ungraded": 0
+      },
+      "performance": {
+        "total_processing_ms": 742.129,
+        "video_decode_ms": 19.275,
+        "timing_scope": "video decode, selected-frame analysis and temporal association; excludes upload/network"
+      },
+      "counting": {
+        "scope": "sampled_video_detections",
+        "analysis_profile": "full",
+        "segmentation_backend": "mobilesam_experimental",
+        "sample_limit": 90,
+        "sampling_stopped_at_limit": false,
+        "frame_sample_interval": 1,
+        "association_max_gap_frames": 45,
+        "unconfirmed_tracks_discarded": 0,
+        "duplicate_detections_discarded": 0,
+        "note": "Estimated unique fish from analyzed frames. Fish visible only between sampled frames can be missed; occlusions and motion can affect identity association. This mode analyzes up to 90 frames."
+      },
+      "frame_detection_counts": [
+        {
+          "frame_index": 0,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 1,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 2,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 3,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 4,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 5,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 6,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 7,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 8,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 9,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 10,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 11,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 12,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 13,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 14,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 15,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 16,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 17,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 18,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 19,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 20,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 21,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 22,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 23,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 24,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 25,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 26,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 27,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 28,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 29,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 30,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 31,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 32,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 33,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 34,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 35,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 36,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 37,
+          "fish_detected": 0
+        },
+        {
+          "frame_index": 38,
+          "fish_detected": 0
+        }
+      ],
+      "tracks": []
+    }
+  ],
+  "exports": [],
+  "threads": 6,
+  "model1": {
+    "already_loaded": false,
+    "load_call_ms": 220.01479999744333,
+    "device": "cuda:0",
+    "checkpoint": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648"
+  },
+  "model2": {
+    "already_loaded": true,
+    "load_call_ms": 0.002800006768666208,
+    "device": "cuda:0",
+    "checkpoint": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc"
+  },
+  "camera_replay": {
+    "frame_ms": [
+      977.031,
+      19.122,
+      18.084,
+      18.488,
+      18.125,
+      18.268,
+      19.006,
+      19.737,
+      18.884,
+      19.823,
+      19.353,
+      17.991,
+      18.473,
+      18.137,
+      17.581,
+      17.157,
+      17.872,
+      18.623,
+      17.985,
+      17.583,
+      17.499,
+      17.486,
+      17.308,
+      18.71,
+      20.202,
+      18.017,
+      16.802,
+      16.831,
+      17.894,
+      16.939,
+      18.81,
+      17.23,
+      18.524,
+      19.634,
+      18.442,
+      18.472,
+      18.638,
+      17.927,
+      17.495
+    ],
+    "observations": [],
+    "counters": {
+      "Fish": 0,
+      "total": 0
+    },
+    "quality": {
+      "Class A": 0,
+      "Class B": 0,
+      "Class C": 0,
+      "Rejected": 0,
+      "Ungraded": 0
+    },
+    "interval": 3,
+    "median_ms": 18.137,
+    "p95_ms": 19.8609,
+    "processing_fps": 23.350734620098518
+  }
+}

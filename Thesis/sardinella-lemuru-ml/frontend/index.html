@@ -520,6 +520,7 @@
                 <div class="media-dataset-content">
                   <div class="media-dataset-exports">
                     <button class="button quiet" id="upload-research-csv" type="button" disabled>Download grading CSV</button>
+                    <button class="button quiet" id="upload-summary-zip" type="button" disabled>Summary ZIP</button>
                     <button class="button quiet" id="upload-research-zip" type="button" disabled>Standard research ZIP</button>
                     <button class="button quiet" id="upload-complete-zip" type="button" disabled>Complete research ZIP</button>
                     <button class="button quiet hidden" data-cancel-research="upload" type="button">Cancel research ZIP</button>
@@ -545,7 +546,12 @@
                 <div class="results-export-actions">
                   <button class="button quiet" id="results-export-csv" type="button">Export CSV</button>
                   <button class="button quiet" id="results-export-pdf" type="button">Export PDF</button>
-                  <button class="button quiet" id="results-export-research" type="button">Export research ZIP</button>
+                  <select id="results-zip-level" aria-label="Research ZIP detail">
+            <option value="summary">Summary</option>
+            <option value="recorded">Standard research</option>
+            <option value="full" selected>Complete archive</option>
+          </select>
+          <button class="button quiet" id="results-export-research" type="button">Export research ZIP</button>
                   <button class="button quiet hidden" data-cancel-research="results" type="button">Cancel research ZIP</button>
                 </div>
               </div>
@@ -1366,6 +1372,11 @@
         <p id="export-feedback" role="status" aria-live="polite"></p>
         <div class="modal-actions">
           <button class="button quiet" id="cancel-export-button" type="button">Cancel</button>
+          <select id="history-zip-level" aria-label="Research ZIP detail">
+            <option value="summary">Summary</option>
+            <option value="recorded">Standard research</option>
+            <option value="full" selected>Complete archive</option>
+          </select>
           <button class="button quiet" id="export-research-button" type="button">Export research ZIP</button>
           <button class="button quiet hidden" data-cancel-research="history" type="button">Cancel research ZIP</button>
           <button class="button primary" id="confirm-export-button" type="submit">Export</button>

@@ -4,6 +4,7 @@ The optional experimental Body scorer may use engineering-checked candidates;
 this does not validate the masks for calibrated fusion or defect claims.
 """
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from collections.abc import Mapping
 import hashlib
@@ -50,6 +51,7 @@ class ExperimentalFrameSegmentation:
                              "embedding_calls": 0, "prompt_calls": 0, "segmentation_ms": 0.0,
                              "used_for_grading": False, "validation_status": "Not validated"}
 
+    @timed("segmentation_and_ownership")
     def prepare(self, parents, parts=(), associations=None, *, trusted_parts=(), reviewed_instances=None,
                 ownership_only=False, additional_parts=False, refine_crowded=False):
         from src.inference.mask_ownership import validate_candidate_masks, shadow_mask_associations, trusted_prompt_points
@@ -407,6 +409,7 @@ class ExperimentalFrameSegmentation:
         return mask[bounds.y1:bounds.y2, bounds.x1:bounds.x2], {**metadata,
             "full_body_pixel_count": int(mask.sum())}
 
+    @timed("exclusive_pixels")
     def experimental_fish_mask(self, parent_id, bounds, *, visible_surface=False):
         """Exclusive native pixels for diagnostics, never reviewed anatomy.
 
@@ -617,6 +620,7 @@ class ExperimentalFrameSegmentation:
             "feature_foreground_pixels": retained, "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
             "reason": "Complete exclusive Body observation; clipped full-fish anatomy remains withheld."}
 
+    @timed("mask_report")
     def report(self, parent_id, *, include_visuals=True):
         if not self.is_current():
             return {"backend": "mobilesam_experimental", "experimental": True, "status": "unavailable",

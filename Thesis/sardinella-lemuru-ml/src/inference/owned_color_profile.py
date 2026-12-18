@@ -1,4 +1,5 @@
 """Exposure and chromatic coverage from exclusive pixels."""
+from src.inference.inspection_timing import timed
 
 import cv2
 import numpy as np
@@ -6,6 +7,7 @@ import numpy as np
 from src.features.color import ColorSettings, rgb_to_hsv
 
 
+@timed("body_highlights")
 def measure_owned_body_highlights(frame, owned, metadata, body):
     """Measure brightness contrast, shine, and diffuse color on an exclusive Body contour."""
     if (owned is None or metadata.get('feature_pixels_reliable') is not True
@@ -64,6 +66,7 @@ def measure_owned_body_highlights(frame, owned, metadata, body):
             'body_highlight_exposure_v90': exposure, 'body_highlight_interior_sample_count': int(interior.sum())}
 
 
+@timed("owned_color_profile")
 def measure_owned_color(frame, mask, metadata, reference=None):
     if (not isinstance(mask, np.ndarray) or mask.shape != frame.shape[:2] or mask.dtype != bool
             or metadata.get('feature_pixels_reliable') is not True

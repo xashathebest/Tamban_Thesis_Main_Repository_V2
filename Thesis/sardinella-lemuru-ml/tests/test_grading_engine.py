@@ -318,7 +318,9 @@ class GradingEngineTests(unittest.TestCase):
 
 class ExplainableExportTests(unittest.TestCase):
     def test_csv_and_xlsx_keep_numeric_weighted_calculation_and_rule_sheets(self) -> None:
-        verdict = WeightedGradingEngine().evaluate(128, crop(), [part("Body", "Class A", .59), part("Head", "Class A", .72), part("Tail", "Class A", .64)], stabilize=False)
+        # Reproduce the historical 63% example independently of today's YAML.
+        config = GradingConfig(body_weight=.60, head_weight=.25, tail_weight=.15)
+        verdict = WeightedGradingEngine(config).evaluate(128, crop(), [part("Body", "Class A", .59), part("Head", "Class A", .72), part("Tail", "Class A", .64)], stabilize=False)
         event = {
             "track_id": 128, "fish_label": "Fish #128", "timestamp": "2026-09-17T10:00:00+00:00",
             "final_confidence": .858, "quality": verdict.final_grade, "quality_confidence": verdict.final_score,

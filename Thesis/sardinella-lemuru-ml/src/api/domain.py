@@ -146,9 +146,10 @@ def anatomical_rejection(analysis: dict) -> bool:
     if anatomy.get("status") == "MISSING" and anatomy.get("automatic_rejection") is True:
         for region in anatomy.get("missing_regions", ()):
             part = (anatomy.get("parts") or {}).get(region, {})
-            if (region in {"Head", "Body"} and part.get("state") == "MISSING"
+            if (region in {"Head", "Body"} and part.get("state") in {"MISSING", "CONFIRMED_ABSENT"}
                     and part.get("source") == "reviewed_anatomy" and part.get("evidence")
-                    and f"RJ_CONFIRMED_MISSING_{region.upper()}" in (analysis.get("reason_codes") or ())):
+                    and (f"RJ_CONFIRMED_MISSING_{region.upper()}" in (analysis.get("reason_codes") or ())
+                         or region == "Head" and "RJ_CONFIRMED_HEAD_ABSENCE" in (analysis.get("reason_codes") or ()))):
                 return True
     return False
 
@@ -212,7 +213,18 @@ def is_model1_rejection(grade: QualitySummary) -> bool:
 
 def model1_rejection_analysis(evidence: dict, *, reason: str) -> dict:
     confidence = evidence["minimum_confidence"]
+    # The direct path has no associated part measurement. Never describe a
+    # whole-fish quality prediction as evidence for physical Head removal.
+    unavailable = "Model 1 made a direct quality rejection. Head anatomy was not assessed."
     return {
+        "head_integrity": {"state": "UNCERTAIN", "classification": "unavailable",
+                           "grade_effect": "none", "used_for_grading": False, "summary": unavailable},
+        "anatomical_verification": {
+            "status": "UNAVAILABLE", "activated": False, "automatic_rejection": False,
+            "head_state": "UNCERTAIN", "reason": unavailable,
+            "parts": {"Head": {"state": "UNCERTAIN", "source": "unavailable",
+                               "reason": unavailable, "confidence": None}},
+        },
         "final_grade": "Rejected",
         "final_score": confidence,
         "verdict_status": "AUTO_GRADED",

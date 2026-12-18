@@ -3,6 +3,7 @@
 An intact-looking region does not disprove a localized defect. Conversely,
 detector labels and unvalidated dark-line proxies cannot prove severe damage.
 """
+from src.inference.inspection_timing import timed
 from dataclasses import replace
 
 from src.inference.grading_policy import GRADE_NAMES, UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN
@@ -125,6 +126,7 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
             'confidence_kind':'required_region_support_not_probability'}
 
 
+@timed("physical_rejection")
 def apply_physical_rejection(observation, policy, *, source=None):
     analysis = dict(observation.analysis)
     report = assess_physical_rejection(analysis,policy,source=source,fish_id=observation.track_id)

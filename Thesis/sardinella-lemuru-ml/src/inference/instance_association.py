@@ -7,6 +7,7 @@ anatomical contradiction checks remain authoritative.
 """
 
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from dataclasses import replace
 import math
@@ -113,6 +114,7 @@ def part_support_region(part, shape):
     return ((x1, y1, x2, y2), pixels != 0, denominator, "detector_polygon_overlap_only") if denominator else None
 
 
+@timed("instance_association")
 def refine_instance_associations(
     candidates: Mapping, ownership: Mapping, parents: Sequence[ParentAnchor], parts: Sequence[PartDetection],
     associations: Sequence[PartAssociation], frame_shape, expected_frame_key,

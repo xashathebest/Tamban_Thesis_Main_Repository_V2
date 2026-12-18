@@ -171,7 +171,7 @@ def test_independent_review_can_verify_each_missing_required_region(region, stat
     assert report["activated"] is True
     assert report["primary"][region]["detected"] is False
     assert report["primary"][region]["confidence"] is None
-    assert report["parts"][region]["state"] == expected
+    assert report["parts"][region]["state"] == ("CONFIRMED_ABSENT" if region == "Head" and expected == "MISSING" else expected)
     assert report["parts"][region]["source"] == "reviewed_anatomy"
     assert report["parts"][region]["confidence"] == .99
     assert report["status"] == expected
@@ -328,7 +328,7 @@ def test_independent_absence_rejection_preserves_all_quality_math_and_null_suppo
     final = apply_anatomical_gate(original, report)
     assert final.final_grade == "Rejected"
     assert final.final_support is None
-    assert final.reason_codes == (f"RJ_CONFIRMED_MISSING_{region.upper()}",)
+    assert final.reason_codes == (("RJ_CONFIRMED_HEAD_ABSENCE",) if region == "Head" else ("RJ_CONFIRMED_MISSING_BODY",))
     assert final.override["source"] == "secondary_anatomical_verification"
     assert final.override["quality_scores_unchanged"] is True
     for key in ("weighted_scores", "observed_regions", "evidence_coverage", "effective_weights", "contributions", "top_support", "second_support", "grade_margin"):
@@ -392,7 +392,7 @@ def test_engine_source_bound_missing_anatomy_rejects_without_quality_confidence(
     assert verdict.anatomical_verification["missing_regions"] == [region]
     serialized = verdict.to_dict()
     assert serialized["final_support"] is None
-    assert serialized["anatomical_verification"]["parts"][region]["state"] == "MISSING"
+    assert serialized["anatomical_verification"]["parts"][region]["state"] == ("CONFIRMED_ABSENT" if region == "Head" else "MISSING")
 
 
 @pytest.mark.parametrize("region", ["Head", "Body"])

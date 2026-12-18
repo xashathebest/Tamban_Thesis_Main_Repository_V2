@@ -1,0 +1,10 @@
+{'python': '3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]', 'torch': '2.11.0+cu128', 'numpy': '2.5.4', 'opencv': '5.0.0', 'source_sha256': '0da3982d1a97bb1cc2ba9b758f1aa14476869647b71797487e58835009975af1', 'runs': [], 'exports': [], 'threads': 6, 'model1': {'load_ms': 189.38760001037735, 'device': 'cuda:0', 'checkpoint': '4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648'}, 'model2': {'load_ms': 0.008100003469735384, 'device': 'cuda:0', 'checkpoint': '058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc'}}
+0 quick 25555 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+1 full 24562 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+2 quick 21608 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+3 full 22439 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+4 quick 20746 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+5 full 22420 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+6 quick 22932 {'Class A': 1, 'Class B': 0, 'Class C': 0, 'Rejected': 3, 'Ungraded': 0} [0.7234996776623093, None, None, None]
+{'detail': 'recorded', 'api_ms': 999.8625000007451, 'bytes': 7597636, 'members': 97, 'integrity': 'passed', 'timings': None}
+{'detail': 'full', 'api_ms': 5446.1269000021275, 'bytes': 10325301, 'members': 164, 'integrity': 'passed', 'timings': None}

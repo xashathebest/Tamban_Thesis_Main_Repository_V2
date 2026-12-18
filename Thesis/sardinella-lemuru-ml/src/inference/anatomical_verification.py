@@ -228,6 +228,11 @@ def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
         states = {row["state"] for row in verified}
         if region not in missing and not association_blockers and (not states or blockers):
             continue
+        if region == "Head" and (quality.get("head_occluded") or quality.get("head_out_of_frame")):
+            parts[region].update(state="OCCLUDED_OR_OUT_OF_FRAME", confidence=None,
+                                 presence_detail="occluded_or_out_of_frame", reason="Head endpoint is occluded or outside the frame.")
+            result["uncertainty_causes"].append("head_not_visible")
+            continue
         if blockers or len(states) != 1:
             result["uncertainty_causes"].append(f"{region.lower()}_conflicting_independent_evidence" if len(states) > 1
                                                 else f"{region.lower()}_unverified_detection_failure")
@@ -249,8 +254,10 @@ def verify_anatomy(presence, *, threshold, fish_id, frame_id, source=None,
                          "reliably_present" if region not in missing else "present_quality_unavailable",
                          "reason": f"Independent review confirms {region} is {'physically absent' if state == 'MISSING' else 'present'} in this fish and frame.",
                          "evidence": [dict(row) for row in verified]}
-    absent = [region for region in REQUIRED if parts[region]["state"] == "MISSING"]
-    uncertain = [region for region in REQUIRED if parts[region]["state"] == "UNCERTAIN"]
+    if parts["Head"]["state"] == "MISSING":
+        parts["Head"]["state"] = "CONFIRMED_ABSENT"
+    absent = [region for region in REQUIRED if parts[region]["state"] in {"MISSING", "CONFIRMED_ABSENT"}]
+    uncertain = [region for region in REQUIRED if parts[region]["state"] in {"UNCERTAIN", "OCCLUDED_OR_OUT_OF_FRAME"}]
     if absent:
         result.update(status="MISSING", activated=True, automatic_rejection=True, missing_regions=absent,
                       rejection_reason="Confirmed physically missing " + " and ".join(absent) + ".",
@@ -298,9 +305,10 @@ def recover_temporal_anatomy(report, part_results, *, minimum_frames, threshold)
 def apply_anatomical_gate(decision, report):
     """Separate physical absence/uncertainty from unchanged quality scores."""
     if report.get("automatic_rejection") is True and report.get("status") == "MISSING":
-        absent = [region for region in REQUIRED if report["parts"][region]["state"] == "MISSING"]
+        absent = [region for region in REQUIRED if report["parts"][region]["state"] in {"MISSING", "CONFIRMED_ABSENT"}]
         return replace(decision, final_grade="Rejected", final_support=None,
-                       reason_codes=tuple("RJ_CONFIRMED_MISSING_" + region.upper() for region in absent),
+                       reason_codes=tuple("RJ_CONFIRMED_HEAD_ABSENCE" if region == "Head" else
+                                          "RJ_CONFIRMED_MISSING_" + region.upper() for region in absent),
                        override={"source": "secondary_anatomical_verification", "reason": report["rejection_reason"],
                                  "regions": absent, "quality_scores_unchanged": True,
                                  "confidence_kind": "independent_anatomical_evidence_not_quality_support"})

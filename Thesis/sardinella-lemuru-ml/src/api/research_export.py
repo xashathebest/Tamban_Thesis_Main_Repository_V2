@@ -10,6 +10,8 @@ import math
 from pathlib import Path
 import platform
 import tempfile
+from time import perf_counter
+from src.inference.measurement_contract import geometry_summary
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
@@ -22,10 +24,14 @@ from src.api.research_provenance import inside_root, learning_snapshot, load_ref
 
 
 SCHEMA = "tamban_research_dataset_v1"
-EXPORT_DETAILS = ("recorded", "full")
+EXPORT_DETAILS = ("summary", "recorded", "standard", "full")
+GEOMETRY_FIELDS = tuple(geometry_summary({}))
+COMPONENT_FIELDS = ("measurement_scope", "measurement_reliable", "measurement_reliability",
+                    "calibration_validated", "scoring_basis", "calculation_status")
 SHARED_FIELDS = ('frame_performance', 'mask_context', 'grading_config', 'frame_quality', 'quality_inference',
                  'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'whole_fish_feature_measurements',
-                 'fish_geometry', 'body_feature_measurements', 'feature_fusion', 'supporting_feature_fusion')
+                 'fish_geometry', 'body_feature_measurements', 'feature_fusion', 'supporting_feature_fusion',
+                 'post_inspection_research', 'brightness', 'whole_fish_surface_damage')
 SHARED_MODEL2_FIELDS = ('raw_detections', 'selected_detections', 'rejected_detections', 'unassigned_detections')
 README = """Fish inspection research dataset
 
@@ -109,6 +115,8 @@ def serialize_json(value):
 
 class Archive:
     def __init__(self, maximum):
+        self.started = perf_counter()
+        self.compression_ms = 0.
         self.stream = tempfile.SpooledTemporaryFile(max_size=32*1024*1024, mode="w+b")
         self.zip = zipfile.ZipFile(self.stream, "w", zipfile.ZIP_DEFLATED, compresslevel=1)
         self.maximum, self.size, self.artifacts, self.names = maximum, 0, [], set()
@@ -119,10 +127,12 @@ class Archive:
         self.size += len(data)
         if self.size > self.maximum:
             raise ValueError("Research archive exceeds its uncompressed byte limit; export fewer fish or a shorter date range")
+        started = perf_counter()
         if already_compressed:
             self.zip.writestr(path, data, compress_type=zipfile.ZIP_STORED)
         else:
             self.zip.writestr(path, data)
+        self.compression_ms += (perf_counter()-started)*1000
         self.names.add(path)
         self.artifacts.append({"path": path, "status": "available", "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(), **provenance})
@@ -171,6 +181,99 @@ class Archive:
 
     def missing(self, kind, reason, **provenance):
         self.artifacts.append({"artifact": kind, "status": "unavailable", "reason": reason, **provenance})
+
+
+def _finish(archive, progress, count, started):
+    archive.json("provenance/export_execution.json", {
+        "elapsed_before_inventory_ms": round((perf_counter()-started)*1000, 3),
+        "artifact_generation_excluding_zip_ms": round((perf_counter()-archive.started)*1000-archive.compression_ms, 3),
+        "zip_member_write_including_compression_ms": round(archive.compression_ms, 3),
+        "scope": "Before inventory, ZIP close and read-back. Elapsed includes snapshot and artifact processing.",
+        "inspection_changed": False, "model_calls": 0})
+    archive.csv('summary/artifacts.csv', archive.artifacts, ['path', 'artifact', 'status', 'reason', 'fish_id', 'bytes', 'sha256', 'provenance', 'source_id'])
+    archive.json('artifact_manifest.json', {'schema_version': SCHEMA, 'artifacts': list(archive.artifacts),
+        'self_hash_excluded': True})
+    progress('Closing archive', count, count)
+    archive.zip.close()
+    progress('Verifying archive', count, count)
+    with zipfile.ZipFile(archive.stream) as check:
+        if set(check.namelist()) != archive.names:
+            raise ValueError("Incomplete research archive")
+        for name in check.namelist():
+            with check.open(name) as member:
+                while member.read(1024*1024):
+                    pass  # ZipExtFile checks the CRC at EOF, with bounded memory.
+    archive.stream.seek(0)
+    return archive.stream
+
+
+def _essential(analysis):
+    from src.inference.measurement_contract import project_brightness
+    projection = dict(analysis)
+    project_brightness(projection)
+    record = projection.get("brightness") or {}
+    brightness = record.get("mean_brightness") if record.get("status") == "measured" else None
+    return {**geometry_summary(analysis), "brightness_hsv_v_percent": brightness,
+            "mask_review_reasons": (analysis.get("segmentation") or {}).get("reasons"),
+            "execution_provenance": analysis.get("execution_provenance")}
+
+
+def _fish_identity(snapshot, event, observation_id, video_job):
+    observation = snapshot['observations'].get(observation_id) or {}
+    original = observation.get('original') or event
+    source = snapshot['sources'].get(observation.get('source_id') or (event.get('learning') or {}).get('source_id'))
+    analysis = original.get('analysis') or original.get('quality_analysis') or {}
+    source_match = 'saved_source_id' if source else None
+    if source is None:
+        digest = ((analysis.get('whole_fish_feature_measurements') or {}).get('mask_metadata') or {}).get('frame_pixels_sha256')
+        matches = [s for s in snapshot['sources'].values() if digest and s.get('pixel_sha256') == digest]
+        if len(matches) == 1:
+            source, source_match = matches[0], 'unique_exact_decoded_frame_sha256'
+    identity = {'observation_id': observation_id, 'source_id': (source or {}).get('source_id'),
+        'acquisition_session_id': event.get('session_id'), 'track_id': original.get('track_id', original.get('id')),
+        'bbox': original.get('bbox'), 'timestamp': original.get('timestamp')}
+    previous_id = str(uuid5(NAMESPACE_URL, SCHEMA+json.dumps(identity, sort_keys=True)))
+    event_track_id = event.get('track_id', event.get('id'))
+    session_id = event.get('session_id')
+    video_job_id = video_job.get('analysis_job_id')
+    # One durable track or video-job track represents one inspection.
+    # Timestamps and growing/recovered boxes are observation attributes.
+    scope = ('session_track', session_id) if session_id else ('video_track', video_job_id)
+    if scope[1] and event_track_id is not None:
+        key = json.dumps([*scope, event_track_id])
+        fish_id = str(uuid5(NAMESPACE_URL, SCHEMA+key))
+        identity.update(identity_basis=scope[0], inspection_track_id=event_track_id,
+            analysis_job_id=video_job_id, legacy_export_fish_id=previous_id)
+    else:
+        fish_id = previous_id
+        identity['identity_basis'] = 'retained_observation' if observation_id else 'unscoped_record'
+    return observation, original, analysis, source, source_match, identity, fish_id
+
+
+def _summary(archive, items, sessions, video_job, selected_source, progress, started, snapshot):
+    rows, seen = [], set()
+    for i, (event, observation_id) in enumerate(items):
+        progress("Summarizing recorded inspections", i, len(items))
+        observation, original, a, _, _, _, identifier = _fish_identity(snapshot, event, observation_id, video_job)
+        track = event.get("track_id", event.get("id"))
+        session = event.get("session_id") or video_job.get("analysis_job_id")
+        if identifier in seen:
+            continue
+        seen.add(identifier)
+        rows.append({"fish_id": identifier, "track_id": track, "session_id": session,
+                     "observation_id": observation_id, "timestamp": event.get("timestamp"),
+                     "original_ai_grade": observation.get("original_ai_grade") or original.get("quality") or a.get("final_grade"),
+                     "provisional_grade": a.get("provisional_grade"), "final_support": a.get("final_support"),
+                     "reason_codes": a.get("reason_codes"), "reason": a.get("verdict_reason_text") or a.get("explanation"),
+                     "frame_runtime_ms": (a.get("frame_performance") or {}).get("total_processing_ms"),
+                     "fish_stage_ms": {k:v for k,v in (a.get("performance") or {}).items() if k.endswith("_ms")},
+                     **_essential(a)})
+    archive.json("manifest.json", {"schema_version": SCHEMA, "export_detail":"summary", "fish_count":len(rows),
+                 "source_id": (selected_source or {}).get("source_id"), "ai_grades_modified":False, "original_image_count":0})
+    archive.json("provenance/sessions.json", [{k:s.get(k) for k in ("session_id","analysis_job_id","source_kind","started_at","ended_at")} for s in sessions if s])
+    archive.json("summary/fish.json", rows, provenance="recorded_inspection_summary")
+    archive.csv("summary/fish.csv", rows, list(rows[0]) if rows else ["fish_id","original_ai_grade"])
+    return _finish(archive, progress, len(rows), started)
 
 
 def source_role(source):
@@ -328,12 +431,60 @@ def _fish_diagnostics(event, analysis, *, ai_grade, annotation, label_conflict, 
     }
 
 
+def _mask_parent(event, analysis):
+    # Final video tracks have durable IDs. Pixel records retain the selected
+    # frame's detection ID, which may differ from the track.
+    source = analysis.get("inspection_source") or {}
+    detection = event.get("source_detection_id")
+    if (source.get("type") == "uploaded_video" and detection is not None
+            and source.get("source_detection_id") == detection
+            and source.get("video_track_id") == event.get("id")):
+        return detection
+    return event.get("id", event.get("track_id"))
+
+
 def _fish_assets(archive, fish_id, event, frame, source):
-    analysis = event.get("analysis") or {}
+    analysis = event.get("analysis") or event.get("quality_analysis") or {}
     whole = analysis.get("whole_fish_feature_measurements") or {}
     metadata = whole.get("mask_metadata") or {}
     base, masks = f"fish/{fish_id}", f"masks/{fish_id}"
-    saved_geometry = analysis.get("whole_fish_geometry_overlay") or {}
+    recorded = analysis.get("whole_fish_mask_overlay") or {}
+    parent = _mask_parent(event, analysis)
+    # Derive visual products from recorded pixels only. Keep original JSON,
+    # measurements, grading evidence and the stored observation untouched.
+    if (frame is not None and recorded and not recorded.get("color_regions")
+            and parent is not None and metadata.get("frame_id") is not None
+            and metadata.get("frame_pixels_sha256")
+            and recorded.get("frame_pixels_sha256", metadata["frame_pixels_sha256"]) == metadata["frame_pixels_sha256"]
+            and not metadata.get("context_reliability_reasons")
+            and metadata.get("frame_pixels_sha256") == (source or {}).get("pixel_sha256")
+            and recorded.get("frame_id") == metadata.get("frame_id")
+            and recorded.get("parent_track_id") == metadata.get("parent_track_id") == parent):
+        from src.inference.preprocessing import CropBounds
+        from src.inference.whole_fish_measurements import publish_whole_fish_visualizations
+        try:
+            sample = decode_runs(recorded, frame.shape[:2]).astype(bool)
+            if whole.get("sample_pixel_count") is not None and int(sample.sum()) != whole["sample_pixel_count"]:
+                raise ValueError("exclusive_sample_count_mismatch")
+            overlays = publish_whole_fish_visualizations(whole, CropBounds(0, 0, frame.shape[1], frame.shape[0]),
+                metadata.get("frame_id"), parent, image_bgr=frame, fish_mask=sample)
+            if overlays:
+                archive.json(base+"/export_visualizations.json", {"derived_at_export": True,
+                    "used_for_grading": False, "fields": sorted(overlays), "source": "recorded_exclusive_sample"})
+                analysis = {**analysis, **overlays}
+                if ((analysis.get("measurement_execution") or {}).get("optional_measurements_deferred")
+                        and not analysis.get("post_inspection_research") and whole.get("sample_pixel_count")):
+                    from src.api.photo_evidence import deferred_surface
+                    archive.json(base+"/export_measurements.json", {
+                        "origin": "complete_export", "used_for_grading": False,
+                        "frame_pixels_sha256": metadata["frame_pixels_sha256"],
+                        "frame_id": metadata["frame_id"], "parent_track_id": parent,
+                        "sample_pixel_count": whole["sample_pixel_count"],
+                        **deferred_surface(frame, sample, whole)},
+                        provenance="derived_at_export_from_exclusive_pixels")
+        except (ValueError, TypeError, IndexError, cv2.error) as exc:
+            archive.missing("export_visualizations", type(exc).__name__, fish_id=fish_id)
+    saved_geometry = (event.get("analysis") or event.get("quality_analysis") or {}).get("whole_fish_geometry_overlay") or {}
     archive.json(base+"/recorded_geometry.json", saved_geometry, provenance="recorded_inference")
     raw_record = (analysis.get('research_masks') or {}).get('raw_mobilesam') or {}
     visual_record = (analysis.get('segmentation') or {}).get('mask_overlay') or {}
@@ -359,9 +510,17 @@ def _fish_assets(archive, fish_id, event, frame, source):
             archive.missing(name, "lossless_mask_not_retained_in_this_observation", fish_id=fish_id)
             continue
         try:
+            if (record.get("parent_track_id") is not None and parent is not None and record["parent_track_id"] != parent
+                    or name == "exclusive_feature_sample" and metadata.get("parent_track_id", parent) != parent
+                    or record.get("frame_id") is not None and metadata.get("frame_id") is not None
+                    and record["frame_id"] != metadata["frame_id"]):
+                raise ValueError("mask_identity_mismatch")
             if alignment_conflict or (record.get("frame_pixels_sha256") and expected_hash and record["frame_pixels_sha256"] != expected_hash):
                 raise ValueError("mask_source_pixel_hash_mismatch")
             mask = decode_runs(record, shape)
+            if (name == "exclusive_feature_sample" and whole.get("sample_pixel_count") is not None
+                    and int(mask.sum()) != whole["sample_pixel_count"]):
+                raise ValueError("exclusive_sample_count_mismatch")
             if not mask.any():
                 raise ValueError("empty_or_unavailable_mask")
             archive.png(f"{masks}/{name}.png", mask*255, fish_id=fish_id, scope=record.get("scope"),
@@ -382,7 +541,8 @@ def _fish_assets(archive, fish_id, event, frame, source):
                     if np.any(region_mask & ~mask):
                         raise ValueError("color_region_outside_owned_mask")
                     archive.png(f"{masks}/color_{region}.png", region_mask*255, fish_id=fish_id,
-                        provenance="recorded_color_proxy_not_verified_damage")
+                        provenance=("recorded_color_proxy_not_verified_damage" if recorded.get("color_regions")
+                                    else "derived_at_export_from_exclusive_pixels"))
         except (ValueError, TypeError, IndexError) as exc:
             archive.missing(name, str(exc), fish_id=fish_id)
     if crop_mask is not None and frame is not None:
@@ -401,7 +561,14 @@ def _fish_assets(archive, fish_id, event, frame, source):
             native = np.pad(owned[y:y+height, x:x+width], 2)
             x0, y0 = x-2, y-2
             local_recorded = dict(saved_geometry)
+            # Quick stores the original dimensions in the measurement record
+            # even when no display overlay was rendered during inspection.
+            size_values = whole["features"]["size"].get("raw_measurements") or {}
+            local_recorded.setdefault("length_px", size_values.get("fish_length_px"))
+            local_recorded.setdefault("width_px", size_values.get("max_perpendicular_width_px"))
             geometry = geometry_detail(native, local_recorded)
+            geometry["dimension_scope"] = ("complete_fish" if geometry_summary(analysis)["whole_fish_reliable"]
+                                           else "visible_specimen")
             geometry['recorded_method'] = ((whole.get('features') or {}).get('size') or {}).get('measurement_method')
             if geometry.get('status') == 'derived' and not geometry.get('matches_recorded_dimensions'):
                 geometry['recorded_measurement_discrepancy_reason'] = 'current_protocol_recomputation_differs; inspect_recorded_method_and_provenance; recorded_values_not_overwritten'
@@ -423,7 +590,9 @@ def _fish_assets(archive, fish_id, event, frame, source):
             archive.json(base+"/derived_geometry.json", geometry, provenance="recomputed_at_export_never_used_for_grading")
         else:
             archive.missing("complete_anatomical_transects", ((whole.get("features") or {}).get("size") or {}).get("measurement_reason") or "complete_size_not_reliable", fish_id=fish_id)
-        if frame is not None and recorded_hash == expected_hash and metadata.get("feature_pixels_reliable") is True:
+        if (frame is not None and recorded_hash and recorded_hash == expected_hash
+                and metadata.get("feature_pixels_reliable") is True and not metadata.get("stale_source_frame")
+                and not metadata.get("feature_mask_blockers") and not metadata.get("context_reliability_reasons")):
             distributions = pixel_distributions(frame, owned)
             distributions['per_pixel_table'] = {'path': base+'/pixel_values.npz', 'columns': ['x', 'y', 'rgb', 'hsv'],
                 'hsv_units': ['hue_degrees_0_to_360', 'saturation_0_to_1', 'value_0_to_1'], 'rgb_dtype': 'uint8', 'hsv_dtype': 'float64',
@@ -485,8 +654,9 @@ def _fish_assets(archive, fish_id, event, frame, source):
 def build_research_zip(events, *, root, database, media_root, sessions=(), observation_ids=(), source_id=None,
                        detail="full", progress=None):
     """Return an owned seekable temporary file; caller must close it after send."""
+    started = perf_counter()
     if detail not in EXPORT_DETAILS:
-        raise ValueError("Research ZIP detail must be recorded or full.")
+        raise ValueError("Choose summary, standard (recorded), or full research detail.")
     full = detail == "full"
     if progress is None:
         def progress(_stage, _processed, _total):
@@ -515,6 +685,14 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             raise ValueError("Selected retained fish observation is unavailable")
     items = [(snapshot['observations'][identifier]['original'], identifier) for identifier in requested]
     items.extend((event, (event.get("learning") or {}).get("observation_id")) for event in events)
+    if detail == "summary":
+        archive = Archive(min(2*1024**3, int(config.get("maximum_uncompressed_bytes", 2*1024**3))))
+        try:
+            return _summary(archive, items, sessions, video_job, selected_source, progress, started, snapshot)
+        except BaseException:
+            archive.zip.close()
+            archive.stream.close()
+            raise
     references, missing = load_references(root, config)
     audit_rows = list(references)
     for source in snapshot['sources'].values():
@@ -527,7 +705,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
     try:
         archive.add("README.txt", (README if full else
             "This ZIP contains recorded grading and feature evidence, original images, and the split audit.\n"
-            "Use the full export for decoded images, reconstructed mask files, and derived pixel tables and transects.\n\n"
+            "Use the full export for decoded images, diagnostic mask files, derived pixel tables and transects.\n\n"
             + README).encode())
         archive.json("provenance/split_audit.json", audit)
         archive.json("provenance/sessions.json", sessions, provenance="recorded_session_configurations_not_current_defaults")
@@ -572,34 +750,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 _add_source_images(archive, selected_source, data, frame, images, full=full)
         for index, (event, observation_id) in enumerate(items):
             progress('Writing fish evidence', index, len(items))
-            observation = snapshot['observations'].get(observation_id) or {}
-            original = observation.get('original') or event
-            source = snapshot['sources'].get(observation.get('source_id') or (event.get('learning') or {}).get('source_id'))
-            analysis = original.get('analysis') or original.get('quality_analysis') or {}
-            source_match = 'saved_source_id' if source else None
-            if source is None:
-                digest = ((analysis.get('whole_fish_feature_measurements') or {}).get('mask_metadata') or {}).get('frame_pixels_sha256')
-                matches = [s for s in snapshot['sources'].values() if digest and s.get('pixel_sha256') == digest]
-                if len(matches) == 1:
-                    source, source_match = matches[0], 'unique_exact_decoded_frame_sha256'
-            identity = {'observation_id': observation_id, 'source_id': (source or {}).get('source_id'),
-                'acquisition_session_id': event.get('session_id'), 'track_id': original.get('track_id', original.get('id')),
-                'bbox': original.get('bbox'), 'timestamp': original.get('timestamp')}
-            previous_id = str(uuid5(NAMESPACE_URL, SCHEMA+json.dumps(identity, sort_keys=True)))
-            event_track_id = event.get('track_id', event.get('id'))
-            session_id = event.get('session_id')
-            video_job_id = video_job.get('analysis_job_id')
-            # One durable track or video-job track represents one inspection.
-            # Timestamps and growing/recovered boxes are observation attributes.
-            scope = ('session_track', session_id) if session_id else ('video_track', video_job_id)
-            if scope[1] and event_track_id is not None:
-                key = json.dumps([*scope, event_track_id])
-                fish_id = str(uuid5(NAMESPACE_URL, SCHEMA+key))
-                identity.update(identity_basis=scope[0], inspection_track_id=event_track_id,
-                    analysis_job_id=video_job_id, legacy_export_fish_id=previous_id)
-            else:
-                fish_id = previous_id
-                identity['identity_basis'] = 'retained_observation' if observation_id else 'unscoped_record'
+            observation, original, analysis, source, source_match, identity, fish_id = _fish_identity(snapshot, event, observation_id, video_job)
             if fish_id in seen:
                 continue
             seen.add(fish_id)
@@ -628,7 +779,18 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             archive.json(base+'/recorded_ai_event.json', exported_event,
                 provenance='immutable_learning_observation' if observation else 'durable_inspection_event')
             whole = analysis.get('whole_fish_feature_measurements') or {}
-            archive.json(base+'/features.json', {k: exported_analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage')})
+            archive.json(base+'/evidence_provenance.json', {
+                "requested_profile": (analysis.get("inspection_source") or {}).get("analysis_profile"),
+                "inspection_execution": analysis.get("measurement_execution"),
+                "origin": analysis.get("execution_provenance"),
+                "inspection_features": "features.json", "grading_evidence": "grading_decision.json",
+                "post_inspection": "post_inspection_research.json" if analysis.get("post_inspection_research") else None,
+                "export_derivations": "See artifact_manifest.json for derived artifacts and availability",
+                "export_changes_decision": False, "original_observation_id": observation_id})
+            if analysis.get("post_inspection_research"):
+                archive.json(base+'/post_inspection_research.json', exported_analysis.get('post_inspection_research'),
+                             provenance="supplementary_only_preserved_separately")
+            archive.json(base+'/features.json', {k: exported_analysis.get(k) for k in ('whole_fish_feature_measurements', 'body_feature_measurements', 'scoped_body_geometry', 'color', 'supporting_image_measurements', 'body_width', 'fish_geometry', 'anatomical_measurements', 'whole_fish_surface_damage', 'geometry_summary', 'damage_summary', 'measurement_quality', 'brightness')})
             archive.json(base+'/head_orientation_occlusion.json', {k: exported_analysis.get(k) for k in ('anatomical_verification', 'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'fish_mask', 'quality_inference', 'mask_context')})
             archive.json(base+'/model_predictions.json', {'model1': analysis.get('model1_detection'), 'model2': debug,
                 'model2_evidence': analysis.get('model2_evidence'), 'parts': original.get('parts'), 'association': original.get('association'),
@@ -700,7 +862,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 'weighted_mixture_applied': bool(fusion.get('contribution_applied')),
                 'verdict_source': verdict_source, 'decision_file': base+'/grading_decision.json'})
             for name, component in (fusion.get('components') or {}).items():
-                contributions.append({'fish_id': fish_id, 'feature': name, **{k: component.get(k) for k in ('configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution')},
+                contributions.append({'fish_id': fish_id, 'feature': name, **{k:component.get(k) for k in COMPONENT_FIELDS}, **{k: component.get(k) for k in ('configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution')},
                     'exclusion_reason': component.get('exclusion_reason') or component.get('exclusion_reasons'),
                     'mixture_applied': fusion.get('contribution_applied'),
                     'used_in_final_decision': component.get('used_in_final_decision'),
@@ -708,7 +870,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                     'feature_observation_frame_id': fusion.get('feature_observation_frame_id')})
             size = (whole.get('features') or {}).get('size') or {}
             size_raw = size.get('raw_measurements') or {}
-            summary.append({'fish_id': fish_id, 'original_ai_grade': ai_grade, 'verdict_source': verdict_source, 'confidence': original.get('quality_confidence'),
+            summary.append({'fish_id': fish_id, **_essential(analysis), 'original_ai_grade': ai_grade, 'verdict_source': verdict_source, 'confidence': original.get('quality_confidence'),
                 'source_id': identity['source_id'], 'image_sha256': identity['image_sha256'], 'acquisition_session_id': identity['acquisition_session_id'],
                 'physical_specimen_id': identity['physical_specimen_id'], 'dataset_split': identity['dataset_split'], 'research_role': guard['role'],
                 'quarantined': guard['quarantined'], 'length_px': size_raw.get('fish_length_px'), 'maximum_perpendicular_width_px': size_raw.get('max_perpendicular_width_px'),
@@ -740,13 +902,34 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             if full:
                 _fish_assets(archive, fish_id, original, frame, source)
             else:
-                archive.missing('reconstructed_masks_and_derived_pixel_evidence', 'full_export_only', fish_id=fish_id)
+                record = analysis.get("whole_fish_mask_overlay") or {}
+                if frame is not None and record:
+                    try:
+                        metadata = whole.get("mask_metadata") or {}
+                        digest = source.get("pixel_sha256")
+                        if (not digest or metadata.get("frame_pixels_sha256") != digest
+                                or record.get("frame_pixels_sha256", digest) != digest):
+                            raise ValueError("mask_source_pixel_hash_mismatch")
+                        expected_parent = _mask_parent(original, analysis)
+                        if (record.get("parent_track_id") != expected_parent or metadata.get("parent_track_id", expected_parent) != expected_parent
+                                or record.get("frame_id") != metadata.get("frame_id")):
+                            raise ValueError("mask_identity_mismatch")
+                        owned = decode_runs(record, frame.shape[:2])
+                        if whole.get("sample_pixel_count") is not None and int(owned.sum()) != whole["sample_pixel_count"]:
+                            raise ValueError("exclusive_sample_count_mismatch")
+                        archive.png(f"masks/{fish_id}/exclusive_feature_sample.png", owned*255,
+                                    fish_id=fish_id, provenance="lossless_recorded_row_runs")
+                    except (ValueError, TypeError, IndexError) as exc:
+                        archive.missing("exclusive_feature_sample", str(exc), fish_id=fish_id)
+                else:
+                    archive.missing("exclusive_feature_sample", "verified_source_or_mask_unavailable", fish_id=fish_id)
+                archive.missing('derived_pixel_evidence', 'full_export_only', fish_id=fish_id)
         progress('Writing summaries and closing archive', len(items), len(items))
         archive.json('provenance/grading_policy.json', {'recorded_configurations': policies, 'observations': decision_paths})
-        archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied', *DIAGNOSTIC_FIELDS])
+        archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied', *DIAGNOSTIC_FIELDS, *GEOMETRY_FIELDS, 'brightness_hsv_v_percent', 'mask_review_reasons', 'execution_provenance'])
         archive.csv('summary/features.csv', features, ['fish_id', 'scope', 'feature', 'metric', 'value', 'reliable', 'reason', 'method'])
         archive.csv('summary/grading_components.csv', contributions, ['fish_id', 'feature', 'configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution', 'mixture_applied',
-            'used_in_final_decision', 'decision_rule', 'measurement_method', 'feature_observation_frame_id'])
+            'used_in_final_decision', 'decision_rule', 'measurement_method', 'feature_observation_frame_id', *COMPONENT_FIELDS])
         for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
             archive.csv(f'ground_truth/{role}/annotations.csv', [r for r in ground_truth if r['research_role'] == role],
                 ['fish_id', 'research_role', 'verified_grade', 'head_condition', 'crack_severity', 'abnormal_proportions', 'verification_status', 'verification_basis', 'annotation_source', 'annotation_reference', 'unavailable_reason'])
@@ -786,13 +969,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             'ai_grades_modified': False, 'database_modified': False, 'models_retrained': False,
             'calibration_or_learning_performed': False, 'split_conflict_count': len(audit['conflicts']),
             'physical_specimen_independence_established': False, 'missing_values': 'null or empty cell; never fabricated'})
-        archive.csv('summary/artifacts.csv', archive.artifacts, ['path', 'artifact', 'status', 'reason', 'fish_id', 'bytes', 'sha256', 'provenance', 'source_id'])
-        archive.json('artifact_manifest.json', {'schema_version': SCHEMA, 'artifacts': list(archive.artifacts),
-            'self_hash_excluded': True})
-        progress('Closing archive', len(items), len(items))
-        archive.zip.close()
-        archive.stream.seek(0)
-        return archive.stream
+        return _finish(archive, progress, len(items), started)
     except BaseException:
         archive.zip.close()
         archive.stream.close()

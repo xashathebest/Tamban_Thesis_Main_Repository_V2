@@ -176,8 +176,8 @@ def measure_mathematical_head_geometry(mask, parts=(), *, anatomy=None, config=N
     if not _inside(native, path).all():
         result["reasons"].append("centerline_leaves_owned_mask")
     # PCA assists consistency/polarity; it does not decide which image side is Head.
-    ys, xs = np.nonzero(native)
-    covariance = np.cov(np.column_stack((xs, ys)), rowvar=False)
+    xy = cv2.findNonZero(native).reshape(-1, 2)
+    covariance = np.cov(xy, rowvar=False)
     values, vectors = np.linalg.eigh(covariance)
     axis = vectors[:, -1]
     supplied = (anatomy or {}).get("orientation_axis_vector")
@@ -193,7 +193,7 @@ def measure_mathematical_head_geometry(mask, parts=(), *, anatomy=None, config=N
     if len(tail_parts) == 1:
         pixels = _region_pixels(tail_parts[0], native.shape, native)
         if pixels is not None and pixels.any():
-            ty, tx = np.nonzero(pixels)
+            tx, ty = cv2.findNonZero(pixels.astype(np.uint8, copy=False)).reshape(-1, 2).T
             tail_index = int(np.argmin(np.linalg.norm(path - (tx.mean(), ty.mean()), axis=1)))
             tail_position = tail_index / (len(path) - 1)
             result["tail_centerline_position"] = round(tail_position, 6)

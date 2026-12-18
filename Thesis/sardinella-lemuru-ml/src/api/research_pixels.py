@@ -82,8 +82,7 @@ def pixel_distributions(frame, mask):
     x0, y0, x1, y1 = bounds
     rgb = frame[y0:y1, x0:x1, ::-1].copy()
     support = mask[y0:y1, x0:x1].astype(bool)
-    hsv = rgb_to_hsv(rgb.astype(np.float64)/255.)
-    values = hsv[support]
+    values = rgb_to_hsv(rgb[support].astype(np.float64).reshape(-1, 1, 3)/255.).reshape(-1, 3)
     # One-degree hue bins and all 256 saturation/value bins; counts, not a
     # sampled/approximated percentile representation. RGB bytes remain exact.
     hist = {}

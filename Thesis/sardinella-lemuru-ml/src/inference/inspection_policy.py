@@ -12,6 +12,7 @@ from pathlib import Path
 from functools import lru_cache
 
 from src.inference.inspection_evidence import GRADES, WEIGHTS, finite, sync_inspection_evidence
+from src.inference.head_state import presence_summary
 
 
 INDEPENDENT_OVERRIDES = {"secondary_anatomical_verification", "confirmed_physical_head_absence", "validated_structural_rejection",
@@ -94,8 +95,7 @@ def apply_inspection_policy(analysis, *, size_references=None):
     for region in ("Head", "Body", "Tail"):
         classified = parts.get(region, {}).get("present") is True
         state = anatomy.get("parts", {}).get(region, {}).get("state", "UNCERTAIN")
-        presence[region] = {"quality_classified": classified, "physically_present": classified or state=="PRESENT",
-                            "physically_absent": state=="MISSING", "state": "visible_classified" if classified else "visible_unclassified" if state=="PRESENT" else "physically_absent" if state=="MISSING" else "clipped_or_occluded_or_unverified"}
+        presence[region] = presence_summary("PRESENT" if classified else state, classified)
     # A reviewed Head presence can satisfy anatomy without fabricating a quality score.
     if (presence["Head"]["physically_present"] and not presence["Head"]["quality_classified"]
             and presence["Body"]["quality_classified"]):

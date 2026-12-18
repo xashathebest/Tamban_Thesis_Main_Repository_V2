@@ -101,6 +101,7 @@ def test_browser_fish_evidence_and_printable_report_show_geometry_without_candid
     script = r'''
 const fs = require("fs"); const vm = require("vm");
 const source = fs.readFileSync("frontend/app.js", "utf8");
+for (const name of ["analysisFor", "eventValue", "observedRegions", "titleCase", "readableVerdictStatus", "verdictStatus"]) include(name);
 const geometry = JSON.parse(fs.readFileSync(0, "utf8"));
 function include(name) {
   const start = source.indexOf(`function ${name}(`);

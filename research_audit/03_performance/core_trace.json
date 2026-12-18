@@ -1,0 +1,652 @@
+{
+  "startup_with_model2_ms": 3063.6999999987893,
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "torch": "2.11.0+cu128",
+  "numpy": "2.5.4",
+  "opencv": "5.0.0",
+  "source_sha256": "0da3982d1a97bb1cc2ba9b758f1aa14476869647b71797487e58835009975af1",
+  "runs": [
+    {
+      "profile": "quick",
+      "api_ms": 24486.670099999174,
+      "bytes": 16909193,
+      "cpu_pct": 9.383333333333333,
+      "gpu_pct": 2.1458333333333335,
+      "gpu_samples": 96,
+      "peak_device_mib": 1023,
+      "peak_torch_mib": 555.69384765625,
+      "fish": [
+        {
+          "id": 1,
+          "grade": "Class A",
+          "support": 0.7234996776623093,
+          "reasons": [
+            "GR_WEIGHTED_SUPPORT"
+          ],
+          "brightness": 0.3871717595569544,
+          "execution": {
+            "optional_measurements_deferred": false,
+            "requested_profile": "quick",
+            "grading_profile": "research",
+            "performance_profile": null,
+            "profile": "research",
+            "research": true,
+            "families": [
+              "color",
+              "crack",
+              "size",
+              "texture"
+            ],
+            "skip_optional": false,
+            "native_texture": true,
+            "supplementary_body": true,
+            "diagnostic_overlays": true,
+            "reason": "comprehensive_research"
+          },
+          "mask": [
+            "mask_touches_frame_boundary"
+          ],
+          "weights": {
+            "model2": 0.8115959893777288,
+            "size": 0.12869593545846844,
+            "color": 0.03362106121951856,
+            "texture": 0.026087013944284147,
+            "crack": 0.0
+          },
+          "timing": {
+            "model2_inference_ms": 366.132,
+            "model2_crop_retry_ms": 0.0,
+            "grading_engine_ms": 1624.947,
+            "mask_preprocessing_ms": 31.889,
+            "mask_lookup_total_ms": 31.889,
+            "geometry_processing_ms": 5.437,
+            "hsv_processing_ms": 0.0,
+            "color_processing_ms": 320.648,
+            "texture_processing_ms": 61.276,
+            "feature_processing_ms": 1358.788,
+            "supporting_measurement_ms": 1806.348,
+            "grading_policy_ms": 266.159,
+            "feature_context": {},
+            "scope": "current_fish_observation",
+            "model2_inference_scope": "shared_frame",
+            "timing_relationships": {
+              "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+              "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+              "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+              "mask_preprocessing_ms": "Legacy fish field includes mask lookup and extraction; use frame_performance for the separated stages.",
+              "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+              "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+              "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+              "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish.",
+              "hsv_processing_ms": "Legacy alias for color-only extraction; texture is reported separately."
+            },
+            "visible_inspection_ms": 1358.5668000014266,
+            "masked_damage_ms": 770.5769000021974,
+            "supporting_fusion_ms": 4.293,
+            "structural_damage_ms": 0.013,
+            "total_processing_ms": 22792.258,
+            "total_processing_scope": "whole_original_frame_legacy_alias",
+            "compute_report": {
+              "requested_device": "cuda:0",
+              "device": "cuda:0",
+              "backend": "cuda",
+              "cuda_available": true,
+              "cuda_version": "12.8",
+              "device_name": "NVIDIA GeForce RTX 2050",
+              "fp16_requested": "auto",
+              "fp16_enabled": false,
+              "fallback_reason": null,
+              "precision_status": "FP32; FP16 numerical validation pending",
+              "fp16_reason": "FP32; FP16 numerical validation pending"
+            },
+            "timing_scope": "current fish stages; total_processing_ms is a shared frame aggregate"
+          }
+        },
+        {
+          "id": 2,
+          "grade": "Rejected",
+          "support": null,
+          "reasons": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ],
+          "brightness": 0.35701324337282325,
+          "execution": {
+            "optional_measurements_deferred": false,
+            "requested_profile": "quick",
+            "grading_profile": "research",
+            "performance_profile": null,
+            "profile": "research",
+            "research": true,
+            "families": [
+              "color",
+              "crack",
+              "size",
+              "texture"
+            ],
+            "skip_optional": false,
+            "native_texture": true,
+            "supplementary_body": true,
+            "diagnostic_overlays": true,
+            "reason": "comprehensive_research"
+          },
+          "mask": [
+            "required_head_evidence_unavailable"
+          ],
+          "weights": {
+            "model2": 0.0,
+            "size": 0.0,
+            "color": 0.0,
+            "texture": 0.0,
+            "crack": 0.0
+          },
+          "timing": {
+            "model2_inference_ms": 366.132,
+            "model2_crop_retry_ms": 0.0,
+            "grading_engine_ms": 2697.001,
+            "mask_preprocessing_ms": 12.117,
+            "mask_lookup_total_ms": 12.117,
+            "geometry_processing_ms": 67.479,
+            "hsv_processing_ms": 515.327,
+            "color_processing_ms": 702.977,
+            "texture_processing_ms": 173.644,
+            "feature_processing_ms": 2523.927,
+            "supporting_measurement_ms": 1710.404,
+            "grading_policy_ms": 173.074,
+            "feature_context": {
+              "scope": "one_parent_crop_snapshot",
+              "coordinate_space": "crop_local_native_pixels",
+              "resized": false,
+              "color_space": "normalized_sRGB_HSV_CIE_L_D65",
+              "texture_luminance": "BT709_float64",
+              "normalization_calls": 1,
+              "hsv_conversions": 1,
+              "lab_lightness_conversions": 1,
+              "gray_conversions": 1,
+              "color_requests": 3,
+              "color_computations": 3,
+              "color_cache_hits": 0,
+              "texture_requests": 1,
+              "texture_computations": 1,
+              "texture_cache_hits": 0
+            },
+            "scope": "current_fish_observation",
+            "model2_inference_scope": "shared_frame",
+            "timing_relationships": {
+              "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+              "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+              "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+              "mask_preprocessing_ms": "Legacy fish field includes mask lookup and extraction; use frame_performance for the separated stages.",
+              "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+              "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+              "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+              "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish.",
+              "hsv_processing_ms": "Legacy alias for color-only extraction; texture is reported separately."
+            },
+            "visible_inspection_ms": 977.2322999924654,
+            "masked_damage_ms": 586.3301000063075,
+            "supporting_fusion_ms": 5.846,
+            "structural_damage_ms": 0.008,
+            "total_processing_ms": 22792.258,
+            "total_processing_scope": "whole_original_frame_legacy_alias",
+            "compute_report": {
+              "requested_device": "cuda:0",
+              "device": "cuda:0",
+              "backend": "cuda",
+              "cuda_available": true,
+              "cuda_version": "12.8",
+              "device_name": "NVIDIA GeForce RTX 2050",
+              "fp16_requested": "auto",
+              "fp16_enabled": false,
+              "fallback_reason": null,
+              "precision_status": "FP32; FP16 numerical validation pending",
+              "fp16_reason": "FP32; FP16 numerical validation pending"
+            },
+            "timing_scope": "current fish stages; total_processing_ms is a shared frame aggregate"
+          }
+        },
+        {
+          "id": 3,
+          "grade": "Rejected",
+          "support": null,
+          "reasons": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ],
+          "brightness": 0.3194861537684281,
+          "execution": {
+            "optional_measurements_deferred": false,
+            "requested_profile": "quick",
+            "grading_profile": "research",
+            "performance_profile": null,
+            "profile": "research",
+            "research": true,
+            "families": [
+              "color",
+              "crack",
+              "size",
+              "texture"
+            ],
+            "skip_optional": false,
+            "native_texture": true,
+            "supplementary_body": true,
+            "diagnostic_overlays": true,
+            "reason": "comprehensive_research"
+          },
+          "mask": [
+            "required_head_evidence_unavailable"
+          ],
+          "weights": {
+            "model2": 0.0,
+            "size": 0.0,
+            "color": 0.0,
+            "texture": 0.0,
+            "crack": 0.0
+          },
+          "timing": {
+            "model2_inference_ms": 366.132,
+            "model2_crop_retry_ms": 0.0,
+            "grading_engine_ms": 1850.508,
+            "mask_preprocessing_ms": 14.375,
+            "mask_lookup_total_ms": 14.375,
+            "geometry_processing_ms": 41.038,
+            "hsv_processing_ms": 303.573,
+            "color_processing_ms": 427.87,
+            "texture_processing_ms": 98.201,
+            "feature_processing_ms": 1735.219,
+            "supporting_measurement_ms": 1373.372,
+            "grading_policy_ms": 115.29,
+            "feature_context": {
+              "scope": "one_parent_crop_snapshot",
+              "coordinate_space": "crop_local_native_pixels",
+              "resized": false,
+              "color_space": "normalized_sRGB_HSV_CIE_L_D65",
+              "texture_luminance": "BT709_float64",
+              "normalization_calls": 1,
+              "hsv_conversions": 1,
+              "lab_lightness_conversions": 1,
+              "gray_conversions": 1,
+              "color_requests": 3,
+              "color_computations": 3,
+              "color_cache_hits": 0,
+              "texture_requests": 1,
+              "texture_computations": 1,
+              "texture_cache_hits": 0
+            },
+            "scope": "current_fish_observation",
+            "model2_inference_scope": "shared_frame",
+            "timing_relationships": {
+              "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+              "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+              "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+              "mask_preprocessing_ms": "Legacy fish field includes mask lookup and extraction; use frame_performance for the separated stages.",
+              "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+              "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+              "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+              "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish.",
+              "hsv_processing_ms": "Legacy alias for color-only extraction; texture is reported separately."
+            },
+            "visible_inspection_ms": 751.0360000014771,
+            "masked_damage_ms": 474.9612000014167,
+            "supporting_fusion_ms": 4.168,
+            "structural_damage_ms": 0.006,
+            "total_processing_ms": 22792.258,
+            "total_processing_scope": "whole_original_frame_legacy_alias",
+            "compute_report": {
+              "requested_device": "cuda:0",
+              "device": "cuda:0",
+              "backend": "cuda",
+              "cuda_available": true,
+              "cuda_version": "12.8",
+              "device_name": "NVIDIA GeForce RTX 2050",
+              "fp16_requested": "auto",
+              "fp16_enabled": false,
+              "fallback_reason": null,
+              "precision_status": "FP32; FP16 numerical validation pending",
+              "fp16_reason": "FP32; FP16 numerical validation pending"
+            },
+            "timing_scope": "current fish stages; total_processing_ms is a shared frame aggregate"
+          }
+        },
+        {
+          "id": 4,
+          "grade": "Rejected",
+          "support": null,
+          "reasons": [
+            "RJ_CONFIRMED_HEAD_ABSENCE"
+          ],
+          "brightness": 0.28655040487933525,
+          "execution": {
+            "optional_measurements_deferred": false,
+            "requested_profile": "quick",
+            "grading_profile": "research",
+            "performance_profile": null,
+            "profile": "research",
+            "research": true,
+            "families": [
+              "color",
+              "crack",
+              "size",
+              "texture"
+            ],
+            "skip_optional": false,
+            "native_texture": true,
+            "supplementary_body": true,
+            "diagnostic_overlays": true,
+            "reason": "comprehensive_research"
+          },
+          "mask": [
+            "required_head_evidence_unavailable"
+          ],
+          "weights": {
+            "model2": 0.0,
+            "size": 0.0,
+            "color": 0.0,
+            "texture": 0.0,
+            "crack": 0.0
+          },
+          "timing": {
+            "model2_inference_ms": 366.132,
+            "model2_crop_retry_ms": 0.0,
+            "grading_engine_ms": 2190.964,
+            "mask_preprocessing_ms": 8.819,
+            "mask_lookup_total_ms": 8.819,
+            "geometry_processing_ms": 46.045,
+            "hsv_processing_ms": 371.401,
+            "color_processing_ms": 517.408,
+            "texture_processing_ms": 130.922,
+            "feature_processing_ms": 2069.639,
+            "supporting_measurement_ms": 1417.528,
+            "grading_policy_ms": 121.326,
+            "feature_context": {
+              "scope": "one_parent_crop_snapshot",
+              "coordinate_space": "crop_local_native_pixels",
+              "resized": false,
+              "color_space": "normalized_sRGB_HSV_CIE_L_D65",
+              "texture_luminance": "BT709_float64",
+              "normalization_calls": 1,
+              "hsv_conversions": 1,
+              "lab_lightness_conversions": 1,
+              "gray_conversions": 1,
+              "color_requests": 2,
+              "color_computations": 2,
+              "color_cache_hits": 0,
+              "texture_requests": 1,
+              "texture_computations": 1,
+              "texture_cache_hits": 0
+            },
+            "scope": "current_fish_observation",
+            "model2_inference_scope": "shared_frame",
+            "timing_relationships": {
+              "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+              "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+              "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+              "mask_preprocessing_ms": "Legacy fish field includes mask lookup and extraction; use frame_performance for the separated stages.",
+              "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+              "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+              "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+              "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish.",
+              "hsv_processing_ms": "Legacy alias for color-only extraction; texture is reported separately."
+            },
+            "visible_inspection_ms": 974.1848999983631,
+            "masked_damage_ms": 685.6187999946997,
+            "supporting_fusion_ms": 8.657,
+            "structural_damage_ms": 0.005,
+            "total_processing_ms": 22792.258,
+            "total_processing_scope": "whole_original_frame_legacy_alias",
+            "compute_report": {
+              "requested_device": "cuda:0",
+              "device": "cuda:0",
+              "backend": "cuda",
+              "cuda_available": true,
+              "cuda_version": "12.8",
+              "device_name": "NVIDIA GeForce RTX 2050",
+              "fp16_requested": "auto",
+              "fp16_enabled": false,
+              "fallback_reason": null,
+              "precision_status": "FP32; FP16 numerical validation pending",
+              "fp16_reason": "FP32; FP16 numerical validation pending"
+            },
+            "timing_scope": "current fish stages; total_processing_ms is a shared frame aggregate"
+          }
+        }
+      ],
+      "performance": {
+        "total_processing_ms": 22792.258,
+        "timing_scope": "decoded frame through annotated JPEG and structured results; excludes network and decode",
+        "scope": "whole_original_frame",
+        "model1_inference_ms": 750.087,
+        "segmentation_backend": "mobilesam_experimental",
+        "mask_context": {
+          "scope": "one_original_frame",
+          "frame_id": "still-full-frame",
+          "segmentation_calls": 0,
+          "cache_misses": 0,
+          "grabcut_executions": 0,
+          "cache_hits": 0,
+          "cache_entries": 5,
+          "segmentation_ms": 985.133,
+          "lookup_ms": 25.064,
+          "feature_calls": 12,
+          "feature_cache_hits": 7,
+          "feature_ms": 601.715,
+          "projection_calls": 0,
+          "projection_fallbacks": 2,
+          "projection_ms": 16.444,
+          "segmentation_backend": "mobilesam_experimental",
+          "experimental_segmentation": {
+            "backend": "mobilesam_experimental",
+            "experimental": true,
+            "embedding_calls": 1,
+            "prompt_calls": 4,
+            "segmentation_ms": 985.133,
+            "used_for_grading": false,
+            "validation_status": "Not validated",
+            "candidate_generation_runs": 1,
+            "crowded_refinement": {
+              "plans": {
+                "1": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "no_overlapping_parent_boxes"
+                  ]
+                },
+                "2": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "initial_candidate_already_eligible"
+                  ]
+                },
+                "3": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "no_overlapping_parent_boxes"
+                  ]
+                },
+                "4": {
+                  "status": "not_needed",
+                  "point_coords": [],
+                  "point_labels": [],
+                  "point_evidence": [],
+                  "source": "estimated_native_mask_and_detector_geometry",
+                  "estimated": true,
+                  "ownership_validated": false,
+                  "measurement_validated": false,
+                  "anatomical_truth_inferred": false,
+                  "native_pixels_modified": false,
+                  "reasons": [
+                    "initial_candidate_already_eligible"
+                  ]
+                }
+              },
+              "selection": {
+                "selected_variant": "initial",
+                "replaced_parent_ids": [],
+                "reason": "No unresolved native segmentation defect with safe refinement prompts."
+              },
+              "retry_count": 0,
+              "maximum_refined_parents": 8,
+              "same_model_and_device": true,
+              "native_pixels_modified": false
+            },
+            "frame_key": "still-full-frame:1e69e48321ddf2e2a703ffe35c20bd02",
+            "embedding_ms": 112.564,
+            "actual_encoder_forward_calls": 1,
+            "prompt_ms": 105.388,
+            "prompt_cache_hits": 0,
+            "cpu_fallbacks": 0,
+            "prompt_requests": 4,
+            "decoder_attempts": 4,
+            "cached_mask_bytes": 33177600,
+            "lock_wait_ms": 0.002,
+            "model_load_ms": 495.463,
+            "device": "cuda:0",
+            "gpu_memory": {
+              "status": "available",
+              "allocated_bytes": 296827904,
+              "reserved_bytes": 790626304,
+              "peak_allocated_bytes": 582687232,
+              "scope": "this_process_allocator; peak is process-lifetime and includes other loaded models"
+            },
+            "scope": "shared image embedding plus sequential candidate prompts; child timings are not per-fish totals",
+            "ownership_revalidation_runs": 1,
+            "candidate_count": 4,
+            "engineering_checks_passed": 0,
+            "applied_to_grading": false
+          },
+          "segmentation_stage_ms": {},
+          "native_pixels_processed": 0,
+          "working_pixels_processed": 0,
+          "downsized_calls": 0,
+          "generation_failures": 0,
+          "segmentation_rejections": 0,
+          "settings_fallbacks": 0,
+          "segmentation_settings": {
+            "maximum_dimension": 640,
+            "maximum_pixels": 200000,
+            "configuration_warnings": []
+          }
+        },
+        "segmentation_processing_ms": 985.133,
+        "foreground_grabcut_ms": null,
+        "mask_preprocessing_ms": null,
+        "mask_cache_lookup_ms": 25.064,
+        "segmentation_stage_ms": {},
+        "segmentation_child_timings_complete": false,
+        "segmentation_timing_note": "Child timings are nested in extraction wall time.",
+        "color_processing_ms": 1968.903,
+        "texture_processing_ms": 464.043,
+        "feature_processing_ms": 7687.573,
+        "grading_engine_ms": 8363.42,
+        "grading_policy_ms": 675.849,
+        "geometry_processing_ms": 159.999,
+        "structural_damage_ms": 0.032,
+        "model2_crop_retry_ms": 0.0,
+        "supporting_measurement_ms": 6307.652,
+        "supporting_fusion_ms": 22.964,
+        "model2_inference_ms": 366.132,
+        "model2_photo_part_cache_hits": 0,
+        "annotation_rendering_ms": 6.309,
+        "jpeg_encoding_ms": 22.775,
+        "exclusive_wall_ms": {
+          "input_preparation": 3.853,
+          "model1": 750.087,
+          "grading_setup": 0.238,
+          "grading_and_association": 22002.885,
+          "supplementary_surface": 0.0,
+          "annotation": 6.309,
+          "jpeg_encoding": 22.775,
+          "result_and_evidence_preparation": 6.041
+        },
+        "gpu_memory": {
+          "status": "available",
+          "scope": "this_process_allocator",
+          "device": "cuda:0",
+          "allocated_bytes": 280050688,
+          "reserved_bytes": 790626304,
+          "peak_allocated_bytes": 582687232,
+          "peak_scope": "process_lifetime; not reset per inspection",
+          "note": "Excludes other processes and is not total GPU utilization."
+        },
+        "timing_relationships": {
+          "total_processing_ms": "Frame wall time; child stages overlap and must not be added to it.",
+          "segmentation_processing_ms": "Extraction wall time, including CPU GrabCut and mask preprocessing.",
+          "foreground_grabcut_ms": "CPU OpenCV GrabCut only; included in segmentation_processing_ms.",
+          "mask_preprocessing_ms": "Resize, components, morphology and native lift; included in segmentation_processing_ms.",
+          "grading_engine_ms": "Includes color, texture and grading/evidence overhead.",
+          "geometry_processing_ms": "May include mask lookups/extraction; overlaps segmentation_processing_ms.",
+          "structural_damage_ms": "Diagnostic wall time, possibly including shared-mask lookup; overlaps segmentation.",
+          "model2_inference_ms": "Host-observed model call; shared once per full-frame inference, never sum across fish."
+        },
+        "compute_report": {
+          "requested_device": "cuda:0",
+          "device": "cuda:0",
+          "backend": "cuda",
+          "cuda_available": true,
+          "cuda_version": "12.8",
+          "device_name": "NVIDIA GeForce RTX 2050",
+          "fp16_requested": "auto",
+          "fp16_enabled": false,
+          "fallback_reason": null,
+          "precision_status": "FP32; FP16 numerical validation pending",
+          "fp16_reason": "FP32; FP16 numerical validation pending"
+        },
+        "stage_profile": {
+          "scope": "Host wall time. Sum exclusive_ms only. Frame exclusive is unattributed work.",
+          "stages": {
+            "frame": {
+              "calls": 1,
+              "inclusive_ms": 22799.379,
+              "exclusive_ms": 22799.379
+            }
+          }
+        },
+        "upload_decode_ms": 61.665,
+        "upload_model_wait_ms": 0.009,
+        "upload_timing_scope": "server processing after receiving the file through research retention; excludes response serialization and network",
+        "upload_research_retention_ms": 1132.91,
+        "upload_processing_ms": 24050.338
+      },
+      "server_timing": null
+    }
+  ],
+  "exports": [],
+  "threads": 6,
+  "model1": {
+    "already_loaded": false,
+    "load_call_ms": 302.77369999384973,
+    "device": "cuda:0",
+    "checkpoint": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648"
+  },
+  "model2": {
+    "already_loaded": true,
+    "load_call_ms": 0.005800000508315861,
+    "device": "cuda:0",
+    "checkpoint": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc"
+  }
+}

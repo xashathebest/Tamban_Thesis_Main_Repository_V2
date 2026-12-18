@@ -1,0 +1,2391 @@
+[
+  {
+    "archive": "20261218_035717",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 11.606108100007987,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49974074959754944,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "parts": [
+          "Head",
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.480821430683136,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6547811939074926,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "parts": [
+          "Head",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "original",
+    "mode": "full",
+    "extension": true,
+    "shadow": "measured",
+    "seconds": 7.085629599998356,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49974074959754944,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "parts": [
+          "Head",
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.480821430683136,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6547811939074926,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "parts": [
+          "Head",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "original",
+    "mode": "full",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 13.300258100003703,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49974074959754944,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "parts": [
+          "Head",
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.480821430683136,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6547811939074926,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "parts": [
+          "Head",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "disabled",
+    "seconds": 6.203473899993696,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49974074959754944,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "parts": [
+          "Head",
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.480821430683136,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6547811939074926,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "parts": [
+          "Head",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "unavailable",
+    "seconds": 6.8064472999976715,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49974074959754944,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "parts": [
+          "Head",
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.480821430683136,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6547811939074926,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "parts": [
+          "Head",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 10.44540299999062,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234996776623093,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          2370.37,
+          603.45,
+          3838.29,
+          2073.66
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          672.26,
+          241.7,
+          1498.93,
+          1678.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1631.72,
+          360.25,
+          2010.2,
+          1859.96
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          80.15,
+          649.26,
+          680.74,
+          1951.92
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "original",
+    "mode": "full",
+    "extension": true,
+    "shadow": "measured",
+    "seconds": 10.750212099999771,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234996776623093,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          2370.37,
+          603.45,
+          3838.29,
+          2073.66
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          672.26,
+          241.7,
+          1498.93,
+          1678.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1631.72,
+          360.25,
+          2010.2,
+          1859.96
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          80.15,
+          649.26,
+          680.74,
+          1951.92
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "original",
+    "mode": "full",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 20.75367859999824,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234996776623093,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          2370.37,
+          603.45,
+          3838.29,
+          2073.66
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          672.26,
+          241.7,
+          1498.93,
+          1678.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1631.72,
+          360.25,
+          2010.2,
+          1859.96
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          80.15,
+          649.26,
+          680.74,
+          1951.92
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "disabled",
+    "seconds": 9.36659019999206,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234996776623093,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          2370.37,
+          603.45,
+          3838.29,
+          2073.66
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          672.26,
+          241.7,
+          1498.93,
+          1678.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          1631.72,
+          360.25,
+          2010.2,
+          1859.96
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "disabled",
+        "bbox": [
+          80.15,
+          649.26,
+          680.74,
+          1951.92
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "original",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "unavailable",
+    "seconds": 10.483656399999745,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234996776623093,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          2370.37,
+          603.45,
+          3838.29,
+          2073.66
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          672.26,
+          241.7,
+          1498.93,
+          1678.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          1631.72,
+          360.25,
+          2010.2,
+          1859.96
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "unavailable",
+        "bbox": [
+          80.15,
+          649.26,
+          680.74,
+          1951.92
+        ],
+        "parts": [
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "horizontal_flip",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 18.821392800004105,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "posterior_contact_not_independently_verified",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1107.03,
+          0.44,
+          1731.05,
+          374.05
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.49969401955604553,
+        "decision": "verified_head_presence",
+        "gates": [
+          "overlapping_fish",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          116.09,
+          574.49,
+          1101.86,
+          908.43
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1012.01,
+          296.94,
+          1800.83,
+          587.95
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7143228508247046,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          95.82,
+          146.84,
+          1128.79,
+          378.97
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1561.24,
+          609.49,
+          1840.92,
+          1152.0
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          179.93,
+          290.99,
+          1060.21,
+          532.63
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.6554581166672196,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          636.34,
+          0.5,
+          1564.43,
+          148.07
+        ],
+        "parts": [
+          "Body",
+          "Head"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Ungraded",
+        "reason": "UG_ASSOCIATION_AMBIGUOUS",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "overlapping_fish",
+        "gates": [
+          "native_mask_identity_unverified",
+          "frame_clipped",
+          "overlapping_fish",
+          "head_may_be_outside_frame",
+          "head_endpoint_not_independently_clear",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "withheld",
+        "shadow": null,
+        "bbox": [
+          1117.78,
+          551.51,
+          1493.08,
+          1151.4
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          784.6,
+          786.54,
+          1070.22,
+          1152.0
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 10,
+        "grade": "Ungraded",
+        "reason": "UG_ASSOCIATION_AMBIGUOUS",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "overlapping_fish",
+        "gates": [
+          "native_mask_identity_unverified",
+          "overlap_or_contamination",
+          "overlapping_fish",
+          "head_endpoint_not_independently_clear",
+          "body_silhouette_missing",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "withheld",
+        "shadow": null,
+        "bbox": [
+          1158.22,
+          683.84,
+          1288.63,
+          1147.15
+        ],
+        "parts": []
+      }
+    ]
+  },
+  {
+    "archive": "20261218_035717",
+    "variant": "quarter_turn",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 12.706891200010432,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class B",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.8656847147357247,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          247.96,
+          954.61,
+          570.71,
+          1923.8
+        ],
+        "parts": [
+          "Head",
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "overlapping_fish",
+        "gates": [
+          "overlapping_fish"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          565.71,
+          254.56,
+          854.26,
+          1040.6
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "overlapping_fish",
+        "gates": [
+          "frame_clipped",
+          "overlapping_fish",
+          "posterior_contact_not_independently_verified"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          778.96,
+          317.63,
+          1147.76,
+          946.51
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.9197651397540005,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          773.41,
+          925.06,
+          1004.31,
+          1960.61
+        ],
+        "parts": [
+          "Body",
+          "Head"
+        ]
+      },
+      {
+        "id": 5,
+        "grade": "Ungraded",
+        "reason": "UG_LOW_GRADE_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.4470810294151306,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "owned_head_evidence_present"
+        ],
+        "retry": "recovered",
+        "shadow": "measured",
+        "bbox": [
+          620.67,
+          989.88,
+          852.42,
+          1867.44
+        ],
+        "parts": [
+          "Tail",
+          "Body",
+          "Head"
+        ]
+      },
+      {
+        "id": 6,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.654615399019404,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          1004.25,
+          496.64,
+          1150.79,
+          1416.22
+        ],
+        "parts": [
+          "Body",
+          "Head"
+        ]
+      },
+      {
+        "id": 7,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1.35,
+          206.09,
+          539.35,
+          493.51
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 8,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "support": null,
+        "decision": "head_may_be_outside_frame",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          2.79,
+          545.87,
+          598.79,
+          887.46
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      },
+      {
+        "id": 9,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.696014922104809,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "head_may_be_outside_frame",
+          "owned_head_evidence_present"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          1.2,
+          979.46,
+          374.42,
+          1268.59
+        ],
+        "parts": [
+          "Body",
+          "Tail",
+          "Head"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "horizontal_flip",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 12.390739800001029,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7234920946247857,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          15.03,
+          600.84,
+          1482.24,
+          2074.69
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          2342.5,
+          249.47,
+          3183.42,
+          1725.71
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          3161.78,
+          655.14,
+          3760.1,
+          1955.42
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          1846.57,
+          365.89,
+          2221.11,
+          1861.17
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      }
+    ]
+  },
+  {
+    "archive": "20261217_071233",
+    "variant": "quarter_turn",
+    "mode": "quick",
+    "extension": false,
+    "shadow": "measured",
+    "seconds": 12.880010000008042,
+    "fish": [
+      {
+        "id": 1,
+        "grade": "Class A",
+        "reason": "GR_WEIGHTED_SUPPORT",
+        "state": "PRESENT",
+        "support": 0.7239342735500222,
+        "decision": "owned_head_on_silhouette",
+        "gates": [
+          "frame_clipped",
+          "posterior_contact_not_independently_verified",
+          "owned_head_evidence_present",
+          "severed_end_not_confirmed"
+        ],
+        "retry": "not_needed",
+        "shadow": null,
+        "bbox": [
+          85.54,
+          2357.24,
+          1543.61,
+          3831.65
+        ],
+        "parts": [
+          "Body",
+          "Head",
+          "Tail"
+        ]
+      },
+      {
+        "id": 2,
+        "grade": "Ungraded",
+        "reason": "UG_MISSING_PART_EVIDENCE",
+        "state": "UNCERTAIN",
+        "support": null,
+        "decision": "unassigned_head_overlaps_silhouette",
+        "gates": [
+          "unassigned_head_overlaps_silhouette"
+        ],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          390.8,
+          585.11,
+          1913.71,
+          1485.33
+        ],
+        "parts": [
+          "Body",
+          "Tail"
+        ]
+      },
+      {
+        "id": 3,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          220.26,
+          72.91,
+          1507.43,
+          680.32
+        ],
+        "parts": [
+          "Body"
+        ]
+      },
+      {
+        "id": 4,
+        "grade": "Rejected",
+        "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+        "state": "CONFIRMED_ABSENT",
+        "support": null,
+        "decision": "severed_end_confirmed",
+        "gates": [],
+        "retry": "no_new_reliable_parts",
+        "shadow": "measured",
+        "bbox": [
+          301.21,
+          1622.93,
+          1808.59,
+          2005.84
+        ],
+        "parts": [
+          "Tail",
+          "Body"
+        ]
+      }
+    ]
+  }
+]

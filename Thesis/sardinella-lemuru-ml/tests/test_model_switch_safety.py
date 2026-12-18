@@ -35,6 +35,7 @@ def test_all_model_change_routes_reject_active_inspections(monkeypatch, status, 
     monkeypatch.setattr(app_module, "quality_model", quality)
     monkeypatch.setattr(app_module.state, "snapshot", lambda: {"inspection_status": status})
     registry = _selection_registry("new")
+    monkeypatch.setattr(app_module, "get_model_registry", lambda: registry)
     monkeypatch.setattr("src.inference.model_registry.get_model_registry", lambda: registry)
     client = TestClient(app_module.app)
     if route == "select":
@@ -364,7 +365,9 @@ def test_upload_with_current_model_remains_available_during_inspection(monkeypat
     assert response.status_code == 200
     payload = response.json()
     assert payload['ok'] is True
-    assert set(payload) == {'ok', 'learning_source'}
+    assert set(payload) == {'ok', 'learning_source', 'performance', 'preview_analysis_token'}
+    assert payload['performance']['upload_processing_ms'] >= 0
+    assert payload['preview_analysis_token']
     assert payload['learning_source']['split'] == 'learning_train'
     assert payload['learning_source']['source_id']
     assert payload['learning_source']['group_id']
@@ -379,6 +382,7 @@ def test_different_upload_model_does_not_change_stopped_live_selection(monkeypat
     monkeypatch.setattr(app_module, "model", SimpleNamespace(model=object()))
     monkeypatch.setattr(app_module, "image_analyzer", SimpleNamespace(analyze=lambda _frame: {"ok": True}))
     registry = SimpleNamespace(validate_compatibility=lambda *_: (True, None))
+    monkeypatch.setattr(app_module, "get_model_registry", lambda: registry)
     monkeypatch.setattr("src.inference.model_registry.get_model_registry", lambda: registry)
     ok, image = cv2.imencode(".jpg", np.zeros((8, 8, 3), dtype=np.uint8))
     assert ok
@@ -395,6 +399,7 @@ def test_upload_rejects_unsupported_model_and_keeps_session(monkeypatch):
     rotate = MagicMock()
     monkeypatch.setattr(app_module, "rotate_durable_session", rotate)
     registry = SimpleNamespace(validate_compatibility=lambda *_: (False, "Model not compatible"))
+    monkeypatch.setattr(app_module, "get_model_registry", lambda: registry)
     monkeypatch.setattr("src.inference.model_registry.get_model_registry", lambda: registry)
     ok, image = cv2.imencode(".jpg", np.zeros((8, 8, 3), dtype=np.uint8))
     assert ok

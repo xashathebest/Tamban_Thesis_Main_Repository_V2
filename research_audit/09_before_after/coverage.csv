@@ -1,0 +1,6 @@
+run,n,coverage,ungraded_rate,review_warnings,model2_applied_count,size_applied_count,color_applied_count,texture_applied_count,crack_applied_count
+baseline_replay,4,1.0,0.0,4,1,1,1,1,0
+after,4,1.0,0.0,4,1,1,1,1,0
+standalone,4,1.0,0.0,4,1,1,1,1,0
+difficult_baseline,10,0.6,0.4,8,6,6,6,5,1
+difficult,10,0.6,0.4,8,6,6,6,5,1

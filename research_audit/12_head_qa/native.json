@@ -1,0 +1,609 @@
+{
+  "summary": {
+    "images": 2,
+    "groups": 2,
+    "parents": 7,
+    "issues": 0,
+    "matched_heads": 5,
+    "evaluated_heads": 5,
+    "reference_heads": 5,
+    "head_absence_false_rejections": 0,
+    "matched_control_false_rejection_rate": 0.0,
+    "ungraded": 1,
+    "physical_absence_precision": null,
+    "physical_absence_recall": null
+  },
+  "reports": [
+    {
+      "group": "group_00059",
+      "image": 338,
+      "seconds": 6.771387099986896,
+      "reference_heads": 1,
+      "fish": [
+        {
+          "parent": 1,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Class A"
+            ],
+            [
+              "Tail",
+              "Class A"
+            ],
+            [
+              "Head",
+              "Class B"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  300.36,
+                  333.18
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1116.0,
+                  925.4
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "minimum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 1,
+            "head_contact": false,
+            "tail_contact": false,
+            "frame_id": "still-full-frame"
+          },
+          "width": 169.0,
+          "gates": [
+            {
+              "gate": "no_owned_head",
+              "passed": false,
+              "reason": "owned_head_evidence_present"
+            },
+            {
+              "gate": "anterior_truncation",
+              "passed": false,
+              "reason": "severed_end_not_confirmed"
+            }
+          ],
+          "decision": "owned_head_on_silhouette",
+          "summary": "An owned Head is on this silhouette. Head-to-Body size is supporting evidence and does not replace Model 2 grades.",
+          "retry": "not_needed",
+          "retry_reason": null,
+          "posterior_only": false,
+          "reference_head": 5061,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            292.68,
+            322.0,
+            1127.33,
+            967.39
+          ]
+        },
+        {
+          "parent": 2,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Class A"
+            ],
+            [
+              "Tail",
+              "Class A"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  364.7,
+                  583.0
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  861.5,
+                  1018.9
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "maximum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 2,
+            "head_contact": false,
+            "tail_contact": false,
+            "anterior_margins": [
+              {
+                "edge": "bottom",
+                "gap_px": 60,
+                "exterior_pixels": 11531,
+                "exposure_v90": 0.054901960784313725,
+                "underexposed": true
+              }
+            ],
+            "anterior_margin_underexposed": true,
+            "frame_id": "still-full-frame"
+          },
+          "width": 195.0,
+          "gates": [
+            {
+              "gate": "anterior_visibility",
+              "passed": false,
+              "reason": "anterior_margin_underexposed"
+            }
+          ],
+          "decision": "anterior_margin_underexposed",
+          "summary": "The area between the suspected Head endpoint and the frame edge is too dark to rule out an obstruction. Head absence cannot be verified.",
+          "retry": "no_new_reliable_parts",
+          "retry_reason": "real_crop_detector_output_only",
+          "posterior_only": false,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_HEAD_NOT_VISIBLE",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            338.35,
+            528.92,
+            880.22,
+            1071.12
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00095",
+      "image": 444,
+      "seconds": 6.577325700010988,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Class A"
+            ],
+            [
+              "Head",
+              "Class B"
+            ],
+            [
+              "Tail",
+              "Class A"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  314.33,
+                  507.22
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1106.67,
+                  0.33
+                ],
+                "frame_contact": true
+              }
+            ],
+            "anterior": "minimum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 1,
+            "head_contact": false,
+            "tail_contact": true,
+            "frame_id": "still-full-frame"
+          },
+          "width": 180.0,
+          "gates": [
+            {
+              "gate": "mask_ownership",
+              "passed": false,
+              "reason": "frame_clipped"
+            },
+            {
+              "gate": "native_frame_complete",
+              "passed": false,
+              "reason": "posterior_contact_not_independently_verified"
+            },
+            {
+              "gate": "no_owned_head",
+              "passed": false,
+              "reason": "owned_head_evidence_present"
+            },
+            {
+              "gate": "anterior_truncation",
+              "passed": false,
+              "reason": "severed_end_not_confirmed"
+            }
+          ],
+          "decision": "owned_head_on_silhouette",
+          "summary": "An owned Head is visible despite frame contact.",
+          "retry": "not_needed",
+          "retry_reason": null,
+          "posterior_only": false,
+          "reference_head": 6747,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            318.57,
+            0.0,
+            1118.57,
+            524.61
+          ]
+        },
+        {
+          "parent": 2,
+          "issues": [],
+          "parts": [
+            [
+              "Tail",
+              "Class A"
+            ],
+            [
+              "Body",
+              "Class A"
+            ],
+            [
+              "Head",
+              "Class C"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  376.82,
+                  1057.36
+                ],
+                "frame_contact": true
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1395.25,
+                  870.08
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "maximum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 2,
+            "head_contact": false,
+            "tail_contact": true,
+            "frame_id": "still-full-frame"
+          },
+          "width": 210.0,
+          "gates": [
+            {
+              "gate": "mask_ownership",
+              "passed": false,
+              "reason": "frame_clipped"
+            },
+            {
+              "gate": "native_frame_complete",
+              "passed": false,
+              "reason": "posterior_contact_not_independently_verified"
+            },
+            {
+              "gate": "no_unassigned_head",
+              "passed": false,
+              "reason": "unassigned_head_overlaps_silhouette"
+            },
+            {
+              "gate": "no_owned_head",
+              "passed": false,
+              "reason": "owned_head_evidence_present"
+            },
+            {
+              "gate": "anterior_truncation",
+              "passed": false,
+              "reason": "severed_end_not_confirmed"
+            }
+          ],
+          "decision": "owned_head_on_silhouette",
+          "summary": "An owned Head is visible despite frame contact.",
+          "retry": "not_needed",
+          "retry_reason": null,
+          "posterior_only": false,
+          "reference_head": 6758,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            361.71,
+            777.32,
+            1401.47,
+            1079.48
+          ]
+        },
+        {
+          "parent": 3,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Rejected"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  766.73,
+                  401.27
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1467.25,
+                  100.17
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "maximum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 3,
+            "head_contact": false,
+            "tail_contact": false,
+            "anterior_margins": [
+              {
+                "edge": "top",
+                "gap_px": 100,
+                "exterior_pixels": 20126,
+                "exposure_v90": 0.1803921568627451,
+                "underexposed": false
+              }
+            ],
+            "anterior_margin_underexposed": false,
+            "frame_id": "still-full-frame"
+          },
+          "width": 202.6,
+          "gates": [],
+          "decision": "severed_end_confirmed",
+          "summary": "The Head is physically absent. The eligible silhouette has a slanted severed anterior end, a posterior end, Body tissue, and no Head detection on this fish.",
+          "retry": "no_new_reliable_parts",
+          "retry_reason": "real_crop_detector_output_only",
+          "posterior_only": false,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+          "state": "CONFIRMED_ABSENT",
+          "box": [
+            750.71,
+            38.96,
+            1476.11,
+            420.05
+          ]
+        },
+        {
+          "parent": 4,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Rejected"
+            ],
+            [
+              "Tail",
+              "Rejected"
+            ],
+            [
+              "Head",
+              "Class B"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  289.6,
+                  673.9
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1277.69,
+                  488.31
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "minimum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 4,
+            "head_contact": false,
+            "tail_contact": false,
+            "frame_id": "still-full-frame"
+          },
+          "width": 171.0,
+          "gates": [
+            {
+              "gate": "no_unassigned_head",
+              "passed": false,
+              "reason": "unassigned_head_overlaps_silhouette"
+            },
+            {
+              "gate": "no_owned_head",
+              "passed": false,
+              "reason": "owned_head_evidence_present"
+            }
+          ],
+          "decision": "verified_head_presence",
+          "summary": "Model 2 detected this region.",
+          "retry": "not_needed",
+          "retry_reason": null,
+          "posterior_only": false,
+          "reference_head": 6752,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            293.01,
+            466.39,
+            1289.53,
+            703.38
+          ]
+        },
+        {
+          "parent": 5,
+          "issues": [],
+          "parts": [
+            [
+              "Body",
+              "Rejected"
+            ],
+            [
+              "Tail",
+              "Rejected"
+            ],
+            [
+              "Head",
+              "Class B"
+            ]
+          ],
+          "endpoint": {
+            "ends": [
+              {
+                "axis": "minimum_projection",
+                "xy": [
+                  511.33,
+                  786.67
+                ],
+                "frame_contact": false
+              },
+              {
+                "axis": "maximum_projection",
+                "xy": [
+                  1539.67,
+                  612.33
+                ],
+                "frame_contact": false
+              }
+            ],
+            "anterior": "maximum_projection",
+            "verified_posterior_contact_only": false,
+            "middle_contact": false,
+            "frame_shape": [
+              1080,
+              1920
+            ],
+            "coordinate_space": "original_frame",
+            "native_mask_matches": true,
+            "parent_id": 5,
+            "head_contact": false,
+            "tail_contact": false,
+            "frame_id": "still-full-frame"
+          },
+          "width": 156.0,
+          "gates": [
+            {
+              "gate": "no_mask_contamination",
+              "passed": false,
+              "reason": "overlapping_fish"
+            },
+            {
+              "gate": "no_unassigned_head",
+              "passed": false,
+              "reason": "unassigned_head_overlaps_silhouette"
+            },
+            {
+              "gate": "no_owned_head",
+              "passed": false,
+              "reason": "owned_head_evidence_present"
+            }
+          ],
+          "decision": "verified_head_presence",
+          "summary": "Model 2 detected this region.",
+          "retry": "not_needed",
+          "retry_reason": null,
+          "posterior_only": false,
+          "reference_head": 6755,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            503.55,
+            544.21,
+            1548.21,
+            843.94
+          ]
+        }
+      ]
+    }
+  ]
+}

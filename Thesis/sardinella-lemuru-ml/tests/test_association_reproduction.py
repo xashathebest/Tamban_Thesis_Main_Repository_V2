@@ -50,12 +50,13 @@ def test_real_supported_head_is_retained_and_required_parts_use_same_policy(scen
     assert verdict["final_grade"] != "Ungraded"
     assert {"Head", "Body"}.issubset(verdict["observed_regions"])
     weights = verdict["effective_weights"]
-    if "Tail" not in verdict["observed_regions"]:
-        assert weights["Head"] == pytest.approx(.25/.85)
-        assert weights["Body"] == pytest.approx(.6/.85)
-        assert weights["Tail"] == 0
-    else:
-        assert weights == {"Head": .25, "Body": .6, "Tail": .15}
+    # The replay loads configs/grading_engine.yaml. Verify both its current
+    # anatomical weights and renormalization when the optional tail is absent.
+    configured = {"Head": .25, "Body": .50, "Tail": .25}
+    present = set(verdict["observed_regions"])
+    total = sum(w for region, w in configured.items() if region in present)
+    assert weights == pytest.approx({region: w/total if region in present else 0.
+                                     for region, w in configured.items()})
     assigned = [r for r in result["decisions"] if r["status"] == "ASSIGNED"]
     owner_regions = [(r["track_id"], r["part"]["region"]) for r in assigned]
     assert len(owner_regions) == len(set(owner_regions))

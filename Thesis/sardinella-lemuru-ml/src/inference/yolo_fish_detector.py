@@ -6,6 +6,7 @@ the inspection verifier as evidence for direct rejection.
 """
 
 from __future__ import annotations
+from src.inference.inspection_timing import model_load
 
 from dataclasses import dataclass
 from importlib import import_module
@@ -350,6 +351,7 @@ class YoloFishDetector:
             return self.compute.device if self.compute.device.startswith("cuda") else "cpu"
         raise YoloFishDetectorLoadError("FISH_DETECTOR_DEVICE must be 'auto', 'cpu', a CUDA device, or a numeric GPU index.")
 
+    @model_load
     def load(self) -> bool:
         if self.model is not None:
             return True
@@ -494,6 +496,7 @@ class YoloFishDetector:
                     options["half"] = True
                 results = self.model.predict(**options)
                 self.last_inference_seconds = timed_elapsed(started, str(self.device))
+                self.first_inference_pending = False
             return self._raw_detections(results[0], width, height, threshold, self.class_names) if results else []
         except YoloFishDetectorInferenceError:
             raise

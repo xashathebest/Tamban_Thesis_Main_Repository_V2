@@ -5,6 +5,7 @@ ownership validation. These checks never approve masks for grading. Shadow
 part proposals are diagnostic and do not replace the canonical association.
 """
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from dataclasses import asdict, dataclass
 import math
@@ -107,6 +108,7 @@ def _association_rows(parts, parents, associations):
     return tuple(associate_parts_to_parents(parts, parents) if associations is None else associations)
 
 
+@timed("mask_ownership_validation")
 def validate_candidate_masks(
     candidates: Mapping, parents: Sequence[ParentAnchor], parts=(), *, associations=None,
     frame_shape=None, expected_frame_key=None, config: MaskOwnershipConfig | None = None,

@@ -1,0 +1,628 @@
+{
+  "summary": {
+    "horizontal_flip": {
+      "original": 14,
+      "detected": 14,
+      "matched": 14,
+      "min_matched_iou": 0.7757,
+      "same_state": 14,
+      "same_grade": 13,
+      "same_reason": 11,
+      "retained_absence": 5,
+      "new_absence": 0
+    },
+    "quarter_turn": {
+      "original": 14,
+      "detected": 13,
+      "matched": 13,
+      "min_matched_iou": 0.8013,
+      "same_state": 8,
+      "same_grade": 7,
+      "same_reason": 7,
+      "retained_absence": 2,
+      "new_absence": 0
+    }
+  },
+  "comparisons": [
+    {
+      "archive": "20261218_035717",
+      "variant": "horizontal_flip",
+      "original": 10,
+      "detected": 10,
+      "pairs": [
+        {
+          "original": 1,
+          "transformed": 2,
+          "box_iou": 0.9732,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "verified_head_presence",
+          "gates": [
+            "overlapping_fish",
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Head",
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 2,
+          "transformed": 1,
+          "box_iou": 0.9715,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "UNCERTAIN",
+          "after": "UNCERTAIN",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "posterior_contact_not_independently_verified",
+          "gates": [
+            "frame_clipped",
+            "posterior_contact_not_independently_verified"
+          ],
+          "parts": [
+            "Body"
+          ]
+        },
+        {
+          "original": 3,
+          "transformed": 8,
+          "box_iou": 0.8663,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": false,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "overlapping_fish",
+          "gates": [
+            "native_mask_identity_unverified",
+            "frame_clipped",
+            "overlapping_fish",
+            "head_may_be_outside_frame",
+            "head_endpoint_not_independently_clear",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        },
+        {
+          "original": 4,
+          "transformed": 4,
+          "box_iou": 0.9701,
+          "same_grade": false,
+          "same_state": true,
+          "same_reason": false,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Ungraded",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Head",
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 5,
+          "transformed": 5,
+          "box_iou": 0.9746,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "head_may_be_outside_frame",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body"
+          ]
+        },
+        {
+          "original": 6,
+          "transformed": 3,
+          "box_iou": 0.9732,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 7,
+          "transformed": 6,
+          "box_iou": 0.7757,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 8,
+          "transformed": 7,
+          "box_iou": 0.9732,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Class A",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame",
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Body",
+            "Head"
+          ]
+        },
+        {
+          "original": 9,
+          "transformed": 9,
+          "box_iou": 0.984,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "head_may_be_outside_frame",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame"
+          ],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        },
+        {
+          "original": 10,
+          "transformed": 10,
+          "box_iou": 0.9747,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": false,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "overlapping_fish",
+          "gates": [
+            "native_mask_identity_unverified",
+            "overlap_or_contamination",
+            "overlapping_fish",
+            "head_endpoint_not_independently_clear",
+            "body_silhouette_missing",
+            "severed_end_not_confirmed"
+          ],
+          "parts": []
+        }
+      ],
+      "unmatched": [],
+      "extra": []
+    },
+    {
+      "archive": "20261218_035717",
+      "variant": "quarter_turn",
+      "original": 10,
+      "detected": 9,
+      "pairs": [
+        {
+          "original": 1,
+          "transformed": 1,
+          "box_iou": 0.9764,
+          "same_grade": false,
+          "same_state": true,
+          "same_reason": false,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Ungraded",
+          "new_grade": "Class B",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Head",
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 2,
+          "transformed": 3,
+          "box_iou": 0.9519,
+          "same_grade": true,
+          "same_state": false,
+          "same_reason": true,
+          "before": "UNCERTAIN",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "overlapping_fish",
+          "gates": [
+            "frame_clipped",
+            "overlapping_fish",
+            "posterior_contact_not_independently_verified"
+          ],
+          "parts": [
+            "Body"
+          ]
+        },
+        {
+          "original": 3,
+          "transformed": 8,
+          "box_iou": 0.9509,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "head_may_be_outside_frame",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame"
+          ],
+          "parts": [
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 4,
+          "transformed": 4,
+          "box_iou": 0.9711,
+          "same_grade": false,
+          "same_state": true,
+          "same_reason": false,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Ungraded",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "owned_head_evidence_present",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body",
+            "Head"
+          ]
+        },
+        {
+          "original": 5,
+          "transformed": 7,
+          "box_iou": 0.9626,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Ungraded",
+          "new_grade": "Ungraded",
+          "decision": "head_may_be_outside_frame",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body"
+          ]
+        },
+        {
+          "original": 6,
+          "transformed": 2,
+          "box_iou": 0.9851,
+          "same_grade": false,
+          "same_state": false,
+          "same_reason": false,
+          "before": "CONFIRMED_ABSENT",
+          "after": "OCCLUDED_OR_OUT_OF_FRAME",
+          "original_grade": "Rejected",
+          "new_grade": "Ungraded",
+          "decision": "overlapping_fish",
+          "gates": [
+            "overlapping_fish"
+          ],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        },
+        {
+          "original": 7,
+          "transformed": 5,
+          "box_iou": 0.8013,
+          "same_grade": false,
+          "same_state": false,
+          "same_reason": false,
+          "before": "CONFIRMED_ABSENT",
+          "after": "PRESENT",
+          "original_grade": "Rejected",
+          "new_grade": "Ungraded",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Tail",
+            "Body",
+            "Head"
+          ]
+        },
+        {
+          "original": 8,
+          "transformed": 6,
+          "box_iou": 0.9713,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Class A",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame",
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Body",
+            "Head"
+          ]
+        },
+        {
+          "original": 9,
+          "transformed": 9,
+          "box_iou": 0.9587,
+          "same_grade": false,
+          "same_state": false,
+          "same_reason": false,
+          "before": "OCCLUDED_OR_OUT_OF_FRAME",
+          "after": "PRESENT",
+          "original_grade": "Ungraded",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "frame_clipped",
+            "head_may_be_outside_frame",
+            "owned_head_evidence_present"
+          ],
+          "parts": [
+            "Body",
+            "Tail",
+            "Head"
+          ]
+        }
+      ],
+      "unmatched": [
+        10
+      ],
+      "extra": []
+    },
+    {
+      "archive": "20261217_071233",
+      "variant": "horizontal_flip",
+      "original": 4,
+      "detected": 4,
+      "pairs": [
+        {
+          "original": 1,
+          "transformed": 1,
+          "box_iou": 0.9801,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Class A",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "frame_clipped",
+            "posterior_contact_not_independently_verified",
+            "owned_head_evidence_present",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body",
+            "Head",
+            "Tail"
+          ]
+        },
+        {
+          "original": 2,
+          "transformed": 2,
+          "box_iou": 0.9435,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        },
+        {
+          "original": 3,
+          "transformed": 4,
+          "box_iou": 0.9203,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 4,
+          "transformed": 3,
+          "box_iou": 0.9883,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        }
+      ],
+      "unmatched": [],
+      "extra": []
+    },
+    {
+      "archive": "20261217_071233",
+      "variant": "quarter_turn",
+      "original": 4,
+      "detected": 4,
+      "pairs": [
+        {
+          "original": 1,
+          "transformed": 1,
+          "box_iou": 0.9775,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "PRESENT",
+          "after": "PRESENT",
+          "original_grade": "Class A",
+          "new_grade": "Class A",
+          "decision": "owned_head_on_silhouette",
+          "gates": [
+            "frame_clipped",
+            "posterior_contact_not_independently_verified",
+            "owned_head_evidence_present",
+            "severed_end_not_confirmed"
+          ],
+          "parts": [
+            "Body",
+            "Head",
+            "Tail"
+          ]
+        },
+        {
+          "original": 2,
+          "transformed": 2,
+          "box_iou": 0.8352,
+          "same_grade": false,
+          "same_state": false,
+          "same_reason": false,
+          "before": "CONFIRMED_ABSENT",
+          "after": "UNCERTAIN",
+          "original_grade": "Rejected",
+          "new_grade": "Ungraded",
+          "decision": "unassigned_head_overlaps_silhouette",
+          "gates": [
+            "unassigned_head_overlaps_silhouette"
+          ],
+          "parts": [
+            "Body",
+            "Tail"
+          ]
+        },
+        {
+          "original": 3,
+          "transformed": 4,
+          "box_iou": 0.9597,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Tail",
+            "Body"
+          ]
+        },
+        {
+          "original": 4,
+          "transformed": 3,
+          "box_iou": 0.9758,
+          "same_grade": true,
+          "same_state": true,
+          "same_reason": true,
+          "before": "CONFIRMED_ABSENT",
+          "after": "CONFIRMED_ABSENT",
+          "original_grade": "Rejected",
+          "new_grade": "Rejected",
+          "decision": "severed_end_confirmed",
+          "gates": [],
+          "parts": [
+            "Body"
+          ]
+        }
+      ],
+      "unmatched": [],
+      "extra": []
+    }
+  ]
+}

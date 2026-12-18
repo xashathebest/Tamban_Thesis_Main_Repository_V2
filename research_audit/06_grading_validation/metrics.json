@@ -1,0 +1,12 @@
+{
+  "verified_specimens": 0,
+  "null_reason": "No eligible paired grades or insufficient class denominators",
+  "validation": {
+    "before": null,
+    "after": null
+  },
+  "held_out_test": {
+    "before": null,
+    "after": null
+  }
+}

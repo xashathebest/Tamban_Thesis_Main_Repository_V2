@@ -76,6 +76,7 @@ def test_browser_width_display_and_pdf_csv_reports_use_saved_evidence():
     script = r'''
 const fs = require("fs"); const vm = require("vm");
 const source = fs.readFileSync("frontend/app.js", "utf8");
+for (const name of ["analysisFor", "eventValue", "observedRegions", "titleCase", "readableVerdictStatus", "verdictStatus"]) include(name);
 function include(name) {
   const declaration = source.indexOf(`function ${name}(`);
   const start = source.slice(declaration - 6, declaration) === "async " ? declaration - 6 : declaration;

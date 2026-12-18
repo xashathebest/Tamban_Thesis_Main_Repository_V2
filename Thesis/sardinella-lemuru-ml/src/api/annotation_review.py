@@ -57,9 +57,9 @@ def _classes(store):
     return {c["id"]: c for c in store.classes()["classes"]}
 
 
-def review_item(store, document, *, include_learning=True):
+def review_item(store, document, *, include_learning=True, learning=None):
     classes = _classes(store)
-    service = get_learning_service(store) if include_learning else None
+    service = (learning or get_learning_service(store)) if include_learning else None
     row = service.store.get(document["id"]) if service else None
     automation = document.get("automation") or {}
     warnings = list(automation.get("errors") or []) + list(automation.get("learning_warnings") or [])
@@ -323,7 +323,7 @@ def create_review_router(store=None, learning=None, automation=None):
                         item = workspace().auto(item["id"], item["revision"], callback)
                     except (AnnotationError, RuntimeError, HTTPException) as error:
                         LOGGER.warning("Annotation prediction unavailable; image saved for editing: %s", error)
-            return review_item(workspace(), item)
+            return review_item(workspace(), item, learning=learning)
         try:
             return await asyncio.to_thread(process)
         except AnnotationError as error:
@@ -339,7 +339,7 @@ def create_review_router(store=None, learning=None, automation=None):
     @router.get("/{image_id}")
     def item(image_id: str):
         try:
-            return review_item(workspace(), workspace().get(image_id))
+            return review_item(workspace(), workspace().get(image_id), learning=learning)
         except AnnotationError as error:
             translate(error)
 

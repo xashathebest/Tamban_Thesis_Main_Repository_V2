@@ -8,6 +8,7 @@ missing-part finding, or HSV-based grade rule.
 """
 
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 import math
 from collections import Counter, deque
@@ -773,6 +774,7 @@ class WeightedGradingEngine:
         record = self._tracks.get(fish_id)
         return dict(record.best_frame) if record and record.best_frame else None
 
+    @timed("policy_inputs")
     def _frame_evidence(
         self,
         crop_bgr: np.ndarray,
@@ -880,6 +882,11 @@ class WeightedGradingEngine:
             frame_quality=quality, model2_available=quality.get("model2_available", True),
         )
         fusion_started = perf_counter()
+        core_only = (defer_diagnostics and quality.get("assisted_supporting_fusion") is True
+                     and not self.fusion_calibration and self.supporting_fusion_config.mode == 'assisted'
+                     and not self.color_config.enabled and not self.structural_config.enabled)
+        if core_only:
+            quality.setdefault("fusion_measurements", {})
         if "fusion_measurements" not in quality:
             quality["fusion_measurements"] = extract_fusion_measurements(
                 crop_bgr[..., ::-1], fish_mask if fish_mask is not None else texture_mask,
@@ -905,8 +912,10 @@ class WeightedGradingEngine:
                 or body_metadata.get("ownership_ambiguous") is True):
             body_part = None
         try:
-            quality["body_feature_evidence"] = measure_associated_body(
-                crop_bgr[..., ::-1], body_mask, body_part, metadata=body_metadata)
+            quality["body_feature_evidence"] = (
+                {"status": "unavailable", "reason": "legacy_body_diagnostics_deferred", "used_for_grading": False}
+                if core_only else measure_associated_body(
+                    crop_bgr[..., ::-1], body_mask, body_part, metadata=body_metadata))
         except Exception as error:
             # A diagnostic backend failure must not suppress Model 2 grading.
             quality["body_feature_evidence"] = {"status": "unavailable", "used_for_grading": False,
@@ -1432,7 +1441,7 @@ class WeightedGradingEngine:
         for region in ("Head", "Body"):
             verification = anatomy.get("parts", {}).get(region, {})
             part_results[region]["anatomical_state"] = verification.get("state", "UNCERTAIN")
-            part_results[region]["physical_missing"] = (True if verification.get("state") == "MISSING" else
+            part_results[region]["physical_missing"] = (True if verification.get("state") in {"MISSING", "CONFIRMED_ABSENT"} else
                                                         False if verification.get("state") == "PRESENT" else None)
             part_results[region]["anatomical_presence_detail"] = verification.get("presence_detail")
         fusion["color"] = color_support
@@ -1579,6 +1588,7 @@ class WeightedGradingEngine:
             anatomical_verification=anatomy,
         )
 
+    @timed("grading_policy_and_inputs")
     def evaluate(
         self,
         fish_id: int,

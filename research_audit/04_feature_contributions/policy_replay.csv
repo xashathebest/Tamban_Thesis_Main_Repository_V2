@@ -1,0 +1,29 @@
+fish,variant,grade,support,reasons,fusion_reason,model2,size,color,texture,crack
+1,anatomy,Class A,0.7494807541370392,GR_CONFIDENT,model_only_all_supporting_features_excluded,1.0,0.0,0.0,0.0,0.0
+1,size,Class A,0.7386023771836343,GR_WEIGHTED_SUPPORT,weighted_evidence_accepted,0.8631319358816276,0.13686806411837238,0.0,0.0,0.0
+1,color,Class A,0.7363746619236048,GR_WEIGHTED_SUPPORT,weighted_evidence_accepted,0.9602219794362156,0.0,0.03977802056378447,0.0,0.0
+1,texture,Class A,0.7439002017728563,GR_WEIGHTED_SUPPORT,weighted_evidence_accepted,0.9688581314878894,0.0,0.0,0.031141868512110735,0.0
+1,crack,Class A,0.7494807541370392,GR_CONFIDENT,model_only_all_supporting_features_excluded,1.0,0.0,0.0,0.0,0.0
+1,existing,Class A,0.7234996776623093,GR_WEIGHTED_SUPPORT,weighted_evidence_accepted,0.8115959893777288,0.12869593545846844,0.03362106121951856,0.026087013944284147,0.0
+1,validated_only_sensitivity,Class A,0.7494807541370392,GR_CONFIDENT,model_only_all_supporting_features_excluded,1.0,0.0,0.0,0.0,0.0
+2,anatomy,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,size,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,color,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,texture,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,crack,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,existing,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+2,validated_only_sensitivity,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,anatomy,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,size,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,color,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,texture,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,crack,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,existing,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+3,validated_only_sensitivity,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,anatomy,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,size,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,color,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,texture,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,crack,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,existing,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0
+4,validated_only_sensitivity,Rejected,,RJ_CONFIRMED_HEAD_ABSENCE,independent_integrity_or_existing_rejected_decision_preserved,0.0,0.0,0.0,0.0,0.0

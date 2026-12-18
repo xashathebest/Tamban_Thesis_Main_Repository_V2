@@ -1,0 +1,92 @@
+{
+  "images": 150,
+  "groups": 38,
+  "parents": 676,
+  "issues": 0,
+  "matched_heads": 405,
+  "evaluated_heads": 375,
+  "reference_heads": 630,
+  "head_absence_false_rejections": 0,
+  "matched_control_false_rejection_rate": 0.0,
+  "ungraded": 208,
+  "physical_absence_precision": null,
+  "physical_absence_recall": null,
+  "ungraded_rate": 0.3076923076923077,
+  "baseline_ungraded": 207,
+  "p50_seconds": 2.190172549999261,
+  "p95_seconds": 4.642522995002215,
+  "positive_states": {
+    "PRESENT": 311,
+    "OCCLUDED_OR_OUT_OF_FRAME": 43,
+    "UNCERTAIN": 21
+  },
+  "positive_labels": {
+    "Grade_A_Head": 173,
+    "Rejected_Head": 9,
+    "Grade_C_Head": 52,
+    "Class_C_Head": 21,
+    "Grade_B_Head": 120
+  },
+  "rejected_head_states": {
+    "PRESENT": 8,
+    "OCCLUDED_OR_OUT_OF_FRAME": 1
+  },
+  "unscored_rejections": [
+    [
+      444,
+      3
+    ]
+  ],
+  "changes": [
+    {
+      "image": 338,
+      "parent": 2,
+      "changes": {
+        "grade": [
+          "Rejected",
+          "Ungraded"
+        ],
+        "reason": [
+          "RJ_CONFIRMED_HEAD_ABSENCE",
+          "UG_HEAD_NOT_VISIBLE"
+        ],
+        "state": [
+          "CONFIRMED_ABSENT",
+          "OCCLUDED_OR_OUT_OF_FRAME"
+        ]
+      }
+    }
+  ],
+  "api_requests": 14,
+  "api_fish": 97,
+  "segmentation": {
+    "background": 0.9533112801276131,
+    "Head": 0.7733889288956616,
+    "Body": 0.8556281082080421,
+    "Tail": 0.5081550073708987
+  },
+  "orientation": {
+    "horizontal_flip": {
+      "original": 14,
+      "detected": 14,
+      "matched": 14,
+      "min_matched_iou": 0.7757,
+      "same_state": 14,
+      "same_grade": 13,
+      "same_reason": 11,
+      "retained_absence": 5,
+      "new_absence": 0
+    },
+    "quarter_turn": {
+      "original": 14,
+      "detected": 13,
+      "matched": 13,
+      "min_matched_iou": 0.8013,
+      "same_state": 8,
+      "same_grade": 7,
+      "same_reason": 7,
+      "retained_absence": 2,
+      "new_absence": 0
+    }
+  }
+}

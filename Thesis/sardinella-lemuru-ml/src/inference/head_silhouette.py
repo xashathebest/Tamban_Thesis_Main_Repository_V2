@@ -8,6 +8,7 @@ calibrated on labeled silhouettes. They are not grade weights.
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -78,8 +79,14 @@ def load_head_silhouette_config(path: str | Path | None = None) -> HeadSilhouett
     """Load calibrated gates. Missing keys keep the dataclass defaults."""
 
     config_path = Path(path) if path else Path(__file__).resolve().parents[2] / "configs" / "head_integrity.yaml"
-    with config_path.open(encoding="utf-8") as stream:
-        payload = yaml.safe_load(stream) or {}
+    return _parse_gates(config_path.read_bytes())
+
+
+@lru_cache(maxsize=8)
+def _parse_gates(content: bytes) -> HeadSilhouetteConfig:
+    # Cache only frozen settings. A changed file invalidates even on coarse
+    # timestamp filesystems and when a file is replaced with equal-length data.
+    payload = yaml.safe_load(content.decode("utf-8")) or {}
     if not isinstance(payload, Mapping):
         raise ValueError("Head integrity configuration must be a mapping.")
     section = payload.get("head_silhouette", {})

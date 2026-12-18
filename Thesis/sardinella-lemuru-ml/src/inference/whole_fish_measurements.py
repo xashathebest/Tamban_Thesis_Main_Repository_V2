@@ -3,6 +3,8 @@
 No Model 2 region or final grade selects these pixels. Methods are distinct
 from Body protocols: their calibrations cannot approve whole-fish values.
 """
+from time import perf_counter
+
 import cv2
 import numpy as np
 
@@ -10,6 +12,7 @@ from src.features.color import ColorSettings, extract_color_features
 from src.features.damage import analyze_surface_damage
 from src.features.texture import TextureSettings, extract_texture_features
 from src.inference.fish_geometry import _aligned_profile
+from src.inference.inspection_timing import stage, timed
 
 
 WHOLE_SCOPE = 'whole_fish_exclusive_native_mask'
@@ -19,6 +22,7 @@ WHOLE_METHODS = {'size': 'whole_fish_native_centerline_normals_v2',
                  'crack': 'whole_fish_native_surface_candidates_v1'}
 
 
+@timed("silhouette_geometry")
 def silhouette_geometry(mask):
     """Tip-to-tip supported centerline and maximum local-normal transect.
 
@@ -72,21 +76,31 @@ def silhouette_geometry(mask):
     # anatomical tangent estimator. A single snapped corner can otherwise
     # rotate a normal along the entire fish and inflate its apparent width.
     tangents = np.gradient(fitted, axis=0)
-    radii = np.arange(0, np.hypot(height, width)+1, .5)
-    widths, axes, directions, fractions = [], [], [], []
-    for index, (point, tangent) in enumerate(zip(path, tangents)):
-        norm = np.linalg.norm(tangent)
-        if norm <= 1e-12:
-            continue
-        normal = np.array([-tangent[1], tangent[0]])/norm
-        spans = []
+    # Preserve the half-pixel grid and last owned intersection, including
+    # holes and forked tails. An enclosing slab bounds the search without
+    # changing the pixel test. Batch small groups to bound scratch memory.
+    indices = np.flatnonzero(np.linalg.norm(tangents, axis=1) > 1e-12)
+    directions = tangents[indices] / np.linalg.norm(tangents[indices], axis=1)[:, None]
+    normals = np.column_stack((-directions[:, 1], directions[:, 0]))
+    widths, axes = [], []
+    fractions = (indices/max(1, len(path)-1)).tolist()
+    for start in range(0, len(indices), 32):
+        points = path[indices[start:start+32]]
+        normal = normals[start:start+32]
+        # Row 1 of the rigid transform is the transverse unit axis.
+        projection = np.abs(normal @ transform[1, :2])
+        bound = min(np.hypot(height, width)+1, (aligned.shape[0]+3)/max(1e-9, projection.min()))
+        radii = np.arange(0, bound+1, .5)
+        endpoints = []
         for sign in (-1, 1):
-            intersections = np.flatnonzero(inside(point+radii[:, None]*normal*sign))
-            spans.append(float(radii[intersections[-1]]) if len(intersections) else 0.)
-        widths.append(sum(spans)+1.)
-        axes.append([point-normal*spans[0], point+normal*spans[1]])
-        directions.append(tangent/norm)
-        fractions.append(index/max(1,len(path)-1))
+            x = np.rint(points[:, 0, None]+radii*normal[:, 0, None]*sign).astype(np.int32)
+            y = np.rint(points[:, 1, None]+radii*normal[:, 1, None]*sign).astype(np.int32)
+            valid = (x >= 0) & (x < width) & (y >= 0) & (y < height)
+            valid &= mask[y.clip(0, height-1), x.clip(0, width-1)]
+            last = len(radii)-1-np.argmax(valid[:, ::-1], axis=1)
+            endpoints.append(np.where(valid.any(axis=1), radii[last], 0.))
+        widths.extend((endpoints[0]+endpoints[1]+1.).tolist())
+        axes.extend(np.stack([points-normal*endpoints[0][:, None], points+normal*endpoints[1][:, None]], axis=1))
     if not widths or len(widths)/len(path) < .95:
         return False, diagnostics, {}, 'whole_fish_perpendicular_width_unresolved'
     maximum = float(max(widths)); median = float(np.median(widths)); widest = int(np.argmax(widths))
@@ -113,7 +127,7 @@ def silhouette_geometry(mask):
     return True, raw, drawing, 'whole_fish_endpoint_centerline_and_maximum_perpendicular_width'
 
 
-def measure_whole_fish(image_bgr, fish_mask, metadata=None, *, plan=None):
+def measure_whole_fish(image_bgr, fish_mask, metadata=None, *, plan=None, timings=None):
     metadata = dict(metadata or {})
     result = {'schema_version': 'whole_fish_measurements_v1', 'scope': WHOLE_SCOPE,
         'mask_metadata': metadata, 'native_pixels_modified': False, 'features': {},
@@ -166,7 +180,11 @@ def measure_whole_fish(image_bgr, fish_mask, metadata=None, *, plan=None):
             feature['measurement_reason'] = 'native_diagnostic_not_required_by_active_policy'
             continue
         try:
-            values = extract()
+            started = perf_counter()
+            with stage("native_" + name):
+                values = extract()
+            if timings is not None:
+                timings["native_" + name + "_ms"] = round((perf_counter()-started)*1000, 3)
             if name == 'crack':
                 result['surface_evidence'] = {k: v for k, v in values.items() if k != 'overlay_mask'}
                 length = result['features']['size']['raw_measurements'].get('fish_length_px') if result['features']['size']['measurement_reliable'] else None
@@ -193,8 +211,11 @@ def measure_whole_fish(image_bgr, fish_mask, metadata=None, *, plan=None):
     try:
         from src.inference.whole_fish_normalization import normalize_whole_fish
         normalized_families = None if not plan or plan['research'] else set(plan['families']) - {'crack'}
-        result['calibration_features'], result['normalization'] = normalize_whole_fish(
+        started = perf_counter()
+        result['calibration_features'], result['normalization'] = timed("feature_normalization")(normalize_whole_fish)(
             rgb,native,result['features'], families=normalized_families)
+        if timings is not None:
+            timings["feature_normalization_ms"] = round((perf_counter()-started)*1000, 3)
         result['normalization']['visibility_scope'] = 'complete' if complete else 'visible_partial'
     except Exception as error:
         result['normalization'] = {'status':'unavailable','reason':'whole_fish_normalization_failed',
@@ -240,7 +261,7 @@ def publish_whole_fish_visualizations(measured, bounds, frame_id, parent_id, *, 
     return output
 
 
-def analyze_whole_fish_context(frame, mask_context, parent_id, *, context_reasons=(), frame_quality=None, plan=None):
+def analyze_whole_fish_context(frame, mask_context, parent_id, *, context_reasons=(), frame_quality=None, plan=None, timings=None):
     """Shared entry point for normal grading and detector-only observations."""
     import hashlib
     from src.inference.preprocessing import CropBounds
@@ -259,7 +280,7 @@ def analyze_whole_fish_context(frame, mask_context, parent_id, *, context_reason
         'feature_mask_blockers':list(metadata.get('feature_mask_blockers') or [])+list(context_reasons),
         'measurement_scope':WHOLE_SCOPE, 'source_frame_quality':dict(frame_quality or {})}
     try:
-        measured = measure_whole_fish(frame,mask,metadata, plan=plan)
+        measured = measure_whole_fish(frame,mask,metadata, plan=plan, timings=timings)
         overlays = (publish_whole_fish_visualizations(measured,bounds,mask_context.frame_id,parent_id,
             image_bgr=frame,fish_mask=mask) if not plan or plan['diagnostic_overlays'] else {})
     except Exception as error:

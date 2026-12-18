@@ -197,7 +197,9 @@ def test_real_engine_anatomical_gate_survives_fusion_and_csv_without_invented_su
     row = inspection_row(event)
     assert row["grade"] == row["final_combined_grade"] == row["final_fused_prediction"] == final_grade
     assert row["final_weighted_score"] == row["grade_confidence"] == row["final_combined_support"] == row["fusion_decision_confidence"] == ""
-    assert row["anatomical_verification_status"] == row[f"{region.lower()}_anatomical_state"] == state
+    assert row["anatomical_verification_status"] == state
+    expected_part_state = "CONFIRMED_ABSENT" if reviewed and region == "Head" else state
+    assert row[f"{region.lower()}_anatomical_state"] == expected_part_state
     assert row["verdict_status"] == ("AUTO_GRADED" if reviewed else "NEEDS_REVIEW")
     assert row["anatomical_automatic_rejection"] == ("Yes" if reviewed else "No")
     if reviewed:
@@ -308,6 +310,8 @@ console.log(JSON.stringify({labels: container.children.length, input: container.
         assert "appendAnatomicalVerificationPanel" in code
     history_ui = (ROOT / "frontend/history-analytics.js").read_text(encoding="utf-8")
     history = history_ui.split("function renderHistoryRows(", 1)[1].split("\nfunction ", 1)[0]
-    assert "openHistoryAnalysis(event)" in history
+    assert "fishHistoryCell(event)" in history
+    cell = source.split("function fishHistoryCell(", 1)[1].split("\nfunction ", 1)[0]
+    assert 'addEventListener("click", () => openHistoryAnalysis(event))' in cell
     inspector = source.split("function openHistoryAnalysis(", 1)[1].split("\nfunction ", 1)[0]
     assert "appendResultCard(content" in inspector

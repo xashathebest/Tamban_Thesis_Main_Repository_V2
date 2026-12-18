@@ -7,6 +7,7 @@ occupied parent must never send a duplicate to a less-supported neighbor.
 """
 
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from dataclasses import dataclass, replace
 from math import hypot, isfinite
@@ -348,6 +349,7 @@ def score_part_parent(
     )
 
 
+@timed("anatomical_association")
 def associate_parts_to_parents(
     parts: Iterable[PartDetection],
     parents: Sequence[ParentAnchor],

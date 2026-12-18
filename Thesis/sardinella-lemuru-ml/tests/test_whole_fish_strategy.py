@@ -233,18 +233,23 @@ def test_whole_fish_label_and_measurement_protocol_cannot_be_fabricated_from_bod
     assert not any(cohorts.values()) and excluded['whole_fish_label_provenance_missing']==1
 
 
-@pytest.mark.parametrize('evidence',['independent_headless','rejected_body'])
-def test_crop_retry_cannot_defeat_existing_rejection_evidence(monkeypatch,evidence):
-    image,context,initial,associations=crop_scene(monkeypatch)
-    if evidence=='rejected_body':
-        initial=[PartDetection.from_source_class(9,p.confidence,p.bbox) for p in initial]
-        associations=[replace(row,part=part) for row,part in zip(associations,initial)]
-    else:
-        monkeypatch.setattr('src.inference.head_integrity.assess_head_integrity',lambda *a,**kw:{'classification':'confirmed_head_missing','grade_effect':'reject'})
-    def forbidden(_):raise AssertionError('Rejected evidence must not be overwritten by a new crop Head')
-    recovered,_,_,report=recover_missing_parts(image,PARENTS,initial,associations,context,forbidden)
-    assert recovered==initial
-    assert all('preserved' in row['reason'] for row in report.values())
+@pytest.mark.parametrize("body_class", [0, 9])
+def test_crop_retry_preserves_body_quality_and_checks_head_independently(monkeypatch, body_class):
+    image, context, initial, associations = crop_scene(monkeypatch)
+    initial = [PartDetection.from_source_class(body_class, p.confidence, p.bbox) for p in initial]
+    associations = [replace(row, part=part) for row, part in zip(associations, initial)]
+    seen = []
+
+    def retry(crop):
+        seen.append(crop.shape)
+        return [], []
+
+    recovered, assignments, _, reports = recover_missing_parts(image, PARENTS, initial, associations, context, retry)
+    assert recovered == initial and assignments == associations
+    assert len(seen) == len(reports) == 2
+    for row in reports.values():
+        assert row["status"] == "no_new_reliable_parts" and row["orientation_normalized"]
+        assert row["rejected_body_preserved"] is (body_class == 9)
 
 
 def test_active_reference_protocol_matches_and_failed_statistics_cannot_be_enabled():

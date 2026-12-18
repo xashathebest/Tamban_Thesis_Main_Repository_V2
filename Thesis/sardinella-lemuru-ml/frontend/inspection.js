@@ -101,5 +101,49 @@
     view.addEventListener("change",draw);Object.values(toggles).forEach(input=>input.addEventListener("change",draw));
     fetch("/api/inspection/configuration").then(r=>r.json()).then(config=>{defaults=config.defaults;setSettings(defaults);update();}).catch(()=>{status.textContent="Crack configuration unavailable.";});
   }
-  globalThis.InspectionUI={append,geometryRows,utilizationRows};
+  function appendBreakdown(container, event) {
+    const a = event.analysis || event.quality_analysis || {}, g = a.geometry_summary || {};
+    const fusion = a.supporting_feature_fusion || {}, q = a.measurement_quality || {}, color = a.color_summary || {};
+    const pct = v => Number.isFinite(v) ? (100*v).toFixed(2)+"%" : "Unavailable";
+    const px = v => Number.isFinite(v) ? number(v,1)+" px" : "Not established";
+    const human = v => String(v || "").replaceAll("_"," ");
+    const rule = (a.reason_codes || []).find(v => String(v).startsWith("RJ_CONFIRMED_"));
+    const frame = a.frame_performance || {}, origin = a.execution_provenance || {};
+    const rows = [
+      ["Final verdict", a.final_grade || event.quality], ["Provisional verdict", a.provisional_grade],
+      ["Decision", rule ? human(rule.slice(3)).toLowerCase() : a.verdict_reason_text || fusion.reason],
+      ["Model 1 detection", [a.model1_detection?.predicted_label, pct(a.model1_detection?.confidence)].filter(Boolean).join(" \u00b7 ")],
+      ["Model 2 parts", Object.entries(a.part_results || {}).map(([part,v]) => part+" "+(v.grade || v.status || "unavailable")+" "+(Number.isFinite(v.grade_confidence)?pct(v.grade_confidence):"")).join(" \u00b7 ") || "Unavailable"],
+      ["Grade support", rule ? "Anatomical rule" : pct(a.final_support)],
+      ["Visible specimen length / width", px(g.visible_length_px)+" / "+px(g.visible_max_width_px)],
+      ["Complete fish length / width", px(g.whole_fish_length_px)+" / "+px(g.whole_fish_width_px)],
+      ["Body length / width / H:W", px(g.body_length_px)+" / "+px(g.body_width_px)+" / "+number(g.body_height_to_width_ratio,3)],
+      ["Size used for grading", g.grading_geometry_used ? human(g.grading_geometry_scope)+" \u00b7 "+g.grading_geometry_method : "No applied size evidence"],
+      ["Geometry reliability", ["Visible", "Complete", "Body"].map((name,i) => name+" "+
+        ([g.visible_geometry_reliable,g.whole_fish_reliable,g.body_reliable][i] === true ? "reliable" : "unverified")).join(" / ")],
+      ["Measurement reliability", Object.entries(q.features || {}).map(([name,ok])=>name+" "+(ok===true?"reliable":"unavailable")).join(", ") || "Unverified"],
+      ["Exclusive HSV brightness", Number.isFinite(a.brightness?.mean_brightness) ? number(a.brightness.mean_brightness)+"%" : "Unavailable"],
+      ["Diffuse yellow / brown / dark", [color.diffuse_yellow_fraction,color.diffuse_brown_fraction,color.relative_dark_fraction].map(pct).join(" / ")],
+      ["Specular highlights", pct(color.specular_fraction)],
+      ["Color interpretation", color.interpretation || "No reliable color profile"],
+      ["Damage assessment", human(a.damage_summary?.status) || "Unavailable"],
+      ["Research mask", (q.research_mask_reasons || []).map(human).join(", ") || (q.research_mask_checks_passed ? "Engineering checks passed" : "Unverified")],
+      ["Execution", [origin.requested, human(origin.executed), human(origin.core_origin)].filter(Boolean).join(" \u00b7 ") || "Not recorded"],
+      ["Fish processing", Number.isFinite(a.performance?.supporting_measurement_ms) ? number(a.performance.supporting_measurement_ms,1)+" ms for supporting measurements" :
+        (Number.isFinite(a.post_inspection_research?.total_including_visible_and_damage_ms) ? number(a.post_inspection_research.total_including_visible_and_damage_ms,1)+" ms for additional research" : "Unavailable")],
+      ["Frame processing", Number.isFinite(frame.total_processing_ms) ? number(frame.total_processing_ms/1000,3)+" s" : "Unavailable"]
+    ];
+    container.append(table(["Decision and scope","Recorded evidence"],rows));
+    const entries = Object.entries(fusion.components || {});
+    if (entries.length) {
+      container.append(table(["Feature","Applied","Reliability","A","B","C","Rejected","Eligibility"],entries.map(([name,c]) => {
+        const scores = c.actual_weighted_contribution || {};
+        return [labels[name] || name, pct(c.applied_weight), name==="model2" ? "Model evidence" : number(c.measurement_reliability,3),
+          ...["Class A","Class B","Class C","Rejected"].map(k=>number(scores[k],4)),
+          human(c.exclusion_reason || c.decision_rule || (c.used_in_final_decision ? c.scoring_basis || "Applied" : "Excluded"))];
+      })));
+      container.append(element("p","Class columns show weighted contributions. Color and shine describe appearance. They cannot establish chemical oil or moisture content.","muted"));
+    }
+  }
+  globalThis.InspectionUI={append,geometryRows,utilizationRows,appendBreakdown};
 })();

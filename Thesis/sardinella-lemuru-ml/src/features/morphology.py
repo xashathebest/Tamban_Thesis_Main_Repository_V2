@@ -118,7 +118,10 @@ def _thinning_tables():
 
 _THINNING_TABLES = _thinning_tables()
 _THINNING_NEIGHBORS = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))
-_THINNING_FOOTPRINT = np.ones((3, 3), dtype=np.uint8)
+_THINNING_KERNEL = np.zeros((3, 3), np.float32)
+for _bit, (_dy, _dx) in enumerate(_THINNING_NEIGHBORS):
+    _THINNING_KERNEL[_dy + 1, _dx + 1] = 1 << _bit
+_THINNING_LUTS = tuple(table.astype(np.uint8) for table in _THINNING_TABLES)
 
 
 def zhang_suen_skeleton(mask: np.ndarray, max_iterations: int) -> tuple[np.ndarray, bool, int]:
@@ -129,20 +132,13 @@ def zhang_suen_skeleton(mask: np.ndarray, max_iterations: int) -> tuple[np.ndarr
         return image, True, 0
 
     def deletion_mask(first_subiteration: bool) -> np.ndarray:
-        # Full-interior pixels have eight neighbors and cannot be deleted.
-        # Evaluate the identical rule only on the foreground boundary, rather
-        # than allocating neighbor/transition arrays across the entire mask.
-        interior = cv2.erode(image.astype(np.uint8), _THINNING_FOOTPRINT,
-                             borderType=cv2.BORDER_CONSTANT, borderValue=0)
-        y, x = np.nonzero(image[1:-1, 1:-1] & ~interior[1:-1, 1:-1].astype(bool))
-        y += 1
-        x += 1
-        codes = np.zeros(len(y), dtype=np.uint8)
-        for bit, (dy, dx) in enumerate(_THINNING_NEIGHBORS):
-            codes |= image[y+dy, x+dx].astype(np.uint8) << bit
-        result = np.zeros_like(image, dtype=bool)
-        result[y, x] = _THINNING_TABLES[0 if first_subiteration else 1][codes]
-        return result
+        # The eight binary neighbors encode an exact integer in [0, 255].
+        # Keep the same lookup tables, simultaneous deletion and fixed rim.
+        codes = cv2.filter2D(image.view(np.uint8), -1, _THINNING_KERNEL)
+        remove = cv2.LUT(codes, _THINNING_LUTS[0 if first_subiteration else 1])
+        remove[[0, -1], :] = 0
+        remove[:, [0, -1]] = 0
+        return remove.view(bool) & image
 
     for iteration in range(1, max_iterations + 1):
         first = deletion_mask(True)

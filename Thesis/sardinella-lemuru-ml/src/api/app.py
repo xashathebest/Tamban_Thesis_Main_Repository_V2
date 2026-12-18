@@ -2617,7 +2617,7 @@ async def export_research_dataset(request: Request, background: bool = False):
         raise HTTPException(422, detail="Research export settings must be an object.")
     detail = payload.pop("detail", "full")
     if detail not in EXPORT_DETAILS:
-        raise HTTPException(422, detail="Research ZIP detail must be recorded or full.")
+        raise HTTPException(422, detail="Choose summary, standard (recorded), or full research detail.")
     if set(payload) - {"observation_ids", "source_id", "session_id", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids"}:
         raise HTTPException(422, detail="Use saved fish or image identifiers or history selectors.")
     if any(payload.get(name) is not None and not isinstance(payload[name], str) for name in ("start_date", "end_date")):
@@ -2816,14 +2816,30 @@ async def analyze_image(request: Request) -> dict[str, object]:
             raise HTTPException(status_code=422, detail=str(error)) from error
     try:
         image_bytes = await _read_bounded_upload(request, FISH_UPLOAD_MAX_BYTES)
-        return await run_in_threadpool(
+        result = await run_in_threadpool(
             _analyze_uploaded_image, image_bytes, filename, requested_segmentation,
             request.headers.get("x-model-id") or request.query_params.get("model_id"),
             request.headers.get("x-dataset-split"),
             request.headers.get("x-capture-group") or None,
             perf_counter(),
-            analysis_profile,
+            analysis_profile, request.headers.get("x-inspection-token"),
         )
+        if analysis_profile is None:
+            return result
+
+        def serialize():
+            from fastapi.responses import JSONResponse
+            start = perf_counter()
+            try:
+                response = JSONResponse(result)
+            except TypeError:
+                from fastapi.encoders import jsonable_encoder
+                response = JSONResponse(jsonable_encoder(result))
+            # Serialization finishes after the body is fixed. Avoid a second
+            # serialization pass merely to include its duration in the body.
+            response.headers["Server-Timing"] = f"serialization;dur={(perf_counter()-start)*1000:.3f}"
+            return response
+        return await run_in_threadpool(serialize)
     except ImageUploadError as exc:
         status = 413 if "byte limit" in str(exc) else 400
         raise HTTPException(status_code=status, detail=str(exc)) from exc
@@ -2832,7 +2848,7 @@ async def analyze_image(request: Request) -> dict[str, object]:
 
 
 def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model_override, split, capture_group, submitted_at,
-                            analysis_profile=None):
+                            analysis_profile=None, inspection_token=None):
     """Keep image decoding, inference and research storage off the ASGI loop."""
     decode_started = perf_counter()
     frame = decode_uploaded_image(
@@ -2878,6 +2894,8 @@ def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model
                     requested_segmentation = inspection_segmentation_backend()
                 if analysis_profile is not None:
                     options["analysis_profile"] = analysis_profile
+                    options["inspection_token"] = inspection_token
+                    options["upload_scope"] = (inspection_sessions.session_id, split, capture_group, image_sha256)
             if requested_segmentation is not None:
                 options["segmentation_backend"] = requested_segmentation
             result = image_analyzer.analyze(frame, **options)
@@ -2907,6 +2925,9 @@ def _analyze_uploaded_image(image_bytes, filename, requested_segmentation, model
             if analysis_profile is not None:
                 for pipeline in pipelines:
                     pipeline["upload_analysis_profile"] = analysis_profile
+                    from src.api.photo_evidence import PROTOCOL
+                    pipeline["measurement_protocol"] = PROTOCOL
+                    pipeline["core_origin"] = "cached_quick" if performance.get("core_cache_hit") else "inspection"
             if requested_segmentation in {"geometry_only", "grabcut"}:
                 for pipeline in pipelines:
                     pipeline["segmentation_backend"] = requested_segmentation

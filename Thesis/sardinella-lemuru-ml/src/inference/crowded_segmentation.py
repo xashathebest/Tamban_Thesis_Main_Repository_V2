@@ -5,6 +5,7 @@ Candidate selection reruns the unchanged native-mask ownership checks over the
 whole frame. No candidate is cut, blended, relabeled or scored by headlessness.
 """
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 from collections.abc import Mapping
 
@@ -74,6 +75,7 @@ def _overlap(first, second):
     return max(first[0], second[0]) < min(first[2], second[2]) and max(first[1], second[1]) < min(first[3], second[3])
 
 
+@timed("mask_refinement_plan")
 def estimated_refinement_prompts(
     candidates, parents, parts=(), *, associations=None, frame_shape=None,
     ownership=None, config=None,
@@ -183,6 +185,7 @@ def estimated_refinement_prompts(
     return plans
 
 
+@timed("refinement_selection")
 def select_refined_candidates(
     initial_candidates, proposed_candidates, parents, parts=(), *, associations=None,
     frame_shape=None, expected_frame_key=None, config=None,

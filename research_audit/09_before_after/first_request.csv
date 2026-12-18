@@ -1,0 +1,4 @@
+path,n,median_ms,p95_ms,analyzer_median_ms,cpu_process_mean_pct,gpu_device_mean_pct,peak_device_mib,peak_torch_mib,response_median_bytes,application_import_incl_model2_ms,explicit_model1_load_ms
+Original Quick,1,23347.06,23347.06,21774.96,9.74,1.14,1023,555.69,16907850,2796.52,170.25
+Revised Quick,1,10468.26,10468.26,9694.8,11.36,3.29,1002,555.69,7250521,2278.37,167.59
+Revised Full,1,18802.54,18802.54,16916.64,10.05,2.35,1002,555.69,29622856,2288.99,164.74

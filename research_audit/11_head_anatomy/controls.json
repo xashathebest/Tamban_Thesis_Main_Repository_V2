@@ -1,0 +1,2465 @@
+{
+  "summary": {
+    "groups": 38,
+    "parents": 165,
+    "matched_heads": 106,
+    "evaluated_heads": 98,
+    "reference_heads": 150,
+    "head_absence_false_rejections": 0,
+    "matched_control_false_rejection_rate": 0.0,
+    "ungraded": 42,
+    "physical_absence_precision": null,
+    "physical_absence_recall": null
+  },
+  "reports": [
+    {
+      "group": "group_00005",
+      "image": 6,
+      "seconds": 6.114864499992109,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 79,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            364.31,
+            8.71,
+            542.69,
+            497.73
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 82,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            565.11,
+            0.0,
+            698.46,
+            510.41
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 73,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            67.75,
+            0.5,
+            211.83,
+            487.67
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 85,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            795.25,
+            2.93,
+            907.06,
+            539.26
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 76,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            211.97,
+            4.46,
+            322.14,
+            489.34
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00019",
+      "image": 28,
+      "seconds": 4.356035400007386,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            59.9,
+            81.23,
+            448.04,
+            439.26
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            316.37,
+            0.08,
+            674.38,
+            393.32
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            398.6,
+            333.72,
+            847.29,
+            492.52
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            166.22,
+            374.14,
+            649.08,
+            520.22
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            112.41,
+            390.28,
+            519.36,
+            540.0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00029",
+      "image": 70,
+      "seconds": 3.973942500000703,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 908,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            289.15,
+            313.47,
+            873.69,
+            438.46
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 914,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            82.13,
+            425.05,
+            568.95,
+            521.93
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 911,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            0.0,
+            341.12,
+            388.04,
+            458.01
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00031",
+      "image": 75,
+      "seconds": 2.667438900010893,
+      "reference_heads": 6,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 1000,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            621.29,
+            0.64,
+            741.17,
+            477.18
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 1002,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            738.78,
+            37.19,
+            893.18,
+            409.17
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            387.33,
+            94.49,
+            519.48,
+            467.03
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            538.07,
+            38.26,
+            615.33,
+            375.57
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 998,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            416.24,
+            41.47,
+            602.49,
+            473.14
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            527.19,
+            39.69,
+            614.36,
+            480.16
+          ]
+        },
+        {
+          "parent": 7,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            708.51,
+            1.99,
+            822.85,
+            367.1
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00040",
+      "image": 93,
+      "seconds": 1.9476233000023058,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            392.94,
+            11.76,
+            565.38,
+            503.38
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 1293,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            81.38,
+            0.0,
+            421.15,
+            383.78
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 1299,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            305.77,
+            273.36,
+            690.16,
+            540.0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00043",
+      "image": 100,
+      "seconds": 2.709244400000898,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            60.92,
+            100.4,
+            391.82,
+            537.35
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 1384,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            41.48,
+            5.19,
+            300.71,
+            486.53
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 1392,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            202.58,
+            330.95,
+            654.73,
+            450.39
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 1390,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            281.48,
+            127.83,
+            604.28,
+            338.31
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00053",
+      "image": 144,
+      "seconds": 2.256384700012859,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            69.44,
+            42.32,
+            581.2,
+            149.38
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 2091,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            249.48,
+            76.9,
+            746.84,
+            274.77
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 2094,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            273.94,
+            240.02,
+            779.55,
+            370.29
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 2097,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            199.19,
+            341.63,
+            734.82,
+            466.33
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00055",
+      "image": 161,
+      "seconds": 2.896749199993792,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            263.26,
+            0.0,
+            769.44,
+            214.43
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 2350,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            736.51,
+            22.44,
+            856.61,
+            503.27
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 2357,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            208.36,
+            54.43,
+            733.47,
+            295.88
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            223.95,
+            218.67,
+            609.64,
+            403.6
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 2363,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            202.3,
+            274.74,
+            502.28,
+            539.51
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00056",
+      "image": 165,
+      "seconds": 1.5402908999967622,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 2408,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            90.36,
+            12.45,
+            233.96,
+            481.24
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 2414,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            202.96,
+            233.78,
+            729.11,
+            358.39
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 2411,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            299.22,
+            118.06,
+            817.88,
+            238.95
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00059",
+      "image": 174,
+      "seconds": 2.2150190000102157,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 2552,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            8.55,
+            85.2,
+            320.25,
+            494.29
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 2563,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            662.93,
+            2.88,
+            762.68,
+            438.14
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 2555,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            48.19,
+            31.12,
+            486.13,
+            390.21
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            249.48,
+            1.8,
+            583.17,
+            479.18
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            282.73,
+            262.46,
+            470.66,
+            516.47
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00062",
+      "image": 190,
+      "seconds": 2.9223717999993823,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 2808,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            96.24,
+            0.0,
+            513.91,
+            164.24
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            401.44,
+            210.09,
+            703.38,
+            453.41
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 2822,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            2.9,
+            243.83,
+            412.55,
+            500.34
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 2815,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            558.2,
+            106.95,
+            709.33,
+            515.64
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            175.68,
+            100.93,
+            390.93,
+            417.36
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            311.02,
+            100.38,
+            408.62,
+            505.55
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00065",
+      "image": 203,
+      "seconds": 3.3240214999968885,
+      "reference_heads": 6,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            115.21,
+            92.53,
+            233.78,
+            540.0
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3017,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            538.84,
+            31.31,
+            642.58,
+            540.0
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3001,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            21.51,
+            2.2,
+            175.33,
+            535.76
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 3008,
+          "grade": "Class B",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            216.03,
+            45.93,
+            313.03,
+            418.8
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            681.52,
+            151.49,
+            784.53,
+            540.0
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            202.74,
+            127.91,
+            688.93,
+            243.24
+          ]
+        },
+        {
+          "parent": 7,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            605.07,
+            152.94,
+            796.35,
+            537.74
+          ]
+        },
+        {
+          "parent": 8,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            289.07,
+            75.22,
+            396.49,
+            353.56
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00069",
+      "image": 226,
+      "seconds": 2.1669089999923017,
+      "reference_heads": 7,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3317,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            255.26,
+            41.74,
+            418.04,
+            458.07
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3318,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            369.22,
+            9.35,
+            461.75,
+            388.78
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3316,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            177.88,
+            3.44,
+            267.84,
+            423.11
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 3319,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            437.01,
+            28.34,
+            547.97,
+            465.23
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 3321,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            569.71,
+            35.53,
+            701.7,
+            424.37
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            516.46,
+            61.04,
+            620.71,
+            448.2
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00070",
+      "image": 229,
+      "seconds": 1.3309666999994079,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3371,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            508.78,
+            0.0,
+            647.01,
+            476.87
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3369,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            198.12,
+            16.11,
+            452.7,
+            377.73
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3370,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            397.43,
+            47.42,
+            508.42,
+            488.13
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00071",
+      "image": 230,
+      "seconds": 1.2993781999975909,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3376,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            142.86,
+            6.94,
+            412.18,
+            446.71
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3379,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            238.97,
+            70.9,
+            647.68,
+            359.16
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3382,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            617.33,
+            2.99,
+            749.25,
+            522.01
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00073",
+      "image": 235,
+      "seconds": 1.0862321000022348,
+      "reference_heads": 1,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3458,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            272.37,
+            156.03,
+            837.35,
+            315.6
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00074",
+      "image": 247,
+      "seconds": 3.6609565999970073,
+      "reference_heads": 9,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3626,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            566.1,
+            22.72,
+            682.01,
+            487.98
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3618,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            255.56,
+            0.8,
+            406.47,
+            503.13
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3628,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            659.41,
+            1.89,
+            763.59,
+            498.91
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            174.15,
+            130.19,
+            293.75,
+            506.81
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 3621,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            326.11,
+            7.29,
+            482.3,
+            526.19
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": 3624,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            452.78,
+            0.0,
+            571.2,
+            451.34
+          ]
+        },
+        {
+          "parent": 7,
+          "reference_head": 3635,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            766.78,
+            25.24,
+            959.42,
+            483.19
+          ]
+        },
+        {
+          "parent": 8,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            733.96,
+            131.88,
+            865.27,
+            497.01
+          ]
+        },
+        {
+          "parent": 9,
+          "reference_head": 3612,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            67.74,
+            83.38,
+            228.29,
+            469.33
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00075",
+      "image": 248,
+      "seconds": 1.2899829000089085,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3636,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            288.84,
+            0.0,
+            817.12,
+            302.12
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 3643,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            407.72,
+            249.06,
+            920.1,
+            430.23
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 3639,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            114.89,
+            218.06,
+            569.04,
+            313.18
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00076",
+      "image": 250,
+      "seconds": 2.5470208000042476,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 3676,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            429.96,
+            309.45,
+            787.94,
+            498.5
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            285.02,
+            30.88,
+            641.65,
+            243.79
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            309.02,
+            59.38,
+            722.95,
+            297.65
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 3673,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            340.58,
+            294.07,
+            758.2,
+            458.9
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            296.99,
+            212.21,
+            713.18,
+            385.65
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            0.0,
+            506.38,
+            85.95,
+            540.0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00079",
+      "image": 291,
+      "seconds": 1.354085800005123,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            239.89,
+            68.73,
+            627.29,
+            431.29
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 4310,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            22.61,
+            239.98,
+            352.1,
+            484.09
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            663.89,
+            158.18,
+            910.86,
+            521.95
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 4311,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            513.78,
+            18.82,
+            607.63,
+            386.75
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00083",
+      "image": 312,
+      "seconds": 1.4117832999909297,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 4627,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            257.45,
+            142.66,
+            725.15,
+            248.55
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            138.28,
+            4.8,
+            228.91,
+            488.67
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 4629,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            193.15,
+            241.71,
+            633.17,
+            375.58
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 4624,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            75.12,
+            34.86,
+            563.61,
+            251.38
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00084",
+      "image": 314,
+      "seconds": 1.8425447000045097,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            734.41,
+            10.34,
+            848.42,
+            532.22
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            598.59,
+            57.06,
+            700.82,
+            517.25
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 4664,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            497.41,
+            61.94,
+            595.66,
+            540.0
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 4653,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            167.44,
+            121.07,
+            249.93,
+            488.44
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 4659,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            405.82,
+            110.34,
+            492.68,
+            526.33
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": 4656,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            283.1,
+            99.24,
+            383.02,
+            488.45
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00089",
+      "image": 359,
+      "seconds": 1.9300222000019858,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 5390,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            324.24,
+            16.88,
+            441.73,
+            540.0
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 5400,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            448.51,
+            144.07,
+            706.82,
+            536.57
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            476.88,
+            29.05,
+            632.96,
+            540.0
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 5393,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            232.11,
+            149.63,
+            340.03,
+            539.02
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            81.11,
+            204.48,
+            350.3,
+            308.0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00095",
+      "image": 444,
+      "seconds": 2.397030599997379,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 6747,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            158.59,
+            0.0,
+            561.0,
+            262.21
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 6758,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            179.93,
+            388.39,
+            700.85,
+            539.82
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+          "state": "CONFIRMED_ABSENT",
+          "box": [
+            374.67,
+            19.51,
+            738.41,
+            209.99
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 6752,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            146.41,
+            233.09,
+            645.98,
+            351.55
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 6755,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            251.79,
+            271.53,
+            773.88,
+            422.04
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00096",
+      "image": 463,
+      "seconds": 1.5186248000100022,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 7060,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            308.75,
+            155.43,
+            762.13,
+            475.7
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 7057,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            243.26,
+            81.31,
+            778.5,
+            301.15
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 7054,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            293.94,
+            0.0,
+            820.09,
+            105.51
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00058",
+      "image": 488,
+      "seconds": 3.438404799991986,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 7454,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            524.74,
+            354.67,
+            959.16,
+            522.95
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            316.59,
+            19.69,
+            716.04,
+            205.33
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 7439,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            191.57,
+            0.81,
+            422.35,
+            476.83
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            494.01,
+            161.08,
+            846.29,
+            320.36
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            116.97,
+            185.24,
+            653.36,
+            504.71
+          ]
+        },
+        {
+          "parent": 6,
+          "reference_head": 7445,
+          "grade": "Rejected",
+          "reason": "RJ_GRADE_EVIDENCE",
+          "state": "PRESENT",
+          "box": [
+            96.28,
+            107.94,
+            304.03,
+            496.56
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00101",
+      "image": 574,
+      "seconds": 1.13135960001091,
+      "reference_heads": 2,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 8788,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            281.85,
+            154.02,
+            851.42,
+            272.63
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 8791,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            285.89,
+            292.99,
+            868.93,
+            441.55
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00107",
+      "image": 686,
+      "seconds": 1.2408886999910465,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            357.92,
+            94.86,
+            804.36,
+            336.66
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 10553,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            232.83,
+            285.48,
+            750.85,
+            485.54
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            105.72,
+            91.8,
+            562.63,
+            311.3
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00109",
+      "image": 693,
+      "seconds": 1.8433119999972405,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 10633,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            311.67,
+            43.3,
+            740.58,
+            373.22
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 10636,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            130.28,
+            179.96,
+            649.23,
+            441.96
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            188.0,
+            186.63,
+            656.0,
+            304.79
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            137.31,
+            150.48,
+            438.6,
+            205.86
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00112",
+      "image": 724,
+      "seconds": 1.5308722999907332,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            388.78,
+            45.47,
+            811.98,
+            366.59
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 11118,
+          "grade": "Ungraded",
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            204.07,
+            133.77,
+            611.38,
+            379.88
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            209.32,
+            11.62,
+            562.09,
+            287.47
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00113",
+      "image": 755,
+      "seconds": 1.0593566999887116,
+      "reference_heads": 2,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            165.19,
+            250.7,
+            726.28,
+            373.12
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            695.53,
+            131.81,
+            830.93,
+            528.62
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            149.6,
+            35.8,
+            367.52,
+            381.65
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            306.81,
+            20.87,
+            413.89,
+            286.62
+          ]
+        },
+        {
+          "parent": 5,
+          "reference_head": 11604,
+          "grade": "Class C",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            492.78,
+            90.55,
+            587.13,
+            518.39
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00114",
+      "image": 778,
+      "seconds": 1.6477241000102367,
+      "reference_heads": 5,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 11929,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            288.74,
+            14.86,
+            399.32,
+            540.0
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 11937,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            590.41,
+            2.15,
+            810.48,
+            503.12
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            342.61,
+            33.97,
+            501.73,
+            537.65
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 11940,
+          "grade": "Class C",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            344.53,
+            104.17,
+            685.84,
+            540.0
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00116",
+      "image": 832,
+      "seconds": 1.7113987000047928,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": null,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            61.74,
+            196.29,
+            624.35,
+            316.74
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 12739,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            239.69,
+            137.89,
+            641.79,
+            237.98
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            92.38,
+            259.58,
+            635.09,
+            338.02
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00119",
+      "image": 870,
+      "seconds": 1.2634301999933086,
+      "reference_heads": 3,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 13266,
+          "grade": "Class C",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            492.6,
+            20.16,
+            713.37,
+            535.33
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": null,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            570.98,
+            15.63,
+            925.59,
+            354.89
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 13272,
+          "grade": "Class C",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            240.26,
+            400.45,
+            735.18,
+            508.76
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00122",
+      "image": 933,
+      "seconds": 1.3006376999983331,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 14258,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            509.11,
+            28.22,
+            660.28,
+            500.48
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 14257,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            132.35,
+            31.47,
+            261.8,
+            480.7
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 14260,
+          "grade": "Rejected",
+          "reason": "MODEL1_DIRECT_REJECTION",
+          "state": "UNCERTAIN",
+          "box": [
+            236.5,
+            48.52,
+            556.24,
+            312.82
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            314.93,
+            101.74,
+            548.73,
+            453.06
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00124",
+      "image": 961,
+      "seconds": 1.396698099997593,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 14620,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            42.82,
+            23.08,
+            595.45,
+            144.84
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 14626,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            387.78,
+            199.72,
+            877.3,
+            320.34
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 14623,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            225.01,
+            149.04,
+            712.3,
+            261.54
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 14629,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            324.96,
+            269.77,
+            772.01,
+            468.08
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00126",
+      "image": 983,
+      "seconds": 1.6322426999977324,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 14915,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            246.02,
+            21.27,
+            563.22,
+            338.73
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 14912,
+          "grade": "Class B",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            180.64,
+            3.19,
+            309.73,
+            463.33
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "OCCLUDED_OR_OUT_OF_FRAME",
+          "box": [
+            294.77,
+            116.38,
+            475.92,
+            481.05
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": null,
+          "grade": "Ungraded",
+          "reason": "UG_ASSOCIATION_AMBIGUOUS",
+          "state": "UNCERTAIN",
+          "box": [
+            273.21,
+            143.97,
+            434.12,
+            506.84
+          ]
+        }
+      ]
+    },
+    {
+      "group": "group_00127",
+      "image": 1062,
+      "seconds": 1.6697395000082906,
+      "reference_heads": 4,
+      "fish": [
+        {
+          "parent": 1,
+          "reference_head": 15917,
+          "grade": "Ungraded",
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "state": "UNCERTAIN",
+          "box": [
+            141.9,
+            42.86,
+            760.36,
+            174.86
+          ]
+        },
+        {
+          "parent": 2,
+          "reference_head": 15928,
+          "grade": "Class A",
+          "reason": "GR_WEIGHTED_SUPPORT",
+          "state": "PRESENT",
+          "box": [
+            279.84,
+            0.0,
+            424.09,
+            447.58
+          ]
+        },
+        {
+          "parent": 3,
+          "reference_head": 15924,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            34.31,
+            213.94,
+            514.41,
+            327.99
+          ]
+        },
+        {
+          "parent": 4,
+          "reference_head": 15920,
+          "grade": "Class A",
+          "reason": "GR_CONFIDENT",
+          "state": "PRESENT",
+          "box": [
+            78.89,
+            76.0,
+            552.68,
+            195.28
+          ]
+        }
+      ]
+    }
+  ]
+}

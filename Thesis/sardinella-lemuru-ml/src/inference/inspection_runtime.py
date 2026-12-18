@@ -1,5 +1,6 @@
 """Shared static/live visible-pixel extraction with bounded interactive caching."""
 from __future__ import annotations
+from src.inference.inspection_timing import stage, timed
 
 import base64
 from collections import OrderedDict
@@ -110,7 +111,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
     bounds=metadata.get("crop_bounds",[0,0,owned.shape[1],owned.shape[0]])
     geometry=measure_visible_geometry(owned,body_mask=body,metadata=metadata,offset=bounds[:2])
     geometry_ms=(perf_counter()-started)*1000
-    damage=analyze_masked_damage(image_rgb,owned,body_mask=body,head_mask=head,metadata=metadata)
+    damage=timed("masked_damage")(analyze_masked_damage)(image_rgb,owned,body_mask=body,head_mask=head,metadata=metadata)
     damage_ms=(perf_counter()-started)*1000-geometry_ms
     color={"calculated":False, "values":{}, "reason":"No owned pixels."}
     texture={"calculated":False,"values":{},"reason":"No intact owned texture pixels."}
@@ -118,10 +119,12 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
     color_ms=texture_ms=0.
     if owned.any():
         settings=ColorSettings()
-        rgb_float=image_rgb.astype(np.float32)/255.
-        hsv=cv2.cvtColor(rgb_float,cv2.COLOR_RGB2HSV)
-        lightness=cv2.cvtColor(rgb_float,cv2.COLOR_RGB2LAB)[...,0]
-        values,(yellow,brown,dark,specular,_)=color_summary_from_maps(hsv,lightness,owned,settings)
+        with stage("visible_color_conversion"):
+            rgb_float=image_rgb.astype(np.float32)/255.
+            hsv=cv2.cvtColor(rgb_float,cv2.COLOR_RGB2HSV)
+            lightness=cv2.cvtColor(rgb_float,cv2.COLOR_RGB2LAB)[...,0]
+        with stage("visible_hsv_statistics"):
+            values,(yellow,brown,dark,specular,_)=color_summary_from_maps(hsv,lightness,owned,settings)
         values={k:v if not isinstance(v,float) or np.isfinite(v) else None for k,v in values.items()}
         values.update(yellow_coverage_percent=100*float(yellow.sum()/owned.sum()), brown_coverage_percent=100*float(brown.sum()/owned.sum()),
                       specular_coverage_percent=100*float(specular.sum()/owned.sum()), valid_fish_pixels=int(owned.sum()))
@@ -141,7 +144,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
             gray=cv2.resize(gray*intact,size,interpolation=cv2.INTER_AREA)/np.maximum(mass,1e-6)
             intact=mass>=.999
         if intact.sum()>=64:
-            texture_values=texture_features_from_gray(gray,intact,TextureSettings())
+            texture_values=timed("visible_texture")(texture_features_from_gray)(gray,intact,TextureSettings())
             texture_values={k:v for k,v in texture_values.items() if not isinstance(v,float) or np.isfinite(v)}
             texture={"calculated":True,"values":texture_values,"scope":"owned_surface_excluding_suspected_damage",
                      "analysis_scale":scale,"scale_protocol":"bounded_768_image_512_conveyor_v1", "calibration_validated":False,
@@ -162,6 +165,7 @@ def measure_inspection(image_rgb, owned, *, body=None, head=None, metadata=None,
     return result
 
 
+@timed("visible_inspection")
 def inspect_model_observation(crop_bgr, parts, *, feature_mask=None, metadata=None, mask_context=None,
                               track_id=None, frame_id=None, bounds=None, frame_shape=None, profile="image"):
     metadata=dict(metadata or {})

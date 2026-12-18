@@ -1,5 +1,6 @@
 """Frame-scoped diagnostic reuse and original-image measurement overlays."""
 from __future__ import annotations
+from src.inference.inspection_timing import timed
 
 import json
 import logging
@@ -117,6 +118,7 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
     return context.cached_feature(parent_id, bounds, name, calculate)
 
 
+@timed("supplementary_surface")
 def parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
                   parent_context=None, frame_id=None):
     try:
