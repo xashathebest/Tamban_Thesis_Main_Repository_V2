@@ -6,7 +6,7 @@
   const states = {upload: initial(), live: initial()};
   const views = {}, images = new WeakMap(), inspectionImages=new WeakMap(); let callbacks = {};
   const finite = v => typeof v === 'number' && Number.isFinite(v);
-  const number = v => finite(v) ? String(Number(v.toFixed(2))) : 'Unavailable';
+  const number = (v,digits=2) => finite(v) ? String(Number(v.toFixed(digits))) : 'Unavailable';
   const id = f => String(f?.track_id ?? f?.id ?? f?.fish_id ?? '?');
   const node = (tag, cls, text) => { const e = document.createElement(tag); if(cls)e.className=cls;if(text!=null)e.textContent=text;return e; };
 
@@ -106,14 +106,45 @@
       for(const name of ['model2','size','crack','color','texture']) {
         const feature=features[name]||{}, component=report.components?.[name]||{};
         const original=name==='model2'&&report.original_model2_decision?.used===true?report.original_model2_decision:null;
-        const applied=!!original||report.contribution_applied===true&&component.used_in_final_decision===true;
-        const missingAnatomy=name==='model2'&&!['Head','Body'].every(region=>f.analysis?.observed_regions?.includes(region));
+        const applied=!!original||component.used_in_final_decision===true;
+        const integrity=f.analysis?.head_integrity;
+        const missingAnatomy=name==='model2'&&(integrity?.grade_effect==='withhold'||
+          !['Head','Body'].every(region=>f.analysis?.observed_regions?.includes(region)));
         const sizeAvailability=name==='size'&&v.whole?measurementAvailability(f):null;
         const reliable=(component.measurement_reliable??feature.measurement_reliable)&&(!sizeAvailability||sizeAvailability.available);
-        const detail=node('details','vf-feature-detail');detail.append(node('summary','',`${name==='crack'?'Surface candidates':name==='model2'?'Model 2':name}: ${missingAnatomy?'Essential anatomy unavailable':applied?'Applied':component.eligible===true?'Validated for grading':reliable?'Measured / estimated':'Unavailable'}`));
-        detail.append(node('p','',`Configured ${number((component.configured_weight??{model2:.70,size:.15,crack:.05,color:.05,texture:.05}[name])*100)}% · Effective ${number((component.effective_weight||0)*100)}% · Applied ${number((original?original.applied_weight:applied?component.applied_weight??component.effective_weight??0:0)*100)}%`));
-        if(original)detail.append(node('p','',original.reason));
-        detail.append(node('p','',`Calculation: ${sizeAvailability?.message||component.measurement_reason||feature.measurement_reason||'unavailable'} · Grade validation: ${component.eligible===true&&!missingAnatomy?'passed':'not passed for this evidence'} · ${component.reason||'No scoring record'}`));
+        const detail=node('details','vf-feature-detail');
+        const status=missingAnatomy?'Essential anatomy unavailable':applied?'Applied':
+          component.eligible===true?'Eligible but unused':reliable?'Measured / estimated':'Unavailable';
+        const label=name==='crack'?'Surface candidates':name==='model2'?'Model 2':name;
+        detail.append(node('summary','',label+' · '+status));
+        const weight=value=>finite(value)?number(value*100)+'%':'Unavailable';
+        const configured=component.configured_weight??report.configuration?.weights?.[name];
+        const usedWeight=original?.applied_weight??component.applied_weight;
+        detail.append(node('p','',`Configured ${weight(configured)} · Effective ${weight(component.effective_weight)} · Applied ${component.decision_rule?'by rule':weight(usedWeight)}`));
+        const hypothesis=component.crack_hypothesis;
+        if(name==='crack' && hypothesis){
+          if(hypothesis.largest_span_px!=null){
+            const limit=finite(hypothesis.span_width_fraction)
+              ? `Candidate #${hypothesis.largest_candidate_number} spans ${number(hypothesis.largest_span_px)} px of a ${number(hypothesis.reference_width_px)} px width (${weight(hypothesis.span_width_fraction)}). The experimental Class B cutoff is ${weight(hypothesis.class_b_width_fraction)} (${number(hypothesis.class_b_cutoff_px)} px).`
+              : "Reliable width unavailable. The Class B size rule was skipped.";
+            detail.append(node('p','',limit+(component.decision_rule==='experimental_single_crack_class_b_v1'?' Class A changed to Class B by this rule.':'')));
+          }
+          detail.append(node('p','',`Hypothesis score ${number(hypothesis.hypothesis_score,3)} out of 1 · ${hypothesis.candidate_count} retained · ${number(hypothesis.weighted_extent_px)} weighted pixels. Physical damage remains unverified.`));
+          detail.append(node('p','',`Density = ${number(hypothesis.weighted_extent_px)} / √${hypothesis.sample_area_px} = ${number(hypothesis.weighted_density,3)}. Branching, shape and two-sided contrast affect each line’s weight.`));
+          if(!component.decision_rule && component.surface_pool_factor!=null) detail.append(node('p','',`Shared surface discount factor ${number(component.surface_pool_factor,3)}. Crack and texture share a weight limit because they can measure the same edges.`));
+        }
+        const basis=component.scoring_basis==='experimental_unvalidated'?'Provisional support':
+          component.calibration_validated===true&&component.calibration_protocol_matches===true?'Validated calibration':
+          name==='model2'?'Model 2 support':'No matching calibration';
+        const reason=component.decision_rule||component.exclusion_reason||original?.reason||component.reason||'No scoring record';
+        if(component.measurement_source_id){
+          const calibration=component.calibration_exclusion_reason
+            ? `Calibration excluded (${component.calibration_exclusion_reason.replaceAll('_',' ')}).`
+            : component.scoring_basis==='validated'?'Matching calibration available.':'';
+          detail.append(node('p','',[`Source ${component.measurement_source_id}.`,calibration].join(' ')));
+        }
+        const method=component.measurement_method||component.measurement_reason||sizeAvailability?.message||feature.measurement_reason;
+        detail.append(node('p','',[basis,method,reason].filter(Boolean).join(' · ')));
         detail.append(node('pre','',JSON.stringify({raw:component.raw_measurements||feature.raw_measurements||{},class_evidence:component.class_evidence||{},actual_contribution:original?.actual_weighted_contribution||component.actual_weighted_contribution||{}},null,2)));
         row.append(detail);
       }

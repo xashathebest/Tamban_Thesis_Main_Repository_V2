@@ -36,6 +36,7 @@
   }
 
   function finalSupport(event, grade) {
+    if (grade === "Ungraded") return unavailable;
     const value = analysisFor(event).feature_fusion?.final_support ?? eventValue(event, "final_support", "final_score");
     return scoreText(value ?? (grade === "Ungraded" ? null : weightedFinalSupport(event)));
   }
@@ -77,7 +78,7 @@
 
   function overview(parent, event) {
     const analysis = analysisFor(event), usage = analysis.inspection_evidence?.utilization || {};
-    const grade = fishZoomGrade(event);
+    const grade = fishZoomGrade(event.decisionRecord || event);
     const heading = node("div", null, "media-evidence-heading");
     heading.append(node("h3", `Fish #${fishZoomId(event)}`));
     const gradeLabel = node("span", grade, "evidence-flag");
@@ -85,12 +86,15 @@
     gradeLabel.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
     heading.append(gradeLabel);
     parent.append(heading);
+    const provisional = globalThis.TambanProvisional?.read(event.decisionRecord || event,grade);
+    globalThis.TambanProvisional?.badge(parent,provisional);
     const observed = observedRegions(event);
     const applied = Object.entries(features).filter(([key]) => usage[key]?.applied)
       .map(([key, label]) => `${label} ${scoreText(usage[key].effective_weight)}`);
     const reason = verdictReason(event);
     facts(parent, [
-      ["Final support", grade === "Pending" ? unavailable : finalSupport(event, grade)],
+      ...(provisional ? globalThis.TambanProvisional.rows(provisional).slice(1) :
+        [["Final support", grade === "Pending" ? unavailable : finalSupport(event, grade)]]),
       ["Inspection status", readableVerdictStatus(verdictStatus(event))],
       ["Required anatomy", analysis.anatomical_verification?.status
         ? titleCase(analysis.anatomical_verification.status.toLowerCase())
@@ -99,7 +103,7 @@
       ["Applied evidence", applied.join(" · ") || "See grading evidence"],
     ]);
     const verdict = reason.text || (reason.label && titleCase(reason.label.replaceAll("_", " ").toLowerCase()));
-    if (verdict) parent.append(node("p", verdict));
+    if (verdict && !provisional) parent.append(node("p", verdict));
     if (manualGrade(event)) detail(parent, "Research provenance", child => {
       facts(child, [["Human-verified grade", manualGrade(event)], ["Original automatic grade", grade]]);
     });
@@ -235,11 +239,15 @@
     } else facts(parent, textureEvidenceRows(event));
   }
 
-  function grading(parent, event) {
+  function grading(parent, snapshot) {
+    const event = snapshot.decisionRecord || snapshot;
     const analysis = analysisFor(event), evidence = analysis.inspection_evidence || {};
-    const usage = evidence.utilization || {}, grade = evidence.final_grade || aiFinalGrade(event), model = model2BestEvidence(event);
-    facts(parent, [["Final automatic grade", grade], ["Final support", finalSupport(event, grade)],
+    const usage = evidence.utilization || {}, grade = aiFinalGrade(event), model = model2BestEvidence(event);
+    const provisional = globalThis.TambanProvisional?.read(event,grade);
+    facts(parent, [["Final automatic grade", grade], ...(provisional ? globalThis.TambanProvisional.rows(provisional)
+      : [["Final support", finalSupport(event, grade)]]),
       ["Model 2 evidence", model.grade ? `${model.grade} · ${scoreText(model.score)}` : unavailable]]);
+    globalThis.TambanProvisional?.renderAudit?.(parent,event,grade);
     if (Object.keys(usage).length) {
       parent.append(node("h4", "Applied weights and support"));
       facts(parent, Object.entries(features).map(([key, label]) => {
@@ -256,7 +264,7 @@
       facts(child, Object.entries(support).filter(([, value]) => Number.isFinite(value)).map(([name, value]) => [name, scoreText(value)]));
     });
     const reason = verdictReason(event);
-    if (reason.text || reason.label) parent.append(node("p", reason.text || reason.label.replaceAll("_", " ")));
+    if (!provisional && (reason.text || reason.label)) parent.append(node("p", reason.text || reason.label.replaceAll("_", " ")));
     detail(parent, "Eligibility and decision details", child => {
       appendDecisionFusionPanel(child, event);
       if (!child.querySelector(".decision-fusion-panel")) facts(child,
@@ -346,11 +354,15 @@
     }
     const selected = select.value || "all";
     const entry = entries.find(item => String(item.id) === selected);
-    const saved = resultDatasets.upload.rows.find(record => String(fishZoomId(record)) === selected);
+    const saved = entry ? entry.decisionRecord :
+      resultDatasets.upload.rows.find(record => String(fishZoomId(record)) === selected);
     snapshot.disabled = !entry && (!saved || Boolean(source));
     texture.disabled = !entries.length && !resultDatasets.upload.rows.length;
     const container = elements.maskPreviewEvidence;
-    const event = entry ? {...saved, id: entry.id, bbox: entry.bbox, parts: entry.parts, analysis: {...saved?.analysis, ...entry.analysis}} : saved;
+    // The selected video track can be graded from a different sample than
+    // the displayed pixels. Keep its recorded decision bound to the track.
+    const event = entry ? {...saved, id:entry.id, bbox:entry.bbox, parts:entry.parts,
+      analysis:{...saved?.analysis,...entry.analysis}, decisionRecord:saved} : saved;
     if (!event || selected === "all") {
       if (container.childElementCount !== 1 || !container.firstElementChild.classList.contains("media-evidence-empty")) {
         container.replaceChildren(node("p", "", "muted media-evidence-empty"));
@@ -462,7 +474,10 @@
     compare.setAttribute("aria-pressed", String(compare.getAttribute("aria-pressed") !== "true"));
     renderMaskPreview();
   });
-  $("media-grade-overlay").addEventListener("input", renderMaskPreview);
+  $("media-grade-overlay").addEventListener("input", () => {
+    renderMaskPreview();
+    renderFishClickTargets("upload",resultDatasets.upload.rows);
+  });
   texture.addEventListener("click", () => {
     if (select.value === "all" && select.options.length > 1) selectInspectionFish(select.options[1].value);
     updateInspectorVisibility(true);

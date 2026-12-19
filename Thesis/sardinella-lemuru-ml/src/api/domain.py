@@ -15,7 +15,7 @@ from time import monotonic
 from typing import Callable, Iterable
 
 from src.api.runtime import PART_PREVIEW_MODE, WHOLE_FISH_MODE
-from src.inference.grading_policy import MODEL2_REJECTION_OVERRIDE
+from src.inference.grading_policy import GR_LARGE_CRACK, LARGE_CRACK_RULE, MODEL2_REJECTION_OVERRIDE
 from src.inference.structural_evidence import requires_human_review
 from src.api.inspection_time import utc_now
 
@@ -154,6 +154,28 @@ def anatomical_rejection(analysis: dict) -> bool:
     return False
 
 
+def deferred_head_review(previous: dict, current: dict, *, native_deferred: bool) -> bool:
+    """An unsampled frame cannot resolve a current track's native Head dispute.
+
+    The caller supplies only observations from one active track. A new native
+    review always gets a chance. Independent rejection needs no Head vote.
+    """
+    if not native_deferred or previous.get("final_grade") != "Ungraded":
+        return False
+    prior = (previous.get("head_integrity") or {}).get("candidate_review") or {}
+    if prior.get("decision") not in {"tail_conflict", "unverified"}:
+        return False
+    if not (prior.get("owned_pixels") or prior.get("reason") in {"insufficient_owned_head_pixels", "native_head_review_deferred"}):
+        return False
+    now = (current.get("head_integrity") or {}).get("candidate_review") or {}
+    if now.get("decision") == "corroborated" or now.get("owned_pixels"):
+        return False
+    if independently_rejected(current):
+        override = current.get("override") or {}
+        return override.get("source") == MODEL2_REJECTION_OVERRIDE and override.get("region") == "Head"
+    return True
+
+
 def independently_rejected(analysis: dict) -> bool:
     """Recognize authoritative rejection provenance from the grading engine."""
     if analysis.get("verdict_status") != "AUTO_GRADED" or analysis.get("final_grade") != "Rejected":
@@ -176,8 +198,25 @@ def independently_rejected(analysis: dict) -> bool:
                      and physical.get("corroborated_provisional_color_rejection") is True)))
 
 
+def large_crack_verdict(analysis: dict) -> bool:
+    """Check provenance for the scoreless experimental A-to-B decision."""
+    if analysis.get("verdict_reason_code") != GR_LARGE_CRACK or analysis.get("final_grade") != "Class B":
+        return False
+    report = analysis.get("supporting_feature_fusion") or {}
+    crack = (report.get("components") or {}).get("crack") or {}
+    h = crack.get("crack_hypothesis") or {}
+    return (analysis.get("verdict_status") == "AUTO_GRADED" and report.get("original_grade") == "Class A"
+            and report.get("final_decision_authority") == LARGE_CRACK_RULE
+            and report.get("current_observation_frame_id") is not None
+            and report.get("current_observation_frame_id") == report.get("feature_observation_frame_id")
+            and crack.get("decision_rule") == LARGE_CRACK_RULE and crack.get("used_in_final_decision") is True
+            and crack.get("measurement_reliable") is True and h.get("meets_class_b_size") is True)
+
+
 def is_lockable_verdict(grade: QualitySummary, *, require_temporal_evidence: bool = False) -> bool:
     confidence = grade.quality_confidence
+    if grade.quality == "Class B" and confidence is None and large_crack_verdict(grade.analysis):
+        return not require_temporal_evidence or (grade.analysis.get("temporal_stability") or {}).get("ready") is True
     if grade.analysis.get("verdict_source") == ANATOMICAL_REJECTION and confirmed_head_absence(grade.analysis):
         return (grade.quality == "Rejected" and confidence is None and confirmed_head_absence(grade.analysis)
                 and grade.analysis.get("verdict_status") == "AUTO_GRADED" and grade.analysis.get("final_grade") == "Rejected"
@@ -216,7 +255,7 @@ def model1_rejection_analysis(evidence: dict, *, reason: str) -> dict:
     # The direct path has no associated part measurement. Never describe a
     # whole-fish quality prediction as evidence for physical Head removal.
     unavailable = "Model 1 made a direct quality rejection. Head anatomy was not assessed."
-    return {
+    analysis = {
         "head_integrity": {"state": "UNCERTAIN", "classification": "unavailable",
                            "grade_effect": "none", "used_for_grading": False, "summary": unavailable},
         "anatomical_verification": {
@@ -235,6 +274,9 @@ def model1_rejection_analysis(evidence: dict, *, reason: str) -> dict:
         "model1_direct_rejection": evidence,
         "model2_used_for_grading": False,
     }
+    from src.inference.inspection_evidence import grade_trace
+    analysis["grade_trace"] = grade_trace(analysis)
+    return analysis
 
 
 @dataclass(frozen=True)
@@ -383,9 +425,13 @@ class TrackState:
     def set_grade(self, grade: QualitySummary) -> None:
         if grade.track_id != self.track_id:
             raise ValueError("A grading result must use the same Model 1 track ID.")
-        if self.grade_locked and (self.quality_analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION
-                                  or not is_model1_rejection(grade)):
-            return
+        if self.grade_locked:
+            physical = (grade.analysis.get("verdict_source") == ANATOMICAL_REJECTION
+                        and confirmed_head_absence(grade.analysis)
+                        and is_lockable_verdict(grade, require_temporal_evidence=True))
+            if self.quality_analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION or not (
+                    physical or is_model1_rejection(grade)):
+                return
         # The grading engine owns evidence, temporal, confidence, and geometry
         # gates. Only its final eligible result may lock; provisional scores
         # and explicit abstentions must remain open to further observations.
@@ -795,13 +841,15 @@ class TrackingManager:
                                     and track.quality_analysis.get("verdict_source") != MODEL1_DIRECT_REJECTION)
                 if grade is not None:
                     track.set_grade(grade)
-                if track.grade_locked and (direct_rejection or track_id not in self._locked_grades):
+                rejection_update = direct_rejection or (was_locked and track.quality != previous_quality
+                    and track.quality_analysis.get("verdict_source") == ANATOMICAL_REJECTION)
+                if track.grade_locked and (rejection_update or track_id not in self._locked_grades):
                     self._locked_grades[track_id] = deepcopy(QualitySummary(
                         track_id, track.quality, track.quality_confidence,
                         track.quality_parts, track.quality_votes, track.quality_analysis,
                     ))
 
-                if track.counted and grade is not None and (not was_locked or direct_rejection):
+                if track.counted and grade is not None and (not was_locked or rejection_update):
                     if previous_quality != track.quality:
                         self._statistics.reclassify(previous_quality, track.quality)
                     event = self._events_by_track[track_id]
@@ -809,6 +857,12 @@ class TrackingManager:
                     # A direct decision has no weighted verdict. Keeping an
                     # older fusion payload made readers restore its old grade.
                     analysis = current_analysis if direct_rejection else {**event.analysis, **current_analysis}
+                    # A provisional pair and its reasons belong to exactly one
+                    # grading observation. An unavailable refresh clears them.
+                    for field in ("provisional_grade", "provisional_score", "verdict_reason_code",
+                                  "verdict_reason_text", "reason_codes"):
+                        if field not in current_analysis:
+                            analysis.pop(field, None)
                     # Metadata captured at counting/review time stays attached
                     # when an Ungraded result later receives its final grade.
                     for key in ("conveyor_timing", "structural_evidence", "best_frame"):

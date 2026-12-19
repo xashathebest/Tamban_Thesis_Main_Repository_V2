@@ -36,6 +36,8 @@ class StructuralFusionConfig:
     # An independently reviewed policy can explicitly authorize Rejected for
     # the calibrated major-severity boundary. Major alone only excludes A.
     major_rejection_rule: Mapping[str, object] = field(default_factory=dict)
+    # Separate reviewed protocols. A crack calibration cannot authorize color or shape.
+    defect_rejection_rules: Mapping[str, Mapping[str, object]] = field(default_factory=dict)
 
     def __post_init__(self):
         for name in ("enabled", "calibration_validated", "major_class_a_restriction_enabled"):
@@ -73,6 +75,17 @@ class StructuralFusionConfig:
             or not self.calibration_validated or not self.has_reviewed_policy
         )):
             raise ValueError("Major structural rejection requires an explicit reviewed rejection rule and calibration.")
+
+        if not isinstance(self.defect_rejection_rules, Mapping):
+            raise ValueError("Defect rejection rules must be a mapping")
+        for kind, specific in self.defect_rejection_rules.items():
+            if (kind not in {"discoloration", "split", "tear", "deformity"} or not isinstance(specific, Mapping)
+                    or not self.calibration_validated or specific.get("validated") is not True
+                    or specific.get("grade") != "Rejected" or specific.get("reference_set_id") != self.reference_set_id
+                    or not all(isinstance(specific.get(k), str) and specific[k].strip()
+                               for k in ("validation_reference", "measurement_protocol", "metric"))
+                    or not _finite_positive(specific.get("minimum_ratio")) or specific["minimum_ratio"] > 1):
+                raise ValueError("Each named defect needs an independently validated normalized rejection rule.")
 
     @property
     def has_reviewed_policy(self):
@@ -172,6 +185,34 @@ def assess_structural_evidence(evidence, config, *, fish_id, frame_id, source_co
         reasons.append("Reviewed crack evidence has no localized original-frame support.")
     elif len(valid_locations) != len(locations):
         reasons.append("Reviewed crack localization contains malformed or out-of-frame regions.")
+    kind = record.get("defect_kind", "crack")
+    report["defect_kind"] = kind
+    if kind != "crack":
+        rule = config.defect_rejection_rules.get(kind) if isinstance(kind, str) else None
+        if not rule:
+            report.update(contribution_reason="no_validated_defect_rule", severity_metric=None)
+            return report
+        metrics = record.get("measurements")
+        ratio = metrics.get(rule["metric"]) if isinstance(metrics, Mapping) else None
+        report.update(severity_metric=rule["metric"], measurement_protocol=rule["measurement_protocol"])
+        mask = context.get("body_mask_sha256")
+        if (reasons or not isinstance(mask, str) or len(mask) != 64 or any(c not in "0123456789abcdef" for c in mask)
+                or record.get("body_mask_sha256") != mask or digest_key != "frame_pixels_sha256"
+                or record.get("measurement_protocol") != rule["measurement_protocol"]
+                or record.get("evidence_source") != "validated_automatic_measurement"
+                or not all(_finite_positive(v) for v in (frame_width, frame_height))
+                or not _finite_positive(ratio) or ratio > 1):
+            report["contribution_reason"] = "unverified_defect_source_or_protocol"
+            return report
+        report.update(severity_ratio=ratio, source_bound=True, locations=valid_locations,
+                      validation_provenance=dict(provenance), body_mask_sha256=mask)
+        if ratio < rule["minimum_ratio"]:
+            report["contribution_reason"] = "validated_defect_boundary_not_met"
+            return report
+        report.update(status="confirmed", severity="major", severity_validated=True,
+                      severity_source="validated_defect_boundary", rejection_rule=dict(rule),
+                      evidence_source=record["evidence_source"], contribution_reason="validated_defect_rule_met")
+        return report
     severity = str(record.get("severity", "")).strip().lower()
     if severity in {"minor", "moderate", "major"} and record.get("severity_reviewed") is True:
         report["severity_source"] = "explicit_reviewed_severity"
@@ -209,12 +250,15 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
     severity = report["severity"]
     # Structural support cannot fill missing Head/Body, ownership, temporal or
     # confidence gates. Eligibility is recorded even if a fish is already UG.
-    major = severity == "major" and config.major_class_a_restriction_enabled
+    if {UG_PARENT_UNCERTAIN, "UG_EVIDENCE_IDENTITY_MISMATCH"} & set(decision.reason_codes):
+        report["contribution_reason"] = "parent_or_source_identity_uncertain"
+        return decision, report, eligibility
+    major = severity == "major" and config.major_class_a_restriction_enabled and report.get("defect_kind") == "crack"
     if major:
         eligibility.update(class_a_eligible=False, restricted_grades=["Class A"], rule_applied=True,
                            reason="A reliably confirmed major Body crack excludes Class A under the reviewed policy.")
-    if report.get("rejection_rule") and UG_PARENT_UNCERTAIN not in decision.reason_codes:
-        explanation = "Source-bound severe structural damage meets the validated mandatory rejection rule."
+    if report.get("rejection_rule"):
+        explanation = f"Source-bound severe {report['defect_kind']} meets the validated mandatory rejection rule."
         result = replace(decision, final_grade="Rejected", final_support=None,
                          reason_codes=(STRUCTURAL_REJECTION_CODE,),
                          override={"applied": True, "source": "validated_structural_rejection", "reason": explanation})

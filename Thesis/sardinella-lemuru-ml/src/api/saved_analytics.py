@@ -11,6 +11,7 @@ import math
 from typing import Mapping
 
 from src.api.grade_sources import original_ai_grade
+from src.api.provisional import provisional_evidence
 
 GRADES = ("Class A", "Class B", "Class C", "Rejected", "Ungraded")
 REGIONS = ("Head", "Body", "Tail")
@@ -273,7 +274,10 @@ def latest_inspection(event):
     """Bounded table projection; complete recorded evidence is fetched on demand."""
     analysis = mapping(event.get("analysis"))
     fusion = mapping(analysis.get("feature_fusion"))
-    support = _first_number([fusion, analysis, event], ["final_support", "final_score", "quality_confidence"], maximum=1)
+    grade = final_grade(event)
+    held = provisional_evidence(event, grade) if grade == "Ungraded" else {}
+    support = None if grade == "Ungraded" else _first_number(
+        [fusion, analysis, event], ["final_support", "final_score", "quality_confidence"], maximum=1)
     parts = mapping(analysis.get("part_results"))
     thumbnail = event.get("thumbnail") or event.get("thumbnail_url")
     if not isinstance(thumbnail, str) or not thumbnail.startswith(("data:image/", "/api/")):
@@ -282,6 +286,7 @@ def latest_inspection(event):
             "session_id": event.get("session_id"), "track_id": event.get("track_id"),
             "fish_label": event.get("fish_label") or f"Fish #{event.get('track_id')}",
             "timestamp": event.get("finalized_at") or event.get("timestamp"),
-            "final_grade": final_grade(event), "confidence": support, "confidence_basis": "recorded_grading_support",
+            "final_grade": grade, "confidence": support, "confidence_basis": "recorded_grading_support",
+            "provisional_grade": held.get("provisional_grade"), "provisional_score": held.get("provisional_score"),
             "parts": [region for region in REGIONS if mapping(parts.get(region)).get("present") is True],
             "parts_recorded": bool(parts), "thumbnail": thumbnail}

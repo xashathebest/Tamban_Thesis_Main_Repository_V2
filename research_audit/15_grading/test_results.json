@@ -1,0 +1,79 @@
+{
+  "verification": "4379 passed, 20 skipped, 12 warnings, 141 subtests passed in 316.36s (0:05:16)",
+  "extended": "217 passed in 39.30s",
+  "displayfinal": "47 passed in 21.36s",
+  "temporal": "178 passed in 43.82s",
+  "corrected": "209 passed in 27.30s",
+  "browserfinal": {
+    "1366": {
+      "requestedWidth": true,
+      "audit": true,
+      "auditIdentity": true,
+      "latest": true,
+      "auditCleared": true,
+      "missing": true,
+      "lock": true,
+      "liveUpdate": true,
+      "sessionReset": true,
+      "history": true,
+      "historyLock": true,
+      "table": true,
+      "colors": true,
+      "primary": true,
+      "overlay": true,
+      "inBounds": true,
+      "separated": true,
+      "hide": true,
+      "replay": true,
+      "clear": true,
+      "details": true,
+      "viewport": true
+    },
+    "412": {
+      "requestedWidth": true,
+      "audit": true,
+      "auditIdentity": true,
+      "latest": true,
+      "auditCleared": true,
+      "missing": true,
+      "lock": true,
+      "liveUpdate": true,
+      "sessionReset": true,
+      "history": true,
+      "historyLock": true,
+      "table": true,
+      "colors": true,
+      "primary": true,
+      "overlay": true,
+      "inBounds": true,
+      "separated": true,
+      "hide": true,
+      "replay": true,
+      "clear": true,
+      "details": true,
+      "viewport": true
+    }
+  },
+  "video": [
+    "36.571662600006675 {'Class A': 0, 'Class B': 0, 'Class C': 0, 'Rejected': 0, 'Ungraded': 6}"
+  ],
+  "livecheck": [
+    "1 first_sample 55.172 ['UG_TEMPORAL_EVIDENCE', 'UG_HEAD_IDENTITY_UNCERTAIN', 'UG_TEMPORAL_EVIDENCE', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE']",
+    "2 first_sample 3.033 []",
+    "3 first_sample 2.017 []",
+    "4 live_decision_refresh 63.493 ['UG_LOW_GRADE_SUPPORT', 'UG_HEAD_IDENTITY_UNCERTAIN', 'UG_LOW_GRADE_SUPPORT', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE']",
+    "5 live_decision_refresh 3.036 []",
+    "6 live_decision_refresh 1.792 []",
+    "7 stable_geometry_waiting_for_refresh 3.106 ['UG_LOW_GRADE_SUPPORT', 'UG_HEAD_IDENTITY_UNCERTAIN', 'UG_LOW_GRADE_SUPPORT', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE', 'UG_MISSING_PART_EVIDENCE']",
+    "All initial disputes remained unlocked through the deferred sample."
+  ],
+  "final": [
+    "20261219_104439 quick 20.2 6 ['Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded']",
+    "20261219_104439 full 28.39 6 ['Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded']",
+    "20261219_104439 quick 14.927 6 ['Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded']",
+    "20261219_104439 quick 14.797 6 ['Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded']",
+    "20261217_071233 quick 13.001 4 ['Class A', 'Rejected', 'Rejected', 'Rejected']",
+    "20261218_035717 quick 16.984 10 ['Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Ungraded', 'Rejected', 'Rejected', 'Class B', 'Ungraded', 'Ungraded']",
+    "20261218_184137 quick 40.1 7 ['Ungraded', 'Ungraded', 'Ungraded', 'Class A', 'Class B', 'Ungraded', 'Class A']"
+  ]
+}

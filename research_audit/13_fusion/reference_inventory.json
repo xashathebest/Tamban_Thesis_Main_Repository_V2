@@ -1,0 +1,106 @@
+{
+  "owner_confirmed_scope": "independent_part_grades",
+  "whole_fish_calibration_allowed": false,
+  "owner_scope_source": "../../supporting_feature_contribution_analysis/annotation_target_audit.json",
+  "inventory_member": "ground_truth/held_out_test/reference_records.json",
+  "archives": [
+    {
+      "file": "fish-research-dataset_20261117_185225.zip",
+      "inventory_sha256": "21c30d2de5da0adec60802fc1b32af19282063d94d1fa6c00d35bdb777e8ead8",
+      "entries": 100,
+      "distinct_images": 17,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261206_095544.zip",
+      "inventory_sha256": "21c30d2de5da0adec60802fc1b32af19282063d94d1fa6c00d35bdb777e8ead8",
+      "entries": 100,
+      "distinct_images": 17,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261210_044635.zip",
+      "inventory_sha256": "21c30d2de5da0adec60802fc1b32af19282063d94d1fa6c00d35bdb777e8ead8",
+      "entries": 100,
+      "distinct_images": 17,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261210_081511.zip",
+      "inventory_sha256": "21c30d2de5da0adec60802fc1b32af19282063d94d1fa6c00d35bdb777e8ead8",
+      "entries": 100,
+      "distinct_images": 17,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261212_130454.zip",
+      "inventory_sha256": "21c30d2de5da0adec60802fc1b32af19282063d94d1fa6c00d35bdb777e8ead8",
+      "entries": 100,
+      "distinct_images": 17,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261216_032137.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261216_045000.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261217_071233.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261217_071541.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261218_035717.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261218_184043.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    },
+    {
+      "file": "fish-research-dataset_20261218_184137.zip",
+      "inventory_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "entries": 0,
+      "distinct_images": 0,
+      "physical_identity_verified": 0,
+      "head_condition_verified": 0
+    }
+  ],
+  "unique_image_and_annotation_keys": 100,
+  "eligible_test_specimens": 0
+}

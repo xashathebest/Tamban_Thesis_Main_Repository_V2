@@ -15,6 +15,7 @@ from src.features.coverage import feature_counters
 from src.inference.structural_evidence import requires_human_review
 from src.api.feature_export import FEATURE_DETAILS, FEATURE_EXPORT_FIELDS, FEATURE_LABELS, feature_export_values
 from src.api.grade_sources import MODEL1_DIRECT_REJECTION, grade_sources
+from src.api.provisional import provisional_evidence
 
 
 def _localized_damage_locations(damage: Mapping) -> list[Mapping]:
@@ -307,6 +308,8 @@ EXPORT_FIELDS.update({
     "development_feature_reason": "Provisional Feature Contribution Reason",
     "development_feature_evidence": "Provisional Feature Contributions (JSON)",
     "overall_support_policy": "Overall Evidence Policy",
+    "decision_audit": "Recorded decision evidence and diagnostic normalization (JSON)",
+    "grading_trace": "Model 2, assisted and final decisions (JSON)",
     "overall_configured_weights": "Overall Configured Weights (JSON)",
     "overall_effective_weights": "Overall Effective Weights (JSON)",
     "overall_mixture_applied": "Overall Weighted Mixture Applied",
@@ -436,6 +439,15 @@ EXPORT_FIELDS.update({
     "visible_hw_ratio": "Visible H/W ratio",
     "visible_wh_ratio": "Visible W/H ratio",
     "suspected_damage_coverage": "Suspected structural damage coverage (%)",
+})
+EXPORT_FIELDS.update({
+    "provisional_grade": "Provisional Grade",
+    "provisional_score": "Provisional Score (0-1)",
+    "provisional_support_percent": "Provisional Weighted Grade Support (%)",
+    "provisional_display": "Provisional Display",
+    "primary_withholding_code": "Primary Withholding Code",
+    "primary_withholding_reason": "Primary Withholding Reason",
+    "additional_blocking_reasons": "Additional Blocking Reasons",
 })
 DEFAULT_EXPORT_FIELDS = tuple(EXPORT_FIELDS)
 
@@ -611,6 +623,9 @@ def inspection_row(
     best_grade = geometry.get("original_provisional_grade", analysis.get("best_evidence_class", analysis.get("provisional_grade")))
     best_score = geometry.get("original_provisional_support", analysis.get("best_evidence_score", analysis.get("provisional_score")))
     final_score = fusion.get("final_support") if final_fusion else analysis.get("final_score")
+    provisional = provisional_evidence(event, final_grade)
+    if final_grade == "Ungraded":
+        final_score = None
     reason_codes = analysis.get("reason_codes")
     if isinstance(reason_codes, (list, tuple)):
         reason_codes_text = ", ".join(str(code) for code in reason_codes if code)
@@ -652,6 +667,13 @@ def inspection_row(
         # Provisional evidence has its own column and must not be reported as
         # accepted final support when the fish was left Ungraded.
         "final_weighted_score": _number(final_score, scale=100),
+        "provisional_grade": provisional.get("provisional_grade") or "",
+        "provisional_score": provisional.get("provisional_score") if provisional.get("provisional_grade") else "",
+        "provisional_support_percent": _number(provisional.get("provisional_support_percent")),
+        "provisional_display": provisional.get("provisional_display", ""),
+        "primary_withholding_code": provisional.get("primary_withholding_code", ""),
+        "primary_withholding_reason": provisional.get("primary_withholding_reason", ""),
+        "additional_blocking_reasons": ", ".join(provisional.get("additional_blocking_reasons", [])),
         "best_evidence_class": best_grade or "",
         "best_evidence_score": _number(best_score, scale=100),
         "verdict_status": "NEEDS_REVIEW" if requires_human_review(analysis) else analysis.get("verdict_status", ""),
@@ -694,7 +716,7 @@ def inspection_row(
         "surface_damage_extent_px": _number(damage.get("estimated_length_px")) if damage_validated or damage_suspected else "",
         "surface_damage_length_method": damage.get("length_method") or "Unvalidated image extent",
         "surface_damage_coordinate_space": damage.get("coordinate_space") or "Unavailable: coordinate provenance not recorded",
-        "grade_confidence": _number(event.get("quality_confidence"), scale=100),
+        "grade_confidence": "" if final_grade == "Ungraded" else _number(event.get("quality_confidence"), scale=100),
         "observed_region_count": len(analysis.get("observed_regions", ())) if isinstance(analysis.get("observed_regions"), list) else "",
         "observed_regions": ", ".join(str(region) for region in analysis.get("observed_regions", ()) if region),
         "original_weight_coverage": _number(analysis.get("original_weight_coverage"), scale=100),
@@ -881,6 +903,9 @@ def inspection_row(
     whole_color = analysis.get("color", {}).get("Whole Fish", {})
     development = fusion.get("development_support") or {}
     overall = analysis.get("supporting_feature_fusion") or {}
+    from src.inference.inspection_evidence import grade_trace
+    row["decision_audit"] = _json(analysis.get("decision_audit") or {})
+    row["grading_trace"] = _json(grade_trace(analysis))
     overall_applied = overall.get('contribution_applied') is True
     actual_weights = {name: component.get('applied_weight', component.get('effective_weight', 0.)) if overall_applied else 0.
         for name, component in overall.get('components', {}).items()}
@@ -1223,9 +1248,25 @@ def _style_header(sheet) -> None:
         cell.fill = PatternFill("solid", fgColor="2563EB")
 
 
+def _surface_rows(events):
+    """Repeat the recorded fish verdict for each candidate without counting it again."""
+    for event in events:
+        grade = grade_sources(event)["original_ai_grade"]
+        held = provisional_evidence(event, grade)
+        fields = {"original_ai_grade":grade, "provisional_grade":held.get("provisional_grade") or "",
+                  "provisional_score":held.get("provisional_score"),
+                  "provisional_support_percent":held.get("provisional_support_percent"),
+                  "provisional_display":held.get("provisional_display", ""),
+                  "primary_withholding_code":held.get("primary_withholding_code", ""),
+                  "primary_withholding_reason":held.get("primary_withholding_reason", ""),
+                  "additional_blocking_reasons":", ".join(held.get("additional_blocking_reasons", []))}
+        for candidate in surface_candidate_rows([event]):
+            yield {**candidate, **fields}
+
+
 def make_surface_csv(events):
     """One candidate per row, repeating the fish's exact brightness summary."""
-    rows = list(surface_candidate_rows(events))
+    rows = list(_surface_rows(events))
     fields = list(rows[0]) if rows else ["fish_id", *SURFACE_FIELDS]
     buffer = StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=fields)
@@ -1301,7 +1342,7 @@ def make_xlsx(
     for column in inspections.columns:
         inspections.column_dimensions[column[0].column_letter].width = min(48, max(14, max(len(str(cell.value or "")) for cell in column) + 2))
 
-    surface_rows = list(surface_candidate_rows(event_rows))
+    surface_rows = list(_surface_rows(event_rows))
     if surface_rows:
         surface_sheet = workbook.create_sheet("Surface Candidates")
         surface_fields = list(surface_rows[0])
@@ -1386,7 +1427,8 @@ def make_xlsx(
 
     review_sheet = workbook.create_sheet("Review Queue")
     review_headers = ["Fish ID", "Timestamp", "Best Evidence Class", "Best Score (%)", "Evidence Coverage (%)", "Observed Regions", "Review Reason", "Manual Grade"]
-    review_sheet.append(review_headers)
+    review_fields = ("grade","provisional_grade","provisional_support_percent","primary_withholding_reason","additional_blocking_reasons","provisional_display")
+    review_sheet.append([*review_headers, *(EXPORT_FIELDS[k] for k in review_fields)])
     _style_header(review_sheet)
     for event in event_rows:
         analysis = _analysis(event)
@@ -1396,8 +1438,9 @@ def make_xlsx(
         append(review_sheet, [
             row["fish_id"], row["timestamp"], row["best_evidence_class"], row["best_evidence_score"],
             row["original_weight_coverage"], row["observed_regions"], row["verdict_reason"], row["manual_grade"],
+            *(row[k] for k in review_fields),
         ], fish_id=row["fish_id"])
-    for column, width in {"A": 14, "B": 27, "C": 22, "D": 16, "E": 22, "F": 28, "G": 74, "H": 18}.items():
+    for column, width in {"A": 14, "B": 27, "C": 22, "D": 16, "E": 22, "F": 28, "G": 74, "H": 18, "I": 18, "J": 22, "K": 42, "L": 62, "M": 56, "N": 38}.items():
         review_sheet.column_dimensions[column].width = width
     review_sheet.freeze_panes = "A2"
 

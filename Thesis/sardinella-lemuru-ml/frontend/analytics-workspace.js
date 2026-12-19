@@ -236,7 +236,9 @@ function renderLatest(rows,total){
   const timestamp=el('td','ax-inspection-time',eventTime(row.timestamp,true));
   if(timestamp.textContent!=='Not recorded')timestamp.append(el('small','',eventTime(row.timestamp)));
   tr.append(identity,timestamp);
-  const grade=el('td'),badge=el('span','ax-grade-badge',row.final_grade||'Ungraded');badge.style.setProperty('--ax-grade',COLORS[row.final_grade]||COLORS.Ungraded);grade.append(badge);tr.append(grade,el('td','',number(row.confidence)===null?'Not recorded':fmt(Number(row.confidence)*100)+'%'));
+  const grade=el('td'),badge=el('span','ax-grade-badge',row.final_grade||'Ungraded');badge.style.setProperty('--ax-grade',COLORS[row.final_grade]||COLORS.Ungraded);grade.append(badge);
+  globalThis.TambanProvisional?.badge(grade,globalThis.TambanProvisional.read(row,row.final_grade));
+  tr.append(grade,el('td','',row.final_grade==='Ungraded'||number(row.confidence)===null?'Not recorded':fmt(Number(row.confidence)*100)+'%'));
   tr.append(el('td','',row.parts?.length?row.parts.join(' · '):row.parts_recorded?'No parts recorded present':'Not recorded'));
   const session=el('td');session.append(button(state.sessionLabels.get(row.session_id)||String(row.session_id).slice(-12),()=>void records({session_id:row.session_id}),'ax-session-link'));session.title=row.session_id||'';tr.append(session);
   const details=el('td');details.append(button('View evidence',()=>void latestEvidence(row),'button quiet ax-evidence-link'));tr.append(details);body.append(tr);state.knownLatest.add(row.inspection_id);

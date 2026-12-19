@@ -1,12 +1,14 @@
 """Directional, provisional support for the approved A/B/C criteria."""
 
+from dataclasses import replace
 from math import isfinite, sqrt
 
-from src.inference.grading_policy import GRADE_NAMES
+from src.inference.grading_policy import GRADE_NAMES, GR_CONFIDENT, GR_LARGE_CRACK, LARGE_CRACK_RULE
 from src.inference.scoped_body_geometry import ANATOMICAL_BODY_METHOD, VISIBLE_TORSO_METHOD
 
 
 POLICY_ID = 'provisional_tamban_attributes_v3'
+CRACK_HYPOTHESIS_ID = 'native_crack_hypothesis_v1'
 QUALITY_GRADES = GRADE_NAMES[:3]
 DEFAULT_THRESHOLDS = {
     'size_support': (0., 1.),
@@ -73,8 +75,12 @@ def corroboration_reason(grade, original_grade, analysis, components, policy):
     return 'grade_specific_owned_measurement_did_not_corroborate_model'
 
 
+def _finite(value):
+    return isinstance(value, (float, int)) and not isinstance(value, bool) and isfinite(value)
+
+
 def signal(value, low, high):
-    if not isinstance(value, (float, int)) or isinstance(value, bool) or not isfinite(value):
+    if not _finite(value):
         return None
     return max(0., min(1., (value-low)/(high-low)))
 
@@ -101,23 +107,175 @@ def width_signal(component, references=None):
     return signal(raw.get(reference['metric']), reference['q25'], reference['q75'])
 
 
-def surface_candidates(analysis, scope):
+def _surface_locations(analysis, scope):
     group = ('body_feature_measurements' if scope == 'assigned_body_observation_window'
              else 'whole_fish_feature_measurements')
     evidence = (analysis.get(group) or {}).get('native_surface_evidence' if group.startswith('body') else 'surface_evidence') or {}
+    if not isinstance(evidence, dict) or evidence.get('status') not in (None, 'suspected'):
+        return []
+    locations = evidence.get('locations')
+    if not isinstance(locations, (list, tuple)):
+        return []
+    retained, seen = [], set()
+    for row in locations:
+        # Preserve source numbering for diagnostics even when a candidate is excluded.
+        if (not isinstance(row, dict) or row.get("ownership_validated") is False
+                or any(row.get(k) for k in ("ownership_ambiguous", "background", "touches_mask_edge",
+                       "specular_highlight", "anatomical_boundary", "shadow", "clipped"))
+                or (row.get("parent_track_id") is not None and row["parent_track_id"] != analysis.get("fish_id"))):
+            retained.append(None)
+            continue
+        box = tuple(row.get(k) for k in ("x", "y", "width", "height"))
+        if all(_finite(v) for v in box):
+            if box[0] < 0 or box[1] < 0 or min(box[2:]) <= 0:
+                retained.append(None)
+                continue
+            # Two lines can cross the same rectangle. Include their endpoints.
+            key = (box, repr(row.get("endpoints")))
+            if key in seen:
+                retained.append(None)
+                continue
+            seen.add(key)
+        retained.append(row)
+    return retained
+
+
+def surface_candidates(analysis, scope):
+    """Strict historical evidence, also used to corroborate score-only holds."""
     strong = []
-    for row in evidence.get('locations') or []:
+    for row in _surface_locations(analysis, scope):
+        if not isinstance(row, dict) or row.get('skeleton_status') not in (None, 'estimated_candidate_support'):
+            continue
         length = row.get('estimated_length_px') or 0.
         skeleton = row.get('skeleton_length_px') or 0.
+        if any(not _finite(row.get(key)) for key in (
+                'estimated_length_px', 'skeleton_length_px', 'elongation',
+                'original_rgb_support_fraction', 'original_rgb_contrast_255')):
+            continue
+        if not _finite(row.get('area_px', 0.)):
+            continue
         if (length > 0 and .75 <= skeleton/length <= 1.65
-                and row.get('elongation', 0.) >= 6 and row.get('original_rgb_support_fraction', 0.) >= .75
-                and row.get('original_rgb_contrast_255', 0.) >= 18.):
+                and row['elongation'] >= 6 and .75 <= row['original_rgb_support_fraction'] <= 1
+                and 18. <= row['original_rgb_contrast_255'] <= 255.):
             strong.append((length, skeleton, row.get('area_px', 0.)))
     return strong
 
 
+def _crack_width_reference(size):
+    """Use only native measurements already checked for current instance ownership."""
+    if not size or size.get('measurement_reliable') is not True:
+        return None, None
+    raw = size.get('raw_measurements') or {}
+    for key in ('body_width_p85_px', 'visible_torso_width_p85_px', 'max_body_width_px',
+                'body_region_max_width_px'):
+        width = raw.get(key)
+        if _finite(width) and width > 0:
+            return key, width
+    return None, None
+
+
+def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=None, width_fraction=.25):
+    """Score retained native line candidates. This is not a fracture probability."""
+    if not _finite(measured_area) or measured_area <= 0:
+        return None
+    total = weighted = 0.
+    count = 0
+    width_metric, width = _crack_width_reference(size)
+    cutoff = width * width_fraction if width else None
+    longest = 0.
+    longest_index = None
+    largest = {}
+    for index, row in enumerate(_surface_locations(analysis, scope)):
+        if not isinstance(row, dict) or row.get('skeleton_status') not in (None, 'estimated_candidate_support'):
+            continue
+        values = [row.get(key) for key in ('estimated_length_px', 'skeleton_length_px', 'area_px',
+                  'elongation', 'original_rgb_support_fraction', 'original_rgb_contrast_255')]
+        if any(not _finite(x) or x <= 0 for x in values):
+            continue
+        length, skeleton, area, elongation, support, contrast = values
+        # Retain the native detector's minimum two-sided contrast, geometry
+        # and pixel support. Never restore rejected shadows or parallel lines.
+        if not (8 <= area <= measured_area and elongation >= 4 and .60 <= support <= 1 and 12 <= contrast <= 255):
+            continue
+        coherence = min(1., skeleton / length / .75, 1.65 * length / skeleton)
+        likeness = (coherence * min(1., elongation / 6.) * min(1., support / .75)
+                    * min(1., contrast / 18.))
+        # A branched skeleton can be much longer than the visible line.
+        extent = min(length, skeleton)
+        if extent > longest:
+            longest, longest_index = extent, index
+            largest = dict(location={k: row[k] for k in ("x","y","width","height") if k in row},
+                           estimated_line_width_px=area/skeleton,
+                           relative_line_width=area/skeleton/width if width else None,
+                           local_area_fraction=area/measured_area,
+                           location_scope=scope, candidate_confidence=row.get("confidence"))
+        total += extent
+        weighted += extent * likeness
+        count += 1
+    if not weighted:
+        return None
+    low, high = density_bounds
+    density = weighted / sqrt(measured_area)
+    # The old onset becomes a ramp. Even short lines can contribute, in
+    # proportion to their measured extent and the quality of their support.
+    score = min(weighted / total, density / low) if low > 0 else weighted / total
+    return dict(method=CRACK_HYPOTHESIS_ID, candidate_count=count,
+                largest_candidate_number=longest_index + 1, largest_span_px=longest, **largest,
+                width_metric=width_metric, reference_width_px=width,
+                span_width_fraction=longest / width if width else None,
+                class_b_width_fraction=width_fraction, class_b_cutoff_px=cutoff,
+                meets_class_b_size=longest >= cutoff if cutoff is not None else None,
+                capped_extent_px=total, weighted_extent_px=weighted, sample_area_px=measured_area,
+                weighted_density=density, extent_weighted_likeness=weighted / total,
+                hypothesis_score=score, severity_support=min(1., density / high),
+                reliability=.58 * score, damage_cause_verified=False)
+
+
+def apply_large_crack_limit(observation, analysis, policy, source):
+    """Limit a supported A to B using one current, owned candidate. Never score a rejection."""
+    report = analysis['supporting_feature_fusion']
+    crack = report['components']['crack']
+    h = crack.get('crack_hypothesis') or {}
+    if (observation.quality != 'Class A' or not crack['eligible'] or h.get('meets_class_b_size') is not True
+            or set(analysis.get('reason_codes') or ()) != {GR_CONFIDENT}
+            or 'Class B' in report['restricted_grades']
+            or source.get('frame_id') is None or report['feature_observation_frame_id'] != source['frame_id']
+            or (analysis.get('temporal_stability') or {}).get('ready') is False
+            or (analysis.get('head_integrity') or {}).get('state') not in (None, 'PRESENT')
+            or (analysis.get('anatomical_verification') or {}).get('automatic_rejection')):
+        return None
+    from src.inference.anatomical_resolution import assess_physical_rejection
+    from src.inference.inspection_evidence import supersede_supporting_decision
+    if assess_physical_rejection(analysis, policy, source=source, fish_id=observation.track_id)['automatic_rejection']:
+        return None
+
+    explanation = (f"Experimental crack rule changed Class A to Class B. Candidate #{h['largest_candidate_number']} "
+                   f"spans {h['largest_span_px']:.2f} px, or {h['span_width_fraction']:.2%} of the "
+                   f"{h['reference_width_px']:.2f} px width. The cutoff is {h['class_b_width_fraction']:.2%} "
+                   f"({h['class_b_cutoff_px']:.2f} px).")
+    analysis.update(final_grade='Class B', ai_final_grade='Class B', final_support=None, final_score=None,
+                    verdict_status='AUTO_GRADED', verdict_reason_code=GR_LARGE_CRACK, reason_codes=[GR_LARGE_CRACK],
+                    verdict_source='Experimental crack size rule', verdict_reason_text=explanation,
+                    grading_evidence_mode=LARGE_CRACK_RULE,
+                    override={'applied': True, 'source': LARGE_CRACK_RULE, 'reason': explanation})
+    analysis['explanation'] = [*(analysis.get('explanation') or ()), explanation]
+    analysis['feature_fusion'] = {**(analysis.get('feature_fusion') or {}), 'final_grade': 'Class B',
+                                  'final_support': None, 'contributions_applied': [LARGE_CRACK_RULE]}
+    supersede_supporting_decision(analysis, LARGE_CRACK_RULE)
+    report = analysis['supporting_feature_fusion']
+    report.update(reason=LARGE_CRACK_RULE, experimental=True, changed_classification=True)
+    for name, entry in report['components'].items():
+        if name in ('model2', 'crack'):
+            entry.update(used_in_final_decision=True, decision_rule=LARGE_CRACK_RULE, exclusion_reason=None,
+                         actual_influence={'used': True, 'changed_classification': name == 'crack',
+                                           'grade_without_feature': 'Class A' if name == 'crack' else 'Ungraded'})
+        elif entry['eligible']:
+            entry['exclusion_reason'] = 'large_crack_limit_supersedes_weighted_score'
+    return replace(observation, quality='Class B', quality_confidence=None, analysis=analysis)
+
+
 def provisional_evidence(measured, analysis, active_features, size_references=None, thresholds=None,
-                         *, allow_body_highlights=False):
+                         *, allow_body_highlights=False, extended_appearance=False, crack_class_b_width_fraction=.25):
     """Emit bounded support, scoped attributes and mismatches for review."""
     limits = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
     color = measured['color']
@@ -166,7 +324,8 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
     rows['size']['partial_size_cannot_establish_whole_body_broadness'] = not complete_size
     brown = signal(raw_color.get('brown_ratio_proxy'), *limits['brown_fraction'])
     dark = signal(raw_color.get('dark_patch_ratio_proxy'), *limits['dark_fraction'])
-    clean_color = 1.-max(yellow or 0., brown or 0., dark or 0.)
+    discoloration = raw_color.get('discoloration_coverage_proxy') if extended_appearance else None
+    clean_color = 1.-max(yellow or 0., brown or 0., dark or 0., signal(discoloration, 0., 1.) or 0.)
     color_vector = None if yellow is None else (.42+.40*clean_color,
         .48+.48*yellow, .48+.48*yellow if wide_and_yellow else .36+.23*yellow)
     color_reason = 'owned_hsv_proxy_support' if color_vector else 'owned_color_exposure_or_chromatic_coverage_unavailable'
@@ -184,6 +343,10 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
                                      'shine_corroborates_class_c': strong_shine, 'body_highlight_contrast_support': body_contrast,
                                      'body_highlight_yellow_support': body_yellow, 'body_highlights_corroborate_class_c': body_highlights},
            color_reason)
+    if extended_appearance:
+        rows['color']['provisional_attributes'].update(
+            exposure_v90=exposure, mean_saturation=profile.get('mean_relative_saturation', raw_color.get('mean_saturation')),
+            discoloration_coverage=discoloration, specular_fraction=raw_color.get('specular_ratio_proxy'))
     crack = measured['crack']
     lines = surface_candidates(analysis, crack.get('measurement_scope')) if crack['measurement_reliable'] else []
     count = len(lines)
@@ -191,26 +354,51 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
     area = sum(line[2] for line in lines)
     scope = crack.get('measurement_scope')
     measured_area = ((analysis.get('body_feature_measurements') or {}).get('mask_metadata') or {}).get('feature_foreground_pixels') if scope == 'assigned_body_observation_window' else (analysis.get('whole_fish_feature_measurements') or {}).get('sample_pixel_count')
-    relative = length/sqrt(measured_area) if measured_area and measured_area > 0 else None
+    relative = length/sqrt(measured_area) if _finite(measured_area) and measured_area > 0 else None
     severity = signal(relative, *limits['crack_density'])
+    hypothesis = None
+    if extended_appearance and 'crack' in active_features and crack['measurement_reliable']:
+        hypothesis = crack_hypothesis(analysis, scope, measured_area, limits['crack_density'],
+                                      size=measured['size'], width_fraction=crack_class_b_width_fraction)
+    # Only the original strict structural_signal can independently support
+    # recovery of a score-only hold. A weak hypothesis can adjust grade support.
+    strength = hypothesis['severity_support'] if hypothesis else (None if extended_appearance else severity)
     crack_vector = None
-    if 'crack' in active_features and count and severity is not None and severity > 0:
-        crack_vector = (.22, .61+.34*severity, .61+.34*severity if wide_and_yellow else .53)
-    record('crack', crack_vector, .58, {'strong_candidate_count': count, 'strong_skeleton_length_px': length,
+    if 'crack' in active_features and strength is not None and strength > 0:
+        crack_vector = (.22, .61+.34*strength, .61+.34*strength if wide_and_yellow else .53)
+    record('crack', crack_vector, hypothesis['reliability'] if hypothesis else .58, {
+           'strong_candidate_count': count, 'strong_skeleton_length_px': length,
            'strong_candidate_area_px': area, 'candidate_mean_width_proxy_px': area/length if length else None,
            'candidate_skeleton_density': relative, 'structural_signal': severity, 'damage_cause_verified': False},
+           'provisional_native_crack_hypothesis' if hypothesis else
            'native_structural_candidates_provisional' if crack_vector else 'insufficient_specific_native_crack_support')
+    if hypothesis:
+        rows['crack']['crack_hypothesis'] = hypothesis
     texture = measured['texture']['raw_measurements']
     roughness = signal(texture.get('normalized_edge_density_proxy', texture.get('edge_density_proxy')), *limits['texture_edge_density'])
     homogeneous = signal(texture.get('normalized_glcm_homogeneity', texture.get('glcm_homogeneity')), *limits['texture_homogeneity'])
     texture_vector = None
-    if roughness is not None and homogeneous is not None and not crack_vector:
+    contrast = texture.get('normalized_glcm_contrast', texture.get('glcm_contrast'))
+    energy = texture.get('glcm_energy')
+    if roughness is not None and homogeneous is not None and (not crack_vector or hypothesis):
         entropy = signal(texture.get('normalized_glcm_entropy', texture.get('glcm_entropy')), *limits['texture_entropy'])
         gradient = signal(texture.get('normalized_gradient_std_proxy', texture.get('gradient_std_proxy')), *limits['texture_gradient'])
         indicators = [value for value in (roughness, 1.-homogeneous, entropy, gradient) if value is not None]
+        if extended_appearance:
+            # Unitless GLCM contrast at the existing 16 gray levels and non-uniformity.
+            from src.features.texture import TextureSettings
+            c = signal(contrast, 0., float((TextureSettings().glcm_levels - 1)**2))
+            uniformity = signal(energy, 0., 1.)
+            if c is not None:
+                indicators.append(sqrt(c))
+            if uniformity is not None:
+                indicators.append(1.-uniformity)
         surface = sum(indicators)/len(indicators)
         texture_vector = (.72-.30*surface, .48+.26*surface, .48+.18*surface)
     record('texture', texture_vector, .45, {'edge_roughness': roughness, 'homogeneity': homogeneous},
-           'surface_signal_already_attributed_to_crack' if crack_vector else
+           'surface_signal_already_attributed_to_crack' if crack_vector and not hypothesis else
            'canonical_texture_supplement' if texture_vector else 'normalized_texture_metrics_unavailable')
+    if extended_appearance:
+        rows['texture']['provisional_attributes'].update(contrast=contrast, uniformity=energy,
+            entropy=texture.get('normalized_glcm_entropy', texture.get('glcm_entropy')))
     return rows, class_c_attributes

@@ -76,7 +76,8 @@
       colorRejection: components.color?.decision_rule === 'corroborated_provisional_color_rejection',
       evidenceFrameId: report.feature_observation_frame_id,
       decisionReason: report.reason || a.verdict_reason_text || "Weighted scoring diagnostics not recorded",
-      changed: mixtureApplied ? grade(report.original_grade) !== grade(report.final_grade) : false,
+      changed: (mixtureApplied || report.changed_classification === true)
+        && grade(report.original_grade) !== grade(report.final_grade),
       frameId: object(a.inspection_source).frame_id || object(a.fish_mask).observation_frame_id || event.frame_id || null,
       timestamp: event.timestamp || null, reportRecorded: Object.keys(report).length > 0};
 
@@ -163,11 +164,13 @@
         reason, measurementReason: c.measurement_reason || producer.measurement_reason, scope: c.measurement_scope || producer.measurement_scope || producer.scope || "Not recorded",
         method: c.measurement_method || producer.measurement_method || producer.method || "Not recorded",
         calibration: c.calibration_validated ?? null, calibrationId: c.calibration_id,
+        sourceId: c.measurement_source_id, calibrationSource: c.calibration_source_id,
+        calibrationExclusion: c.calibration_exclusion_reason,
         calibrationValidation: object(c.calibration_validation), referenceRanges: object(c.class_reference_ranges),
         normalization: object(c.normalization),
         calibrationFailures: c.calibration_failure_reasons || [], additionalEvidence: c.additional_evidence_needed,
         influence: object(c.actual_influence), labelScope: c.label_scope,
-        applicationReason: applied ? decisionRule ? "Used in the corroborated rejection rule."
+        applicationReason: applied ? decisionRule ? `Applied by rule (${human(decisionRule)}).`
           : modelOnlyApplied ? "Original Model 2 evidence used; no supporting mixture applied."
           : "Recorded weighted contribution used by the scoring engine." : report.reason || "No confirmed grading contribution",
         runtimeNote: bodyProtocol && legacyTexture.status === "unavailable" && name === "texture"
@@ -326,8 +329,10 @@
     const comparison = el("div", "fm-comparison");
     const verdictLabel = state.assisted && state.experimental ? "Feature-assisted AI" : state.experimental ? "Experimental AI (unvalidated)" : "Final AI";
     comparison.append(el("div", "", `Model-only: ${state.modelOnly.grade} · ${percent(state.modelOnly.support)}`),
-      el("div", "", `${verdictLabel}: ${state.combined.grade} · ${percent(state.combined.support)}`),
+      el("div", "", state.combined.grade === "Ungraded" ? "Final AI verdict · Ungraded" :
+        `${verdictLabel}: ${state.combined.grade} · ${percent(state.combined.support)}`),
       el("strong", "", state.colorRejection ? "Color corroborated rejection" : state.changed ? "Supporting evidence changed the grade" : state.mixtureApplied ? "Supporting evidence used · grade unchanged" : "Supporting mixture not applied"));
+    globalThis.TambanProvisional?.badge(comparison,globalThis.TambanProvisional.read(event,state.combined.grade));
     const provenance=gradeSources(event);
     const sources=el('div','fm-grade-sources');
     sources.append(entry('Original AI Grade',provenance.original_ai_grade),entry('Human-Verified Grade',provenance.human_verified_grade||'Not reviewed'),entry('Learning-Assisted Grade',provenance.learning_assisted_grade||'Unavailable'));
@@ -362,6 +367,9 @@
           entry("Applied mixture weight", percent(feature.appliedWeight)), entry("Calculation", human(feature.measurementReason)),
           entry("Measurement reliability", percent(feature.measurementReliability)), entry("Execution", feature.executionStatus),
           entry("Validation / exclusion", human(feature.reason)), entry("Application", feature.applicationReason)); body.append(facts);
+        if (feature.sourceId) facts.append(entry("Measurement source", feature.sourceId));
+        if (feature.calibrationSource) facts.append(entry("Calibration source", feature.calibrationSource));
+        if (feature.calibrationExclusion) facts.append(entry("Calibration excluded", human(feature.calibrationExclusion)));
         if (feature.runtimeNote) body.append(el("p", "fm-note", feature.runtimeNote));
         body.append(valueTable(feature.raw));
         if (feature.name !== "sam") {

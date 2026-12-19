@@ -11,6 +11,8 @@
   const percent = value => number(value) === null ? "Not recorded" : `${format(value)}%`;
   function gradeOf(row) {
     const analysis = row?.analysis || row?.quality_analysis || {};
+    const lock = analysis.grade_lock;
+    if (lock?.locked === true && GRADES.slice(0,4).includes(lock.grade)) return lock.grade;
     const fusion = analysis.feature_fusion;
     const grade = fusion?.schema_version === "feature_fusion_v1" ? fusion.final_grade
       : [row?.ai_final_grade, analysis.ai_final_grade, row?.final_grade, analysis.final_grade, row?.quality, analysis.quality, row?.final_class, row?.grade].find(value => value !== null && value !== undefined && value !== "");
@@ -216,7 +218,9 @@
     const status = el("p", "sw-fish-reason", [verdict(row).replaceAll("_", " "), reason(row)].filter(Boolean).join(" · "));
     const actions = el("div", "sw-fish-actions");
     actions.append(button("View evidence", () => openEvidence(row)), button("CSV", () => void exportCsv(row.session_id, row.track_id)), button("PDF", () => printRows([row], `Fish #${row.track_id}`, row.session_id)));
-    card.append(head, evidence, status, el("p", "sw-session-id", `Session ${row.session_id || "Not recorded"}`));
+    card.append(head);
+    globalThis.TambanProvisional?.badge(card,globalThis.TambanProvisional.read(row,grade));
+    card.append(evidence, status, el("p", "sw-session-id", `Session ${row.session_id || "Not recorded"}`));
     if (row.manual_override || row.manual_final_grade) card.append(el("p", "sw-manual-note", `Operator review: ${row.manual_final_grade || row.manual_grade || "Recorded"}. Original AI grade retained above.`));
     card.append(actions);
     return card;
@@ -294,8 +298,9 @@
     } catch (error) { note($("sh-record-status"), error.message || "CSV export failed.", true); }
   }
   function reportHtml(rows, title, sessionId) {
-    const columns = ["Fish ID", "Saved session", "Timestamp", "Original AI final grade", "Operator review", "Verdict status", "Anatomical evidence", "Reason", "Processing (ms)"];
-    const records = rows.map(row => `<tr>${[row.fish_label || `Fish #${row.track_id}`, row.session_id || sessionId, timestamp(row.timestamp), gradeOf(row), row.manual_final_grade || row.manual_grade || "None recorded", verdict(row), partSummary(row), reason(row), format(row.processing_time_ms)].map(value => `<td>${escape(value)}</td>`).join("")}</tr>`).join("");
+    const columns = ["Fish ID", "Saved session", "Timestamp", "Original AI final grade", "Provisional grade and support", "Additional blocking reasons", "Operator review", "Verdict status", "Anatomical evidence", "Reason", "Processing (ms)"];
+    const records = rows.map(row => `<tr>${[row.fish_label || `Fish #${row.track_id}`, row.session_id || sessionId, timestamp(row.timestamp), gradeOf(row), globalThis.TambanProvisional?.read(row,gradeOf(row))?.label || "",
+        globalThis.TambanProvisional?.read(row,gradeOf(row))?.additional.join(", ") || "", row.manual_final_grade || row.manual_grade || "None recorded", verdict(row), partSummary(row), reason(row), format(row.processing_time_ms)].map(value => `<td>${escape(value)}</td>`).join("")}</tr>`).join("");
     const detailed = rows.map(row => `<article><h2>${escape(row.fish_label || `Fish #${row.track_id}`)} · ${escape(gradeOf(row))}</h2><p>Saved session: ${escape(row.session_id || sessionId)} · ${escape(timestamp(row.timestamp))}</p><p>${escape(partSummary(row))}</p><p>${escape(reason(row))}</p><h3>Recorded analysis and evidence</h3><pre>${escape(JSON.stringify(row.analysis || {status: "Analysis not recorded"}, null, 2))}</pre></article>`).join("");
     const session = state.sessions.find(item => item.session_id === sessionId) || state.analyticsSessions.find(item => item.session_id === sessionId);
     const metadata = session ? `<p>Started: ${escape(timestamp(session.started_at))} · Ended: ${escape(timestamp(session.ended_at))} · Duration: ${escape(duration(session.duration_seconds))} · Active inspection: ${escape(duration(session.accumulated_active_seconds ?? session.active_seconds))} · Status: ${escape(sessionStatus(session))}</p>` : "";

@@ -321,6 +321,7 @@
                     <span>Final grade</span>
                     <strong id="result-label">—</strong>
                   </div>
+                  <div id="latest-provisional"></div>
                   <dl class="inspection-facts">
                     <div>
                       <dt>Final support</dt>
@@ -1066,9 +1067,15 @@
         <label for="feature-fusion-mode">Grading mode</label>
         <select id="feature-fusion-mode" disabled>
           <option value="assisted">Feature-assisted</option>
-          <option value="baseline">Model 2 baseline</option>
           <option value="validated">Validated feature support</option>
           <option value="experimental">Experimental feature-assisted</option>
+        </select>
+        <label for="feature-weight-profile">Model 2 / supporting features</label>
+        <select id="feature-weight-profile" disabled>
+          <option value="100_0">100 / 0 · Model 2 baseline</option>
+          <option value="70_30">70 / 30 · Historical</option>
+          <option value="60_40" selected>60 / 40 · Experimental</option>
+          <option value="50_50">50 / 50 · Experimental</option>
         </select>
         <label for="feature-measurement-profile">Measurement detail</label>
         <select id="feature-measurement-profile" disabled>
@@ -1305,6 +1312,7 @@
             Export all evidence columns (ignores individual field choices)
           </label>
           <div class="export-fields">
+            <label><input type="checkbox" value="provisional_grade" checked> Ungraded provisional grade, weighted support and withholding reasons</label>
             <label>
               <input type="checkbox" value="fish_id" checked>
               Fish ID
@@ -1436,18 +1444,20 @@
     <link rel="stylesheet" href="/assets/inspection.css?v=visible-pixels-1">
     <link rel="stylesheet" href="/assets/history-analytics.css?v=history-review-2">
     <link rel="stylesheet" href="/assets/viewer-ui.css?v=inspection-layout-3">
-    <script src="/assets/inspection.js?v=visible-pixels-1" defer></script>
-    <script src="/assets/operator-results.js?v=operator-workspace-1" defer></script>
-    <script src="/assets/history-analytics.js?v=history-review-2" defer></script>
+    <link rel="stylesheet" href="/assets/provisional.css?v=1">
+    <script src="/assets/provisional.js?v=1" defer></script>
+    <script src="/assets/inspection.js?v=provisional-1" defer></script>
+    <script src="/assets/operator-results.js?v=provisional-1" defer></script>
+    <script src="/assets/history-analytics.js?v=provisional-1" defer></script>
     <link rel="stylesheet" href="/assets/learning-review.css?v=consolidation-1">
     <link rel="stylesheet" href="/assets/analytics-workspace.css?v=workspace-2">
     <link rel="stylesheet" href="/assets/model-workspace.css?v=1">
     <link rel="stylesheet" href="/assets/feature-monitor.css?v=consolidation-1">
-    <script src="/assets/feature-monitor.js?v=body-appearance-grading-1" defer></script>
-    <script src="/assets/learning-review.js?v=consolidation-1" defer></script>
-    <script src="/assets/analytics-workspace.js?v=workspace-2" defer></script>
-    <script src="/assets/app.js?v=feature-assisted-grading-1" defer></script>
-    <script src="/assets/viewer-ui.js?v=inspection-layout-3" defer></script>
+    <script src="/assets/feature-monitor.js?v=provisional-1" defer></script>
+    <script src="/assets/learning-review.js?v=provisional-1" defer></script>
+    <script src="/assets/analytics-workspace.js?v=provisional-1" defer></script>
+    <script src="/assets/app.js?v=provisional-1" defer></script>
+    <script src="/assets/viewer-ui.js?v=provisional-1" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=annotation-review-3" defer></script>
   </body>

@@ -40,7 +40,9 @@ function resultTableEntry(event, metadata) {
   const cached = resultTableEntries.get(event);
   if (cached && cached.analyzedAt === metadata.analyzed_at) return cached.entry;
   const tracked = event._active_result === true;
-  const grade = tracked ? "" : automaticResultGrade(event);
+  const provisional = globalThis.TambanProvisional?.read(event);
+  const locked = event.grade_locked === true || event.analysis?.grade_lock?.locked === true;
+  const grade = tracked && !provisional && !locked ? "" : automaticResultGrade(event);
   const recorded = recordedResultTimestamp(event, metadata);
   const id = String(fishZoomId(event));
   const candidate = event.thumbnail_url ?? event.thumbnail_data_url ?? event.thumbnail;
@@ -149,7 +151,9 @@ function renderResultRows(visible, total) {
     identifier.append(Object.assign(document.createElement("strong"), {textContent: name}));
     const chip = Object.assign(document.createElement("span"), {className: "operator-grade-chip", textContent: grade || "Pending"});
     chip.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
-    row.insertCell().append(chip);
+    const verdictCell = row.insertCell();
+    verdictCell.append(chip);
+    globalThis.TambanProvisional?.badge(verdictCell, globalThis.TambanProvisional.read(event,grade));
     for (const value of [scoreText(support), anatomy, status, runtime, timestamp]) row.insertCell().textContent = value;
     const actions = row.insertCell();
     const view = Object.assign(document.createElement("button"), {type: "button", className: "text-button", textContent: "View evidence"});
@@ -169,11 +173,12 @@ function renderResultRows(visible, total) {
     disclosure.setAttribute("aria-expanded", String(expanded));
     if (expanded) {
       const key = resultIdentity(event, resultDatasets[resultsSource].scope);
-      if (evidenceRow?.dataset.key === key) body.append(evidenceRow);
+      if (evidenceRow?.dataset.key === key && evidenceRow.inspectionEvent === event) body.append(evidenceRow);
       else {
         const expandedRow = body.insertRow();
         expandedRow.className = "result-expanded-row";
         expandedRow.dataset.key = key;
+        expandedRow.inspectionEvent = event;
         const cell = expandedRow.insertCell();
         cell.colSpan = headers.length;
         appendResultCard(cell, event).open = true;

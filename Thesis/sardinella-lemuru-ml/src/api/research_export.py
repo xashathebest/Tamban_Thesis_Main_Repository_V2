@@ -11,15 +11,18 @@ from pathlib import Path
 import platform
 import tempfile
 from time import perf_counter
-from src.inference.measurement_contract import geometry_summary
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 import cv2
 import numpy as np
 
+from src.inference.measurement_contract import geometry_summary
+from src.inference.inspection_evidence import grade_trace
+
 from src.api.research_pixels import decode_runs, geometry_detail, pixel_distributions, pixel_table, PROTOCOL
 from src.api.grade_sources import GRADES, grade_sources
+from src.api.provisional import research_fields
 from src.api.research_provenance import inside_root, learning_snapshot, load_references, matched_annotation_case, matched_external_annotations, read_json, split_audit
 
 
@@ -27,6 +30,7 @@ SCHEMA = "tamban_research_dataset_v1"
 EXPORT_DETAILS = ("summary", "recorded", "standard", "full")
 GEOMETRY_FIELDS = tuple(geometry_summary({}))
 COMPONENT_FIELDS = ("measurement_scope", "measurement_reliable", "measurement_reliability",
+                    "measurement_source_id", "calibration_source_id", "calibration_exclusion_reason",
                     "calibration_validated", "scoring_basis", "calculation_status")
 SHARED_FIELDS = ('frame_performance', 'mask_context', 'grading_config', 'frame_quality', 'quality_inference',
                  'head_integrity', 'segmentation', 'video_segmentation_snapshot', 'whole_fish_feature_measurements',
@@ -213,7 +217,7 @@ def _essential(analysis):
     project_brightness(projection)
     record = projection.get("brightness") or {}
     brightness = record.get("mean_brightness") if record.get("status") == "measured" else None
-    return {**geometry_summary(analysis), "brightness_hsv_v_percent": brightness,
+    return {**geometry_summary(analysis), **grade_trace(analysis), "brightness_hsv_v_percent": brightness,
             "mask_review_reasons": (analysis.get("segmentation") or {}).get("reasons"),
             "execution_provenance": analysis.get("execution_provenance")}
 
@@ -250,8 +254,35 @@ def _fish_identity(snapshot, event, observation_id, video_job):
     return observation, original, analysis, source, source_match, identity, fish_id
 
 
+CONTRIBUTION_FIELDS = (
+    "fish_id", "feature", "configured_weight", "effective_weight", "applied_weight", "eligible",
+    "exclusion_reason", "class_evidence", "actual_weighted_contribution", "mixture_applied",
+    "used_in_final_decision", "decision_rule", "measurement_method", "feature_observation_frame_id",
+    *COMPONENT_FIELDS, "measurement_units", "weighted_contribution", "actual_influence", "raw_measurements", "reason", "crack_hypothesis", "surface_pool_factor",
+)
+
+
+def _component_rows(fish_id, fusion):
+    """Use the same recorded effective and applied weights in every ZIP tier."""
+    for name, component in (fusion.get("components") or {}).items():
+        row = {key: component.get(key) for key in CONTRIBUTION_FIELDS}
+        metrics = component.get("raw_measurements") or {}
+        # Keep compact CSVs free of contours, masks and other arrays.
+        row.update(fish_id=fish_id, feature=name,
+                   raw_measurements={k: v for k, v in metrics.items() if isinstance(v, (int, float, bool))},
+                   exclusion_reason=component.get("exclusion_reason") or component.get("exclusion_reasons"),
+                   mixture_applied=fusion.get("contribution_applied"),
+                   feature_observation_frame_id=fusion.get("feature_observation_frame_id"))
+        yield row
+
+
+def _uniform_weights(configurations):
+    weights = [(config or {}).get("weights") for config in configurations]
+    return weights[0] if weights and all(w == weights[0] for w in weights) else None
+
+
 def _summary(archive, items, sessions, video_job, selected_source, progress, started, snapshot):
-    rows, seen = [], set()
+    rows, seen, components, configs = [], set(), [], []
     for i, (event, observation_id) in enumerate(items):
         progress("Summarizing recorded inspections", i, len(items))
         observation, original, a, _, _, _, identifier = _fish_identity(snapshot, event, observation_id, video_job)
@@ -260,15 +291,23 @@ def _summary(archive, items, sessions, video_job, selected_source, progress, sta
         if identifier in seen:
             continue
         seen.add(identifier)
+        fusion = a.get("supporting_feature_fusion") or {}
+        components.extend(_component_rows(identifier, fusion))
+        configs.append(fusion.get("configuration") or (a.get("grading_config") or {}).get("supporting_features"))
+        ai_grade = observation.get("original_ai_grade") or original.get("quality") or a.get("final_grade")
         rows.append({"fish_id": identifier, "track_id": track, "session_id": session,
                      "observation_id": observation_id, "timestamp": event.get("timestamp"),
-                     "original_ai_grade": observation.get("original_ai_grade") or original.get("quality") or a.get("final_grade"),
-                     "provisional_grade": a.get("provisional_grade"), "final_support": a.get("final_support"),
+                     "original_ai_grade": ai_grade, "decision_audit": a.get("decision_audit"),
+                     "provisional_grade": a.get("provisional_grade"), "final_support": None if ai_grade == "Ungraded" else a.get("final_support"),
+                     "verdict_reason_code": a.get("verdict_reason_code"), "verdict_reason_text": a.get("verdict_reason_text"),
+                     **research_fields(original, ai_grade),
                      "reason_codes": a.get("reason_codes"), "reason": a.get("verdict_reason_text") or a.get("explanation"),
                      "frame_runtime_ms": (a.get("frame_performance") or {}).get("total_processing_ms"),
                      "fish_stage_ms": {k:v for k,v in (a.get("performance") or {}).items() if k.endswith("_ms")},
                      **_essential(a)})
-    archive.json("manifest.json", {"schema_version": SCHEMA, "export_detail":"summary", "fish_count":len(rows),
+    archive.csv("summary/grading_components.csv", components, CONTRIBUTION_FIELDS)
+    archive.json("manifest.json", {"schema_version": SCHEMA, "configured_weights": _uniform_weights(configs),
+                 "export_detail":"summary", "fish_count":len(rows),
                  "source_id": (selected_source or {}).get("source_id"), "ai_grades_modified":False, "original_image_count":0})
     archive.json("provenance/sessions.json", [{k:s.get(k) for k in ("session_id","analysis_job_id","source_kind","started_at","ended_at")} for s in sessions if s])
     archive.json("summary/fish.json", rows, provenance="recorded_inspection_summary")
@@ -356,7 +395,7 @@ FRAME_TIMING_FIELDS = (
 )
 DIAGNOSTIC_FIELDS = (
     'verified_grade', 'grade_comparison', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text',
-    'provisional_grade', 'final_support', 'grade_margin', 'class_support', 'observed_regions', 'evidence_completeness',
+    'provisional_grade', 'decision_audit', 'final_support', 'grade_margin', 'class_support', 'observed_regions', 'evidence_completeness',
     'part_summary', 'review_focus',
     'model1_label', 'model1_checkpoint', 'model2_id', 'model2_checkpoint', 'grading_config_version',
     'source_name', 'analyzed_at', 'frame_runtime_ms', 'frame_timing_scope', 'frame_timing_stages_ms',
@@ -364,6 +403,8 @@ DIAGNOSTIC_FIELDS = (
     'fish_stage_timings_ms', 'model2_fish_inference_scope', 'segmentation_backend',
     'frame_quality_reasons', 'anatomical_review_reason', 'model2_diagnostics', 'excluded_supporting_features',
     'measurement_execution', 'anatomical_presence', 'recovery_attempts', 'video_track_evidence',
+    'provisional_score', 'provisional_support_percent', 'provisional_display', 'primary_withholding_code',
+    'primary_withholding_reason', 'additional_blocking_reasons',
 )
 
 
@@ -404,7 +445,9 @@ def _fish_diagnostics(event, analysis, *, ai_grade, annotation, label_conflict, 
         'verified_grade': verified_grade, 'grade_comparison': comparison,
         'verdict_status': analysis.get('verdict_status'), 'verdict_reason_code': analysis.get('verdict_reason_code'),
         'reason_codes': analysis.get('reason_codes'), 'verdict_reason_text': analysis.get('verdict_reason_text') or analysis.get('explanation'),
-        'provisional_grade': analysis.get('provisional_grade'), 'final_support': analysis.get('final_support', analysis.get('final_score')),
+        'provisional_grade': analysis.get('provisional_grade'), 'decision_audit': analysis.get('decision_audit'),
+        'final_support': None if ai_grade == "Ungraded" else analysis.get('final_support', analysis.get('final_score')),
+        **research_fields(event, ai_grade),
         'grade_margin': analysis.get('grade_margin'), 'class_support': analysis.get('weighted_scores'),
         'observed_regions': analysis.get('observed_regions'), 'evidence_completeness': analysis.get('evidence_completeness'),
         'part_summary': {region: {key: part.get(key) for key in ('status', 'grade', 'grade_confidence', 'effective_weight', 'contributions', 'anatomical_presence_detail')}
@@ -798,8 +841,9 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 'class_support': analysis.get('weighted_scores'), 'traceability': analysis.get('traceability'), 'pipeline': observation.get('pipeline'),
                 'raw_model1_unfiltered_candidates_unavailable_reason': 'only_recorded_model1_output_is_retained; no_inference_is_rerun'})
             verdict_source = grade_sources(original)['verdict_source']
-            grading_decision = {k: exported_analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution')}
+            grading_decision = {k: exported_analysis.get(k) for k in ('final_grade', 'final_score', 'final_support', 'provisional_grade', 'provisional_score', 'weighted_scores', 'effective_weights', 'weights_used', 'grading_config', 'grading_evidence_mode', 'verdict_status', 'verdict_reason_code', 'reason_codes', 'verdict_reason_text', 'override', 'adjustments', 'geometric_support', 'feature_fusion', 'supporting_feature_fusion', 'explanation', 'temporal_stability', 'frame_quality', 'model1_direct_rejection', 'physical_rejection_assessment', 'measurement_execution', 'decision_audit')}
             archive.json(base+'/grading_decision.json', {**grading_decision, 'verdict_source': verdict_source,
+                'grade_trace': grade_trace(analysis),
                 'anatomical_rejection_temporal': analysis.get('anatomical_rejection_temporal'),
                 'video_tracking': analysis.get('video_tracking')})
             case, annotation_match = matched_annotation_case(snapshot, observation_id, (source or {}).get('source_id'), original.get('bbox'))
@@ -861,13 +905,7 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 'decision_fusion_mode': ((analysis.get('feature_fusion') or {}).get('decision_fusion') or {}).get('mode'),
                 'weighted_mixture_applied': bool(fusion.get('contribution_applied')),
                 'verdict_source': verdict_source, 'decision_file': base+'/grading_decision.json'})
-            for name, component in (fusion.get('components') or {}).items():
-                contributions.append({'fish_id': fish_id, 'feature': name, **{k:component.get(k) for k in COMPONENT_FIELDS}, **{k: component.get(k) for k in ('configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution')},
-                    'exclusion_reason': component.get('exclusion_reason') or component.get('exclusion_reasons'),
-                    'mixture_applied': fusion.get('contribution_applied'),
-                    'used_in_final_decision': component.get('used_in_final_decision'),
-                    'decision_rule': component.get('decision_rule'), 'measurement_method': component.get('measurement_method'),
-                    'feature_observation_frame_id': fusion.get('feature_observation_frame_id')})
+            contributions.extend(_component_rows(fish_id, fusion))
             size = (whole.get('features') or {}).get('size') or {}
             size_raw = size.get('raw_measurements') or {}
             summary.append({'fish_id': fish_id, **_essential(analysis), 'original_ai_grade': ai_grade, 'verdict_source': verdict_source, 'confidence': original.get('quality_confidence'),
@@ -926,10 +964,9 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
                 archive.missing('derived_pixel_evidence', 'full_export_only', fish_id=fish_id)
         progress('Writing summaries and closing archive', len(items), len(items))
         archive.json('provenance/grading_policy.json', {'recorded_configurations': policies, 'observations': decision_paths})
-        archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied', *DIAGNOSTIC_FIELDS, *GEOMETRY_FIELDS, 'brightness_hsv_v_percent', 'mask_review_reasons', 'execution_provenance'])
+        archive.csv('summary/fish.csv', summary, ['fish_id', 'original_ai_grade', 'verdict_source', 'confidence', 'source_id', 'image_sha256', 'acquisition_session_id', 'physical_specimen_id', 'dataset_split', 'research_role', 'quarantined', 'length_px', 'maximum_perpendicular_width_px', 'height_width_ratio', 'width_length_ratio', 'size_reliable', 'size_reason', 'supporting_mixture_applied', *DIAGNOSTIC_FIELDS, *GEOMETRY_FIELDS, *grade_trace({}), 'brightness_hsv_v_percent', 'mask_review_reasons', 'execution_provenance'])
         archive.csv('summary/features.csv', features, ['fish_id', 'scope', 'feature', 'metric', 'value', 'reliable', 'reason', 'method'])
-        archive.csv('summary/grading_components.csv', contributions, ['fish_id', 'feature', 'configured_weight', 'effective_weight', 'applied_weight', 'eligible', 'exclusion_reason', 'class_evidence', 'actual_weighted_contribution', 'mixture_applied',
-            'used_in_final_decision', 'decision_rule', 'measurement_method', 'feature_observation_frame_id', *COMPONENT_FIELDS])
+        archive.csv('summary/grading_components.csv', contributions, CONTRIBUTION_FIELDS)
         for role in ('calibration_reference', 'learning_train', 'validation', 'held_out_test', 'unassigned', 'quarantine'):
             archive.csv(f'ground_truth/{role}/annotations.csv', [r for r in ground_truth if r['research_role'] == role],
                 ['fish_id', 'research_role', 'verified_grade', 'head_condition', 'crack_severity', 'abnormal_proportions', 'verification_status', 'verification_basis', 'annotation_source', 'annotation_reference', 'unavailable_reason'])
@@ -964,8 +1001,10 @@ def build_research_zip(events, *, root, database, media_root, sessions=(), obser
             'shared_evidence_reference': '$tamban_ref',
             'selection_scope': 'source_only' if selected_source else 'fish_observations',
             'python_version': platform.python_version(), 'opencv_version': cv2.__version__, 'numpy_version': np.__version__,
-            'export_pixel_protocol': PROTOCOL, 'implementation_sha256': implementation, 'configured_weights': {'model2': .70, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05},
-            'weight_interpretation': 'architecture reference only; recorded per-fish and per-session decisions are authoritative',
+            'export_pixel_protocol': PROTOCOL, 'implementation_sha256': implementation,
+            'configured_weights': _uniform_weights(policies.get(row['recorded_configuration_id'])
+                                                    for row in decision_paths),
+            'weight_interpretation': 'Recorded policy budgets. See provenance/grading_policy.json for mixed or unavailable settings.',
             'ai_grades_modified': False, 'database_modified': False, 'models_retrained': False,
             'calibration_or_learning_performed': False, 'split_conflict_count': len(audit['conflicts']),
             'physical_specimen_independence_established': False, 'missing_values': 'null or empty cell; never fabricated'})

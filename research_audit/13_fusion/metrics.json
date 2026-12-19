@@ -1,0 +1,212 @@
+{
+  "status": "no_verified_held_out_specimens",
+  "partition_rows": {
+    "training": 0,
+    "calibration_reference": 0,
+    "validation": 0,
+    "held_out_test": 0
+  },
+  "profiles": {
+    "100_0": null,
+    "70_30": null,
+    "60_40": null,
+    "50_50": null
+  },
+  "diagnostics": {
+    "scope": "unlabeled_diagnostics_only",
+    "profiles": {
+      "100_0_quick": {
+        "n": 21,
+        "grades": {
+          "Ungraded": 11,
+          "Class A": 4,
+          "Class B": 1,
+          "Rejected": 5
+        },
+        "mean_applied_weights_on_assisted_decisions": null,
+        "approved_grade_support_adjustments": 0,
+        "ungraded_rate": 0.5238095238095238,
+        "supporting_evidence_applied": 0,
+        "weighted_decisions": 0,
+        "large_crack_class_b_limits": 0,
+        "changed_from_baseline": 0,
+        "feature_changes": 0,
+        "states": {
+          "PRESENT": 8,
+          "OCCLUDED_OR_OUT_OF_FRAME": 7,
+          "UNCERTAIN": 1,
+          "CONFIRMED_ABSENT": 5
+        },
+        "applied_counts": {},
+        "elapsed_seconds": [
+          28.43744420001167,
+          9.556554299982963,
+          8.843878699990455
+        ]
+      },
+      "70_30_quick": {
+        "n": 21,
+        "grades": {
+          "Ungraded": 11,
+          "Class A": 4,
+          "Class B": 1,
+          "Rejected": 5
+        },
+        "mean_applied_weights_on_assisted_decisions": {
+          "model2": 0.8321892946905189,
+          "size": 0.10264706444181293,
+          "color": 0.03841469925261571,
+          "texture": 0.026748941615052403,
+          "crack": 0.0
+        },
+        "approved_grade_support_adjustments": 5,
+        "ungraded_rate": 0.5238095238095238,
+        "supporting_evidence_applied": 5,
+        "weighted_decisions": 5,
+        "large_crack_class_b_limits": 0,
+        "changed_from_baseline": 0,
+        "feature_changes": 0,
+        "states": {
+          "PRESENT": 8,
+          "OCCLUDED_OR_OUT_OF_FRAME": 7,
+          "UNCERTAIN": 1,
+          "CONFIRMED_ABSENT": 5
+        },
+        "applied_counts": {
+          "model2": 5,
+          "size": 4,
+          "color": 5,
+          "texture": 5
+        },
+        "elapsed_seconds": [
+          18.005702700000256,
+          10.376783300016541,
+          8.555771100014681
+        ]
+      },
+      "60_40_quick": {
+        "n": 21,
+        "grades": {
+          "Ungraded": 11,
+          "Class A": 3,
+          "Class B": 2,
+          "Rejected": 5
+        },
+        "mean_applied_weights_on_assisted_decisions": {
+          "model2": 0.7530177820746573,
+          "size": 0.02759449897511565,
+          "color": 0.1516161185635078,
+          "texture": 0.04610808909160702,
+          "crack": 0.021663511295112153
+        },
+        "approved_grade_support_adjustments": 4,
+        "ungraded_rate": 0.5238095238095238,
+        "supporting_evidence_applied": 5,
+        "weighted_decisions": 4,
+        "large_crack_class_b_limits": 1,
+        "changed_from_baseline": 1,
+        "feature_changes": 1,
+        "states": {
+          "PRESENT": 8,
+          "OCCLUDED_OR_OUT_OF_FRAME": 7,
+          "UNCERTAIN": 1,
+          "CONFIRMED_ABSENT": 5
+        },
+        "applied_counts": {
+          "model2": 4,
+          "size": 3,
+          "color": 4,
+          "texture": 4,
+          "crack": 4
+        },
+        "elapsed_seconds": [
+          29.95136320000165,
+          16.87722379999468,
+          12.419212999986485
+        ]
+      },
+      "50_50_quick": {
+        "n": 21,
+        "grades": {
+          "Ungraded": 11,
+          "Class A": 3,
+          "Class B": 2,
+          "Rejected": 5
+        },
+        "mean_applied_weights_on_assisted_decisions": {
+          "model2": 0.6703343849846302,
+          "size": 0.0367242931125996,
+          "color": 0.2024461799298452,
+          "texture": 0.06156653523383215,
+          "crack": 0.028928606739092918
+        },
+        "approved_grade_support_adjustments": 4,
+        "ungraded_rate": 0.5238095238095238,
+        "supporting_evidence_applied": 5,
+        "weighted_decisions": 4,
+        "large_crack_class_b_limits": 1,
+        "changed_from_baseline": 1,
+        "feature_changes": 1,
+        "states": {
+          "PRESENT": 8,
+          "OCCLUDED_OR_OUT_OF_FRAME": 7,
+          "UNCERTAIN": 1,
+          "CONFIRMED_ABSENT": 5
+        },
+        "applied_counts": {
+          "model2": 4,
+          "size": 3,
+          "color": 4,
+          "texture": 4,
+          "crack": 4
+        },
+        "elapsed_seconds": [
+          34.896780699986266,
+          10.804968799988274,
+          10.278439900022931
+        ]
+      },
+      "60_40_full": {
+        "n": 21,
+        "grades": {
+          "Ungraded": 11,
+          "Class A": 3,
+          "Class B": 2,
+          "Rejected": 5
+        },
+        "mean_applied_weights_on_assisted_decisions": {
+          "model2": 0.7530177820746573,
+          "size": 0.02759449897511565,
+          "color": 0.1516161185635078,
+          "texture": 0.04610808909160702,
+          "crack": 0.021663511295112153
+        },
+        "approved_grade_support_adjustments": 4,
+        "ungraded_rate": 0.5238095238095238,
+        "supporting_evidence_applied": 5,
+        "weighted_decisions": 4,
+        "large_crack_class_b_limits": 1,
+        "changed_from_baseline": 1,
+        "feature_changes": 1,
+        "states": {
+          "PRESENT": 8,
+          "OCCLUDED_OR_OUT_OF_FRAME": 7,
+          "UNCERTAIN": 1,
+          "CONFIRMED_ABSENT": 5
+        },
+        "applied_counts": {
+          "model2": 4,
+          "size": 3,
+          "color": 4,
+          "texture": 4,
+          "crack": 4
+        },
+        "elapsed_seconds": [
+          33.70833819999825,
+          18.31474570001592,
+          18.488863600010518
+        ]
+      }
+    }
+  }
+}

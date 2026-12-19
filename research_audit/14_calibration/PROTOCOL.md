@@ -1,0 +1,21 @@
+# Small calibration pilot protocol
+
+19 December 2026
+
+## Cohort
+
+Use the existing V3 train, validation and test manifest. Take the lowest source image ID in each capture group and only the unaugmented view 0 for training. Verify split membership, unique source IDs and distinct decoded pixels. The groups use capture metadata and visual similarity. No physical specimen register is available. The existing checkpoints and the earlier Head audit have used the V3 dataset.
+
+The test image with ID 6 was used to check the instrumented pipeline. It revealed that the current crack cap can downgrade a fish with three Class A part labels. Reserve its entire group for debugging. Exclude it from model selection, final comparisons and intervals. This leaves 69 training, 20 validation and 37 evaluation groups. Select on validation, then score the fixed comparisons on the remaining test groups. Keep the separate historical whole-fish evaluation gate unchanged.
+
+## Two different questions
+
+1. Can a refitted appearance model improve **Body classification**? Use the selected EfficientNet Mask R-CNN Model 2 at its configured detection threshold. Use one-to-one predicted Body mask matching at IoU >= 0.50, maximizing the number of qualifying pairs before total IoU. Labels never determine pairing. Extract native measurements from predicted Body polygons after withholding shared pixels. The existing Body extractor erodes the mask for appearance. Withhold feature measurements below 128 owned pixels or 98% connectedness. Keep the Model 2 result when a measurement is missing. Include unmatched annotations as Ungraded in the main denominator and show conditional accuracy separately. Count extra predictions separately.
+2. What do the actual **grading policies** do? Use the Quick API on native images. Score each variant on identical pre-fusion observations, applying the existing physical rejection checks. Verify the 60/40 replay against the returned API grade and reason. Attribute an expert part to a detected parent only if exactly one box contains a strict majority of its mask. For a limited agreement check, require exactly one Head, Body and Tail with the same expert grade. All other parents remain in operational coverage counts. This unanimity subset is a proxy that favors complete, easier cases. A part grade cannot establish a fracture, physical absence or a final expert fish verdict.
+
+## Candidate definitions and selection
+
+- Fit standardized, class-balanced multinomial logistic regressions with default L2 regularization (C = 1) on training Body pairs. Compare color, texture, shape, dark-region descriptors, color + texture, and all descriptors. These use the existing Body feature keys. Dark regions are not fracture annotations. Also test an experimental blend of the color + texture model with the detected Body grade at 70%, 60% and 50% Model 2 weight. Use the detected grade's actual confidence for that class, zero for other classes, and normalized feature scores for the supporting share. This is a separate Body-only experiment. It does not reconstruct missing Model 2 logits or the live grading algorithm.
+- Compare 100/0, historical 70/30, current 60/40 and 50/50 using the application. Keep the weighted crack contribution and vary only the 60/40 automatic Class A to B cutoff across 15%, 20%, 25%, 30%, 35%, 40%, 50%, 60% and 75% of the reference width. Include a soft-only control for 60/40 and 50/50 by disabling only the automatic cap. Retain every eligibility, ownership and physical rejection safeguard.
+- For each question, rank by validation macro F1 over represented expert classes, then accuracy counting holds as incorrect. Break ties in the declared order, preferring Model 2 alone when tied. Within the 60/40 cutoff sweep, prefer the current cutoff when tied, then the nearest tested finite cutoff. Report all predeclared test scores descriptively. Never promote the best test score as a tuned operating point.
+- Report per-class precision, recall, confusion counts, rejection and hold rates, paired changes and 95% paired percentile intervals for accuracy differences using 10,000 capture-group resamples with seed 61219. Include harms, corrections, changes between two incorrect outputs and new holds. No significance claim and no live configuration change.

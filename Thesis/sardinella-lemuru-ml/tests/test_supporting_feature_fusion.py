@@ -236,7 +236,7 @@ def test_invalid_reference_approval_and_leakage_are_rejected(gate):
 def test_missing_calibration_never_activates_provisional_scoring(monkeypatch):
     monkeypatch.setenv('FISH_WEIGHTED_SUPPORT', '1')
     loaded = load_supporting_fusion_config()
-    assert loaded.weights == WEIGHTS
+    assert loaded.weight_profile == '60_40' and loaded.weights['model2'] == .60
     original, damage, metadata = scene()
     final = apply(original, damage, metadata, cfg=loaded)
     assert final.quality_confidence == original.quality_confidence

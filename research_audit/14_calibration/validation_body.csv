@@ -1,0 +1,108 @@
+group,image,annotation,truth,iou,confidence,available,model2,color,texture,shape,dark,appearance,all_features,body_mix_70,body_mix_60,body_mix_50
+group_00006,7,87,Class B,0.9067238195125288,0.9992407560348511,color texture shape dark appearance all_features,Class B,Class B,Class B,Class A,Rejected,Class B,Class B,Class B,Class B,Class B
+group_00006,7,89,Class B,0.6371097303679616,0.9498497843742371,,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00006,7,92,Class B,0.8451652179795042,0.9997225403785706,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Class A,Class B,Class B,Class B,Class B,Class B
+group_00006,7,95,Class B,0.9282234957020057,0.9998822212219238,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00006,7,98,Class B,0.8865220924761538,0.998968243598938,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Class A,Class B,Class B,Class B,Class B,Class B
+group_00009,10,140,Class B,0.8617207898172323,0.9832425117492676,color texture shape dark appearance all_features,Class B,Class B,Rejected,Rejected,Class B,Class B,Class B,Class B,Class B,Class B
+group_00009,10,141,Class B,0.9238904718211233,0.9847971796989441,color texture shape dark appearance all_features,Class B,Class B,Rejected,Class B,Class A,Class B,Class B,Class B,Class B,Class B
+group_00009,10,142,Class B,0.9104677781117766,0.9982824325561523,color texture shape dark appearance all_features,Class B,Class B,Class A,Class B,Class A,Class B,Class B,Class B,Class B,Class B
+group_00009,10,143,Class B,0.8040201005025126,0.9997915625572205,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00009,10,144,Class B,0.9154706859624893,0.9991782307624817,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Rejected,Class B,Class B,Class B,Class B,Class B
+group_00009,10,151,Class B,0.824010243996562,0.9826205372810364,,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00018,26,354,Class A,0.8952016679636454,0.9998447895050049,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00018,26,357,Class A,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00018,26,358,Class A,0.915770435681297,0.6865321397781372,,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00018,26,361,Class A,0.9377758546083946,0.9978306889533997,color texture shape dark appearance all_features,Class A,Class C,Class C,Class C,Class B,Class C,Class C,Class A,Class A,Class A
+group_00020,29,394,Class C,0.9361885633270322,0.7918921113014221,,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00020,29,397,Class C,0.7520271775451103,0.5461611151695251,color texture shape dark appearance all_features,Rejected,Class C,Rejected,Class B,Class B,Class C,Class B,Rejected,Rejected,Rejected
+group_00020,29,400,Class C,0.8877353510469822,0.9991637468338013,,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00020,29,403,Class C,0.7970740915526192,0.999632716178894,color texture shape dark appearance all_features,Class C,Rejected,Rejected,Rejected,Class C,Rejected,Class B,Class C,Class C,Class C
+group_00022,36,483,Class A,0.9369432723863104,0.996029257774353,color texture shape dark appearance all_features,Class A,Class A,Class C,Class A,Class C,Class A,Class A,Class A,Class A,Class A
+group_00022,36,486,Class A,0.9342477513511405,0.9996209144592285,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00022,36,489,Class A,0.926188651705893,0.9999232292175293,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00027,52,691,Class A,0.9176671269596296,0.999840259552002,color texture shape dark appearance all_features,Class A,Class C,Class C,Class A,Class C,Class C,Class C,Class A,Class A,Class A
+group_00027,52,694,Class A,0.5901612138454244,0.4202384352684021,,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00027,52,695,Class A,0.9287667865154728,0.5596536993980408,,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00036,84,1142,Class A,0.946264173939539,0.99993896484375,color texture shape dark appearance all_features,Class A,Class B,Class A,Rejected,Class C,Class B,Class B,Class A,Class A,Class A
+group_00036,84,1144,Class A,0.9455115361668404,0.9992915391921997,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00036,84,1147,Class A,0.9426395939086294,0.9998130202293396,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00036,84,1151,Class A,0.832525734474703,0.977231502532959,color texture shape dark appearance all_features,Class A,Class C,Class A,Class C,Class C,Class A,Class A,Class A,Class A,Class A
+group_00037,85,1152,Class A,0.915406932356085,0.9998434782028198,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00037,85,1153,Class B,0.9213238513329626,0.9937307834625244,color texture shape dark appearance all_features,Class B,Class B,Class C,Class A,Class C,Class B,Class A,Class B,Class B,Class B
+group_00037,85,1154,Class B,0.8807173664740279,0.9981551766395569,color texture shape dark appearance all_features,Class B,Class B,Rejected,Class B,Rejected,Class B,Class B,Class B,Class B,Class B
+group_00037,85,1155,Class C,0.813002575287749,0.8762472867965698,color texture shape dark appearance all_features,Class C,Rejected,Class C,Rejected,Rejected,Class C,Class C,Class C,Class C,Class C
+group_00037,85,1156,Class C,0.869794666416641,0.9983556866645813,color texture shape dark appearance all_features,Class C,Class A,Class C,Class A,Rejected,Class C,Class C,Class C,Class C,Class C
+group_00037,85,1157,Class B,0.9292284384806839,0.9996365308761597,color texture shape dark appearance all_features,Class A,Class A,Rejected,Class C,Class A,Class A,Class A,Class A,Class A,Class A
+group_00037,85,1158,Class B,0.8605783637998202,0.9946910738945007,color texture shape dark appearance all_features,Class A,Class A,Rejected,Class B,Class C,Class A,Class B,Class A,Class A,Class A
+group_00037,85,1159,Class B,0.8275653923541247,0.9978395700454712,color texture shape dark appearance all_features,Class B,Class B,Class B,Class C,Class B,Class B,Class B,Class B,Class B,Class B
+group_00037,85,1160,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00037,85,1161,Class B,0.7998621521495649,0.9937644004821777,color texture shape dark appearance all_features,Class B,Class B,Rejected,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00037,85,1162,Class B,0.8729318332230311,0.9979660511016846,color texture shape dark appearance all_features,Class A,Class B,Class B,Class B,Class C,Class B,Class B,Class A,Class A,Class A
+group_00037,85,1163,Rejected,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00037,85,1164,Rejected,0.807555741214558,0.5174435973167419,,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00041,96,1325,Class A,0.9445483882041952,0.999332845211029,color texture shape dark appearance all_features,Class A,Class A,Class A,Class C,Class A,Class A,Class A,Class A,Class A,Class A
+group_00041,96,1328,Class A,0.9524959742351047,0.9986135959625244,color texture shape dark appearance all_features,Class A,Class A,Class C,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00041,96,1330,Class A,0.9024613623354322,0.9991722106933594,color texture shape dark appearance all_features,Class A,Class A,Rejected,Class A,Class C,Class A,Class A,Class A,Class A,Class A
+group_00041,96,1332,Rejected,0.8289857602433975,0.9978340268135071,color texture shape dark appearance all_features,Rejected,Rejected,Rejected,Class A,Class C,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00041,96,1334,Rejected,0.9593530515203071,0.9962421655654907,color texture shape dark appearance all_features,Rejected,Rejected,Rejected,Class A,Rejected,Rejected,Class C,Rejected,Rejected,Rejected
+group_00041,96,1337,Rejected,0.9380648651085217,0.9998370409011841,color texture shape dark appearance all_features,Rejected,Class B,Rejected,Rejected,Rejected,Class B,Class B,Rejected,Rejected,Rejected
+group_00041,96,1339,Rejected,0.8269994260021046,0.9990496039390564,color texture shape dark appearance all_features,Rejected,Rejected,Class B,Class B,Class C,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00015,97,1342,Class A,0.9264767932489452,0.9998657703399658,color texture shape dark appearance all_features,Class A,Class A,Class A,Rejected,Class A,Class A,Class A,Class A,Class A,Class A
+group_00015,97,1345,Class A,0.8906897604816544,0.9999428987503052,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00015,97,1348,Class A,0.8611717492447796,0.9999402761459351,color texture shape dark appearance all_features,Class A,Class A,Class C,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00048,120,1720,Class A,0.8260226623241129,0.9961293935775757,,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00048,120,1723,Class A,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00048,120,1726,Class A,0.9054489439484503,0.9998339414596558,color texture shape dark appearance all_features,Class A,Class A,Class C,Class B,Class A,Class A,Class A,Class A,Class A,Class A
+group_00048,120,1729,Class A,0.8699860446570973,0.9993020296096802,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00048,120,1731,Class A,0.8741517167237788,0.9976735711097717,color texture shape dark appearance all_features,Class A,Class C,Class B,Class A,Rejected,Class B,Class A,Class A,Class A,Class A
+group_00052,141,2049,Class A,0.9543929654628683,0.9990168809890747,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00052,141,2051,Class A,0.9667244521491755,0.9997535347938538,color texture shape dark appearance all_features,Class A,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A,Class A
+group_00052,141,2054,Class A,0.8925497279457676,0.9920617341995239,color texture shape dark appearance all_features,Class A,Class C,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00057,167,2428,Class B,0.8544487427466151,0.99982750415802,color texture shape dark appearance all_features,Class B,Class B,Class A,Class B,Rejected,Class A,Class B,Class B,Class B,Class B
+group_00057,167,2431,Class B,0.877730300064453,0.996850311756134,,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00057,167,2435,Class B,0.8506855228267796,0.9997337460517883,,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00057,167,2438,Class A,0.9248660072334306,0.9998602867126465,color texture shape dark appearance all_features,Class A,Class A,Class C,Class A,Class C,Class A,Class A,Class A,Class A,Class A
+group_00057,167,2441,Class C,0.9281824720024658,0.9998934268951416,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00057,167,2444,Class B,0.9320720128323918,0.9997377991676331,color texture shape dark appearance all_features,Class A,Class B,Rejected,Class A,Rejected,Class C,Class C,Class A,Class A,Class A
+group_00057,167,2446,Class A,0.9466382738859487,0.9997804760932922,color texture shape dark appearance all_features,Class A,Class B,Class A,Class A,Class C,Class B,Class A,Class A,Class A,Class A
+group_00057,167,2449,Class C,0.8617966862271316,0.9993206262588501,color texture shape dark appearance all_features,Class C,Rejected,Rejected,Class C,Class C,Rejected,Class C,Class C,Class C,Class C
+group_00057,167,2450,Class C,0.8796946223328392,0.9990503191947937,color texture shape dark appearance all_features,Class C,Rejected,Class C,Class C,Rejected,Class C,Class C,Class C,Class C,Class C
+group_00063,200,2959,Class A,0.9361965556085531,0.999542236328125,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00063,200,2962,Class A,0.9107553404384047,0.9997749924659729,color texture shape dark appearance all_features,Class A,Class A,Class A,Rejected,Class A,Class A,Class B,Class A,Class A,Class A
+group_00063,200,2965,Class A,0.9596003574784023,0.9997888207435608,color texture shape dark appearance all_features,Class A,Class A,Class C,Class C,Class A,Class A,Class A,Class A,Class A,Class A
+group_00063,200,2968,Class A,0.9509285770871765,0.9998935461044312,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00077,268,3948,Class C,0.898226620290991,0.9990338087081909,color texture shape dark appearance all_features,Class C,Class C,Class C,Rejected,Class C,Class C,Class C,Class C,Class C,Class C
+group_00077,268,3950,Rejected,0.9025190349953396,0.9997299313545227,color texture shape dark appearance all_features,Rejected,Rejected,Rejected,Class C,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00077,268,3953,Class A,0.9403659715078401,0.999774158000946,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00077,268,3956,Class B,0.8283916780864582,0.9909448623657227,color texture shape dark appearance all_features,Class B,Class B,Class B,Class C,Class A,Class B,Class B,Class B,Class B,Class B
+group_00077,268,3959,Class B,0.9340872374798062,0.9983342289924622,color texture shape dark appearance all_features,Class A,Class A,Class B,Rejected,Rejected,Class A,Class A,Class A,Class A,Class A
+group_00077,268,3960,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00077,268,3963,Class A,0.7154225085259568,0.8464670777320862,color texture shape dark appearance all_features,Class B,Class B,Class B,Class B,Class A,Class B,Class B,Class B,Class B,Class B
+group_00077,268,3964,Class A,0.8844064711236383,0.9774979948997498,color texture shape dark appearance all_features,Class A,Class B,Class B,Class A,Rejected,Class B,Class B,Class A,Class A,Class A
+group_00077,268,3966,Class B,0.9311615805734729,0.9821637868881226,color texture shape dark appearance all_features,Class A,Class A,Class C,Class C,Class A,Class A,Class A,Class A,Class A,Class A
+group_00077,268,3969,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00077,268,3970,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00077,268,3972,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00077,268,3973,Class B,0.9237214337828614,0.9982617497444153,color texture shape dark appearance all_features,Class B,Class B,Rejected,Class B,Rejected,Class B,Class B,Class B,Class B,Class B
+group_00087,332,4962,Class A,0.851698670605613,0.9993322491645813,color texture shape dark appearance all_features,Class A,Class A,Class B,Rejected,Class A,Class B,Class B,Class A,Class A,Class A
+group_00087,332,4965,Class A,0.9301746121352514,0.999613344669342,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00087,332,4967,Class A,0.9454647057329371,0.9980313181877136,color texture shape dark appearance all_features,Class A,Class A,Class A,Class C,Class A,Class A,Class A,Class A,Class A,Class A
+group_00090,360,5406,Class C,0.9045154794034383,0.7066735625267029,,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00090,360,5409,Class B,0.8634499758114677,0.9805179834365845,color texture shape dark appearance all_features,Class C,Class C,Class A,Rejected,Class A,Class C,Class B,Class C,Class C,Class C
+group_00090,360,5412,Class B,,,,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00090,360,5413,Class B,0.8720100212753266,0.9987157583236694,color texture shape dark appearance all_features,Class B,Class A,Rejected,Class A,Class C,Class A,Class A,Class B,Class B,Class B
+group_00090,360,5416,Rejected,0.804212507237985,0.7029240727424622,,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00090,360,5419,Class B,0.9069936712764777,0.9918184280395508,color texture shape dark appearance all_features,Class B,Class B,Class A,Rejected,Class A,Class B,Class B,Class B,Class B,Class B
+group_00100,569,8714,Class A,0.9550372806467,0.9997115731239319,color texture shape dark appearance all_features,Class A,Class A,Class A,Rejected,Class A,Class A,Class A,Class A,Class A,Class A
+group_00100,569,8717,Class A,0.9395532931177539,0.9928792119026184,color texture shape dark appearance all_features,Class A,Class C,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A
+group_00100,569,8720,Class A,0.9598742375858871,0.9997484087944031,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00118,865,13208,Class A,0.9604334161346902,0.9987325072288513,color texture shape dark appearance all_features,Class A,Class A,Class C,Class A,Class B,Class A,Class C,Class A,Class A,Class A
+group_00118,865,13211,Class A,0.9442972801552065,0.9998353719711304,color texture shape dark appearance all_features,Class A,Class A,Rejected,Class A,Class B,Class A,Class A,Class A,Class A,Class A
+group_00118,865,13214,Class A,0.9247986566059414,0.9998112320899963,color texture shape dark appearance all_features,Class A,Class A,Rejected,Class A,Class B,Class A,Class A,Class A,Class A,Class A
+group_00118,865,13217,Class A,0.9401429621217182,0.9998739957809448,color texture shape dark appearance all_features,Class A,Class A,Class A,Class A,Class C,Class A,Class A,Class A,Class A,Class A
+group_00051,1058,15867,Class C,0.9626501356063542,0.9992293119430542,color texture shape dark appearance all_features,Class C,Class C,Class C,Class A,Class C,Class C,Class C,Class C,Class C,Class C
+group_00051,1058,15870,Class C,0.9146163093568423,0.992616593837738,color texture shape dark appearance all_features,Class C,Class C,Class C,Class A,Class A,Class C,Class C,Class C,Class C,Class C
+group_00051,1058,15873,Class C,0.892153579149286,0.9733704924583435,color texture shape dark appearance all_features,Class C,Class C,Class C,Class B,Class A,Class C,Class C,Class C,Class C,Class C
+group_00051,1058,15876,Class C,0.9314765743925129,0.9986425042152405,,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00051,1058,15879,Class C,0.9092236376245574,0.9945278763771057,color texture shape dark appearance all_features,Class A,Class C,Class C,Class A,Class C,Class C,Class C,Class A,Class A,Class A

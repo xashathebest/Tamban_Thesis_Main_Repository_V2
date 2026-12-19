@@ -1,0 +1,129 @@
+{
+  "supporting_feature_calibration": {
+    "sha256": "86065dd6796d1537a3999faeb325ba316aafe31e7dc6e9fb5a454f23031d0f98",
+    "families": {
+      "size": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "whole_fish_normalized_size_v3",
+        "reference_rows": 380,
+        "validation_rows": 49,
+        "failures": [
+          "no_validation_improvement_over_class_prior",
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      },
+      "crack": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "whole_fish_normalized_crack_v2",
+        "reference_rows": 658,
+        "validation_rows": 77,
+        "failures": [
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      },
+      "color": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "whole_fish_normalized_color_v2",
+        "reference_rows": 664,
+        "validation_rows": 76,
+        "failures": [
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      },
+      "texture": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "whole_fish_normalized_texture_v2",
+        "reference_rows": 660,
+        "validation_rows": 77,
+        "failures": [
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      }
+    }
+  },
+  "body_feature_calibration_reference": {
+    "sha256": "0c980666c659142dccad03683bf76d14a08788b5f11f6e6428e95ffd15722f11",
+    "families": {
+      "size": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "owned_body_parent_axis_native_proportions_v4",
+        "reference_rows": 567,
+        "validation_rows": 26,
+        "failures": [
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      },
+      "color": {
+        "enabled": true,
+        "validated": true,
+        "protocol": "owned_body_native_hsv_v3",
+        "reference_rows": 750,
+        "validation_rows": 42,
+        "failures": []
+      },
+      "texture": {
+        "enabled": true,
+        "validated": true,
+        "protocol": "owned_body_128px_masked_texture_v2",
+        "reference_rows": 694,
+        "validation_rows": 30,
+        "failures": []
+      },
+      "crack": {
+        "enabled": false,
+        "validated": false,
+        "protocol": "owned_body_native_surface_pattern_v5",
+        "reference_rows": 750,
+        "validation_rows": 44,
+        "failures": [
+          "validation_improvement_not_statistically_demonstrated"
+        ]
+      }
+    }
+  },
+  "whole_fish_calibration_installed": false,
+  "source_inventory": [
+    [
+      "learning_train",
+      19,
+      18
+    ]
+  ],
+  "observations": 457,
+  "review_counts_by_split_status_grade_ready": [
+    [
+      "learning_train",
+      "verified",
+      "Class B",
+      0,
+      9
+    ],
+    [
+      "learning_train",
+      "verified",
+      "Rejected",
+      0,
+      3
+    ],
+    [
+      "learning_train",
+      "verified",
+      "Rejected",
+      1,
+      1
+    ]
+  ],
+  "data/annotation_workspace/annotations.sqlite3": {
+    "Human Verified": 3,
+    "Needs Review": 4601
+  },
+  "dataset/annotation_workspace/annotations.sqlite3": {
+    "manual_verified": 1255,
+    "unreviewed": 2074
+  }
+}

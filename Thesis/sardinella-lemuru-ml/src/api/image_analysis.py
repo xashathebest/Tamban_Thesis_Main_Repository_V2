@@ -17,7 +17,8 @@ import warnings
 import cv2
 import numpy as np
 from PIL import Image, JpegImagePlugin, PngImagePlugin
-from src.api.domain import LOCKABLE_GRADE_NAMES, MODEL1_DIRECT_REJECTION, independently_rejected, model1_rejection_analysis
+from src.api.domain import (LOCKABLE_GRADE_NAMES, MODEL1_DIRECT_REJECTION, independently_rejected, deferred_head_review,
+                            large_crack_verdict, model1_rejection_analysis)
 from src.api.presentation import GRADE_COLORS_BGR, draw_compact_label
 
 from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector, fish_detection_label
@@ -345,7 +346,7 @@ class StillImageAnalyzer:
             from src.inference.supporting_feature_fusion import METHODS
             if (crack_component.get("used_in_final_decision") is True
                     and crack_component.get('measurement_method') == METHODS['crack']):
-                analysis["surface_damage"].update(used_for_grading=True, grading_mode="weighted_support_70_30_v1",
+                analysis["surface_damage"].update(used_for_grading=True, grading_mode=overall.get("configuration", {}).get("policy_id"),
                     weighted_class_contribution=crack_component.get("actual_weighted_contribution"))
         analysis["inspection_source"] = {
             "type": "uploaded_photo", "frame_width_px": frame_width, "frame_height_px": frame_height,
@@ -723,7 +724,7 @@ class StillImageAnalyzer:
         if segmentation_schedule is not None:
             if mask_context.backend == "mobilesam_experimental":
                 segmentation_schedule.record(mask_context.diagnostics().get("segmentation_ms", 0.))
-            completed["segmentation_schedule"] = segmentation_schedule.diagnostics()
+            completed["segmentation_schedule"] = {**segmentation_schedule.diagnostics(), "backend": mask_context.backend}
         finished = perf_counter()
         total_ms = round((finished - processing_started) * 1000, 3)
         compute = getattr(self.quality_model, "compute", None)
@@ -809,7 +810,13 @@ class VideoUploadAnalyzer:
                   and analysis.get("final_grade", fish["quality"]) == fish["quality"])
         support = fish.get("quality_confidence")
         support = float(support) if graded and isinstance(support, (int, float)) and np.isfinite(support) else 0.
-        return (independently_rejected(analysis) and graded, graded, support,
+        # For unresolved tracks prefer a single, more complete owned observation.
+        # Never create a verdict by combining regions from different samples.
+        audit = analysis.get("decision_audit") or {}
+        completeness = audit.get("required_completeness")
+        available = (float(completeness) if not graded and isinstance(completeness, (int, float))
+                     and 0 <= completeness <= 1 else 0.)
+        return (independently_rejected(analysis) and graded, graded, support, available,
                 TrackMeasurements.rank(analysis.get("inspection_evidence", {})),
                 float(fish.get("detector_confidence") or 0.))
 
@@ -835,7 +842,11 @@ class VideoUploadAnalyzer:
     def _finalize_track(cls, track: dict, track_id: int) -> dict:
         selected = track["fish"]
         evidence_frame = track["evidence_frame"]
-        if selected.get("quality") in {"Class A", "Class B", "Class C"}:
+        if selected.get("quality") == "Class A" and track.get("crack_limit"):
+            # Frame ranking uses numeric support. A scoreless rule would otherwise
+            # always lose to an A frame where the crack was hard to see.
+            evidence_frame, selected = track["crack_limit"]
+        elif selected.get("quality") in {"Class A", "Class B", "Class C"}:
             # Pick the verdict by the normal video ranking. Then preserve its
             # actual scored feature observation when the same track agrees.
             assisted = track.get("assisted_evidence", {}).get(selected["quality"])
@@ -853,8 +864,13 @@ class VideoUploadAnalyzer:
         analysis["video_tracking"] = {
             "first_sample_frame": track["first_seen_frame"], "last_sample_frame": track["last_seen_frame"],
             "selected_evidence_frame": evidence_frame, "matched_sample_count": track["hits"],
+            "unambiguous_region_observations": dict(track.get("region_counts", {})),
+            "ambiguous_samples": track.get("ambiguous_samples", 0),
+            "deferred_head_reviews": track.get("deferred_head_reviews", 0),
             "confirmation": "repeated_detection" if track["hits"] >= 2 else "single_frame_supported_verdict",
-            "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available.",
+            "evidence_selection": ("A large crack on this track limited Class A to Class B."
+                                   if large_crack_verdict(analysis) else
+                                   "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."),
         }
         return {**selected, "id": track_id, "source_detection_id": selected["id"],
                 "grade_state": "finalized", "analysis": analysis}
@@ -890,6 +906,7 @@ class VideoUploadAnalyzer:
         maximum_association_gap = max(sample_every, round(fps * 1.5)) if fps else sample_every * 3
         tracks: list[dict[str, Any]] = []
         annotated_frames: list[str] = []
+        frame_tracks: list[list[dict]] = []
         frame_index = 0
         processed = 0
         frame_detection_counts = []
@@ -937,13 +954,17 @@ class VideoUploadAnalyzer:
                 # Assign the entire frame once. Greedy per-detection matching
                 # could merge two fish or consume a neighbor's best match.
                 assignments = {}
+                ambiguous = set()
                 active_indices = [index for index, track in enumerate(tracks)
                                   if frame_index - track["last_seen_frame"] <= maximum_association_gap]
                 if active_indices and fish_observations:
                     from scipy.optimize import linear_sum_assignment
                     overlaps = np.array([[_box_iou(tracks[index]["bbox"], fish["bbox"]) for fish in fish_observations]
                                          for index in active_indices])
-                    costs = np.where(overlaps >= .3, 1. - overlaps, 1e6)
+                    possible = overlaps >= .3
+                    contested = possible.sum(axis=1) > 1
+                    ambiguous = set(np.flatnonzero((possible.sum(axis=0) > 1) | possible[contested].any(axis=0)))
+                    costs = np.where(possible, 1. - overlaps, 1e6)
                     track_indices, detection_indices = linear_sum_assignment(costs)
                     assignments = {int(detection): active_indices[int(track)] for track, detection in zip(track_indices, detection_indices)
                                    if overlaps[track, detection] >= .3}
@@ -961,8 +982,25 @@ class VideoUploadAnalyzer:
                         match = tracks[track_index]
                     match["hits"] += 1
                     source_to_track[fish["id"]] = track_index + 1
+                    deferred = (result.get("segmentation_schedule") or {}).get("backend") == "geometry_only"
+                    if deferred_head_review(match["fish"].get("analysis") or {}, fish.get("analysis") or {},
+                                            native_deferred=deferred and detection_index in assignments):
+                        # Keep the selected evidence frame intact. Only the position moves.
+                        match["deferred_head_reviews"] = match.get("deferred_head_reviews", 0) + 1
+                        match.update(bbox=bbox, last_seen_frame=frame_index)
+                        continue
+                    if detection_index in ambiguous:
+                        match["ambiguous_samples"] = match.get("ambiguous_samples", 0) + 1
+                    else:
+                        audit = (fish.get("analysis") or {}).get("decision_audit") or {}
+                        counts = match.setdefault("region_counts", {})
+                        for region, entry in (audit.get("regions") or {}).items():
+                            if region in ("Head", "Body", "Tail") and entry.get("eligible") is True:
+                                counts[region] = counts.get(region, 0) + 1
                     if rank > match["rank"]:
                         match.update(fish=fish, rank=rank, evidence_frame=frame_index)
+                    if fish.get("quality") == "Class B" and large_crack_verdict(fish.get("analysis") or {}):
+                        match["crack_limit"] = (frame_index, fish)
                     fusion = (fish.get("analysis") or {}).get("supporting_feature_fusion") or {}
                     if (rank[1] and fusion.get("contribution_applied") is True
                             and (fusion.get("configuration") or {}).get("mode") == "assisted"
@@ -990,6 +1028,10 @@ class VideoUploadAnalyzer:
                         for part in entry.get("parts", []):
                             part["source_parent_id"] = source_id
                             part["parent_track_id"] = entry["id"]
+                # Retain only positions here. Resolve the recorded verdict by
+                # durable track ID after confirmation, never by detection order.
+                frame_tracks.append([{"track_id": source_to_track[item["id"]], "bbox": list(item["bbox"])}
+                                     for item in fish_observations])
                 annotated_frames.append(str(result["annotated_image"]))
                 frame_index += 1
                 progress(processed, expected_samples)
@@ -1018,6 +1060,7 @@ class VideoUploadAnalyzer:
             "quality_counters": counts,
             "fish": fish,
             "annotated_frames": annotated_frames,
+            "frame_tracks": [[item for item in frame if item["track_id"] in confirmed] for frame in frame_tracks],
             "annotated_image": annotated_frames[-1] if annotated_frames else None,
             "frames_processed": processed,
             "frame_detection_counts": frame_detection_counts,

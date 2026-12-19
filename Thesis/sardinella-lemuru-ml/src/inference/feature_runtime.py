@@ -27,6 +27,6 @@ def measurement_plan(config, source=None, *, scoring_available=True):
     return {'profile': profile, 'research': research, 'families': sorted(eligible),
             'skip_optional': not research and not eligible,
             'native_texture': research,
-            'supplementary_body': research or body_scoring,
+            'supplementary_body': research or body_scoring or (config.body_first and bool(eligible)),
             'diagnostic_overlays': research,
             'reason': 'comprehensive_research' if research else 'active_scoring_and_integrity_only'}

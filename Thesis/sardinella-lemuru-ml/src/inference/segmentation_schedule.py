@@ -34,7 +34,7 @@ class AdaptiveSegmentationSchedule:
                     overlaps.append((owner, other))
         return rows, tuple(overlaps)
 
-    def choose(self, parents, frame_number):
+    def choose(self, parents, frame_number, *, decision_refresh=False):
         signature = self.signature(parents)
         now = self.clock()
         if not signature[0]:
@@ -43,6 +43,11 @@ class AdaptiveSegmentationSchedule:
         reason = None
         if self.last is None:
             reason = "first_sample"
+        elif decision_refresh and frame_number > self.last_frame:
+            # A quality observation that can lock a track needs its own native
+            # pixels. The camera requests this once per track, sharing one frame
+            # embedding for all visible parents. Normal sampling stays adaptive.
+            reason = "live_decision_refresh"
         elif tuple(row[0] for row in signature[0]) != tuple(row[0] for row in self.last[0]):
             reason = "fish_identity_changed"
         elif signature[1] != self.last[1]:
@@ -57,7 +62,8 @@ class AdaptiveSegmentationSchedule:
             self.last_reason = "stable_geometry_waiting_for_refresh"
             self.deferred += 1
             return "geometry_only"
-        if ((self.latency_aware and now < self.next_allowed)
+        if reason != "live_decision_refresh" and (
+                (self.latency_aware and now < self.next_allowed)
                 or (self.last_frame is not None and frame_number - self.last_frame < self.minimum_frame_interval)):
             self.last_reason = "deferred_for_latency_budget:" + reason
             self.deferred += 1

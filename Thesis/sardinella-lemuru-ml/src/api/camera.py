@@ -18,7 +18,8 @@ import numpy as np
 from src.api.camera_controls import CameraControlError, CameraHardwareController
 from src.api.camera_exposure import CameraExposureController
 from src.api.presentation import GRADE_COLORS_BGR, draw_compact_label, grade_mask_color
-from src.api.domain import MODEL1_DIRECT_REJECTION, FishLifecycle, InspectionState, QualitySummary, model1_rejection_analysis
+from src.api.provisional import provisional_evidence
+from src.api.domain import MODEL1_DIRECT_REJECTION, FishLifecycle, InspectionState, QualitySummary, model1_rejection_analysis, deferred_head_review
 from src.api.runtime import PART_PREVIEW_MODE, WHOLE_FISH_MODE
 from src.api.runtime_diagnostics import LatestFrameQueue, RuntimeDiagnostics
 from src.api.raw_preview import RawPreview
@@ -95,12 +96,8 @@ class CameraInspectionService:
         self.quality_inference_mode = quality_inference_mode
         self.segmentation_backend = segmentation_backend
         self._feature_measurement_profile = performance_profile or os.getenv("FISH_LIVE_PERFORMANCE_PROFILE")
-        self.performance_profile = self._feature_measurement_profile or "realtime"
-        if self.performance_profile not in {"realtime", "research"}:
-            raise ValueError("FISH_LIVE_PERFORMANCE_PROFILE must be realtime or research.")
-        from src.inference.segmentation_schedule import AdaptiveSegmentationSchedule
-        self._sam_schedule = (AdaptiveSegmentationSchedule(minimum_frame_interval=quality_interval)
-                              if segmentation_backend == "mobilesam_experimental" and self.performance_profile == "realtime" else None)
+        self._decision_samples: set[int] = set()
+        self._configure_live_sampling()
         self.debug_inference = os.getenv("LEMURU_DEBUG_INFERENCE", "false").strip().lower() in {"1", "true", "yes", "on"}
         self.debug_enabled = os.getenv("LEMURU_RUNTIME_DIAGNOSTICS", "false").strip().lower() in {"1", "true", "yes", "on"}
         self.debug_paused = False
@@ -169,8 +166,58 @@ class CameraInspectionService:
         if isinstance(self.quality_model, YoloQualityModel):
             self.quality_model.set_debug_raw_output(self.debug_enabled)
 
+    def _configure_live_sampling(self) -> None:
+        """Read the shared engine policy at startup and every tracker reset."""
+        from src.inference.segmentation_schedule import AdaptiveSegmentationSchedule
+        engine = getattr(self.quality_model, "_grading_engine", None)
+        config = getattr(engine, "supporting_fusion_config", None)
+        saved = getattr(config, "measurement_profile", None)
+        self.performance_profile = self._feature_measurement_profile or (
+            saved if isinstance(saved, str) else "realtime")
+        if self.performance_profile not in {"realtime", "research"}:
+            raise ValueError("FISH_LIVE_PERFORMANCE_PROFILE must be realtime or research.")
+        self._sam_schedule = (AdaptiveSegmentationSchedule(minimum_frame_interval=self.quality_interval)
+                              if self.segmentation_backend == "mobilesam_experimental"
+                              and self.performance_profile == "realtime" else None)
+        self._decision_samples.clear()
+
+    def _pending_native_decisions(self, eligible):
+        """Identify the next temporal confirmation without predicting a grade."""
+        config = self.quality_model._grading_engine.supporting_fusion_config
+        pending = set()
+        for item in eligible:
+            track_id = int(item.track_id)
+            previous = self._track_grades.get(track_id)
+            if previous is None or track_id in self._decision_samples:
+                continue
+            analysis = previous.analysis
+            if analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING":
+                pending.add(track_id)
+                continue
+            if not config.scoring_families or not (config.body_first or config.mode == "validated"):
+                continue
+            temporal = analysis.get("temporal_stability") or {}
+            count = temporal.get("evidence_bearing_frame_count", 0)
+            minimum = temporal.get("minimum_valid_frames", 0)
+            if temporal.get("ready") is False and count > 0 and count + 1 >= minimum:
+                pending.add(track_id)
+        return pending
+
+    def _live_source_context(self, detections):
+        """Bind measurements to this camera in both full-frame and crop inference."""
+        return {
+            "source_id": f"camera:{self.camera_index}",
+            "performance_profile": self.performance_profile,
+            "feature_measurement_profile": self.performance_profile,
+            "model1_detections": {
+                d.track_id: {"predicted_label": d.model1_label, "confidence": d.confidence, "bbox": list(d.bbox)}
+                for d in detections if d.track_id is not None
+            },
+        }
+
     def _reset_model_tracker(self) -> None:
         """Start a new ID range while preserving completed in-memory events."""
+        self._configure_live_sampling()
         reset_tracker = getattr(self.model, "reset_tracker", None)
         if callable(reset_tracker):
             reset_tracker()
@@ -200,8 +247,11 @@ class CameraInspectionService:
             self._reset_model_tracker()
             self.state.tracking.reset_active_tracks()
             self._frame_index = 0
-            if self._sam_schedule is not None:
-                self._sam_schedule.reset()
+            self._latest_damage_evidence.clear()
+            self._frame_mask_context = None
+            self._frame_damage_flags.clear()
+            self._frame_damage_results.clear()
+            self._last_frame_performance.clear()
             self._model2_failure_count = 0
             self._model2_retry_after = 0.0
             self._last_segmented_frame.clear()
@@ -1024,6 +1074,12 @@ class CameraInspectionService:
                 draw_damage(annotated, damage, damage_bounds)
             counted = bool(track and track["counted"])
             quality = track.get("quality") if track else None
+            analysis = (track or {}).get("analysis") or {}
+            lock = analysis.get("grade_lock") or {}
+            if lock.get("locked") and lock.get("grade") in GRADE_COLORS_BGR:
+                quality = lock["grade"]
+            elif quality is None and analysis.get("final_grade") == "Ungraded":
+                quality = "Ungraded"
             color = GRADE_COLORS_BGR.get(quality, GRADE_COLORS_BGR["Ungraded"])
             mask_note = ""
             if display.get("fish_masks"):
@@ -1058,7 +1114,17 @@ class CameraInspectionService:
                 cv2.putText(annotated, mask_note, (max(0, left), max(14, min(height - 4, bottom + 14))), cv2.FONT_HERSHEY_SIMPLEX, .36, (220, 220, 220), 1, cv2.LINE_AA)
             if not label:
                 continue
-            _draw_readable_label(annotated, label, left, top, color, cv2, occupied)
+            held = provisional_evidence(track, "Ungraded") if (
+                display["grades"] and track and (quality == "Ungraded" or counted and not quality)) else {}
+            if held:
+                # Hershey labels use ASCII. Reserve both lines in the same
+                # collision rectangle, keeping the primary outline neutral.
+                subtitle = held["provisional_display"].replace("\u00b7", "-")
+                accent = GRADE_COLORS_BGR.get(held["provisional_grade"], color)
+                draw_compact_label(annotated, label.replace("\u00b7", "-"), left, top, color, cv2, occupied,
+                                   secondary=(subtitle, accent))
+            else:
+                _draw_readable_label(annotated, label, left, top, color, cv2, occupied)
         return annotated
 
     def _annotate_debug_parts(self, annotated: Any, items: object, crop_bounds: CropBounds, color: tuple[int, int, int], prefix: str, cv2: Any, *, coordinate_space: str = "crop_local") -> None:
@@ -1258,6 +1324,13 @@ class CameraInspectionService:
         """Attach Model 1 provenance without changing Model 2 grade evidence."""
 
         summary = result.summary()
+        prior = self._track_grades.get(detection.track_id)
+        sampling = getattr(self._frame_mask_context, "adaptive_segmentation", None) or {}
+        if prior and deferred_head_review(prior.analysis, summary.analysis,
+                                           native_deferred=sampling.get("backend") == "geometry_only"):
+            from src.inference.head_state import withhold_deferred_head
+            held = withhold_deferred_head(summary.analysis, prior.analysis)
+            summary = replace(summary, quality=None, quality_confidence=None, analysis=held)
         candidate = detection.lifecycle == FishLifecycle.CANDIDATE
         if candidate:
             verifier = self.model.candidate_verification
@@ -1436,6 +1509,7 @@ class CameraInspectionService:
 
     def _prune_track_evidence(self, retained_ids: set[int]) -> None:
         """Keep Model 2 state only while the domain tracker retains its identity."""
+        self._decision_samples.intersection_update(retained_ids)
         self._track_grades = {track_id: grade for track_id, grade in self._track_grades.items() if track_id in retained_ids}
         self._last_segmented_frame = {track_id: seen for track_id, seen in self._last_segmented_frame.items() if track_id in retained_ids}
         self._latest_part_overlays = {track_id: overlay for track_id, overlay in self._latest_part_overlays.items() if track_id in retained_ids}
@@ -1445,6 +1519,9 @@ class CameraInspectionService:
     def _record_model2_failures(self, frame: Any, detections: list[Any], message: str) -> None:
         """Replace affected live results with explicit, non-fabricated abstentions."""
         ids = {int(item.track_id) for item in detections}
+        # A failed inference discards the temporal window. Its replacement
+        # window still needs a native confirmation before it can lock.
+        self._decision_samples.difference_update(ids)
         if isinstance(self.quality_model, YoloQualityModel):
             self.quality_model.discard_tracks(ids)
         for detection in detections:
@@ -1621,6 +1698,7 @@ class CameraInspectionService:
             completed_ids: set[int] = set()
             try:
                 if isinstance(self.quality_model, YoloQualityModel) and self.quality_model.model is not None:
+                    live_source = self._live_source_context(detections)
                     # Both inference modes need every visible neighbor for
                     # mask ownership, including finalized and untracked fish.
                     tracked_ids = {int(item.track_id) for item in detections if item.track_id is not None}
@@ -1638,10 +1716,15 @@ class CameraInspectionService:
                         seen_ids.add(parent_id)
                         parents.append(ParentAnchor(parent_id, item.bbox, item.confidence))
                     if self._sam_schedule is not None:
-                        chosen_backend = self._sam_schedule.choose(parents, self._frame_index)
+                        pending = self._pending_native_decisions(eligible)
+                        chosen_backend = self._sam_schedule.choose(
+                            parents, self._frame_index, decision_refresh=bool(pending))
+                        if chosen_backend == "mobilesam_experimental":
+                            self._decision_samples.update(pending)
                         self._frame_mask_context = RuntimeMaskContext(frame, frame_id=self._frame_index, backend=chosen_backend)
                         self._frame_mask_context.adaptive_segmentation = {
                             **self._sam_schedule.diagnostics(), "backend": chosen_backend,
+                            "decision_track_ids": sorted(pending),
                         }
                     if self.quality_inference_mode == "crop":
                         # Crop detections revalidate these same candidates
@@ -1669,11 +1752,7 @@ class CameraInspectionService:
                     full_frame_results = self.quality_model.predict_full_frame(
                         frame, parents, frame_id=self._frame_index,
                         grade_track_ids={int(item.track_id) for item in eligible},
-                        source_context={"source_id": f"camera:{self.camera_index}", "performance_profile": self.performance_profile,
-                            **({"feature_measurement_profile": self._feature_measurement_profile}
-                               if self._feature_measurement_profile is not None else {}),
-                            "model1_detections": {d.track_id:{'predicted_label':d.model1_label, 'confidence':d.confidence,
-                                'bbox':list(d.bbox)} for d in detections if d.track_id is not None}},
+                        source_context=live_source,
                         mask_context=self._frame_mask_context,
                     )
                     self._runtime_metrics.record_call("model2")
@@ -1714,11 +1793,7 @@ class CameraInspectionService:
                                     "width_context": {
                                     "crop_bounds": [bounds.x1, bounds.y1, bounds.x2, bounds.y2],
                                     "overlapping": any(other is not detection and boxes_overlap(detection.bbox, other.bbox) for other in detections),
-                                    "source_context": {
-                                        "source_id": f"camera:{self.camera_index}",
-                                        **({"feature_measurement_profile": self._feature_measurement_profile}
-                                           if self._feature_measurement_profile is not None else {}),
-                                    },
+                                    "source_context": live_source,
                                 }},
                                 fish_mask=fish_mask,
                                 fish_mask_metadata=mask_metadata,

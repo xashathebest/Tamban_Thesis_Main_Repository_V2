@@ -103,3 +103,80 @@ def publish_head_state(analysis):
         decision.update(decision_state="ANATOMY_REJECTED", review_required=False,
                         automatic_status="AUTOMATIC", review_reasons=[])
 
+
+def withhold_deferred_head(current, previous):
+    """Keep the current observation and scores, without reusing an older mask."""
+    from copy import deepcopy
+    from src.inference.head_integrity import apply_head_integrity
+    from src.inference.inspection_evidence import sync_inspection_evidence
+    a = deepcopy(current)
+    prior = previous.get("head_integrity") or {}
+    report = a.get("head_integrity") or {}
+    prior_frame = prior.get("dispute_frame_id", (previous.get("inspection_source") or {}).get("frame_id"))
+    report.update(state="UNCERTAIN", grade_effect="withhold", classification="unverified_head_identity",
+                  decision_reason="native_head_review_deferred", dispute_frame_id=prior_frame,
+                  summary="Head identity was disputed on this track. Waiting for a fresh native mask check.",
+                  candidate_review={"decision":"unverified", "reason":"native_head_review_deferred"})
+    part = (a.get("part_results") or {}).get("Head")
+    if part is not None:
+        part.update(anatomical_identity_verified=False, excluded_from_final_grade=True)
+    anatomy = a.get("anatomical_verification") or {}
+    head = (anatomy.get("parts") or {}).get("Head")
+    if head is not None:
+        head.update(source="pending_native_review", presence_detail="unverified_head_identity")
+    apply_head_integrity(a, a.get("final_grade"), report)
+    publish_head_state(a)
+    sync_inspection_evidence(a)
+    return a
+
+
+def challenge_head(analysis, report, context, heads, bounds, threshold, *, landmarks=()):
+    """Retain raw Model 2 evidence but withdraw a disputed anatomical assignment."""
+    anatomy = analysis.get("anatomical_verification") or {}
+    head = (anatomy.get("parts") or {}).get("Head") or {}
+    if (head.get("source") != "model2" or head.get("state") != "PRESENT"
+            or len(heads) != 1 or anatomy.get("automatic_rejection")):
+        return
+    from src.inference.anatomy_segmenter import review_head
+    check = review_head(context, heads[0], report, bounds, threshold, landmarks)
+    report["candidate_review"] = check
+    if check["decision"] not in {"tail_conflict", "unverified"}:
+        return
+    view = report["endpoint_review"]
+    conflict = check["decision"] == "tail_conflict"
+    if conflict:
+        view.update(model2_anterior=view.get("anterior"), anterior=check["opposite_axis"],
+                    tail_contact=view.get("head_contact"), head_contact=check["opposite_contact"],
+                    orientation_source="semantic_tail_conflict", verified_posterior_contact_only=False)
+    else:
+        view.update(model2_anterior=view.get("anterior"), anterior=None, head_contact=None,
+                    tail_contact=None, orientation_source="unverified", verified_posterior_contact_only=False)
+    blocked = bool(view.get("head_contact") or view.get("middle_contact") or
+                   any(g["reason"] in {"overlapping_fish", "partial_occlusion", "analysis_crop_truncates_silhouette",
+                                       "foreign_head_overlap", "anterior_margin_underexposed"}
+                       for g in report["failed_rejection_gates"]))
+    state = "OCCLUDED_OR_OUT_OF_FRAME" if blocked else "UNCERTAIN"
+    reason = ("The proposed Head has Tail appearance at the endpoint." if conflict else
+              "Independent appearance and endpoint checks could not verify the proposed Head.")
+    reason += (" The opposite endpoint touches the image boundary." if conflict and view["head_contact"]
+               else " Visibility is obstructed." if blocked else " Physical absence is unconfirmed.")
+    gate = dict(gate="head_candidate_identity", passed=False, reason=check["reason"])
+    for key in ("failed_rejection_gates", "rejection_gates"):
+        report[key].append(gate)
+    report["mathematical_geometry"].update(grading_blockers=report["failed_rejection_gates"], used_for_grading=False)
+    report["measurements"]["used_for_grading"] = False
+    report["clipping_checks"].update(headless_rejection_approved=False, posterior_contact_only_verified=False,
+                                     reason=check["reason"],
+                                     head_side_frame_contact=view.get("head_contact"),
+                                     polarity_source=view.get("orientation_source", "unverified"))
+    report.update(state=state, classification="ungraded_occluded" if blocked else "unverified_head_identity",
+                  grade_effect="withhold", used_for_grading=False, decision_reason=check["reason"], summary=reason)
+    report["model2_candidate_evidence"] = list(report["evidence"])
+    report["evidence"] = [check["reason"]]
+    head.update(source="independent_endpoint_review", state=state, confidence=None, reason=reason,
+                presence_detail="occluded_or_out_of_frame" if blocked else "unverified_head_identity")
+    anatomy.update(activated=True, automatic_rejection=False, uncertainty_causes=[check["reason"]],
+                   status="UNCERTAIN", review_reason=reason, reason=reason)
+    part = (analysis.get("part_results") or {}).get("Head")
+    if part is not None:
+        part.update(anatomical_identity_verified=False, excluded_from_final_grade=True)

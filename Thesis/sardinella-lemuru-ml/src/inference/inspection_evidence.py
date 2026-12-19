@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from src.inference.decision_audit import decision_audit
 import math
 
 WEIGHTS = {"model2": .70, "size": .15, "crack": .05, "color": .05, "texture": .05}
@@ -42,15 +43,45 @@ def supersede_supporting_decision(analysis, authority):
                          "actual_weighted_contribution": dict.fromkeys(GRADES, 0.)}
                   for name, entry in (fusion.get("components") or {}).items()}
     analysis["supporting_feature_fusion"] = {**fusion, "components": components,
+        "pre_override_mixture": {key: fusion.get(key) for key in (
+            "final_grade", "final_support", "changed_classification", "contribution_applied")},
+        "changed_classification": False,
         "contribution_applied": False, "applied_weight_total": 0., "original_model2_decision": {"used": False},
         "final_grade": analysis.get("final_grade"), "final_support": analysis.get("final_support"),
         "final_decision_authority": authority}
+
+
+def grade_trace(analysis):
+    """Compact decision columns shared by CSV, summary and research exports."""
+    fusion = analysis.get("supporting_feature_fusion") or {}
+    primary = (analysis.get("feature_fusion") or {}).get("primary_anatomical") or {}
+    config = fusion.get("configuration") or (analysis.get("grading_config") or {}).get("supporting_features") or {}
+    assisted = fusion.get("contribution_applied") is True or fusion.get("changed_classification") is True
+    integrity = analysis.get("head_integrity") or {}
+    physical = analysis.get("physical_rejection_assessment") or {}
+    crack = (fusion.get("components") or {}).get("crack") or {}
+    hypothesis = crack.get("crack_hypothesis")
+    return dict(weight_profile=config.get("weight_profile"), model2_grade=primary.get("grade", fusion.get("original_grade")),
+                model2_support=primary.get("support", fusion.get("original_support")),
+                assisted_grade=fusion.get("final_grade") if assisted else None,
+                assisted_support=fusion.get("final_support") if assisted else None,
+                feature_changed_grade=bool(assisted and fusion.get("changed_classification")),
+                crack_hypothesis=({**hypothesis, "surface_pool_factor": crack.get("surface_pool_factor"),
+                                   "decision_rule": crack.get("decision_rule"),
+                                   "applied_weight": crack.get("applied_weight"),
+                                   "exclusion_reason": crack.get("exclusion_reason")} if hypothesis else None),
+                head_state=integrity.get("state"), head_candidate_review=integrity.get("candidate_review"),
+                physical_rejection_reason=analysis.get("verdict_reason_text") if (
+                    physical.get("automatic_rejection") or (analysis.get("anatomical_verification") or {}).get("automatic_rejection")) else None,
+                final_classification=analysis.get("final_grade"), final_reason=analysis.get("verdict_reason_code"))
 
 
 def sync_inspection_evidence(analysis):
     """Project producer and decision facts, never infer use from a nonzero value."""
     from src.inference.measurement_contract import project_measurements
     project_measurements(analysis)
+    if analysis.get('part_results') or analysis.get('supporting_feature_fusion'):
+        analysis['decision_audit'] = decision_audit(analysis)
     fusion = analysis.get("supporting_feature_fusion") or {}
     inspection = analysis.get("inspection_evidence") or {}
     if not inspection:
@@ -80,7 +111,8 @@ def sync_inspection_evidence(analysis):
     geometry = inspection.get("geometry") or {}
     components = fusion.get("components") or {}
     usage = {}
-    for name, weight in WEIGHTS.items():
+    recorded_config = fusion.get("configuration") or (analysis.get("grading_config") or {}).get("supporting_features") or {}
+    for name in WEIGHTS:
         entry = components.get(name) or {}
         producer = geometry if name == "size" else inspection.get(name) or {}
         prior=inspection.get("positive_damage_observation") or {}
@@ -91,7 +123,8 @@ def sync_inspection_evidence(analysis):
         if entry.get("measurement_source") in {"recorded_decision_fusion","existing_body_texture_reference"} and entry.get("used_in_final_decision") and name!="model2":
             producer={"calculated":entry.get("calculated"),"values":entry.get("raw_measurements",{}),
                       "measurement_source":entry["measurement_source"],"frame_id":entry.get("evidence_frame_id")}
-        elif fusion.get("schema_version")=="supporting_feature_fusion_v1" and name!="model2" and entry.get("used_in_final_decision"):
+        elif (fusion.get("schema_version")=="supporting_feature_fusion_v1" and name!="model2"
+              and (entry.get("used_in_final_decision") or entry.get("raw_measurements"))):
             # Explicit legacy/comparison experiments can use another protocol.
             # Attribute their actual recorded values, not the current preview's
             # different geometry or pixel detector, to the applied contribution.
@@ -112,10 +145,17 @@ def sync_inspection_evidence(analysis):
             calculated = bool(analysis.get("weighted_scores") or entry.get("class_evidence"))
         usage[name] = feature_status(calculated=calculated, partial=producer.get("partial", False),
             eligible=entry.get("eligible", False), applied=entry.get("used_in_final_decision", False),
-            reason=entry.get("exclusion_reason") or producer.get("reason"), policy_weight=weight,
+            reason=entry.get("exclusion_reason") or producer.get("reason"),
+            policy_weight=entry.get("configured_weight", (recorded_config.get("weights") or {}).get(name)),
             effective_weight=entry.get("applied_weight", 0.),
             measurements=producer.get("values", producer.get("raw_measurements", entry.get("raw_measurements", {}))),
             contributions=entry.get("actual_weighted_contribution", {}))
+        usage[name]["candidate_effective_weight"] = entry.get("effective_weight")
+        usage[name]["candidate_contribution"] = entry.get("weighted_contribution")
+        usage[name]["scoring_basis"] = entry.get("scoring_basis")
+        usage[name]["calibration_reason"] = entry.get("calibration_exclusion_reason")
+        usage[name]["measurement_units"] = entry.get("measurement_units")
+        usage[name]["applied_weight"] = entry.get("applied_weight")
         usage[name]["evidence_frame_id"] = producer.get("frame_id")
         usage[name]["measurement_source"] = producer.get("measurement_source","visible_owned_pixels")
         usage[name]["measurement_reliable"] = entry.get("measurement_reliable", producer.get("measurement_reliable"))
@@ -135,13 +175,17 @@ def sync_inspection_evidence(analysis):
         reason="Mask support only; no independent grade weight.")
     geometry.update(eligible=usage["size"]["eligible"], applied=usage["size"]["applied"],
                     used_for_grading=usage["size"]["applied"], grading_exclusion_reason=usage["size"]["reason"])
-    if usage["size"].get("measurement_source") in {"recorded_decision_fusion","recorded_supporting_fusion"}:
+    size = (fusion.get("components") or {}).get("size") or {}
+    if (usage["size"].get("measurement_source") in {"recorded_decision_fusion","recorded_supporting_fusion"}
+            and (not geometry.get("measurement_protocol") or geometry.get("measurement_protocol") != size.get("measurement_method")
+                 or geometry.get("frame_id") != usage["size"].get("evidence_frame_id"))):
         geometry.update(eligible=False,applied=False,used_for_grading=False,
-            grading_exclusion_reason="Displayed visible geometry differs from the recorded calibrated size protocol; see grading evidence for applied measurements.")
+            grading_exclusion_reason="Visible geometry has a different or unverified scope. See the recorded size evidence for its grading status.")
     inspection.update(schema_version="inspection_evidence_v1", geometry=geometry, utilization=usage,
                       final_grade=analysis.get("final_grade", "Ungraded"), grading_mode=fusion.get("mode")
                       or (fusion.get("configuration") or {}).get("mode") or inspection.get("grading_mode", "historical"))
     analysis["inspection_evidence"] = inspection
+    analysis["grade_trace"] = grade_trace(analysis)
     return analysis
 
 

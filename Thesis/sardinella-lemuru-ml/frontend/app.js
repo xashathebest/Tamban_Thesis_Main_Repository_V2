@@ -97,6 +97,7 @@ let uploadTimerPrefix = "Analyzing";
 let uploadStartedAt = 0;
 let uploadPreviewUrl = null;
 let uploadFrameTimer = null;
+let uploadFramePositions = null;
 let uploadAnnotatedSource = null;
 const uploadMaskPreview = {data: null, image: null, file: null, version: 0, controller: null, inFlight: false, timer: null, startedAt: 0, analysisToken: null, analysisFile: null, mainMedia: null, selectedCrack: null};
 const fishZoom = { image: null, detection: null, detections: [], source: "", crop: null, scale: 1, panX: 0, panY: 0, dragging: false, lastX: 0, lastY: 0, previousFocus: null, frameId: null, nativeWidth: null, nativeHeight: null };
@@ -234,7 +235,7 @@ function fishZoomBox(value) {
 }
 function fishZoomId(fish) { return fish?.track_id ?? fish?.id ?? fish?.fish_id ?? "?"; }
 function fishZoomGrade(fish) {
-  if (fish?.grade_state === "pending") return "Pending";
+  if (fish?.grade_state === "pending" && !globalThis.TambanProvisional?.read(fish)) return "Pending";
   return typeof aiFinalGrade === "function" ? aiFinalGrade(fish) : fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded";
 }
 function fishZoomConfidence(fish) { return fish?.quality_confidence ?? fish?.final_confidence ?? fish?.detector_confidence ?? fish?.current_confidence; }
@@ -286,6 +287,14 @@ function renderFishClickTargets(kind, detections) {
     targetLayer.replaceChildren();
     return;
   }
+  if (kind === "upload" && typeof uploadFramePositions !== "undefined" && uploadFramePositions !== null) {
+    if (media.complete === false) { targetLayer.replaceChildren(); return; }
+    const records = new Map(detections.map(fish => [String(fishZoomId(fish)),fish]));
+    detections = uploadFramePositions.flatMap(position => {
+      const fish = records.get(String(position.track_id));
+      return fish ? [{...fish,bbox:position.bbox}] : [];
+    });
+  }
   const previous = new Map([...targetLayer.children].map(target => [target.dataset.fishId, target]));
   for (const fish of detections) {
     const box = fishZoomBox(fish?.bbox);
@@ -328,7 +337,18 @@ function renderFishClickTargets(kind, detections) {
     target.dataset.grade = grade;
     target.dataset.label = `Fish #${id} · ${grade}`;
     target.style.borderColor = gradeColors[grade] || gradeColors.Ungraded;
-    target.setAttribute("aria-label", `Inspect ${target.dataset.label}`);
+    const provisional = globalThis.TambanProvisional?.read(fish,grade);
+    target.setAttribute("aria-label", ["Inspect "+target.dataset.label,provisional?.label].filter(Boolean).join(", "));
+    if (kind === "upload" && globalThis.TambanProvisional) {
+      target.replaceChildren();
+      if (provisional && document.getElementById("media-grade-overlay")?.checked !== false) {
+        const label = document.createElement("span");
+        label.className = "provisional-overlay";
+        label.textContent = target.dataset.label;
+        globalThis.TambanProvisional.badge(label,provisional);
+        target.append(label);
+      }
+    }
     const [left, top, right, bottom] = box;
     target.style.left = `${geometry.left + left * geometry.scale}px`; target.style.top = `${geometry.top + top * geometry.scale}px`;
     target.style.width = `${Math.max(18, (right - left) * geometry.scale)}px`; target.style.height = `${Math.max(18, (bottom - top) * geometry.scale)}px`;
@@ -339,6 +359,7 @@ function renderFishClickTargets(kind, detections) {
     }
   }
   for (const target of previous.values()) target.remove();
+  if (kind === "upload") globalThis.TambanProvisional?.placeOverlays(targetLayer);
 }
 function captureFishZoomFrame(media) {
   const width = media.naturalWidth || media.videoWidth; const height = media.naturalHeight || media.videoHeight;
@@ -440,7 +461,7 @@ function fishZoomDetailRows(fish) {
     : "Only assigned anatomical evidence is used.";
   const segmentation = analysis.segmentation;
   const maskRows = segmentation ? [["Candidate mask", `${segmentation.backend || "Unknown backend"}: ${String(segmentation.ownership_status || segmentation.status || "unavailable").replaceAll("_", " ")}`], ["Mask validation", "Experimental; not independently validated for fish ownership"]] : [];
-  return [["Fish ID", `#${fishZoomId(fish)}`], ["Final grade", fishZoomGrade(fish)], ["Confidence", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
+  return [["Fish ID", `#${fishZoomId(fish)}`], ["Final grade", fishZoomGrade(fish)], ...(globalThis.TambanProvisional?.rows(globalThis.TambanProvisional.read(fish,fishZoomGrade(fish))) || []), ["Confidence", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
 }
 function renderFishZoomDetails(fish) {
   if (globalThis.ViewerUI) {
@@ -827,19 +848,22 @@ function eventValue(event, ...keys) {
 }
 function model1Confidence(event) { const model1 = analysisFor(event).model1_detection; return model1 && typeof model1 === "object" && model1.confidence != null ? model1.confidence : eventValue(event, "model1_detection_confidence", "detection_confidence", "final_confidence", "confidence_percent"); }
 function weightedFinalSupport(event) {
+  if (typeof aiFinalGrade === "function" && aiFinalGrade(event) === "Ungraded") return null;
   const active = event?.analysis?.supporting_feature_fusion;
   if (active && Object.prototype.hasOwnProperty.call(active,"final_support")) return Number.isFinite(active.final_support) ? active.final_support : null;
   const fusion = event?.analysis?.feature_fusion;
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return typeof fusion.final_support === "number" && Number.isFinite(fusion.final_support) ? fusion.final_support : null;
-  return eventValue(event, "final_score", "provisional_score", "best_evidence_score", "quality_confidence");
+  return eventValue(event, "final_support", "final_score", "quality_confidence");
 }
 function model2BestEvidence(event) {
   const analysis = analysisFor(event);
   const model = analysis.model2_only || analysis.supporting_feature_fusion?.model2_baseline;
-  return {grade: model?.grade || eventValue(event, "best_evidence_class", "provisional_grade"),
-    score: model?.top_support ?? eventValue(event, "best_evidence_score", "provisional_score")};
+  return {grade: model?.grade || eventValue(event, "best_evidence_class"),
+    score: model?.top_support ?? eventValue(event, "best_evidence_score")};
 }
 function aiFinalGrade(event) {
+  const lock = event?.analysis?.grade_lock;
+  if (lock?.locked && ["Class A","Class B","Class C","Rejected"].includes(lock.grade)) return lock.grade;
   const active = event?.analysis?.inspection_evidence;
   if (active?.schema_version === "inspection_evidence_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(active.final_grade)) return active.final_grade;
   const fusion = event?.analysis?.feature_fusion;
@@ -896,6 +920,11 @@ function anatomicalVerificationRows(event) {
     const view = integrity.endpoint_review || {};
     const contact = value => value === true ? "Touches frame" : value === false ? "Inside frame" : "Unresolved";
     rows.push(["Head endpoint", view.anterior_margin_underexposed ? "Inside frame, dark margin obscures visibility" : contact(view.head_contact)], ["Tail endpoint", contact(view.tail_contact)],
+      ["Head candidate review", integrity.candidate_review
+        ? [integrity.candidate_review.reason?.replaceAll("_", " "),
+           integrity.candidate_review.shape_prediction && `Contour resembles a ${integrity.candidate_review.shape_prediction}`,
+           integrity.candidate_review.semantic_pixels && `${integrity.candidate_review.semantic_pixels.Head} Head and ${integrity.candidate_review.semantic_pixels.Tail} Tail pixels out of ${integrity.candidate_review.owned_pixels} owned pixels`].filter(Boolean).join(" · ")
+        : "No candidate review recorded"],
       ["Head integrity decision", integrity.summary],
       ["Head absence gates withheld", (integrity.failed_rejection_gates || []).map(g => g.reason.replaceAll("_", " ")).join(", ") || "None"],
       ["Final decision", [event.analysis.verdict_reason_code, event.analysis.verdict_reason_text].filter(Boolean).join(" \u00b7 ")]);
@@ -1201,10 +1230,17 @@ function renderLatest(data) {
   latestEvidenceKey = evidenceKey;
   const event = data.current_detection || data.latest_event; const hasEvent = Boolean(event); const liveTrack = Boolean(event?.live_track); const status = verdictStatus(event); const aiGrade = aiFinalGrade(event); const support = weightedFinalSupport(event); const evidence = model2BestEvidence(event); const reason = verdictReason(event);
   elements.resultEmpty.classList.toggle("hidden", hasEvent); elements.resultActive.classList.toggle("hidden", !hasEvent); elements.latestVerdictDetails.classList.toggle("hidden", !hasEvent);
-  const pending = event?.grade_state === "pending";
+  const provisional = globalThis.TambanProvisional?.read(event,aiGrade);
+  const pending = event?.grade_state === "pending" && !provisional;
+  const latestBadge = globalThis.document?.getElementById?.("latest-provisional");
+  latestBadge?.replaceChildren();
+  if (data.runtime_mode !== "part_preview") globalThis.TambanProvisional?.badge(latestBadge,provisional);
   const verdictClass = pending ? "neutral" : aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
   elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`;
   elements.decision.textContent = hasEvent ? (pending ? "Collecting evidence" : liveTrack ? "Live track" : "Recorded") : "Waiting";
+  const previousAudit = elements.latestFeatures.querySelector?.(".decision-audit[open]");
+  const auditKey = JSON.stringify([event?.session_id ?? data.session_id,event?.track_id ?? event?.id]);
+  const keepAuditOpen = previousAudit?.dataset.observation === auditKey;
   elements.latestFeatures.replaceChildren();
   $("result-panel").style.setProperty("--grade-color", gradeColors[pending ? "Ungraded" : aiGrade] || gradeColors.Ungraded);
   if (data.runtime_mode === "part_preview") {
@@ -1224,15 +1260,22 @@ function renderLatest(data) {
   if (!hasEvent) return;
   if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(elements.latestFeatures, event);
   if (typeof latestFeatureRows === "function") appendResultTable(elements.latestFeatures, ["Surface feature", "Recorded result"], latestFeatureRows(event).filter(([name]) => ["Brightness", "Oiliness (shine proxy)", "Cracks"].includes(name)).map(row => row.slice(0, 2)));
+  const latestAudit = globalThis.TambanProvisional?.renderAudit?.(elements.latestFeatures,event,aiGrade);
+  if (latestAudit) {
+    latestAudit.dataset.observation = auditKey;
+    latestAudit.open = keepAuditOpen;
+  }
   elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`;
   elements.resultLabel.textContent = pending ? "Pending" : aiGrade;
   const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span");
   if (verdictLabel) verdictLabel.textContent = pending ? "Inspection state" : "Final grade";
-  const finalSupport = pending ? null : support;
+  const finalSupport = pending || aiGrade === "Ungraded" ? null : support;
   elements.confidence.textContent = scoreText(finalSupport); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(finalSupport) || 0) * 100))}%`;
   const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = "Weighted final support";
   elements.resultProcessing.textContent = formatMs(event.processing_time_ms); elements.resultTime.textContent = liveTrack ? "Live track" : formatTime(event.timestamp);
-  elements.latestVerdictStatus.textContent = readableVerdictStatus(status); elements.latestVerdictReason.textContent = reason.text || reason.label || "No decision reason recorded.";
+  elements.latestVerdictStatus.textContent = readableVerdictStatus(status); elements.latestVerdictReason.textContent = provisional
+    ? [provisional.primary, provisional.otherReasons].filter(Boolean).join(" · ")
+    : reason.text || reason.label || "No decision reason recorded.";
   elements.latestDetectionConfidence.textContent = scoreText(model1Confidence(event)); elements.latestModel2Evidence.textContent = `${evidence.grade || "-"} ${scoreText(evidence.score)}`; elements.latestCoverage.textContent = `${coverageText(event)} (${observedRegions(event).join(" / ") || "no regions"})`; elements.latestEffectiveWeights.textContent = effectiveWeightText(event);
   elements.classificationPolicy.textContent = "";
 }
@@ -1687,10 +1730,10 @@ function appendBodyFeaturePanel(container, event) {
 function supportingFeatureRows(event) {
   const components = event?.analysis?.supporting_feature_fusion?.components || {};
   const names = {model2:"Model 2",size:"Size / anatomy",crack:"Cracks",color:"Color / HSV",texture:"Texture"};
-  const percent = value => Number.isFinite(value) ? `${Math.round(value * 100)}%` : "Unavailable";
+  const percent = value => Number.isFinite(value) ? scoreText(value) : "Unavailable";
   return Object.entries(components).flatMap(([key, c]) => {
     const label = names[key] || key;
-    return [[`${label} weight`, `${percent(c.configured_weight)} configured; ${percent(c.effective_weight ?? c.applied_weight)} effective`],
+    return [[`${label} weight`, `${percent(c.configured_weight)} configured, ${percent(c.effective_weight)} effective, ${percent(c.applied_weight)} applied`],
       [`${label} weighted class evidence`, JSON.stringify(c.actual_weighted_contribution || c.weighted_contribution || {})],
       [`${label} actual influence`, JSON.stringify(c.actual_influence || {used: c.used_in_final_decision === true, reason: c.exclusion_reason || null})],
       [`${label} recorded values`, JSON.stringify(c.raw_measurements || {})]];
@@ -1702,8 +1745,31 @@ function appendDecisionFusionPanel(container, event) {
   if (active?.components) {
     const panel = document.createElement("section"); panel.className = "decision-fusion-panel";
     panel.append(Object.assign(document.createElement("h3"), {textContent:"Recorded grading evidence"}));
-    appendResultTable(panel,["Decision","Recorded result"],[["Model 2 / original policy",active.original_grade],["Final grade",active.final_grade],["Mode",active.mode],["Attribute checks",JSON.stringify(active.attributes)],["Unresolved evidence",(active.holds||[]).join(" · ")||"None recorded"]]);
-    appendResultTable(panel,["Feature","Policy weight","Applied weight","A / B / C / Rejected support contribution","Reason"],Object.entries(active.components||{}).map(([name,c])=>[name,scoreText(c.configured_weight),scoreText(c.applied_weight),["Class A","Class B","Class C","Rejected"].map(g=>scoreText(c.actual_weighted_contribution?.[g])).join(" / "),c.exclusion_reason||"Applied"]));
+    const trace = event.analysis.grade_trace || {};
+    const crack = trace.crack_hypothesis;
+    if (crack) {
+      const limited = crack.decision_rule === "experimental_single_crack_class_b_v1";
+      const pool = !limited && crack.surface_pool_factor != null ? " Crack and texture share a single surface budget." : "";
+      const usage = limited ? "Class A changed to Class B by the experimental size rule." : `${scoreText(crack.applied_weight)} applied to the score.`;
+      let span = "";
+      if (Number.isFinite(crack.largest_span_px)) {
+        span = Number.isFinite(crack.span_width_fraction)
+          ? ` Candidate #${crack.largest_candidate_number} spans ${crack.largest_span_px.toFixed(2)} px, or ${(100 * crack.span_width_fraction).toFixed(2)}% of the measured width. The Class B cutoff is ${(100 * crack.class_b_width_fraction).toFixed(2)}% (${crack.class_b_cutoff_px.toFixed(2)} px).`
+          : " Reliable width unavailable. The Class B size rule was skipped.";
+      }
+      panel.append(Object.assign(document.createElement("p"), {className:"muted",
+        textContent: `Crack hypothesis \u00b7 ${crack.candidate_count} ${crack.candidate_count === 1 ? "candidate" : "candidates"}, score ${crack.hypothesis_score.toFixed(3)} out of 1. ${usage}${span} Damage remains unverified.${pool}`}));
+    }
+    appendResultTable(panel,["Decision stage","Grade and support"],[
+      ["Model 2", `${trace.model2_grade ?? active.original_grade ?? "Unavailable"} · ${scoreText(trace.model2_support ?? active.original_support)}`],
+      ["Feature-assisted", crack?.decision_rule === "experimental_single_crack_class_b_v1" ? "Class B by crack size rule" : trace.assisted_grade ? `${trace.assisted_grade} · ${scoreText(trace.assisted_support)}` : "No supporting mixture applied"],
+      ["Features changed grade", trace.feature_changed_grade ? "Yes" : "No"],
+      ["Weight profile", active.configuration?.policy_id || "Recorded policy"],
+      ["Final result", `${event.analysis.final_grade} · ${event.analysis.verdict_reason_text || active.reason || ""}`],
+      ["Score interpretation","Evidence support, not a calibrated probability"]
+    ]);
+
+    appendResultTable(panel,["Feature","Configured","Effective","Applied","A / B / C / Rejected support contribution","Measurement","Reason"],Object.entries(active.components||{}).map(([name,c])=>[name,scoreText(c.configured_weight),scoreText(c.effective_weight),c.decision_rule ? "Rule" : scoreText(c.applied_weight),["Class A","Class B","Class C","Rejected"].map(g=>scoreText(c.actual_weighted_contribution?.[g])).join(" / "),c.measurement_method||c.measurement_source||"Model 2",c.decision_rule||c.exclusion_reason||c.reason||"Applied"]));
     appendResultTable(panel,["Anatomy","Presence / quality"],Object.entries(active.anatomical_presence||{}).map(([region,state])=>[region,state.state]));
     const details = document.createElement("details"); details.className = "result-evidence-section";
     details.append(Object.assign(document.createElement("summary"),{textContent:"Recorded contribution details"}));
@@ -1775,6 +1841,17 @@ function mergeResultEvidence(previous, current) {
     return result;
   };
   const result = merge(previous, current);
+  if ((previous.grade_locked || previous.analysis?.grade_lock?.locked) && !current.analysis?.grade_lock?.locked &&
+      !current.grade_locked && (current.analysis?.final_grade ?? current.final_grade ?? current.quality) === "Ungraded") return {...previous};
+  // Provisional fields form one observation. A sparse update may explicitly
+  // withdraw one of them, so never fill the other half from older evidence.
+  for (const [target, update] of [[result,current],[result.analysis,current.analysis]]) {
+    if (!target || !update) continue;
+    const fields = ["provisional_grade","provisional_score","verdict_reason_code","verdict_reason_text","reason_codes","decision_audit"];
+    if (fields.some(key=>Object.hasOwn(update,key)) || Object.hasOwn(update,"final_grade")) {
+      for (const key of fields) if (!Object.hasOwn(update,key)) delete target[key];
+    }
+  }
   const completeAnalysis = current.analysis && (Object.hasOwn(current.analysis, "final_grade") || Object.hasOwn(current.analysis, "weighted_scores"));
   if (completeAnalysis) {
     // Complete grading snapshots are coherent observations. Never carry old
@@ -1878,10 +1955,16 @@ function appendResultCard(parent, event) {
   details.dataset.inspectionFishId = String(event.track_id ?? event.id ?? event.fish_id ?? "");
   const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`;
   const support = document.createElement("b");
-  const absence = (event.analysis?.reason_codes || []).find(code => /^RJ_CONFIRMED_(HEAD|BODY)_ABSENCE$/.test(code));
+  const codes = event.analysis?.reason_codes;
+  const absence = (Array.isArray(codes) ? codes : []).find(code => /^RJ_CONFIRMED_(HEAD|BODY)_ABSENCE$/.test(code));
   support.textContent = absence ? (absence.includes("HEAD") ? "Confirmed missing head" : "Confirmed missing body")
     : `Final support: ${scoreText(weightedFinalSupport(event))}`;
-  const status = document.createElement("span"); status.textContent = grade; summary.append(title, status, support); details.append(summary);
+  const status = document.createElement("span"); status.textContent = grade;
+  const provisional = globalThis.TambanProvisional?.read(event,grade);
+  summary.append(title,status);
+  if (provisional) globalThis.TambanProvisional.badge(summary,provisional);
+  else summary.append(support);
+  details.append(summary);
   const mask = maskReliabilitySummary(event);
   const maskStatus = document.createElement("span");
   maskStatus.textContent = `Mask: ${mask.status}`;
@@ -1892,6 +1975,8 @@ function appendResultCard(parent, event) {
   const populate = () => {
     if (!details.open || built) return; built = true;
     const body = document.createElement("div"); body.className = "result-fish-details";
+    globalThis.TambanProvisional?.renderAudit?.(body,event,grade);
+    if (provisional) appendResultTable(body,["Final AI verdict","Ungraded"],globalThis.TambanProvisional.rows(provisional));
     if (typeof appendAnatomicalVerificationPanel === "function") appendAnatomicalVerificationPanel(body, event);
     if (event._inspection_source === "upload") globalThis.TambanLearning?.appendAction(body, event, refreshUploadLearning);
     lazyResultSection(body, "A. Grading Evidence", `${key}:A`, (section) => {
@@ -2019,7 +2104,8 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
   const legacyDisclosure = $("feature-legacy");
   if (legacyRows.length) legacyDisclosure.classList.remove("hidden");
   $("results-export-research").disabled = !dataset.rows.length || researchExportInFlight;
-  const projected = visible.slice(0, resultsPageSize).map(({event, ...entry}) => entry);
+  const projected = visible.slice(0, resultsPageSize).map(({event, ...entry}) =>
+    [entry,globalThis.TambanProvisional?.read(event,entry.grade)]);
   const key = JSON.stringify([resultsSource, dataset.scope, visible.length, resultsEvidence?.id, resultsSelection[resultsSource], projected]);
   if (key === recentHistoryKey && elements.resultsGroups.childElementCount) return;
   if (legacyRows.length && legacyDisclosure.open) {
@@ -2154,8 +2240,9 @@ function resultExportRecord(event, technical = true) {
   const overall = analysis.supporting_feature_fusion || {};
   const overallApplied = overall.contribution_applied === true;
   const originalModel2 = overall.original_model2_decision || {};
-  const appliedWeight = {}, actualContribution = {};
+  const appliedWeight = {}, actualContribution = {}, effectiveWeight = {};
   for (const [name, component] of Object.entries(overall.components || {})) {
+    effectiveWeight[name] = component.effective_weight ?? null;
     const originalUsed = name === "model2" && originalModel2.used === true;
     const used = component.used_in_final_decision ?? (overallApplied && component.eligible !== false);
     appliedWeight[name] = originalUsed ? originalModel2.applied_weight ?? 0
@@ -2190,6 +2277,10 @@ function resultExportRecord(event, technical = true) {
   const stagePerformance = analysis.performance || {};
   const trace = analysis.traceability || {};
   const aiGrade = aiFinalGrade(event);
+  const provisionalFields = globalThis.TambanProvisional?.fields(globalThis.TambanProvisional.read(event,aiGrade)) || {};
+  const audit = globalThis.TambanProvisional?.auditFor?.(event,aiGrade);
+  if (audit) Object.assign(provisionalFields,{"Required anatomy present (%)":Number.isFinite(audit.required_completeness) ? audit.required_completeness*100 : "",
+    "Decision evidence (JSON)":JSON.stringify(audit)});
   const verifiedGrade = globalThis.TambanLearning?.verified(event) || "";
   let reviewOutcome = "Awaiting verified grade";
   if (verifiedGrade) {
@@ -2236,7 +2327,7 @@ function resultExportRecord(event, technical = true) {
       "Final classification": resultGrade(event),
       "Human-verified grade": verifiedGrade,
       "Verified comparison": reviewOutcome,
-      "Provisional grade": analysis.provisional_grade || "",
+      ...provisionalFields,
       "Verdict status": readableVerdictStatus(verdictStatus(event)),
       "Verdict source": analysis.verdict_source || "",
       "Grade rationale": reason.text || "",
@@ -2280,6 +2371,9 @@ function resultExportRecord(event, technical = true) {
       "Feature reliability": JSON.stringify(Object.fromEntries(["size", "crack", "color", "texture"].map(name =>
         [name, components[name]?.measurement_reliable ?? whole[name]?.measurement_reliable ?? null]))),
       "Overall weighted mixture applied": overallApplied,
+      "Grade trace": JSON.stringify(analysis.grade_trace || {}),
+      "Configured weights": JSON.stringify(overall.configuration?.weights || {}),
+      "Overall effective feature weights": JSON.stringify(effectiveWeight),
       "Overall applied feature weights": JSON.stringify(appliedWeight),
       "Overall actual weighted contributions": JSON.stringify(actualContribution),
       "Model 1 checkpoint": trace.model1_checkpoint || "",
@@ -2298,6 +2392,9 @@ function resultExportRecord(event, technical = true) {
   }
   const record = {
     "Overall weighted mixture applied": overallApplied,
+    "Grade trace": JSON.stringify(analysis.grade_trace || {}),
+    "Configured weights": JSON.stringify(overall.configuration?.weights || {}),
+    "Overall effective feature weights": JSON.stringify(effectiveWeight),
     "Overall applied feature weights": JSON.stringify(appliedWeight),
     "Overall actual weighted contributions": JSON.stringify(actualContribution),
     "Fish ID": event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`,
@@ -2411,6 +2508,7 @@ function resultExportRecord(event, technical = true) {
     "Source": record.Source,
     "Timestamp": timestamp,
     "Final AI grade": aiGrade,
+    ...provisionalFields,
     "Human-verified grade": verifiedGrade,
     "Verified comparison": reviewOutcome,
     "Verdict status": readableVerdictStatus(verdictStatus(event)),
@@ -2674,13 +2772,15 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
     const segmentationHtml = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true
       ? `<h4>G. Experimental Fish Mask</h4><p>Mask support has no independent grade weight. Its measured pixels can support the recorded grading policy after ownership checks. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
     const activeEvidence = analysis.inspection_evidence;
-    const fusionHtml = activeEvidence?.utilization ? `<h4>H. Recorded measurement and grading evidence</h4><p>${htmlEscape(activeEvidence.geometry?.label || "Measurements unavailable")}. Mode: ${htmlEscape(activeEvidence.grading_mode)}.</p>${jsonTable(activeEvidence.geometry?.values || {})}${table(["Feature", "Calculated", "Partial", "Eligible", "Applied", "Policy weight", "Applied weight", "Contributions", "Reason"], Object.entries(activeEvidence.utilization).map(([name,u]) => [name,u.calculated,u.partial,u.eligible,u.applied,u.policy_weight,u.effective_weight,JSON.stringify(u.actual_weighted_contribution),u.reason]))}` : typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unused evidence weight returns to Model 2. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
+    const fusionHtml = activeEvidence?.utilization ? `<h4>H. Recorded measurement and grading evidence</h4><p>${htmlEscape(activeEvidence.geometry?.label || "Measurements unavailable")}. Mode: ${htmlEscape(activeEvidence.grading_mode)}.</p>${jsonTable(activeEvidence.geometry?.values || {})}${table(["Feature", "Calculated", "Partial", "Eligible", "Applied", "Policy weight", "Applied weight", "Contributions", "Reason"], Object.entries(activeEvidence.utilization).map(([name,u]) => [name,u.calculated,u.partial,u.eligible,u.applied,u.policy_weight,u.effective_weight,JSON.stringify(u.actual_weighted_contribution),u.reason]))}` : typeof decisionFusionEvidence === "function" && decisionFusionEvidence(event) ? `<h4>H. Intelligent grading comparison</h4>${table(["Feature", "Assessment", "Reliability", "Configured weight", "Effective weight", "Contribution", "Eligibility reasons"], decisionFusionFeatureRows(event))}<p>Configured weights are budgets. Effective weights reflect eligible features and their reliability; unavailable weights are redistributed proportionally across eligible inputs. With no eligible features, Model 2 receives all effective weight. Evidence Agreement measures consistency, not correctness.</p>` : "";
     const anatomyHtml = typeof anatomicalVerificationRows === "function" ? `<h4>Head / Body anatomical verification</h4>${table(["Anatomical evidence", "Recorded result"], anatomicalVerificationRows(event))}` : "";
     const nativeFeatures = globalThis.TambanFeatureMonitor?.exportRows(event) || [];
     const nativeFeatureHtml = nativeFeatures.length
       ? `<h4>Feature Measurements and Grading Contributions</h4><p>Values, weights and contributions come from the recorded evidence. Surface candidates are not confirmed cracks.</p>${nativeFeatures.map(feature => `<h4>${htmlEscape(feature.label)}</h4>${table(["Feature measurement / evidence", "Recorded value"], Object.entries(feature.fields))}`).join("")}`
       : "";
-    return article.replace("</article>", `${anatomyHtml}${segmentationHtml}${fusionHtml}${nativeFeatureHtml}</article>`);
+    const provisional = globalThis.TambanProvisional?.read(event,aiFinalGrade(event));
+    const holdHtml = provisional ? table(["Final AI verdict","Ungraded"],globalThis.TambanProvisional.rows(provisional)) : "";
+    return article.replace("</article>", `${holdHtml}${anatomyHtml}${segmentationHtml}${fusionHtml}${nativeFeatureHtml}</article>`);
   }).join("")}</section>`).join("");
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
@@ -3054,18 +3154,41 @@ function syncSettings(data) {
   featureSettings.classList.toggle("hidden", !support?.mode);
   if (support?.mode) {
     const mode = $("feature-fusion-mode");
+    const budget = $("feature-weight-profile");
+    budget.value = support.weight_profile || "70_30";
+    budget.disabled = policyLocked || !support.available_profiles;
     const profile = $("feature-measurement-profile");
     mode.value = support.mode;
     profile.value = support.measurement_profile;
     mode.disabled = policyLocked;
     profile.disabled = policyLocked || !support.measurement_profile;
     const approved = support.scoring_families || Object.entries(support.calibration_approved || {}).filter(([, value]) => value).map(([name]) => name);
-    $("feature-mode-status").textContent = support.mode === "assisted"
+    $("feature-mode-status").textContent = support.weight_profile === "100_0"
+      ? "Model 2 alone supplies grade scores. Physical rejection and anatomical checks remain active."
+      : support.mode === "assisted"
       ? "Owned measurements adjust the score. A low-support verdict requires agreement with Model 2. Provisional contributions are labeled."
       : support.mode === "experimental"
       ? "Experimental scoring is active. Review the recorded evidence and applied weights for each fish."
       : support.mode === "validated" ? (approved.length ? `Validated components: ${approved.join(", ")}`
-        : "No supporting calibration passed the 70/30 policy gates. Each verdict includes the decision path used.") : "";
+        : "No supporting calibration passed the selected policy gates. Each verdict includes the decision path used.") : "";
+    if (support.live && support.weight_profile !== "100_0") {
+      const live = support.live;
+      const matches = live.source_matched_calibrations || [];
+      const lines = [`Live inspection uses ${live.source_id} with the ${live.measurement_profile} profile.`];
+      if (live.segmentation_backend !== "mobilesam_experimental") {
+        lines.push("MobileSAM is off. Native mask features may be unavailable.");
+      }
+      lines.push(matches.length
+        ? `Camera-matched calibration candidates include ${matches.join(", ")}. Each measurement must pass eligibility checks.`
+        : "No approved calibration matches this camera.");
+      if (["assisted", "experimental"].includes(support.mode) && approved.length) {
+        lines.push(`Live and Analyze Media can use provisional ${approved.join(", ")} evidence.`);
+        if (Number.isFinite(support.crack_class_b_width_fraction)) {
+          lines.push(`One credible crack spanning at least ${scoreText(support.crack_class_b_width_fraction)} of measured width limits Class A to Class B.`);
+        }
+      }
+      $("feature-mode-status").textContent += " " + lines.join(" ");
+    }
   }
 }
 
@@ -3740,7 +3863,9 @@ function renderReviewRows(rows) {
     action.addEventListener("click", () => openHistoryAnalysis(event));
     const actionCell = document.createElement("td");
     actionCell.append(action);
-    row.append(historyCell(fishLabel), historyCell(formatTime(event.timestamp)), historyCell(aiFinalGrade(event), "grade-cell"), historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell);
+    const verdictCell = historyCell(aiFinalGrade(event), "grade-cell");
+    globalThis.TambanProvisional?.badge(verdictCell,globalThis.TambanProvisional.read(event, aiFinalGrade(event)));
+    row.append(historyCell(fishLabel), historyCell(formatTime(event.timestamp)), verdictCell, historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell);
     elements.reviewBody.append(row);
   });
   labelHistoryRows(elements.reviewBody);
@@ -3837,7 +3962,7 @@ function maskPreviewEntries(data) {
     const reasons = Array.isArray(segmentation.reasons) ? segmentation.reasons.filter(value => typeof value === "string" && value).join("; ") : "";
     const grade = aiFinalGrade(savedFish || fish);
     const inspection = analysis.inspection_evidence || savedFish?.analysis?.inspection_evidence;
-    return [{id, sourceParentId, sourceIdNamespace: sourceNamespace,
+    return [{id, sourceParentId, sourceIdNamespace: sourceNamespace, decisionRecord: savedFish,
       associationIdMap: mappingComplete ? identityMap : null,
       sourceIdentityVerified,
       bbox: fish.bbox, parts, analysis: inspection ? {...analysis, inspection_evidence: inspection} : analysis, segmentation, contours: overlay.contours, conflictContours: overlay.conflict_contours || [],
@@ -3933,21 +4058,28 @@ function surfaceBrightnessLabel(entry, source) {
   return evidence.available ? `Brightness: ${evidence.record.mean_brightness.toFixed(1)}%` : "Brightness: unavailable";
 }
 function drawSurfaceBrightnessLabels(context, entries, source, line, font) {
-  const placed = [], height = font + line * 6;
+  const placed = [], rowHeight = font + line * 6, smallFont = Math.round(font*.84);
   const showGrade = globalThis.document?.getElementById?.("media-grade-overlay")?.checked === true;
   context.save(); context.globalAlpha = 1; context.font = `600 ${font}px system-ui`;
-  const overlaps = box => placed.some(other => box.x < other.x+other.width+line && box.x+box.width+line > other.x && box.y < other.y+height+line && box.y+height+line > other.y);
+  const overlaps = box => placed.some(other => box.x < other.x+other.width+line && box.x+box.width+line > other.x && box.y < other.y+other.height+line && box.y+box.height+line > other.y);
   for (const entry of [...entries].sort((a,b) => Number(a.id)-Number(b.id))) {
-    const recorded = entry.analysis?.inspection_evidence?.final_grade ?? entry.analysis?.final_grade;
+    const recorded = entry.decisionRecord ? entry.grade : entry.analysis?.inspection_evidence?.final_grade ?? entry.analysis?.final_grade;
+    const provisional = showGrade && recorded === "Ungraded" && entry.sourceIdentityVerified !== false && entry.frameMatches !== false
+      ? globalThis.TambanProvisional?.read(entry.decisionRecord || entry,recorded) : null;
+    const height = rowHeight + (provisional ? smallFont + line*3 : 0);
     const grade = showGrade && recorded ? ` · ${recorded}` : "";
     const text = `Fish #${entry.id}${grade} | ${surfaceBrightnessLabel(entry, source)}`;
-    const width = Math.min(source.width, context.measureText(text).width+line*6);
+    const primaryWidth = context.measureText(text).width;
+    context.font = `600 ${smallFont}px system-ui`;
+    const subtitleWidth = provisional ? context.measureText(provisional.label).width : 0;
+    context.font = `600 ${font}px system-ui`;
+    const width = Math.min(source.width, Math.max(primaryWidth,subtitleWidth)+line*6);
     const [left,top,right,bottom] = entry.bbox;
     const options = [[left,top-height], [left,bottom], [right-width,top-height], [right-width,bottom]];
     for (let y=0; y+height<=source.height; y+=height+line*2) for (let x=0; x+width<=source.width; x+=width+line*2) options.push([x,y]);
     let box = null;
     for (const [rawX,rawY] of options) {
-      const option = {id:entry.id, text, x:Math.max(0,Math.min(source.width-width,rawX)), y:Math.max(0,Math.min(source.height-height,rawY)), width};
+      const option = {id:entry.id, text, height, provisional, x:Math.max(0,Math.min(source.width-width,rawX)), y:Math.max(0,Math.min(source.height-height,rawY)), width};
       if (!overlaps(option)) { box=option; break; }
     }
     if (!box) continue; // Numeric measurements remain visible in the monitor.
@@ -3958,11 +4090,20 @@ function drawSurfaceBrightnessLabels(context, entries, source, line, font) {
   // Draw labels after every leader so no line can cross a label's text.
   for (const box of placed) {
     const entry = entries.find(item => item.id===box.id);
+    const {height,provisional} = box;
+    context.font = `600 ${font}px system-ui`;
     context.fillStyle = "#071d2b"; context.fillRect(box.x,box.y,box.width,height);
     context.fillStyle = entry.color; context.fillRect(box.x,box.y,line*2,height);
-    context.fillStyle = "#fff"; context.fillText(box.text,box.x+line*4,box.y+font+line*2);
+    context.fillStyle = "#fff"; context.fillText(box.text,box.x+line*4,box.y+font+line*2,box.width-line*6);
+    if (provisional) {
+      context.fillStyle = provisional.color;
+      context.fillRect(box.x,box.y+rowHeight,box.width,height-rowHeight);
+      context.font = `600 ${smallFont}px system-ui`;
+      context.fillStyle = "#fff";
+      context.fillText(provisional.label,box.x+line*4,box.y+height-line*2,box.width-line*6);
+    }
   }
-  context.restore(); return placed.map(box=>({...box,height}));
+  context.restore(); return placed;
 }
 function surfaceFeatureExport(event) {
   const analysis = event.analysis || event.quality_analysis || {}, brightness = analysis.brightness || {}, damage = analysis.surface_damage || {};
@@ -3999,6 +4140,14 @@ function surfaceEvidenceExportRows(events) {
   return events.flatMap(event => {
     const analysis = event.analysis || event.quality_analysis || {};
     const base = surfaceFeatureExport(event), candidates = analysis.surface_damage?.candidates || [];
+    if (globalThis.TambanProvisional) {
+      base.original_ai_grade = aiFinalGrade(event);
+      const info = globalThis.TambanProvisional.read(event,base.original_ai_grade);
+      Object.assign(base,{provisional_grade:info?.grade || "", provisional_score:info?.score ?? "",
+        provisional_support_percent:info?.percentValue ?? "", provisional_display:info?.label || "",
+        primary_withholding_code:info?.code || "", primary_withholding_reason:info?.primary || "",
+        additional_blocking_reasons:info?.additional.join(", ") || ""});
+    }
     return (candidates.length ? candidates : [null]).map(candidate => {
       const record = {...base};
       for (const [column, key] of Object.entries(fields)) record[column] = candidate?.[key] ?? "";
@@ -4721,8 +4870,11 @@ async function openMaskPreviewFishZoom(entry) {
   if (!source || !image || uploadMaskPreview.file !== selectedUpload) return;
   const snapshots = maskPreviewEntries(uploadMaskPreview.data).map(item => {
     const original = (uploadMaskPreview.data.fish || []).find(fish => fish.id === item.id) || {};
-    const recorded = typeof resultDatasets !== "undefined" ? resultDatasets.upload.rows.find(fish => String(fishZoomId(fish)) === String(item.id)) : null;
+    // A separately generated preview can reuse small numeric IDs. Only the
+    // matching analysis supplies a decision for the displayed source.
+    const recorded = item.decisionRecord;
     return {...recorded, ...original, id: item.id, track_id: item.id, bbox: item.bbox, parts: item.parts, _maskColor: item.color,
+      decisionRecord:recorded,
       ...(item.sourceIdNamespace ? {source_parent_id: item.sourceParentId} : {}),
       analysis: {...recorded?.analysis, ...item.analysis, segmentation: {...item.segmentation, source_parent_bbox: item.bbox, source_parts: item.parts}}};
   });
@@ -4977,6 +5129,7 @@ function revokeUploadPreview() {
   uploadPreviewUrl = null;
   elements.uploadImage.onerror = null;
   if (uploadFrameTimer) { clearInterval(uploadFrameTimer); uploadFrameTimer = null; }
+  uploadFramePositions = null;
   elements.uploadVideo.pause();
   elements.uploadVideo.removeAttribute("src");
   elements.uploadVideo.load();
@@ -5187,8 +5340,9 @@ elements.fishZoomViewport.addEventListener("pointermove", (event) => { if (!fish
 elements.fishZoomViewport.addEventListener("pointerup", (event) => { fishZoom.dragging = false; elements.fishZoomViewport.classList.remove("is-dragging"); elements.fishZoomViewport.releasePointerCapture(event.pointerId); });
 elements.fishZoomViewport.addEventListener("pointercancel", () => { fishZoom.dragging = false; elements.fishZoomViewport.classList.remove("is-dragging"); });
 elements.fishZoomModal.addEventListener("keydown", handleFishZoomKeydown);
-function playAnnotatedVideoFrames(frames, filename) {
+function playAnnotatedVideoFrames(frames, filename, positions) {
   let frameIndex = 0;
+  uploadFramePositions = positions?.[0] || [];
   elements.uploadImage.src = frames[0];
   uploadAnnotatedSource = frames[0];
   elements.uploadImage.alt = `Annotated video analysis result: ${filename}`;
@@ -5196,9 +5350,11 @@ function playAnnotatedVideoFrames(frames, filename) {
   uploadFrameTimer = setInterval(() => {
     if (document.hidden || elements.uploadWorkspace.classList.contains("hidden")) return;
     frameIndex = (frameIndex + 1) % frames.length;
+    uploadFramePositions = positions?.[frameIndex] || [];
+    // The image load handler places targets once these pixels are ready.
+    elements.uploadFishTargets?.replaceChildren();
     elements.uploadImage.src = frames[frameIndex];
     uploadAnnotatedSource = frames[frameIndex];
-    renderFishClickTargets("upload", resultDatasets.upload.rows);
   }, 120);
 }
 async function waitForVideoAnalysis(jobId, requestVersion, upload) {
@@ -5259,7 +5415,7 @@ elements.analyze.addEventListener("click", async () => {
     const isPartPreview = analysis.analysis_mode === "part_preview";
     revokeUploadPreview();
     if (isVideo && Array.isArray(analysis.annotated_frames) && analysis.annotated_frames.length) {
-      playAnnotatedVideoFrames(analysis.annotated_frames, upload.name);
+      playAnnotatedVideoFrames(analysis.annotated_frames, upload.name, analysis.frame_tracks);
     } else {
       elements.uploadImage.src = analysis.annotated_image;
       uploadAnnotatedSource = analysis.annotated_image;
@@ -5351,6 +5507,7 @@ $("advanced-saved-analytics").addEventListener("toggle", syncAdvancedAnalytics);
 $("history-filters").addEventListener("submit", () => { advancedHistoryScope = {}; });
 $("history-session-list").addEventListener("click", () => { advancedHistoryScope = {}; }, {capture: true});
 $("feature-fusion-mode").addEventListener("change", (event) => postSettings({feature_fusion_mode: event.target.value}));
+$("feature-weight-profile").addEventListener("change", (event) => postSettings({feature_weight_profile: event.target.value}));
 $("feature-measurement-profile").addEventListener("change", (event) => postSettings({feature_measurement_profile: event.target.value}));
 window.TambanInspection = {openHistoricalAnalysis: openHistoryAnalysis};
 bindHistoryAnalytics(); elements.historyPrev.addEventListener("click", () => { if (historyState.page > 1) { historyState.page -= 1; loadHistory(); } }); elements.historyNext.addEventListener("click", () => { if (historyState.page < historyState.totalPages) { historyState.page += 1; loadHistory(); } });
@@ -5482,6 +5639,9 @@ elements.exportForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (exportInFlight || researchExportInFlight) return;
   const fields = [...document.querySelectorAll(".export-fields input:checked")].map((input) => input.value);
+  if (fields.includes("provisional_grade")) fields.push(...["grade","provisional_score","provisional_support_percent",
+    "provisional_display","primary_withholding_code","primary_withholding_reason","additional_blocking_reasons",
+    "verdict_reason_code","verdict_reason","reason_codes","decision_audit"].filter(field=>!fields.includes(field)));
   if (fields.includes("anatomical_verification")) fields.push(...anatomicalVerificationExportFields().filter(field => !fields.includes(field)));
   const completeAnalysis = $("export-all-evidence").checked;
   const invalidSelection = !completeAnalysis && !fields.length;

@@ -37,6 +37,31 @@ def baseline_from_record(row):
     return FishPolicyVerdict(**values)
 
 
+def _identity_keys(row):
+    source = row.get("source") or {}
+    for field in ("specimen_id", "capture_group_id", "duplicate_group_id", "image_sha256", "frame_pixels_sha256"):
+        value = source.get(field) if field == "frame_pixels_sha256" else row.get(field)
+        if not isinstance(value, str) or value.strip().lower() in UNKNOWN:
+            raise ValueError(f"Unknown {field} in partition identity.")
+        if field.endswith("_sha256") and not digest_valid(value):
+            raise ValueError(f"Invalid {field} in partition identity.")
+        yield field, value.strip().casefold()
+
+
+def training_guard(records, training):
+    """Check training identities without using any training label as a reference."""
+    if training is None:
+        return {"status": "training_inventory_not_supplied"}
+    if not isinstance(training, list) or not training or not all(isinstance(r, dict) for r in training):
+        raise ValueError("Supply the nonempty training identity inventory.")
+    keys = {key for row in training for key in _identity_keys(row)}
+    for row in records:
+        for field, value in _identity_keys(row):
+            if (field, value) in keys:
+                raise ValueError(f"Training partition leakage through {field}")
+    return {"status": "disjoint", "training_records": len(training), "inventory_sha256": fingerprint(training)}
+
+
 def validate_records(records):
     if not isinstance(records, list) or not records:
         raise ValueError("No annotator-verified, specimen-identified records were supplied.")
@@ -54,6 +79,11 @@ def validate_records(records):
             raise ValueError("Quarantined or overlapping records cannot enter calibration or evaluation.")
         if row.get("research_record_id"):
             raise ValueError("Research exports require split-audit admission and an independently verified whole-fish reference; do not fit exported part labels directly.")
+        # A verification checkbox cannot relabel an explicitly automatic reference.
+        label_source = row.get("label_source", "human")
+        if (label_source not in ("human", "annotator", "human_verified", "manual_review")
+                or row.get("ai_generated") is True or row.get("provisional_label") is True):
+            raise ValueError("Automatic or provisional labels cannot be used as human references.")
         if row.get("annotator_verified") is not True or row.get("human_grade") not in GRADE_NAMES:
             raise ValueError("Every label must be an explicitly annotator-verified human grade.")
         for key in ("annotator_id", "review_id", "specimen_id", "capture_group_id", "duplicate_group_id"):
@@ -77,9 +107,7 @@ def validate_records(records):
             raise ValueError("Original native-pixel fingerprints are required.")
         # Capture groups and declared augmentation/near-duplicate families join
         # the specimen and exact-image checks. Renamed images cannot evade them.
-        keys = [(key, row[key]) for key in ("specimen_id", "capture_group_id", "duplicate_group_id", "image_sha256")]
-        keys.append(("frame_pixels_sha256", source["frame_pixels_sha256"]))
-        for kind, identity in keys:
+        for kind, identity in _identity_keys(row):
             key = f"{kind}:{identity}"
             if key in identities and identities[key] != row["split"]:
                 raise ValueError(f"Partition leakage through {kind}: {identity}")
@@ -134,9 +162,10 @@ def _temperature(truth, predictor):
     return min(scores, key=lambda item: (item[0], abs(item[1] - 1)))[1]
 
 
-def fit_calibration(records, config=None):
+def fit_calibration(records, config=None, *, training=None):
     config = config or DecisionFusionConfig()
     split_groups = validate_records(records)
+    training_audit = training_guard(records, training)
     fit = [r for r in records if r["split"] == "calibration"]
     validation = [r for r in records if r["split"] == "validation"]
     for split, rows in (("calibration", fit), ("validation", validation)):
@@ -157,6 +186,7 @@ def fit_calibration(records, config=None):
                 "model2": {"validated": bool(model_validated), "temperature": temperature,
                            "validation_metrics": model_metrics, "uncalibrated_normalized_support_metrics": original_metrics},
                 "provenance": {"manifest_sha256": fingerprint(records), "split_groups": split_groups,
+                               "training_audit": training_audit,
                                "annotators": sorted({r["annotator_id"] for r in records}),
                                "review_ids": sorted({r["review_id"] for r in records}),
                                "fit_split": "calibration", "temperature_selection_split": "validation", "test_labels_used_for_fitting": False},
@@ -207,7 +237,7 @@ def fit_calibration(records, config=None):
     if not model_validated:
         artifact["validation"] = {"passed": False, "reason": "model2_probability_calibration_worsened_brier_score"}
         return artifact
-    comparison = evaluate_calibration(records, artifact, config, split="validation", candidate=True)
+    comparison = evaluate_calibration(records, artifact, config, split="validation", candidate=True, training=training)
     improvement_interval = comparison["paired_accuracy_delta_group_bootstrap_95_interval"]
     improvement_demonstrated = bool(improvement_interval and improvement_interval[0] > 0)
     passed = (improvement_demonstrated
@@ -224,9 +254,12 @@ def fit_calibration(records, config=None):
     return artifact
 
 
-def evaluate_calibration(records, artifact, config=None, *, split="test", candidate=False):
+def evaluate_calibration(records, artifact, config=None, *, split="test", candidate=False, training=None):
     config = config or DecisionFusionConfig()
     groups = validate_records(records)
+    reserved = artifact.get("provenance", {}).get("training_audit")
+    if reserved is not None and training_guard(records, training) != reserved:
+        raise ValueError("Training inventory differs from the frozen calibration manifest.")
     if groups != artifact.get("provenance", {}).get("split_groups") or fingerprint(records) != artifact["provenance"]["manifest_sha256"]:
         raise ValueError("Evaluate the frozen manifest used to reserve these specimens; changed labels or partitions require a new calibration.")
     validate_calibration(artifact, config, candidate=candidate)
@@ -267,10 +300,14 @@ def evaluate_calibration(records, artifact, config=None, *, split="test", candid
                 "automatic_accuracy": correct / automatic if automatic else None,
                 "automatic_count": automatic, "review_count": len(rows) - automatic,
                 "automatic_coverage": automatic / len(rows), "per_class_recall": recalls,
-                "per_class_precision": precisions, "confusion_matrix": matrix.tolist(),
+                "per_class_precision": precisions, "per_class_f1": dict(zip(GRADE_NAMES, f1)),
+                "ungraded_rate": 1 - automatic / len(rows),
+                "false_accepted_count": int(matrix[3, :3].sum()),
+                "false_accepted_rate": float(matrix[3, :3].sum() / matrix[3].sum()) if matrix[3].sum() else None,
+                "confusion_matrix": matrix.tolist(),
                 "confusion_columns": [*GRADE_NAMES, "Ungraded"],
                 "false_rejected_count": int(matrix[:3, 3].sum()), "non_rejected_truth_count": negative_count,
-                "false_rejected_rate": float(matrix[:3, 3].sum() / negative_count) if negative_count else 0.}
+                "false_rejected_rate": float(matrix[:3, 3].sum() / negative_count) if negative_count else None}
     baseline_metrics, candidate_metrics = metrics("model2_only"), metrics("candidate")
     # Paired capture-group bootstrap. This interval is uncertainty, not approval.
     capture_ids = sorted({row["capture_group_id"] for row in outcomes})
@@ -450,19 +487,30 @@ def main():
     if args.command == "audit":
         result = audit_existing(args.root)
     elif args.command == "template":
-        result = {"schema_version": "decision_fusion_records_v1", "records": [],
+        result = {"schema_version": "decision_fusion_records_v2", "records": [], "training_identities": [],
+                  "required_training_identity_fields": ["specimen_id","capture_group_id","duplicate_group_id","image_sha256","source.frame_pixels_sha256"],
                   "record_defaults": {"reference_unit": "whole_fish"},
-                  "required_record_fields": ["specimen_id", "capture_group_id", "duplicate_group_id", "image_sha256", "split", "annotator_verified", "annotator_id", "review_id", "human_grade", "original_ai_prediction", "ai_baseline", "measurements", "model_context", "anatomical_policy", "source", "fish_id", "frame_id"],
+                  "required_record_fields": ["physical_specimen_identity_verified", "label_source", "specimen_id", "capture_group_id", "duplicate_group_id", "image_sha256", "split", "annotator_verified", "annotator_id", "review_id", "human_grade", "original_ai_prediction", "ai_baseline", "measurements", "model_context", "anatomical_policy", "source", "fish_id", "frame_id"],
                   "notes": ["No example labels or measurements are approved.", "Use original runtime fusion measurements and separate verified human labels; never use AI grades as truth.", "Independently graded part labels require part-level feature calibration; do not copy one part label or a computed weighted verdict into human_grade.", "Assign one representative per physical specimen; reserve independent capture/duplicate families for calibration, validation and test."]}
     elif args.command == "export-reviews":
         result = export_review_records(args.database, json.loads(args.identities.read_text(encoding="utf-8"))["identities"])
     else:
         manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-        if manifest.get("schema_version") != "decision_fusion_records_v1":
-            raise ValueError("Expected decision_fusion_records_v1 manifest.")
+        if manifest.get("schema_version") not in {"decision_fusion_records_v1", "decision_fusion_records_v2"}:
+            raise ValueError("Expected a versioned decision fusion record manifest.")
         records = manifest["records"]
         config = load_decision_fusion_config()
-        result = fit_calibration(records, config) if args.command == "fit" else evaluate_calibration(records, json.loads(args.artifact.read_text(encoding="utf-8")), config)
+        training = manifest.get("training_identities")
+        if manifest["schema_version"] == "decision_fusion_records_v2":
+            if not training or any(r.get("physical_specimen_identity_verified") is not True
+                                   or not r.get("label_source") for r in records):
+                raise ValueError("V2 requires training identities, verified physical identities and explicit human label sources.")
+        result = (fit_calibration(records, config, training=training) if args.command == "fit"
+                  else evaluate_calibration(records, json.loads(args.artifact.read_text(encoding="utf-8")), config, training=training))
+    if args.command == "fit" and not training:
+        # Legacy manifests can be assessed. Never export an installable fit
+        # when the CLI could not check the training partition for leakage.
+        result["validation"].update(passed=False, reason="training_inventory_not_supplied")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(f"{args.command}: {args.output}")

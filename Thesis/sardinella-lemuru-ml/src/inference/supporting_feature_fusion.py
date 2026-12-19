@@ -1,4 +1,4 @@
-"""70/15/5/5/5 evidence fusion with source-bound empirical calibration.
+"""Versioned experimental budgets with source-bound empirical calibration.
 
 Model 2 scores remain independent anatomical support values, not calibrated
 probabilities. Feature vectors are observed class frequencies in reviewed
@@ -38,6 +38,20 @@ NORMALIZED_IMPLEMENTATION_SHA256 = hashlib.sha256(
     _implementation_bytes(Path(__file__).with_name('whole_fish_normalization.py'))+WHOLE_IMPLEMENTATION_SHA256.encode()).hexdigest()
 
 WEIGHTS = {'model2': .70, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05}
+PROFILES = {
+    '100_0': dict(model2=1., size=0., crack=0., color=0., texture=0.),
+    '70_30': WEIGHTS,  # historical feature proportions and measurement hierarchy
+    '60_40': dict(model2=.60, size=.04, crack=.06, color=.18, texture=.12),
+    '50_50': dict(model2=.50, size=.05, crack=.075, color=.225, texture=.15),
+}
+
+
+def profile_settings(name):
+    if not isinstance(name, str) or name not in PROFILES:
+        raise ValueError("Unknown supporting weight profile")
+    return dict(policy_id=f'weighted_support_{name}_v1', weights=dict(PROFILES[name]))
+
+
 METHODS = {'size': 'native_anatomical_profile_v1', 'crack': 'native_rgb_surface_candidates_v2',
            'color': 'owned_body_hsv_v2', 'texture': 'owned_mask_glcm_lbp_gradient_v1'}
 QUALITY_GRADES = GRADE_NAMES[:3]
@@ -165,15 +179,19 @@ def validate_reference(feature, calibration):
         identifiers, hashes, groups = set(), set(), set()
         for record in records:
             if (record.get('grade') not in QUALITY_GRADES
+                    or record.get('ai_generated') is True or record.get('provisional_label') is True
+                    or record.get('label_source') in ('ai', 'model', 'provisional', 'ai_provisional')
                     or any(record.get(k) is not True for k in ('annotation_verified', 'measurement_validated', 'ownership_validated'))
                     or not all(isinstance(record.get(k), str) and record[k].strip() for k in
                                ('specimen_id', 'image_sha256', 'capture_group', 'reviewer', 'annotation_reference'))
                     or len(record['image_sha256']) != 64 or any(c not in '0123456789abcdef' for c in record['image_sha256'].lower())
                     or not isinstance(record.get('metrics'), dict)
-                    or record['specimen_id'] in identifiers
+                    or record['specimen_id'].strip().casefold() in identifiers
                     or len(matching_bin(record['metrics'], bins)) != 1):
                 raise ValueError(f'{feature}: unverified, duplicate or unmeasurable {name} row')
-            identifiers.add(record['specimen_id']); hashes.add(record['image_sha256']); groups.add(record['capture_group'])
+            identifiers.add(record['specimen_id'].strip().casefold())
+            hashes.add(record['image_sha256'].lower())
+            groups.add(record['capture_group'].strip().casefold())
         cohorts.append((identifiers, hashes, groups))
     if any(a & b for a, b in zip(*cohorts)):
         raise ValueError(f'{feature}: reference/held-out specimen, image or capture-group leakage')
@@ -184,7 +202,7 @@ def validate_reference(feature, calibration):
         raise ValueError(f'{feature}: a reviewed bin has no reference specimens')
 
 
-def require_paired_validation(feature, calibration):
+def require_paired_validation(feature, calibration, policy_id='weighted_support_70_30_v1'):
     if not calibration.get('enabled') or not calibration.get('calibration_validated'):
         return calibration
     report = calibration.get('paired_model2_validation') or {}
@@ -195,9 +213,12 @@ def require_paired_validation(feature, calibration):
             and all(isinstance(provenance.get(key), str) and provenance[key] for key in
                     ('protocol_id', 'model2_checkpoint_sha256', 'validation_reference', 'held_out_reference'))
             and provenance['validation_reference'] != provenance['held_out_reference']
-            and provenance['protocol_id'] == 'weighted_support_70_30_v1'):
+            and provenance['protocol_id'] == policy_id):
         results = report.get('results') or {}
-        for role in ('validation', 'held_out_test'):
+        # Preserve the archived policy. New experiments must be frozen before
+        # looking at test outcomes. Only the validation cohort can enable them.
+        roles = ('validation', 'held_out_test') if policy_id == 'weighted_support_70_30_v1' else ('validation',)
+        for role in roles:
             cohort = (results.get(role) or {}).get('variants', {}).get(variant) or {}
             interval = cohort.get('source_group_bootstrap_improvement_90_interval')
             if (cohort.get('passed') is not True or not finite(cohort.get('independent_source_groups'))
@@ -225,10 +246,13 @@ class SupportingFusionConfig:
     measurement_profile: str = 'research'
     size_references: dict = field(default_factory=dict)
     provisional_thresholds: dict = field(default_factory=dict)
+    crack_class_b_width_fraction: float = .25
     class_c_appearance: ClassCAppearancePolicy = field(default_factory=ClassCAppearancePolicy)
 
     def __post_init__(self):
         from src.inference.experimental_support_policy import DEFAULT_THRESHOLDS
+        if not finite(self.crack_class_b_width_fraction) or not 0 < self.crack_class_b_width_fraction <= 1:
+            raise ValueError('Crack Class B width fraction must be in (0, 1]')
         if not isinstance(self.provisional_thresholds, dict) or any(
             name not in DEFAULT_THRESHOLDS or not isinstance(bounds, (tuple, list))
             or len(bounds) != 2 or not all(finite(value) for value in bounds)
@@ -237,8 +261,10 @@ class SupportingFusionConfig:
         ):
             raise ValueError('Invalid provisional feature thresholds')
         object.__setattr__(self, 'provisional_thresholds', {**DEFAULT_THRESHOLDS, **self.provisional_thresholds})
-        if not isinstance(self.enabled, bool) or self.weights != WEIGHTS:
-            raise ValueError('Overall weights must be exactly Model2 .70, size .15, crack/color/texture .05 each')
+        if (not isinstance(self.enabled, bool) or not isinstance(self.weights, dict)
+                or not all(finite(v) for v in self.weights.values())
+                or self.weights != profile_settings(self.weight_profile)['weights']):
+            raise ValueError('Weights must match the selected versioned profile')
         if not math.isclose(sum(self.weights.values()), 1., abs_tol=1e-12):
             raise ValueError('Overall weights must sum to one')
         if not isinstance(self.calibrations, dict) or set(self.calibrations) - set(METHODS):
@@ -267,11 +293,30 @@ class SupportingFusionConfig:
                     or not all(finite(gain) and .5 <= gain <= 2. for gain in reference['rgb_gains'])):
                 raise ValueError('White-balance corrections require a validated capture reference, provenance and bounded RGB gains')
 
+    @property
+    def weight_profile(self):
+        return self.policy_id.removeprefix('weighted_support_').removesuffix('_v1')
+
+    @property
+    def requires_calibrated_change(self):
+        return self.weight_profile in {'60_40', '50_50'}
+
+    @property
+    def body_first(self):
+        return self.requires_calibrated_change and self.mode in {'assisted', 'experimental'}
+
     def snapshot(self):
+        from src.inference.experimental_support_policy import CRACK_HYPOTHESIS_ID
         return {'enabled': self.enabled and self.mode != 'baseline', 'mode': self.mode,
                 'policy_id': self.policy_id, 'weights': dict(self.weights),
+                'weight_profile': self.weight_profile, 'available_profiles': deepcopy(PROFILES),
+                'accuracy_improvement_validated': False,
                 'calibration_sha256': self.calibration_sha256,
                 'measurement_profile': self.measurement_profile,
+                'provisional_crack_method': (CRACK_HYPOTHESIS_ID if self.body_first and self.enabled
+                                             and 'crack' in self.comparison_features else None),
+                'crack_class_b_width_fraction': (self.crack_class_b_width_fraction
+                    if self.body_first and 'crack' in self.scoring_families else None),
                 'provisional_thresholds': {name: list(bounds) for name, bounds in self.provisional_thresholds.items()},
                 'class_c_appearance': vars(self.class_c_appearance).copy(),
                 'scoring_families': sorted(self.scoring_families),
@@ -295,14 +340,14 @@ class SupportingFusionConfig:
         return frozenset(families.intersection(self.comparison_features))
 
 
-def load_supporting_fusion_config(path=None):
+def load_supporting_fusion_config(path=None, *, weight_profile=None):
     import yaml
     root = Path(__file__).resolve().parents[2]
     target = Path(path) if path else root/'configs/weighted_support.yaml'
     if not target.exists():
         return SupportingFusionConfig()
     payload = yaml.safe_load(target.read_text(encoding='utf-8'))
-    if not isinstance(payload, dict) or set(payload) - {'enabled', 'policy_id', 'weights', 'calibration_file', 'mode', 'white_balance_references', 'measurement_profile', 'size_reference_file', 'provisional_thresholds', 'class_c_appearance'}:
+    if not isinstance(payload, dict) or set(payload) - {'enabled', 'policy_id', 'weights', 'calibration_file', 'mode', 'white_balance_references', 'measurement_profile', 'size_reference_file', 'provisional_thresholds', 'class_c_appearance', 'crack_class_b_width_fraction'}:
         raise ValueError('Invalid weighted support policy')
     appearance = payload.get('class_c_appearance', {})
     if not isinstance(appearance, dict):
@@ -319,8 +364,10 @@ def load_supporting_fusion_config(path=None):
     runtime_file = root/'configs/feature_runtime.json'
     if runtime_file.exists():
         runtime = json.loads(runtime_file.read_text(encoding='utf-8'))
-        if not isinstance(runtime, dict) or set(runtime) - {'mode', 'measurement_profile'}:
+        if not isinstance(runtime, dict) or set(runtime) - {'mode', 'measurement_profile', 'weight_profile'}:
             raise ValueError('Invalid persisted feature runtime settings')
+        if 'weight_profile' in runtime:
+            payload.update(profile_settings(runtime.pop('weight_profile')))
         payload.update(runtime)
         if 'mode' in runtime:
             payload['enabled'] = runtime['mode'] != 'baseline'
@@ -334,13 +381,19 @@ def load_supporting_fusion_config(path=None):
         payload['mode'] = mode
         if override is None:
             payload['enabled'] = True
+    if payload.get('mode') == 'baseline' and override != '0':
+        # Keep ownership, recovery and physical rejection identical for paired runs.
+        payload.update(profile_settings('100_0'), mode='assisted', enabled=True)
     if payload.get('mode') == 'baseline':
         payload['enabled'] = False
     elif not payload.get('enabled', True):
         payload['mode'] = 'baseline'
-    return SupportingFusionConfig(**payload, calibrations={name: require_paired_validation(name, calibration)
+    if weight_profile is not None:
+        payload.update(profile_settings(weight_profile))
+    policy_id = payload.get('policy_id', 'weighted_support_70_30_v1')
+    return SupportingFusionConfig(**payload, calibrations={name: require_paired_validation(name, calibration, policy_id)
                                  for name, calibration in artifact.get('features', {}).items()},
-                                 geometry_calibrations={method: require_paired_validation('size', calibration)
+                                 geometry_calibrations={method: require_paired_validation('size', calibration, policy_id)
                                  for method, calibration in artifact.get('geometry_methods', {}).items()},
                                  calibration_sha256=hashlib.sha256(content).hexdigest())
 
@@ -436,9 +489,15 @@ def _measurement_hierarchy(output, analysis, identity, source_context, config):
     if getattr(config, 'mode', 'validated') in {'assisted', 'experimental'}:
         for name in ('crack', 'color', 'texture'):
             candidate = (body.get('features') or {}).get(name) or {}
-            if (not output[name]['measurement_reliable'] and body_ok and candidate.get('measurement_reliable')
+            prefer = (getattr(config, 'body_first', False) and name in {'color','texture'}
+                      and ((meta or {}).get('body_region_validated') is True
+                           or (meta or {}).get('body_region_corroborated') is True))
+            if ((prefer or not output[name]['measurement_reliable']) and body_ok and candidate.get('measurement_reliable')
                     and candidate.get('measurement_method') == BODY_METHODS[name]):
-                output[name] = {**candidate, 'measurement_scope': 'assigned_body_observation_window'}
+                output[name] = {**candidate, 'measurement_scope': 'assigned_body_observation_window',
+                                'body_region_validated': bool(meta.get('body_region_validated')),
+                                'body_region_method_changed': bool(meta.get('body_region_corroborated')),
+                                'body_region_source': meta.get('body_region_source', meta.get('source'))}
         whole_color = (analysis.get('whole_fish_feature_measurements') or {}).get('experimental_color_profile')
         body_color = body.get('experimental_color_profile')
         profile = body_color if output['color'].get('measurement_method') == BODY_METHODS['color'] else whole_color
@@ -554,6 +613,7 @@ def calibrated_evidence(feature, measured, config, source_context):
     if feature == 'size' and measured['measurement_method'] in SCOPED_SIZE_METHODS:
         calibration = config.geometry_calibrations.get(measured['measurement_method']) or {}
     result.update(calibration_enabled=bool(calibration.get('enabled')),
+        measurement_source_id=source_context.get('source_id'), calibration_source_id=calibration.get('source_id'),
         calibration_validated=bool(calibration.get('calibration_validated')),
         calibration_protocol_matches=calibration.get('measurement_method') == measured['measurement_method'],
         calibration_id=calibration.get('calibration_id'),
@@ -564,6 +624,14 @@ def calibrated_evidence(feature, measured, config, source_context):
         label_scope=calibration.get('label_scope'),
         calibration_basis=calibration.get('validation_basis'))
     if not measured['measurement_reliable']:
+        return result
+    if config.weight_profile != '70_30' and calibration.get('enabled') and not require_paired_validation(
+            feature, calibration, config.policy_id).get('enabled'):
+        result.update(reason='weight_profile_validation_required', calibration_validated=False)
+        return result
+    if measured.get('body_region_method_changed'):
+        result.update(reason='independent_body_polygon_requires_separate_calibration',
+                      calibration_protocol_matches=False, calibration_validated=False)
         return result
     if calibration.get('measurement_method') and calibration['measurement_method'] != measured['measurement_method']:
         result['reason'] = 'calibration_measurement_protocol_mismatch'
@@ -629,13 +697,53 @@ def calibrated_evidence(feature, measured, config, source_context):
     return result
 
 
+def _required_rejection_conflict(analysis, policy):
+    parts = analysis.get("part_results") or {}
+    return any(((parts.get(region) or {}).get("grade_evidence") or {}).get("Rejected", 0.) >= policy.final_verdict_threshold
+               for region in ("Head", "Body"))
+
+
+def _trusted_score_recovery(analysis, components, config, policy, grade):
+    """Validated quality evidence may resolve a score hold despite unrelated experimental signals."""
+    if not config.requires_calibrated_change or not calibrated_change_supported(components, config, policy, grade):
+        return False
+    from src.inference.experimental_support_policy import clear_body_vote
+    if not clear_body_vote(analysis, grade, policy.final_verdict_threshold):
+        return False
+    return not _required_rejection_conflict(analysis, policy)
+
+
 def combine_components(components, weights):
-    active = {name: weights[name]*entry.get('measurement_reliability', 1.)
-              for name, entry in components.items() if entry['eligible']}
+    active = {}
+    paired_surface = all((components.get(n) or {}).get('eligible') for n in ('crack', 'texture'))
+    for name, entry in components.items():
+        reliability = entry.get('measurement_reliability', 1.)
+        # A leave-one-out calculation releases the surviving feature's share.
+        if not paired_surface and 'unpooled_reliability' in entry:
+            reliability = entry['unpooled_reliability']
+        if (entry['eligible'] and weights[name] > 0 and finite(reliability) and 0 < reliability <= 1
+                and entry.get('class_evidence') and all(finite(v) and 0 <= v <= 1 for v in entry['class_evidence'].values())):
+            active[name] = weights[name]*reliability
     denominator = sum(active.values())
     effective = {name: active.get(name, 0.)/denominator if denominator else 0. for name in weights}
     scores = {g: sum(effective[name]*components[name]['class_evidence'].get(g, 0.) for name in active) for g in GRADE_NAMES}
     return scores, effective
+
+
+def calibrated_change_supported(components, config, policy, grade):
+    """A change must survive removing every provisional feature, including correlated ones."""
+    trusted = {key: entry for key, entry in components.items() if key == 'model2' or (
+        entry['eligible'] and entry.get('scoring_basis') == 'validated'
+        and entry.get('calibration_validated') and entry.get('calibration_protocol_matches'))}
+    if len(trusted) < 2 or grade not in QUALITY_GRADES:
+        return False
+    for name, entry in trusted.items():
+        if name != 'model2' and entry['class_evidence'].get(grade, 0.) <= max(
+                entry['class_evidence'].get(g, 0.) for g in GRADE_NAMES if g != grade):
+            return False
+    scores, _ = combine_components(trusted, config.weights)
+    margin = scores[grade] - max(scores[g] for g in GRADE_NAMES if g != grade)
+    return scores[grade] >= policy.final_verdict_threshold and margin > 1e-12 and margin >= policy.minimum_grade_margin
 
 
 def apply_supporting_fusion(observation, damage, metadata, config, policy, *, source_context, feature_window=None,
@@ -667,16 +775,20 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         from src.inference.experimental_support_policy import clear_body_vote, provisional_evidence
         provisional, class_c_attributes = provisional_evidence(
             raw, analysis, config.comparison_features, config.size_references, config.provisional_thresholds,
-            allow_body_highlights=clear_body_vote(analysis, 'Class C', policy.final_verdict_threshold))
-        if assisted:
+            allow_body_highlights=clear_body_vote(analysis, 'Class C', policy.final_verdict_threshold),
+            extended_appearance=config.body_first, crack_class_b_width_fraction=config.crack_class_b_width_fraction)
+        if assisted or config.body_first:
             from src.inference.experimental_support_policy import corroboration_reason
             corroborate = corroboration_reason
     supporting = {}
     for name, entry in raw.items():
         result = calibrated_evidence(name, entry, config, source_context)
+        # Keep the reason a calibration could not be used even when provisional
+        # evidence from this frame can still contribute.
+        result['calibration_exclusion_reason'] = None if result['eligible'] else result['reason']
         if assisted:
             result['provisional_attributes'] = provisional[name]['provisional_attributes']
-        if provisional_enabled and (not assisted or not result['eligible']):
+        if provisional_enabled and (not (assisted or config.body_first) or not result['eligible']):
             proposal = provisional[name]
             evidence = proposal['provisional_class_evidence']
             result.update(proposal)
@@ -688,45 +800,67 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         if result.get('scoring_basis') != 'experimental_unvalidated':
             result['measurement_reliability'] = 1. if result['measurement_reliable'] else 0.
             result['scoring_basis'] = 'validated' if result['eligible'] else None
-        if mode == 'baseline' or name not in config.comparison_features:
+        if not finite(result['measurement_reliability']) or not 0 < result['measurement_reliability'] <= 1:
+            if result['eligible']:
+                result.update(eligible=False, class_evidence={}, reason='invalid_measurement_reliability')
+        if mode == 'baseline' or name not in config.comparison_features or not config.weights[name]:
             result.update(eligible=False, class_evidence={}, reason='excluded_by_comparison_policy')
         supporting[name] = result
-    # Eligible surface features can describe the same crack-like edges. Only
-    # combine them when the texture protocol excludes those candidate pixels.
+    # Provisional surface features may describe the same edges. Share a
+    # single budget so a weak crack cannot erase texture or count it twice.
     if (provisional_enabled and supporting['crack']['eligible'] and supporting['texture']['eligible']
             and not supporting['texture'].get('candidate_pixels_excluded')):
-        supporting['texture'].update(eligible=False, class_evidence={}, reason='surface_signal_already_attributed_to_crack')
+        if supporting['crack'].get('crack_hypothesis'):
+            if supporting['texture']['scoring_basis'] == 'validated':
+                supporting['crack'].update(eligible=False, class_evidence={},
+                                           reason='shared_pixels_reserved_for_validated_texture')
+            else:
+                masses = [config.weights[n] * supporting[n]['measurement_reliability'] for n in ('crack', 'texture')]
+                factor = max(masses) / sum(masses)
+                for name in ('crack', 'texture'):
+                    entry = supporting[name]
+                    reliability = entry['measurement_reliability']
+                    entry.update(surface_pool_factor=factor, unpooled_reliability=reliability,
+                                 measurement_reliability=reliability * factor)
+        else:
+            supporting['texture'].update(eligible=False, class_evidence={}, reason='surface_signal_already_attributed_to_crack')
 
     current_frame_id = source_context.get('frame_id')
     evidence_frame_id = current_frame_id
     if feature_window is not None:
+        scope = (observation.track_id, source_context.get('source_id'), source_context.get('model2_checkpoint_sha256'),
+                 config.policy_id, config.mode, config.calibration_sha256)
+        if feature_window and feature_window[-1][3] != scope:
+            feature_window.clear()
         if protected or not anatomy_ready or reasons - quality_reasons - {'GR_CONFIDENT', 'UG_TEMPORAL_EVIDENCE'}:
             feature_window.clear()
         elif current_frame_id is not None:
-            if assisted:
+            # A high-scoring historical frame cannot replace a current crack
+            # observation or current calibration in the new profiles.
+            if assisted or config.requires_calibrated_change:
                 latest = (analysis.get('frame_quality') or {}).get('latest') or {}
                 sampling = latest.get('adaptive_segmentation') or {}
                 if any(entry['eligible'] for entry in supporting.values()):
                     feature_window.clear()
-                    feature_window.append((current_frame_id, supporting, class_c_attributes))
+                    feature_window.append((current_frame_id, supporting, class_c_attributes, scope))
                 elif (feature_window and sampling.get('backend') == 'geometry_only'
                       and sampling.get('last_reason') == 'stable_geometry_waiting_for_refresh'
                       and isinstance(current_frame_id, int) and isinstance(feature_window[-1][0], int)
                       and 0 < current_frame_id - feature_window[-1][0] <= retention_limit):
-                    evidence_frame_id, supporting, class_c_attributes = feature_window[-1]
+                    evidence_frame_id, supporting, class_c_attributes, _ = feature_window[-1]
                 else:
                     feature_window.clear()
             else:
                 if not feature_window or feature_window[-1][0] != current_frame_id:
-                    feature_window.append((current_frame_id, supporting, class_c_attributes))
-                evidence_frame_id, supporting, class_c_attributes = max(
+                    feature_window.append((current_frame_id, supporting, class_c_attributes, scope))
+                evidence_frame_id, supporting, class_c_attributes, _ = max(
                     reversed(feature_window),
                     key=lambda item: sum(config.weights[name]*entry['measurement_reliability']
                                          for name, entry in item[1].items() if entry['eligible']))
             supporting = deepcopy(supporting)
 
     resolution = None
-    if mode == 'experimental' and evidence_frame_id == current_frame_id:
+    if mode == 'experimental' and not config.body_first and config.weight_profile != '100_0' and evidence_frame_id == current_frame_id:
         from src.inference.anatomical_resolution import resolve_regional_conflict
         model_scores, resolution = resolve_regional_conflict(analysis, model_scores, supporting, policy)
     components = {'model2': {'eligible': True, 'measurement_reliable': True, 'reason': 'original_model2_anatomical_support',
@@ -734,7 +868,9 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         'raw_measurements': {'internal_effective_weights': analysis.get('effective_weights')}, 'class_evidence': model_scores}}
     components.update(supporting)
     scores, effective = combine_components(components, config.weights)
+    from src.inference.decision_audit import unit
     for name, entry in components.items():
+        entry["measurement_units"] = {k:unit(k) for k,v in (entry.get("raw_measurements") or {}).items() if finite(v)}
         entry.update(configured_weight=config.weights[name], effective_weight=effective[name],
                      calculation_status='measured' if any(finite(v) for v in entry['raw_measurements'].values()) or name == 'model2' and any(model_scores.values()) else 'unavailable',
                      validation_status=(entry['scoring_basis'] if entry['eligible'] else 'excluded'),
@@ -750,6 +886,7 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         'feature_observations_considered': len(feature_window) if feature_window is not None else 1,
         'experimental': False,
         'original_grade': observation.quality or 'Ungraded', 'original_support': observation.quality_confidence,
+        'original_model2_scores': original_model_scores, 'changed_classification': False,
         'final_grade': observation.quality or 'Ungraded', 'final_support': observation.quality_confidence,
         'combined_scores': scores, 'contribution_applied': False,
         'independent_head_integrity': deepcopy(analysis.get('head_integrity') or {})}
@@ -759,7 +896,9 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
     def unchanged(reason):
         report['reason'] = reason
         model_only = reason == 'model_only_all_supporting_features_excluded'
-        if (not assisted and model_only) or (assisted and observation.quality in QUALITY_GRADES and not protected):
+        numeric_model = (observation.quality in GRADE_NAMES and not analysis.get('override')
+                         and integrity not in {'reject','withhold'} and observation.quality_confidence is not None)
+        if (not assisted and model_only) or (assisted and observation.quality in QUALITY_GRADES and not protected) or numeric_model:
             model2 = components['model2']
             model2.update(used_in_final_decision=True, applied_weight=1.,
                           actual_weighted_contribution=dict(original_model_scores), exclusion_reason=None)
@@ -778,13 +917,16 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         return unchanged('essential_anatomy_or_original_evidence_gates_not_satisfied')
     if observation.quality not in QUALITY_GRADES and reasons - quality_reasons:
         return unchanged('original_evidence_quality_or_temporal_gate_not_satisfied')
+    if (config.requires_calibrated_change and observation.quality not in QUALITY_GRADES
+            and reasons and reasons <= quality_reasons and _required_rejection_conflict(analysis, policy)):
+        return unchanged('required_region_rejection_needs_independent_evidence')
     if not any(components[name]['eligible'] for name in METHODS):
         return unchanged('model_only_all_supporting_features_excluded')
     experimental = any(c['eligible'] and c['scoring_basis'] == 'experimental_unvalidated' for c in supporting.values())
     restricted = set((fusion.get('eligibility') or {}).get('restricted_grades') or [])
     report['restricted_grades'] = sorted(restricted)
     report['provisional_class_c_attributes_supported'] = class_c_attributes if provisional_enabled else None
-    if assisted and feature_window is None and current_frame_id is not None and evidence_frame_id == current_frame_id:
+    if assisted and config.weight_profile == '70_30' and feature_window is None and current_frame_id is not None and evidence_frame_id == current_frame_id:
         promotion = apply_class_c_appearance(observation, analysis, config.class_c_appearance, policy, source_context,
                                              config.provisional_thresholds['body_highlight_exposure_v90'])
         if promotion is not None:
@@ -802,17 +944,31 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
                 and values[top]-values[runner] >= policy.minimum_grade_margin)
 
     accepted = passes(first, second, scores)
+    if (config.body_first and observation.quality == 'Class A'
+            and not (accepted and first in {'Class B', 'Class C'}
+                     and calibrated_change_supported(components, config, policy, first))):
+        from src.inference.experimental_support_policy import apply_large_crack_limit
+        limited = apply_large_crack_limit(observation, analysis, policy, source_context)
+        if limited is not None:
+            return limited
     # Supporting quality measurements cannot establish a new anatomical rejection.
     if first == 'Rejected':
         return unchanged('supporting_quality_cannot_create_rejected_decision')
-    if corroborate and experimental:
+    if config.requires_calibrated_change and observation.quality in QUALITY_GRADES and first != observation.quality:
+        if not accepted or not calibrated_change_supported(components, config, policy, first):
+            return unchanged('grade_change_requires_matching_calibrated_evidence')
+    elif (accepted and observation.quality not in QUALITY_GRADES and reasons and reasons <= quality_reasons
+          and _trusted_score_recovery(analysis, components, config, policy, first)):
+        report["validated_score_recovery"] = True
+    elif corroborate and experimental:
         reason = corroborate(first, observation.quality, analysis, components, policy)
         if reason:
             return unchanged(reason)
         if not accepted:
             return unchanged('corroborated_support_below_decision_threshold')
-    if not accepted and experimental and observation.quality in QUALITY_GRADES:
-        return unchanged('unvalidated_conflict_retains_supported_grade')
+    if not accepted and (experimental or config.requires_calibrated_change) and observation.quality in QUALITY_GRADES:
+        return unchanged('unvalidated_conflict_retains_supported_grade' if experimental
+                         else 'insufficient_combined_support_retains_original_grade')
     grade = first if accepted else None
     final_support = scores[first] if accepted else None
     color_attributes = supporting['color'].get('provisional_attributes') or {}
@@ -831,10 +987,14 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         top, runner = ordered[:2]
         remaining_attributes = class_c_attributes and name != 'color' and (name != 'size' or color_can_corroborate_class_c)
         counter_accepted = passes(top, runner, counter, remaining_attributes)
-        if assisted:
+        if config.requires_calibrated_change and observation.quality in QUALITY_GRADES and top != observation.quality:
+            counter_accepted = counter_accepted and calibrated_change_supported(without, config, policy, top)
+            fallback = observation.quality
+        elif assisted or config.requires_calibrated_change:
             remaining_provisional = any(v['eligible'] and v.get('scoring_basis') == 'experimental_unvalidated'
                                         for v in without.values())
-            if remaining_provisional:
+            if remaining_provisional and not (observation.quality not in QUALITY_GRADES and reasons
+                    and reasons <= quality_reasons and _trusted_score_recovery(analysis, without, config, policy, top)):
                 counter_accepted = counter_accepted and not corroborate(top, observation.quality, analysis, without, policy)
             fallback = observation.quality or 'Ungraded'
         else:
@@ -846,6 +1006,8 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
     combined_reason = 'weighted_evidence_accepted' if accepted else 'combined_support_or_margin_uncertain'
     if assisted and experimental and observation.quality not in QUALITY_GRADES and accepted:
         combined_reason = 'score_hold_resolved_by_corroborating_features'
+    if report.get("validated_score_recovery"):
+        combined_reason = "score_hold_resolved_by_independently_validated_features"
     if first == 'Class C' and requires_class_c_attributes and scores[first] >= policy.final_verdict_threshold:
         combined_reason = 'class_c_surface_shine_or_yellowing_and_complete_width_not_corroborated'
     report.update(contribution_applied=True, final_grade=grade or 'Ungraded', final_support=final_support, reason=combined_reason,
@@ -874,7 +1036,7 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
                 analysis[container_key] = {**container, producer_group: {**producers, name: {
                     **producer, 'used_for_grading': entry['used_in_final_decision'],
                     'weighted_class_contribution': dict(entry['actual_weighted_contribution']),
-                    'grading_mode': 'weighted_support_70_30_v1'}}}
+                    'grading_mode': config.policy_id}}}
             overlay_key = ({'size':'whole_fish_geometry_overlay', 'crack':'whole_fish_surface_damage',
                 'color':'whole_fish_mask_overlay', 'texture':'whole_fish_mask_overlay'} if whole_protocol else
                 {'size':'body_geometry_overlay', 'crack':'body_surface_damage',
@@ -892,7 +1054,7 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
     explanation = (evidence_description +
         'Eligible measurements receive reliability-adjusted weights. ' +
         (f'Final {grade} support is {scores[first]:.4f}.' if accepted else 'Combined evidence fails the configured support or margin gate; Ungraded.'))
-    analysis.update(final_grade=grade or 'Ungraded', final_score=final_support, final_support=final_support,
+    analysis.update(final_grade=grade or 'Ungraded', ai_final_grade=grade or 'Ungraded', final_score=final_support, final_support=final_support,
         grading_evidence_mode='corroborated_feature_assisted' if assisted and experimental else
                               'experimental_unvalidated' if experimental else 'validated_feature_assisted',
         weighted_scores=scores, provisional_grade=first, provisional_score=scores[first], top_grade=first, top_support=scores[first],
@@ -907,7 +1069,7 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         superseded += ['Width contribution inactive:']
         if components['size'].get('measurement_method') == METHODS['size'] and evidence_frame_id == current_frame_id:
             analysis['fish_geometry'] = {**analysis['fish_geometry'], 'used_for_grading': True,
-                                         'grading_mode': 'weighted_support_70_30_v1'}
+                                         'grading_mode': config.policy_id}
     if components['crack']['eligible']:
         superseded += ['Structural contribution:']
         destination = ('whole_fish_surface_damage' if components['crack'].get('measurement_method') in {WHOLE_METHODS['crack'],CALIBRATION_METHODS['crack']} else
@@ -915,7 +1077,7 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         if destination == 'surface_damage':
             analysis[destination] = {k: deepcopy(v) for k, v in damage.items() if k != 'overlay_mask'}
         analysis[destination] = {**(analysis.get(destination) or {}), 'used_for_grading': True,
-            'grading_mode': 'weighted_support_70_30_v1',
+            'grading_mode': config.policy_id,
             'weighted_class_contribution': components['crack']['weighted_contribution']}
     if components['color']['eligible'] or components['texture']['eligible']:
         analysis['supporting_image_measurements'] = {**(analysis.get('supporting_image_measurements') or {}),
@@ -923,12 +1085,12 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
     if components['color']['eligible'] and components['color'].get('measurement_method') not in {BODY_METHODS['color'], WHOLE_METHODS['color'],CALIBRATION_METHODS['color']}:
         color = analysis.get('color') or {}
         analysis['color'] = {**color, 'Body': {**(color.get('Body') or {}), 'used_for_grading': True,
-            'grading_mode': 'weighted_support_70_30_v1',
+            'grading_mode': config.policy_id,
             'weighted_class_contribution': components['color']['weighted_contribution']}}
     if components['texture']['eligible'] and components['texture'].get('measurement_method') not in {BODY_METHODS['texture'], WHOLE_METHODS['texture'],CALIBRATION_METHODS['texture']}:
         texture = analysis['supporting_image_measurements'].get('texture') or {}
         analysis['supporting_image_measurements']['texture'] = {**texture, 'used_for_grading': True,
-            'grading_mode': 'weighted_support_70_30_v1',
+            'grading_mode': config.policy_id,
             'weighted_class_contribution': components['texture']['weighted_contribution']}
     analysis['explanation'] = [text for text in analysis.get('explanation') or []
                                if not any(text.startswith(prefix) for prefix in superseded)]+[explanation]

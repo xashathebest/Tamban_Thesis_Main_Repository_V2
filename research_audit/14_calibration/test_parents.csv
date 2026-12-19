@@ -1,0 +1,159 @@
+group,image,parent,truth,head_state,span_width,reason_60,100_0,70_30,60_40,50_50,cut_15,cut_20,cut_30,cut_35,cut_40,cut_50,cut_60,cut_75,soft_60,soft_50
+group_00019,28,1,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00019,28,2,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00019,28,3,,PRESENT,0.24546391752577318,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00019,28,4,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00019,28,5,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00029,70,1,,PRESENT,0.4020581655480984,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00029,70,2,Class A,PRESENT,0.23529411764705882,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00029,70,3,,PRESENT,0.22616216216216217,UG_LOW_GRADE_SUPPORT,Ungraded,Ungraded,Ungraded,Class C,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Class C
+group_00031,75,1,Class C,PRESENT,0.20576354679802958,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00031,75,2,Rejected,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00031,75,3,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00031,75,4,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00031,75,5,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00031,75,6,,PRESENT,0.27297297297297296,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00031,75,7,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00040,93,1,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00040,93,2,Class C,PRESENT,0.1921451717433571,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00040,93,3,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00043,100,1,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00043,100,2,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00043,100,3,,PRESENT,0.2853694581280788,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00043,100,4,,PRESENT,0.23285714285714287,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00053,144,1,,PRESENT,0.3764556962025316,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A
+group_00053,144,2,,PRESENT,0.21054054054054056,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00053,144,3,,PRESENT,0.46102941176470585,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00053,144,4,Class A,PRESENT,0.5108490566037736,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A
+group_00055,161,1,,PRESENT,0.19453056080655326,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00055,161,2,Class A,PRESENT,0.27467933491686464,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00055,161,3,,PRESENT,,UG_LOW_GRADE_SUPPORT,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00055,161,4,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00055,161,5,,PRESENT,0.40875912408759124,UG_LOW_GRADE_SUPPORT,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00056,165,1,Class A,PRESENT,0.4188392857142857,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00056,165,2,Class A,PRESENT,0.13187032418952618,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00056,165,3,Class A,PRESENT,0.34255754475703326,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00059,174,1,,PRESENT,0.28105882352941175,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00059,174,2,Class A,PRESENT,0.08429495472186287,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00059,174,3,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00059,174,4,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00059,174,5,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00062,190,1,Class B,PRESENT,0.11368421052631579,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00062,190,2,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00062,190,3,,PRESENT,,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00062,190,4,,PRESENT,0.7329078014184397,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00062,190,5,,PRESENT,0.19294117647058823,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00062,190,6,,PRESENT,,GR_CONFIDENT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00065,203,1,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00065,203,2,,PRESENT,0.2319559228650138,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00065,203,3,Class B,PRESENT,0.5367261904761905,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00065,203,4,,OCCLUDED_OR_OUT_OF_FRAME,0.2268939393939394,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00065,203,5,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00065,203,6,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00069,226,1,Class B,PRESENT,0.3809954751131222,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00069,226,2,,PRESENT,0.4060254924681344,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00069,226,3,Class B,PRESENT,0.44328173374613006,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00069,226,4,,PRESENT,0.2812788632326821,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00069,226,5,,PRESENT,,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00069,226,6,,PRESENT,0.42062893081761005,UG_LOW_GRADE_SUPPORT,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00070,229,1,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00070,229,2,,PRESENT,0.18149220489977727,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00070,229,3,,PRESENT,0.16268948655256726,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00071,230,1,,PRESENT,0.5662198391420912,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A
+group_00071,230,2,,PRESENT,0.22367021276595744,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00071,230,3,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00073,235,1,Class A,PRESENT,0.2742548596112311,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00074,247,1,,PRESENT,0.3062068965517241,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00074,247,2,,PRESENT,0.2834225996080993,UG_LOW_GRADE_SUPPORT,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00074,247,3,,PRESENT,0.2258392101551481,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00074,247,4,,PRESENT,0.4525925925925926,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00074,247,5,,PRESENT,0.30166666666666664,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00074,247,6,,PRESENT,0.28535612535612537,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00074,247,7,Class C,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00074,247,8,Class B,PRESENT,0.36504273504273504,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00074,247,9,,UNCERTAIN,0.14994285714285713,UG_HEAD_IDENTITY_UNCERTAIN,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00075,248,1,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00075,248,2,Class A,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00075,248,3,,PRESENT,0.31673684210526315,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00076,250,1,,PRESENT,,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00076,250,2,,PRESENT,0.2567883211678832,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00076,250,3,,PRESENT,0.23491955969517359,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00076,250,4,,PRESENT,0.2069642857142857,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00076,250,5,,PRESENT,0.24604338070306656,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00076,250,6,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00079,291,1,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00079,291,2,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00079,291,3,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00079,291,4,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00083,312,1,,PRESENT,,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00083,312,2,,PRESENT,0.14754158964879852,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00083,312,3,,PRESENT,,GR_CONFIDENT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00083,312,4,Class A,OCCLUDED_OR_OUT_OF_FRAME,,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00084,314,1,,PRESENT,0.4886021505376344,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00084,314,2,,PRESENT,0.40651034482758625,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00084,314,3,Class C,PRESENT,0.27596638655462186,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00084,314,4,Class B,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00084,314,5,Class B,PRESENT,0.3251914893617021,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00084,314,6,Class B,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00089,359,1,Class B,PRESENT,0.2290299401197605,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00089,359,2,,UNCERTAIN,0.3677437325905293,UG_HEAD_IDENTITY_UNCERTAIN,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00089,359,3,,UNCERTAIN,,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00089,359,4,,PRESENT,0.2842828282828283,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00095,444,1,,PRESENT,0.3017222222222222,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00095,444,2,Class A,PRESENT,0.09228571428571428,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00095,444,3,,CONFIRMED_ABSENT,,RJ_CONFIRMED_HEAD_ABSENCE,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00095,444,4,,PRESENT,0.47312302839116716,RJ_GRADE_EVIDENCE,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00095,444,5,,PRESENT,0.078371335504886,RJ_GRADE_EVIDENCE,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00096,463,1,,PRESENT,0.33198523985239853,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00096,463,2,,PRESENT,0.4090363752393108,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00096,463,3,Class A,PRESENT,0.19438914027149323,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00058,488,1,,PRESENT,0.319037690457097,RJ_GRADE_EVIDENCE,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00058,488,2,,UNCERTAIN,0.15570839064649244,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00058,488,3,,OCCLUDED_OR_OUT_OF_FRAME,,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00058,488,4,,PRESENT,0.2864319248826291,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00058,488,5,,PRESENT,0.3927545284197376,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A
+group_00058,488,6,,PRESENT,0.18775631500742943,RJ_GRADE_EVIDENCE,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00101,574,1,Class A,PRESENT,0.3570932754880694,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A
+group_00101,574,2,Class A,PRESENT,0.3295508274231679,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00107,686,1,,PRESENT,0.4859644322845417,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00107,686,2,Class A,PRESENT,0.12513064133016627,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00107,686,3,,PRESENT,0.14223538119911178,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00109,693,1,,PRESENT,0.4022721268163804,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00109,693,2,,PRESENT,0.1475330396475771,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00109,693,3,,PRESENT,0.3118032786885246,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00109,693,4,,UNCERTAIN,0.4179416282642089,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00112,724,1,,PRESENT,0.6078419452887538,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A
+group_00112,724,2,,PRESENT,0.695045871559633,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00112,724,3,,PRESENT,0.22432397126061399,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00113,755,1,,PRESENT,0.23090799759470837,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00113,755,2,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00113,755,3,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00113,755,4,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00113,755,5,,PRESENT,,GR_CONFIDENT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00114,778,1,,PRESENT,0.1636459709379128,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00114,778,2,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00114,778,3,,PRESENT,0.274006600660066,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00114,778,4,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00114,778,5,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00116,832,1,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00116,832,2,,PRESENT,0.27634763476347635,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00116,832,3,,OCCLUDED_OR_OUT_OF_FRAME,,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00119,870,1,,PRESENT,,GR_CONFIDENT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00119,870,2,,PRESENT,0.19471586715867156,GR_WEIGHTED_SUPPORT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00119,870,3,,PRESENT,,GR_CONFIDENT,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C,Class C
+group_00122,933,1,Class A,PRESENT,0.43709497206703907,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00122,933,2,,PRESENT,0.1434501347708895,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00122,933,3,,UNCERTAIN,,MODEL1_DIRECT_REJECTION,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected,Rejected
+group_00122,933,4,,PRESENT,0.23581560283687944,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00124,961,1,Class A,PRESENT,0.4358288770053476,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A
+group_00124,961,2,,PRESENT,0.2211046511627907,GR_WEIGHTED_SUPPORT,Class A,Class A,Class A,Class A,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00124,961,3,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00124,961,4,Class A,PRESENT,0.5272674418604651,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A
+group_00126,983,1,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00126,983,2,Class B,PRESENT,0.23884788478847885,GR_WEIGHTED_SUPPORT,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B,Class B
+group_00126,983,3,,OCCLUDED_OR_OUT_OF_FRAME,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00126,983,4,,UNCERTAIN,,UG_ASSOCIATION_AMBIGUOUS,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00127,1062,1,,UNCERTAIN,0.20219512195121953,UG_MISSING_PART_EVIDENCE,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded,Ungraded
+group_00127,1062,2,,PRESENT,0.28155294117647056,GR_LARGE_CRACK_CLASS_B,Class A,Class A,Class B,Class B,Class B,Class B,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00127,1062,3,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A
+group_00127,1062,4,,PRESENT,,GR_CONFIDENT,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A,Class A

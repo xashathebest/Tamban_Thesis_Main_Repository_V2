@@ -1,0 +1,7799 @@
+{
+  "data_sha256": "2d1921f86c2bd8a3bf2dbee820caf8d3310fa3327dd80f458b3f618142795b22",
+  "selection": {
+    "body": "model2",
+    "policy": "100_0",
+    "cutoff": "cut_40"
+  },
+  "model2_sha256": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+  "model2_threshold": 0.25,
+  "feature_calibration_sha256": "86065dd6796d1537a3999faeb325ba316aafe31e7dc6e9fb5a454f23031d0f98",
+  "classes": [
+    "Class A",
+    "Class B",
+    "Class C",
+    "Rejected"
+  ],
+  "columns": [
+    "Class A",
+    "Class B",
+    "Class C",
+    "Rejected",
+    "Ungraded"
+  ],
+  "validation": {
+    "images": 20,
+    "body_annotations": 107,
+    "matched": 98,
+    "measured_appearance": 84,
+    "mean_matched_iou": 0.8915222385638814,
+    "unmatched_predictions": 19,
+    "body": {
+      "model2": {
+        "n": 107,
+        "groups": 20,
+        "correct": 84,
+        "accuracy": 0.7850467289719626,
+        "graded_accuracy": 0.8571428571428571,
+        "macro_f1": 0.8053414469235971,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8148148148148148,
+            "recall": 0.9166666666666666,
+            "f1": 0.8627450980392157
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.9565217391304348,
+            "recall": 0.6285714285714286,
+            "f1": 0.7586206896551724
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          }
+        },
+        "confusion": [
+          [
+            44,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            6,
+            22,
+            1,
+            0,
+            6
+          ],
+          [
+            3,
+            0,
+            12,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.75,
+        "false_rejection_rate": 0.010101010101010102,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "color": {
+        "n": 107,
+        "groups": 20,
+        "correct": 72,
+        "accuracy": 0.6728971962616822,
+        "graded_accuracy": 0.7346938775510204,
+        "macro_f1": 0.6561795337370785,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.7954545454545454,
+            "recall": 0.7291666666666666,
+            "f1": 0.7608695652173914
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.8214285714285714,
+            "recall": 0.6571428571428571,
+            "f1": 0.7301587301587301
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.5294117647058824,
+            "recall": 0.5625,
+            "f1": 0.5454545454545454
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.5555555555555556,
+            "recall": 0.625,
+            "f1": 0.5882352941176471
+          }
+        },
+        "confusion": [
+          [
+            35,
+            4,
+            7,
+            0,
+            2
+          ],
+          [
+            5,
+            23,
+            1,
+            0,
+            6
+          ],
+          [
+            3,
+            0,
+            9,
+            4,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            5,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.625,
+        "false_rejection_rate": 0.04040404040404041,
+        "corrected": 4,
+        "harmed": 16,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.11214953271028037,
+        "delta_ci95": [
+          -0.17391304347826086,
+          -0.05342902387526401
+        ]
+      },
+      "texture": {
+        "n": 107,
+        "groups": 20,
+        "correct": 59,
+        "accuracy": 0.5514018691588785,
+        "graded_accuracy": 0.6020408163265306,
+        "macro_f1": 0.5325600325600325,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8055555555555556,
+            "recall": 0.6041666666666666,
+            "f1": 0.6904761904761905
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.7368421052631579,
+            "recall": 0.4,
+            "f1": 0.5185185185185185
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.4782608695652174,
+            "recall": 0.6875,
+            "f1": 0.5641025641025641
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.25,
+            "recall": 0.625,
+            "f1": 0.35714285714285715
+          }
+        },
+        "confusion": [
+          [
+            29,
+            4,
+            10,
+            3,
+            2
+          ],
+          [
+            4,
+            14,
+            2,
+            9,
+            6
+          ],
+          [
+            2,
+            0,
+            11,
+            3,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            5,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.625,
+        "false_rejection_rate": 0.15151515151515152,
+        "corrected": 3,
+        "harmed": 28,
+        "both_wrong": 5,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2336448598130841,
+        "delta_ci95": [
+          -0.3300970873786408,
+          -0.14728682170542637
+        ]
+      },
+      "shape": {
+        "n": 107,
+        "groups": 20,
+        "correct": 56,
+        "accuracy": 0.5233644859813084,
+        "graded_accuracy": 0.5714285714285714,
+        "macro_f1": 0.44217428034516465,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.7111111111111111,
+            "recall": 0.6666666666666666,
+            "f1": 0.6881720430107527
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.7391304347826086,
+            "recall": 0.4857142857142857,
+            "f1": 0.5862068965517241
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.3125,
+            "recall": 0.3125,
+            "f1": 0.3125
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.14285714285714285,
+            "recall": 0.25,
+            "f1": 0.18181818181818182
+          }
+        },
+        "confusion": [
+          [
+            32,
+            3,
+            6,
+            5,
+            2
+          ],
+          [
+            4,
+            17,
+            4,
+            4,
+            6
+          ],
+          [
+            6,
+            2,
+            5,
+            3,
+            0
+          ],
+          [
+            3,
+            1,
+            1,
+            2,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.25,
+        "false_rejection_rate": 0.12121212121212122,
+        "corrected": 2,
+        "harmed": 30,
+        "both_wrong": 5,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2616822429906542,
+        "delta_ci95": [
+          -0.3548387096774194,
+          -0.184
+        ]
+      },
+      "dark": {
+        "n": 107,
+        "groups": 20,
+        "correct": 51,
+        "accuracy": 0.4766355140186916,
+        "graded_accuracy": 0.5204081632653061,
+        "macro_f1": 0.43894091415830544,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.6818181818181818,
+            "recall": 0.625,
+            "f1": 0.6521739130434783
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.6,
+            "recall": 0.2571428571428571,
+            "f1": 0.36
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.34782608695652173,
+            "recall": 0.5,
+            "f1": 0.41025641025641024
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.25,
+            "recall": 0.5,
+            "f1": 0.3333333333333333
+          }
+        },
+        "confusion": [
+          [
+            30,
+            5,
+            9,
+            2,
+            2
+          ],
+          [
+            9,
+            9,
+            4,
+            7,
+            6
+          ],
+          [
+            4,
+            1,
+            8,
+            3,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            4,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.5,
+        "false_rejection_rate": 0.12121212121212122,
+        "corrected": 2,
+        "harmed": 35,
+        "both_wrong": 6,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.308411214953271,
+        "delta_ci95": [
+          -0.40404040404040403,
+          -0.22305555555555587
+        ]
+      },
+      "appearance": {
+        "n": 107,
+        "groups": 20,
+        "correct": 75,
+        "accuracy": 0.7009345794392523,
+        "graded_accuracy": 0.7653061224489796,
+        "macro_f1": 0.711960025789813,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8043478260869565,
+            "recall": 0.7708333333333334,
+            "f1": 0.7872340425531915
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6666666666666666
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.7058823529411765,
+            "recall": 0.75,
+            "f1": 0.7272727272727273
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.7142857142857143,
+            "recall": 0.625,
+            "f1": 0.6666666666666666
+          }
+        },
+        "confusion": [
+          [
+            37,
+            6,
+            3,
+            0,
+            2
+          ],
+          [
+            6,
+            21,
+            2,
+            0,
+            6
+          ],
+          [
+            2,
+            0,
+            12,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            5,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.625,
+        "false_rejection_rate": 0.020202020202020204,
+        "corrected": 3,
+        "harmed": 12,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.08411214953271028,
+        "delta_ci95": [
+          -0.15730337078651685,
+          -0.01694209039548033
+        ]
+      },
+      "all_features": {
+        "n": 107,
+        "groups": 20,
+        "correct": 76,
+        "accuracy": 0.7102803738317757,
+        "graded_accuracy": 0.7755102040816326,
+        "macro_f1": 0.7163044103271807,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8222222222222222,
+            "recall": 0.7708333333333334,
+            "f1": 0.7956989247311828
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.7419354838709677,
+            "recall": 0.6571428571428571,
+            "f1": 0.696969696969697
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.6666666666666666,
+            "recall": 0.75,
+            "f1": 0.7058823529411765
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.6666666666666666
+          }
+        },
+        "confusion": [
+          [
+            37,
+            5,
+            4,
+            0,
+            2
+          ],
+          [
+            5,
+            23,
+            1,
+            0,
+            6
+          ],
+          [
+            2,
+            2,
+            12,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            4,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.5,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 12,
+        "both_wrong": 2,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.07476635514018691,
+        "delta_ci95": [
+          -0.14705882352941177,
+          -0.014492753623188406
+        ]
+      },
+      "body_mix_70": {
+        "n": 107,
+        "groups": 20,
+        "correct": 84,
+        "accuracy": 0.7850467289719626,
+        "graded_accuracy": 0.8571428571428571,
+        "macro_f1": 0.8053414469235971,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8148148148148148,
+            "recall": 0.9166666666666666,
+            "f1": 0.8627450980392157
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.9565217391304348,
+            "recall": 0.6285714285714286,
+            "f1": 0.7586206896551724
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          }
+        },
+        "confusion": [
+          [
+            44,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            6,
+            22,
+            1,
+            0,
+            6
+          ],
+          [
+            3,
+            0,
+            12,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.75,
+        "false_rejection_rate": 0.010101010101010102,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_60": {
+        "n": 107,
+        "groups": 20,
+        "correct": 84,
+        "accuracy": 0.7850467289719626,
+        "graded_accuracy": 0.8571428571428571,
+        "macro_f1": 0.8053414469235971,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8148148148148148,
+            "recall": 0.9166666666666666,
+            "f1": 0.8627450980392157
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.9565217391304348,
+            "recall": 0.6285714285714286,
+            "f1": 0.7586206896551724
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          }
+        },
+        "confusion": [
+          [
+            44,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            6,
+            22,
+            1,
+            0,
+            6
+          ],
+          [
+            3,
+            0,
+            12,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.75,
+        "false_rejection_rate": 0.010101010101010102,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_50": {
+        "n": 107,
+        "groups": 20,
+        "correct": 84,
+        "accuracy": 0.7850467289719626,
+        "graded_accuracy": 0.8571428571428571,
+        "macro_f1": 0.8053414469235971,
+        "per_class": {
+          "Class A": {
+            "support": 48,
+            "precision": 0.8148148148148148,
+            "recall": 0.9166666666666666,
+            "f1": 0.8627450980392157
+          },
+          "Class B": {
+            "support": 35,
+            "precision": 0.9565217391304348,
+            "recall": 0.6285714285714286,
+            "f1": 0.7586206896551724
+          },
+          "Class C": {
+            "support": 16,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 8,
+            "precision": 0.8571428571428571,
+            "recall": 0.75,
+            "f1": 0.8
+          }
+        },
+        "confusion": [
+          [
+            44,
+            1,
+            1,
+            0,
+            2
+          ],
+          [
+            6,
+            22,
+            1,
+            0,
+            6
+          ],
+          [
+            3,
+            0,
+            12,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            6,
+            1
+          ]
+        ],
+        "ungraded": 9,
+        "ungraded_rate": 0.08411214953271028,
+        "rejected_recall": 0.75,
+        "false_rejection_rate": 0.010101010101010102,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "complete_body": {
+      "model2": {
+        "n": 84,
+        "groups": 20,
+        "correct": 73,
+        "accuracy": 0.8690476190476191,
+        "graded_accuracy": 0.8690476190476191,
+        "macro_f1": 0.8616383616383617,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8367346938775511,
+            "recall": 0.9761904761904762,
+            "f1": 0.9010989010989011
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.9473684210526315,
+            "recall": 0.72,
+            "f1": 0.8181818181818182
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.9,
+            "recall": 0.75,
+            "f1": 0.8181818181818182
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          }
+        },
+        "confusion": [
+          [
+            41,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            18,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            9,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.012658227848101266,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "color": {
+        "n": 84,
+        "groups": 20,
+        "correct": 61,
+        "accuracy": 0.7261904761904762,
+        "graded_accuracy": 0.7261904761904762,
+        "macro_f1": 0.6652545690640929,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8205128205128205,
+            "recall": 0.7619047619047619,
+            "f1": 0.7901234567901234
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.7916666666666666,
+            "recall": 0.76,
+            "f1": 0.7755102040816326
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.46153846153846156,
+            "recall": 0.5,
+            "f1": 0.48
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.5,
+            "recall": 0.8,
+            "f1": 0.6153846153846154
+          }
+        },
+        "confusion": [
+          [
+            32,
+            4,
+            6,
+            0,
+            0
+          ],
+          [
+            5,
+            19,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            6,
+            4,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            4,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.8,
+        "false_rejection_rate": 0.05063291139240506,
+        "corrected": 4,
+        "harmed": 16,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.14285714285714285,
+        "delta_ci95": [
+          -0.225,
+          -0.06666666666666667
+        ]
+      },
+      "texture": {
+        "n": 84,
+        "groups": 20,
+        "correct": 48,
+        "accuracy": 0.5714285714285714,
+        "graded_accuracy": 0.5714285714285714,
+        "macro_f1": 0.5154477831786713,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8387096774193549,
+            "recall": 0.6190476190476191,
+            "f1": 0.7123287671232876
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.6666666666666666,
+            "recall": 0.4,
+            "f1": 0.5
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.42105263157894735,
+            "recall": 0.6666666666666666,
+            "f1": 0.5161290322580645
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.21052631578947367,
+            "recall": 0.8,
+            "f1": 0.3333333333333333
+          }
+        },
+        "confusion": [
+          [
+            26,
+            4,
+            9,
+            3,
+            0
+          ],
+          [
+            4,
+            10,
+            2,
+            9,
+            0
+          ],
+          [
+            1,
+            0,
+            8,
+            3,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            4,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.8,
+        "false_rejection_rate": 0.189873417721519,
+        "corrected": 3,
+        "harmed": 28,
+        "both_wrong": 5,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2976190476190476,
+        "delta_ci95": [
+          -0.4186046511627907,
+          -0.1875
+        ]
+      },
+      "shape": {
+        "n": 84,
+        "groups": 20,
+        "correct": 45,
+        "accuracy": 0.5357142857142857,
+        "graded_accuracy": 0.5357142857142857,
+        "macro_f1": 0.39400098546440016,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.725,
+            "recall": 0.6904761904761905,
+            "f1": 0.7073170731707317
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.6842105263157895,
+            "recall": 0.52,
+            "f1": 0.5909090909090909
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.16666666666666666,
+            "recall": 0.16666666666666666,
+            "f1": 0.16666666666666666
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.07692307692307693,
+            "recall": 0.2,
+            "f1": 0.1111111111111111
+          }
+        },
+        "confusion": [
+          [
+            29,
+            3,
+            5,
+            5,
+            0
+          ],
+          [
+            4,
+            13,
+            4,
+            4,
+            0
+          ],
+          [
+            5,
+            2,
+            2,
+            3,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.2,
+        "false_rejection_rate": 0.1518987341772152,
+        "corrected": 2,
+        "harmed": 30,
+        "both_wrong": 5,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.3333333333333333,
+        "delta_ci95": [
+          -0.44047619047619047,
+          -0.23529411764705882
+        ]
+      },
+      "dark": {
+        "n": 84,
+        "groups": 20,
+        "correct": 40,
+        "accuracy": 0.47619047619047616,
+        "graded_accuracy": 0.47619047619047616,
+        "macro_f1": 0.3917562724014337,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.6923076923076923,
+            "recall": 0.6428571428571429,
+            "f1": 0.6666666666666666
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.45454545454545453,
+            "recall": 0.2,
+            "f1": 0.2777777777777778
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.2631578947368421,
+            "recall": 0.4166666666666667,
+            "f1": 0.3225806451612903
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.2,
+            "recall": 0.6,
+            "f1": 0.3
+          }
+        },
+        "confusion": [
+          [
+            27,
+            5,
+            8,
+            2,
+            0
+          ],
+          [
+            9,
+            5,
+            4,
+            7,
+            0
+          ],
+          [
+            3,
+            1,
+            5,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            3,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.6,
+        "false_rejection_rate": 0.1518987341772152,
+        "corrected": 2,
+        "harmed": 35,
+        "both_wrong": 6,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.39285714285714285,
+        "delta_ci95": [
+          -0.5070422535211268,
+          -0.2857142857142857
+        ]
+      },
+      "appearance": {
+        "n": 84,
+        "groups": 20,
+        "correct": 64,
+        "accuracy": 0.7619047619047619,
+        "graded_accuracy": 0.7619047619047619,
+        "macro_f1": 0.7401068466817176,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8292682926829268,
+            "recall": 0.8095238095238095,
+            "f1": 0.8192771084337349
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.7083333333333334,
+            "recall": 0.68,
+            "f1": 0.6938775510204082
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.6923076923076923,
+            "recall": 0.75,
+            "f1": 0.72
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.6666666666666666,
+            "recall": 0.8,
+            "f1": 0.7272727272727273
+          }
+        },
+        "confusion": [
+          [
+            34,
+            6,
+            2,
+            0,
+            0
+          ],
+          [
+            6,
+            17,
+            2,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            9,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            4,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.8,
+        "false_rejection_rate": 0.02531645569620253,
+        "corrected": 3,
+        "harmed": 12,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.10714285714285714,
+        "delta_ci95": [
+          -0.2054794520547945,
+          -0.021052631578947368
+        ]
+      },
+      "all_features": {
+        "n": 84,
+        "groups": 20,
+        "correct": 65,
+        "accuracy": 0.7738095238095238,
+        "graded_accuracy": 0.7738095238095238,
+        "macro_f1": 0.7505863039399625,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.85,
+            "recall": 0.8095238095238095,
+            "f1": 0.8292682926829268
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.7037037037037037,
+            "recall": 0.76,
+            "f1": 0.7307692307692307
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.6428571428571429,
+            "recall": 0.75,
+            "f1": 0.6923076923076923
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          }
+        },
+        "confusion": [
+          [
+            34,
+            5,
+            3,
+            0,
+            0
+          ],
+          [
+            5,
+            19,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            9,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            3,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.6,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 12,
+        "both_wrong": 2,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.09523809523809523,
+        "delta_ci95": [
+          -0.18421052631578946,
+          -0.01903439153439173
+        ]
+      },
+      "body_mix_70": {
+        "n": 84,
+        "groups": 20,
+        "correct": 73,
+        "accuracy": 0.8690476190476191,
+        "graded_accuracy": 0.8690476190476191,
+        "macro_f1": 0.8616383616383617,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8367346938775511,
+            "recall": 0.9761904761904762,
+            "f1": 0.9010989010989011
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.9473684210526315,
+            "recall": 0.72,
+            "f1": 0.8181818181818182
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.9,
+            "recall": 0.75,
+            "f1": 0.8181818181818182
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          }
+        },
+        "confusion": [
+          [
+            41,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            18,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            9,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.012658227848101266,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_60": {
+        "n": 84,
+        "groups": 20,
+        "correct": 73,
+        "accuracy": 0.8690476190476191,
+        "graded_accuracy": 0.8690476190476191,
+        "macro_f1": 0.8616383616383617,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8367346938775511,
+            "recall": 0.9761904761904762,
+            "f1": 0.9010989010989011
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.9473684210526315,
+            "recall": 0.72,
+            "f1": 0.8181818181818182
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.9,
+            "recall": 0.75,
+            "f1": 0.8181818181818182
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          }
+        },
+        "confusion": [
+          [
+            41,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            18,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            9,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.012658227848101266,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_50": {
+        "n": 84,
+        "groups": 20,
+        "correct": 73,
+        "accuracy": 0.8690476190476191,
+        "graded_accuracy": 0.8690476190476191,
+        "macro_f1": 0.8616383616383617,
+        "per_class": {
+          "Class A": {
+            "support": 42,
+            "precision": 0.8367346938775511,
+            "recall": 0.9761904761904762,
+            "f1": 0.9010989010989011
+          },
+          "Class B": {
+            "support": 25,
+            "precision": 0.9473684210526315,
+            "recall": 0.72,
+            "f1": 0.8181818181818182
+          },
+          "Class C": {
+            "support": 12,
+            "precision": 0.9,
+            "recall": 0.75,
+            "f1": 0.8181818181818182
+          },
+          "Rejected": {
+            "support": 5,
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          }
+        },
+        "confusion": [
+          [
+            41,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            18,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            9,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.012658227848101266,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "detected_parents": 88,
+    "head_states": {
+      "UNCERTAIN": 10,
+      "PRESENT": 47,
+      "OCCLUDED_OR_OUT_OF_FRAME": 30,
+      "CONFIRMED_ABSENT": 1
+    },
+    "absent_with_unique_head": [],
+    "operational": {
+      "100_0": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 6,
+          "Class A": 33,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_CONFIDENT": 44,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 0,
+          "texture": 0,
+          "size": 0,
+          "crack": 0
+        },
+        "changes_vs_baseline": 0
+      },
+      "70_30": {
+        "grades": {
+          "Ungraded": 38,
+          "Class B": 7,
+          "Class A": 33,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 43,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4318181818181818,
+        "feature_applied": {
+          "color": 43,
+          "texture": 43,
+          "size": 41,
+          "crack": 0
+        },
+        "changes_vs_baseline": 1
+      },
+      "60_40": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 23,
+          "Class A": 16,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 25,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 17,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 25,
+          "texture": 25,
+          "size": 23,
+          "crack": 23
+        },
+        "changes_vs_baseline": 17
+      },
+      "50_50": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 23,
+          "Class A": 16,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 25,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 17,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 25,
+          "texture": 25,
+          "size": 23,
+          "crack": 23
+        },
+        "changes_vs_baseline": 17
+      },
+      "cut_15": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 30,
+          "Class A": 9,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 18,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 24,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 18,
+          "texture": 18,
+          "size": 16,
+          "crack": 16
+        },
+        "changes_vs_baseline": 24
+      },
+      "cut_20": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 24,
+          "Class A": 15,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 24,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 18,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 24,
+          "texture": 24,
+          "size": 22,
+          "crack": 22
+        },
+        "changes_vs_baseline": 18
+      },
+      "cut_30": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 19,
+          "Class A": 20,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 29,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 13,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 29,
+          "texture": 29,
+          "size": 27,
+          "crack": 27
+        },
+        "changes_vs_baseline": 13
+      },
+      "cut_35": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 16,
+          "Class A": 23,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 32,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 10,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 32,
+          "texture": 32,
+          "size": 30,
+          "crack": 30
+        },
+        "changes_vs_baseline": 10
+      },
+      "cut_40": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 13,
+          "Class A": 26,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 35,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 7,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 35,
+          "texture": 35,
+          "size": 33,
+          "crack": 33
+        },
+        "changes_vs_baseline": 7
+      },
+      "cut_50": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 9,
+          "Class A": 30,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 39,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "GR_LARGE_CRACK_CLASS_B": 3,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 39,
+          "texture": 39,
+          "size": 37,
+          "crack": 37
+        },
+        "changes_vs_baseline": 3
+      },
+      "cut_60": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 8,
+          "Class A": 31,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 40,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_LARGE_CRACK_CLASS_B": 2,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 40,
+          "texture": 40,
+          "size": 38,
+          "crack": 38
+        },
+        "changes_vs_baseline": 2
+      },
+      "cut_75": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 6,
+          "Class A": 33,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 42,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 42,
+          "texture": 42,
+          "size": 40,
+          "crack": 40
+        },
+        "changes_vs_baseline": 0
+      },
+      "soft_60": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 6,
+          "Class A": 33,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 42,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 42,
+          "texture": 42,
+          "size": 40,
+          "crack": 40
+        },
+        "changes_vs_baseline": 0
+      },
+      "soft_50": {
+        "grades": {
+          "Ungraded": 39,
+          "Class B": 6,
+          "Class A": 33,
+          "Rejected": 5,
+          "Class C": 5
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 33,
+          "GR_WEIGHTED_SUPPORT": 42,
+          "UG_MISSING_PART_EVIDENCE": 5,
+          "UG_LOW_GRADE_SUPPORT": 1,
+          "RJ_GRADE_EVIDENCE": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "GR_CONFIDENT": 2,
+          "MODEL1_DIRECT_REJECTION": 2
+        },
+        "ungraded_rate": 0.4431818181818182,
+        "feature_applied": {
+          "color": 42,
+          "texture": 42,
+          "size": 40,
+          "crack": 40
+        },
+        "changes_vs_baseline": 0
+      }
+    },
+    "unanimous_count": 14,
+    "agreement": {
+      "100_0": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "70_30": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "60_40": {
+        "n": 14,
+        "groups": 9,
+        "correct": 9,
+        "accuracy": 0.6428571428571429,
+        "graded_accuracy": 0.6923076923076923,
+        "macro_f1": 0.6785714285714286,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.5555555555555556,
+            "f1": 0.7142857142857143
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            5,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 4,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2857142857142857,
+        "delta_ci95": [
+          -0.5,
+          0.0
+        ]
+      },
+      "50_50": {
+        "n": 14,
+        "groups": 9,
+        "correct": 9,
+        "accuracy": 0.6428571428571429,
+        "graded_accuracy": 0.6923076923076923,
+        "macro_f1": 0.6785714285714286,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.5555555555555556,
+            "f1": 0.7142857142857143
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            5,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 4,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2857142857142857,
+        "delta_ci95": [
+          -0.5,
+          0.0
+        ]
+      },
+      "cut_15": {
+        "n": 14,
+        "groups": 9,
+        "correct": 5,
+        "accuracy": 0.35714285714285715,
+        "graded_accuracy": 0.38461538461538464,
+        "macro_f1": 0.55,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.1111111111111111,
+            "f1": 0.2
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            1,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 8,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.5714285714285714,
+        "delta_ci95": [
+          -0.8333333333333334,
+          -0.2727272727272727
+        ]
+      },
+      "cut_20": {
+        "n": 14,
+        "groups": 9,
+        "correct": 8,
+        "accuracy": 0.5714285714285714,
+        "graded_accuracy": 0.6153846153846154,
+        "macro_f1": 0.6538461538461539,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.4444444444444444,
+            "f1": 0.6153846153846154
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            4,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 5,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.35714285714285715,
+        "delta_ci95": [
+          -0.6666666666666666,
+          0.0
+        ]
+      },
+      "cut_30": {
+        "n": 14,
+        "groups": 9,
+        "correct": 12,
+        "accuracy": 0.8571428571428571,
+        "graded_accuracy": 0.9230769230769231,
+        "macro_f1": 0.7352941176470589,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1": 0.9411764705882353
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            8,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 1,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.07142857142857142,
+        "delta_ci95": [
+          -0.21428571428571427,
+          0.0
+        ]
+      },
+      "cut_35": {
+        "n": 14,
+        "groups": 9,
+        "correct": 12,
+        "accuracy": 0.8571428571428571,
+        "graded_accuracy": 0.9230769230769231,
+        "macro_f1": 0.7352941176470589,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1": 0.9411764705882353
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            8,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 1,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.07142857142857142,
+        "delta_ci95": [
+          -0.21428571428571427,
+          0.0
+        ]
+      },
+      "cut_40": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_50": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_60": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_75": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "soft_60": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "soft_50": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cutoff_vs_current": {
+      "60_40": {
+        "n": 14,
+        "groups": 9,
+        "correct": 9,
+        "accuracy": 0.6428571428571429,
+        "graded_accuracy": 0.6923076923076923,
+        "macro_f1": 0.6785714285714286,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.5555555555555556,
+            "f1": 0.7142857142857143
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            5,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_20": {
+        "n": 14,
+        "groups": 9,
+        "correct": 8,
+        "accuracy": 0.5714285714285714,
+        "graded_accuracy": 0.6153846153846154,
+        "macro_f1": 0.6538461538461539,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.4444444444444444,
+            "f1": 0.6153846153846154
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            4,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 1,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.07142857142857142,
+        "delta_ci95": [
+          -0.1875,
+          0.0
+        ]
+      },
+      "cut_30": {
+        "n": 14,
+        "groups": 9,
+        "correct": 12,
+        "accuracy": 0.8571428571428571,
+        "graded_accuracy": 0.9230769230769231,
+        "macro_f1": 0.7352941176470589,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1": 0.9411764705882353
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            8,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 3,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.21428571428571427,
+        "delta_ci95": [
+          0.0,
+          0.4666666666666667
+        ]
+      },
+      "cut_15": {
+        "n": 14,
+        "groups": 9,
+        "correct": 5,
+        "accuracy": 0.35714285714285715,
+        "graded_accuracy": 0.38461538461538464,
+        "macro_f1": 0.55,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.1111111111111111,
+            "f1": 0.2
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            1,
+            8,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 0,
+        "harmed": 4,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.2857142857142857,
+        "delta_ci95": [
+          -0.5,
+          -0.07692307692307693
+        ]
+      },
+      "cut_35": {
+        "n": 14,
+        "groups": 9,
+        "correct": 12,
+        "accuracy": 0.8571428571428571,
+        "graded_accuracy": 0.9230769230769231,
+        "macro_f1": 0.7352941176470589,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1": 0.9411764705882353
+          },
+          "Class B": {
+            "support": 1,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            8,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 3,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.21428571428571427,
+        "delta_ci95": [
+          0.0,
+          0.4666666666666667
+        ]
+      },
+      "cut_40": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.2857142857142857,
+        "delta_ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "cut_50": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.2857142857142857,
+        "delta_ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "cut_60": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.2857142857142857,
+        "delta_ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "cut_75": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.2857142857142857,
+        "delta_ci95": [
+          0.0,
+          0.5
+        ]
+      },
+      "soft_60": {
+        "n": 14,
+        "groups": 9,
+        "correct": 13,
+        "accuracy": 0.9285714285714286,
+        "graded_accuracy": 1.0,
+        "macro_f1": 0.75,
+        "per_class": {
+          "Class A": {
+            "support": 9,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Class B": {
+            "support": 1,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Class C": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "Rejected": {
+            "support": 2,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "confusion": [
+          [
+            9,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.07142857142857142,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.0,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.2857142857142857,
+        "delta_ci95": [
+          0.0,
+          0.5
+        ]
+      }
+    },
+    "crack_caps": {
+      "60_40": {
+        "no_consensus": 13,
+        "Class A": 4
+      },
+      "cut_20": {
+        "no_consensus": 13,
+        "Class A": 5
+      },
+      "cut_30": {
+        "no_consensus": 12,
+        "Class A": 1
+      },
+      "cut_15": {
+        "no_consensus": 16,
+        "Class A": 8
+      },
+      "cut_35": {
+        "no_consensus": 9,
+        "Class A": 1
+      },
+      "cut_40": {
+        "no_consensus": 7
+      },
+      "cut_50": {
+        "no_consensus": 3
+      },
+      "cut_60": {
+        "no_consensus": 2
+      },
+      "cut_75": {},
+      "soft_60": {}
+    }
+  },
+  "test": {
+    "images": 37,
+    "body_annotations": 179,
+    "matched": 171,
+    "measured_appearance": 133,
+    "mean_matched_iou": 0.8929606166883453,
+    "unmatched_predictions": 41,
+    "body": {
+      "model2": {
+        "n": 179,
+        "groups": 37,
+        "correct": 143,
+        "accuracy": 0.7988826815642458,
+        "graded_accuracy": 0.8362573099415205,
+        "macro_f1": 0.7999290340636495,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8295454545454546,
+            "recall": 0.9012345679012346,
+            "f1": 0.863905325443787
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.9117647058823529,
+            "recall": 0.6739130434782609,
+            "f1": 0.775
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.7142857142857143,
+            "recall": 0.9375,
+            "f1": 0.8108108108108109
+          }
+        },
+        "confusion": [
+          [
+            73,
+            2,
+            2,
+            0,
+            4
+          ],
+          [
+            7,
+            31,
+            2,
+            4,
+            2
+          ],
+          [
+            8,
+            0,
+            24,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            15,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.9375,
+        "false_rejection_rate": 0.03680981595092025,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "color": {
+        "n": 179,
+        "groups": 37,
+        "correct": 126,
+        "accuracy": 0.7039106145251397,
+        "graded_accuracy": 0.7368421052631579,
+        "macro_f1": 0.6989883697332657,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.7951807228915663,
+            "recall": 0.8148148148148148,
+            "f1": 0.8048780487804879
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.8,
+            "recall": 0.5217391304347826,
+            "f1": 0.631578947368421
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.5945945945945946,
+            "recall": 0.6111111111111112,
+            "f1": 0.6027397260273972
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.6666666666666666,
+            "recall": 0.875,
+            "f1": 0.7567567567567568
+          }
+        },
+        "confusion": [
+          [
+            66,
+            5,
+            6,
+            0,
+            4
+          ],
+          [
+            9,
+            24,
+            8,
+            3,
+            2
+          ],
+          [
+            8,
+            0,
+            22,
+            4,
+            2
+          ],
+          [
+            0,
+            1,
+            1,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.875,
+        "false_rejection_rate": 0.04294478527607362,
+        "corrected": 5,
+        "harmed": 22,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.09497206703910614,
+        "delta_ci95": [
+          -0.15568862275449102,
+          -0.040229885057471264
+        ]
+      },
+      "texture": {
+        "n": 179,
+        "groups": 37,
+        "correct": 99,
+        "accuracy": 0.553072625698324,
+        "graded_accuracy": 0.5789473684210527,
+        "macro_f1": 0.5569523179642227,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.6818181818181818,
+            "recall": 0.5555555555555556,
+            "f1": 0.6122448979591837
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.5428571428571428,
+            "recall": 0.41304347826086957,
+            "f1": 0.4691358024691358
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.5227272727272727,
+            "recall": 0.6388888888888888,
+            "f1": 0.575
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.46153846153846156,
+            "recall": 0.75,
+            "f1": 0.5714285714285714
+          }
+        },
+        "confusion": [
+          [
+            45,
+            12,
+            16,
+            4,
+            4
+          ],
+          [
+            13,
+            19,
+            5,
+            7,
+            2
+          ],
+          [
+            7,
+            1,
+            23,
+            3,
+            2
+          ],
+          [
+            1,
+            3,
+            0,
+            12,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.75,
+        "false_rejection_rate": 0.08588957055214724,
+        "corrected": 5,
+        "harmed": 49,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.24581005586592178,
+        "delta_ci95": [
+          -0.327683615819209,
+          -0.17072812051649935
+        ]
+      },
+      "shape": {
+        "n": 179,
+        "groups": 37,
+        "correct": 80,
+        "accuracy": 0.44692737430167595,
+        "graded_accuracy": 0.4678362573099415,
+        "macro_f1": 0.3644369944657301,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.5679012345679012,
+            "recall": 0.5679012345679012,
+            "f1": 0.5679012345679012
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.4878048780487805,
+            "recall": 0.43478260869565216,
+            "f1": 0.45977011494252873
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.3611111111111111,
+            "recall": 0.3611111111111111,
+            "f1": 0.3611111111111111
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.07692307692307693,
+            "recall": 0.0625,
+            "f1": 0.06896551724137931
+          }
+        },
+        "confusion": [
+          [
+            46,
+            12,
+            15,
+            4,
+            4
+          ],
+          [
+            12,
+            20,
+            4,
+            8,
+            2
+          ],
+          [
+            18,
+            3,
+            13,
+            0,
+            2
+          ],
+          [
+            5,
+            6,
+            4,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.0625,
+        "false_rejection_rate": 0.0736196319018405,
+        "corrected": 2,
+        "harmed": 65,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.35195530726256985,
+        "delta_ci95": [
+          -0.432258064516129,
+          -0.2754491017964072
+        ]
+      },
+      "dark": {
+        "n": 179,
+        "groups": 37,
+        "correct": 96,
+        "accuracy": 0.5363128491620112,
+        "graded_accuracy": 0.5614035087719298,
+        "macro_f1": 0.5215065792680252,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.7,
+            "recall": 0.6049382716049383,
+            "f1": 0.6490066225165563
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.4857142857142857,
+            "recall": 0.3695652173913043,
+            "f1": 0.41975308641975306
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.5483870967741935,
+            "recall": 0.4722222222222222,
+            "f1": 0.5074626865671642
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.37142857142857144,
+            "recall": 0.8125,
+            "f1": 0.5098039215686274
+          }
+        },
+        "confusion": [
+          [
+            49,
+            13,
+            9,
+            6,
+            4
+          ],
+          [
+            13,
+            17,
+            5,
+            9,
+            2
+          ],
+          [
+            7,
+            3,
+            17,
+            7,
+            2
+          ],
+          [
+            1,
+            2,
+            0,
+            13,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.8125,
+        "false_rejection_rate": 0.13496932515337423,
+        "corrected": 6,
+        "harmed": 53,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.26256983240223464,
+        "delta_ci95": [
+          -0.3312883435582822,
+          -0.1979668286326991
+        ]
+      },
+      "appearance": {
+        "n": 179,
+        "groups": 37,
+        "correct": 137,
+        "accuracy": 0.7653631284916201,
+        "graded_accuracy": 0.8011695906432749,
+        "macro_f1": 0.7672057264050902,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8313253012048193,
+            "recall": 0.8518518518518519,
+            "f1": 0.8414634146341463
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.8333333333333334,
+            "recall": 0.6521739130434783,
+            "f1": 0.7317073170731707
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.7272727272727273,
+            "recall": 0.6666666666666666,
+            "f1": 0.6956521739130435
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.7368421052631579,
+            "recall": 0.875,
+            "f1": 0.8
+          }
+        },
+        "confusion": [
+          [
+            69,
+            4,
+            4,
+            0,
+            4
+          ],
+          [
+            7,
+            30,
+            4,
+            3,
+            2
+          ],
+          [
+            7,
+            1,
+            24,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            1,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.875,
+        "false_rejection_rate": 0.03067484662576687,
+        "corrected": 4,
+        "harmed": 10,
+        "both_wrong": 3,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.0335195530726257,
+        "delta_ci95": [
+          -0.06952125499221552,
+          0.0
+        ]
+      },
+      "all_features": {
+        "n": 179,
+        "groups": 37,
+        "correct": 139,
+        "accuracy": 0.776536312849162,
+        "graded_accuracy": 0.8128654970760234,
+        "macro_f1": 0.788869141160917,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8375,
+            "recall": 0.8271604938271605,
+            "f1": 0.8322981366459627
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.8378378378378378,
+            "recall": 0.6739130434782609,
+            "f1": 0.7469879518072289
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.7647058823529411,
+            "recall": 0.7222222222222222,
+            "f1": 0.7428571428571429
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.75,
+            "recall": 0.9375,
+            "f1": 0.8333333333333334
+          }
+        },
+        "confusion": [
+          [
+            67,
+            5,
+            5,
+            0,
+            4
+          ],
+          [
+            7,
+            31,
+            3,
+            3,
+            2
+          ],
+          [
+            6,
+            0,
+            26,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            15,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.9375,
+        "false_rejection_rate": 0.03067484662576687,
+        "corrected": 5,
+        "harmed": 9,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.0223463687150838,
+        "delta_ci95": [
+          -0.0658682634730539,
+          0.016666666666666666
+        ]
+      },
+      "body_mix_70": {
+        "n": 179,
+        "groups": 37,
+        "correct": 143,
+        "accuracy": 0.7988826815642458,
+        "graded_accuracy": 0.8362573099415205,
+        "macro_f1": 0.7999290340636495,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8295454545454546,
+            "recall": 0.9012345679012346,
+            "f1": 0.863905325443787
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.9117647058823529,
+            "recall": 0.6739130434782609,
+            "f1": 0.775
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.7142857142857143,
+            "recall": 0.9375,
+            "f1": 0.8108108108108109
+          }
+        },
+        "confusion": [
+          [
+            73,
+            2,
+            2,
+            0,
+            4
+          ],
+          [
+            7,
+            31,
+            2,
+            4,
+            2
+          ],
+          [
+            8,
+            0,
+            24,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            15,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.9375,
+        "false_rejection_rate": 0.03680981595092025,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_60": {
+        "n": 179,
+        "groups": 37,
+        "correct": 143,
+        "accuracy": 0.7988826815642458,
+        "graded_accuracy": 0.8362573099415205,
+        "macro_f1": 0.7999290340636495,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8295454545454546,
+            "recall": 0.9012345679012346,
+            "f1": 0.863905325443787
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.9117647058823529,
+            "recall": 0.6739130434782609,
+            "f1": 0.775
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.7142857142857143,
+            "recall": 0.9375,
+            "f1": 0.8108108108108109
+          }
+        },
+        "confusion": [
+          [
+            73,
+            2,
+            2,
+            0,
+            4
+          ],
+          [
+            7,
+            31,
+            2,
+            4,
+            2
+          ],
+          [
+            8,
+            0,
+            24,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            15,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.9375,
+        "false_rejection_rate": 0.03680981595092025,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_50": {
+        "n": 179,
+        "groups": 37,
+        "correct": 143,
+        "accuracy": 0.7988826815642458,
+        "graded_accuracy": 0.8362573099415205,
+        "macro_f1": 0.7999290340636495,
+        "per_class": {
+          "Class A": {
+            "support": 81,
+            "precision": 0.8295454545454546,
+            "recall": 0.9012345679012346,
+            "f1": 0.863905325443787
+          },
+          "Class B": {
+            "support": 46,
+            "precision": 0.9117647058823529,
+            "recall": 0.6739130434782609,
+            "f1": 0.775
+          },
+          "Class C": {
+            "support": 36,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Rejected": {
+            "support": 16,
+            "precision": 0.7142857142857143,
+            "recall": 0.9375,
+            "f1": 0.8108108108108109
+          }
+        },
+        "confusion": [
+          [
+            73,
+            2,
+            2,
+            0,
+            4
+          ],
+          [
+            7,
+            31,
+            2,
+            4,
+            2
+          ],
+          [
+            8,
+            0,
+            24,
+            2,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            15,
+            0
+          ]
+        ],
+        "ungraded": 8,
+        "ungraded_rate": 0.0446927374301676,
+        "rejected_recall": 0.9375,
+        "false_rejection_rate": 0.03680981595092025,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "complete_body": {
+      "model2": {
+        "n": 133,
+        "groups": 37,
+        "correct": 117,
+        "accuracy": 0.8796992481203008,
+        "graded_accuracy": 0.8796992481203008,
+        "macro_f1": 0.8572991606714628,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8767123287671232,
+            "recall": 0.9696969696969697,
+            "f1": 0.920863309352518
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.9615384615384616,
+            "recall": 0.7352941176470589,
+            "f1": 0.8333333333333334
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.875,
+            "recall": 0.7368421052631579,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          }
+        },
+        "confusion": [
+          [
+            64,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            1,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            14,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.03361344537815126,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "color": {
+        "n": 133,
+        "groups": 37,
+        "correct": 100,
+        "accuracy": 0.7518796992481203,
+        "graded_accuracy": 0.7518796992481203,
+        "macro_f1": 0.7128894892421012,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8382352941176471,
+            "recall": 0.8636363636363636,
+            "f1": 0.8507462686567164
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.8181818181818182,
+            "recall": 0.5294117647058824,
+            "f1": 0.6428571428571429
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.48,
+            "recall": 0.631578947368421,
+            "f1": 0.5454545454545454
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.7222222222222222,
+            "recall": 0.9285714285714286,
+            "f1": 0.8125
+          }
+        },
+        "confusion": [
+          [
+            57,
+            4,
+            5,
+            0,
+            0
+          ],
+          [
+            8,
+            18,
+            7,
+            1,
+            0
+          ],
+          [
+            3,
+            0,
+            12,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            13,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.9285714285714286,
+        "false_rejection_rate": 0.04201680672268908,
+        "corrected": 5,
+        "harmed": 22,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.12781954887218044,
+        "delta_ci95": [
+          -0.21052631578947367,
+          -0.05333333333333334
+        ]
+      },
+      "texture": {
+        "n": 133,
+        "groups": 37,
+        "correct": 73,
+        "accuracy": 0.5488721804511278,
+        "graded_accuracy": 0.5488721804511278,
+        "macro_f1": 0.5365031599361397,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.7058823529411765,
+            "recall": 0.5454545454545454,
+            "f1": 0.6153846153846154
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.48148148148148145,
+            "recall": 0.38235294117647056,
+            "f1": 0.4262295081967213
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.40625,
+            "recall": 0.6842105263157895,
+            "f1": 0.5098039215686274
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.4782608695652174,
+            "recall": 0.7857142857142857,
+            "f1": 0.5945945945945946
+          }
+        },
+        "confusion": [
+          [
+            36,
+            11,
+            15,
+            4,
+            0
+          ],
+          [
+            12,
+            13,
+            4,
+            5,
+            0
+          ],
+          [
+            2,
+            1,
+            13,
+            3,
+            0
+          ],
+          [
+            1,
+            2,
+            0,
+            11,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.7857142857142857,
+        "false_rejection_rate": 0.10084033613445378,
+        "corrected": 5,
+        "harmed": 49,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.3308270676691729,
+        "delta_ci95": [
+          -0.43478260869565216,
+          -0.232
+        ]
+      },
+      "shape": {
+        "n": 133,
+        "groups": 37,
+        "correct": 54,
+        "accuracy": 0.40601503759398494,
+        "graded_accuracy": 0.40601503759398494,
+        "macro_f1": 0.2795128480220462,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.5606060606060606,
+            "recall": 0.5606060606060606,
+            "f1": 0.5606060606060606
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.42424242424242425,
+            "recall": 0.4117647058823529,
+            "f1": 0.417910447761194
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.125,
+            "recall": 0.15789473684210525,
+            "f1": 0.13953488372093023
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion": [
+          [
+            37,
+            11,
+            14,
+            4,
+            0
+          ],
+          [
+            11,
+            14,
+            3,
+            6,
+            0
+          ],
+          [
+            13,
+            3,
+            3,
+            0,
+            0
+          ],
+          [
+            5,
+            5,
+            4,
+            0,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.0,
+        "false_rejection_rate": 0.08403361344537816,
+        "corrected": 2,
+        "harmed": 65,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.47368421052631576,
+        "delta_ci95": [
+          -0.5748031496062992,
+          -0.37777777777777777
+        ]
+      },
+      "dark": {
+        "n": 133,
+        "groups": 37,
+        "correct": 70,
+        "accuracy": 0.5263157894736842,
+        "graded_accuracy": 0.5263157894736842,
+        "macro_f1": 0.477993236391167,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.7272727272727273,
+            "recall": 0.6060606060606061,
+            "f1": 0.6611570247933884
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.4074074074074074,
+            "recall": 0.3235294117647059,
+            "f1": 0.36065573770491804
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.3684210526315789,
+            "recall": 0.3684210526315789,
+            "f1": 0.3684210526315789
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.375,
+            "recall": 0.8571428571428571,
+            "f1": 0.5217391304347826
+          }
+        },
+        "confusion": [
+          [
+            40,
+            12,
+            8,
+            6,
+            0
+          ],
+          [
+            12,
+            11,
+            4,
+            7,
+            0
+          ],
+          [
+            2,
+            3,
+            7,
+            7,
+            0
+          ],
+          [
+            1,
+            1,
+            0,
+            12,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.8571428571428571,
+        "false_rejection_rate": 0.16806722689075632,
+        "corrected": 6,
+        "harmed": 53,
+        "both_wrong": 4,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.3533834586466165,
+        "delta_ci95": [
+          -0.4306569343065693,
+          -0.2781954887218045
+        ]
+      },
+      "appearance": {
+        "n": 133,
+        "groups": 37,
+        "correct": 111,
+        "accuracy": 0.8345864661654135,
+        "graded_accuracy": 0.8345864661654135,
+        "macro_f1": 0.8090956507783663,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8823529411764706,
+            "recall": 0.9090909090909091,
+            "f1": 0.8955223880597015
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.8571428571428571,
+            "recall": 0.7058823529411765,
+            "f1": 0.7741935483870968
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.6666666666666666,
+            "recall": 0.7368421052631579,
+            "f1": 0.7
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.8125,
+            "recall": 0.9285714285714286,
+            "f1": 0.8666666666666667
+          }
+        },
+        "confusion": [
+          [
+            60,
+            3,
+            3,
+            0,
+            0
+          ],
+          [
+            6,
+            24,
+            3,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            14,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            13,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 0.9285714285714286,
+        "false_rejection_rate": 0.025210084033613446,
+        "corrected": 4,
+        "harmed": 10,
+        "both_wrong": 3,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.045112781954887216,
+        "delta_ci95": [
+          -0.09375,
+          0.0
+        ]
+      },
+      "all_features": {
+        "n": 133,
+        "groups": 37,
+        "correct": 113,
+        "accuracy": 0.849624060150376,
+        "graded_accuracy": 0.849624060150376,
+        "macro_f1": 0.8407151470466405,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8923076923076924,
+            "recall": 0.8787878787878788,
+            "f1": 0.8854961832061069
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.8620689655172413,
+            "recall": 0.7352941176470589,
+            "f1": 0.7936507936507936
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.7272727272727273,
+            "recall": 0.8421052631578947,
+            "f1": 0.7804878048780488
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.8235294117647058,
+            "recall": 1.0,
+            "f1": 0.9032258064516129
+          }
+        },
+        "confusion": [
+          [
+            58,
+            4,
+            4,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            2,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            16,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.025210084033613446,
+        "corrected": 5,
+        "harmed": 9,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.03007518796992481,
+        "delta_ci95": [
+          -0.08943089430894309,
+          0.021897810218978103
+        ]
+      },
+      "body_mix_70": {
+        "n": 133,
+        "groups": 37,
+        "correct": 117,
+        "accuracy": 0.8796992481203008,
+        "graded_accuracy": 0.8796992481203008,
+        "macro_f1": 0.8572991606714628,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8767123287671232,
+            "recall": 0.9696969696969697,
+            "f1": 0.920863309352518
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.9615384615384616,
+            "recall": 0.7352941176470589,
+            "f1": 0.8333333333333334
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.875,
+            "recall": 0.7368421052631579,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          }
+        },
+        "confusion": [
+          [
+            64,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            1,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            14,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.03361344537815126,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_60": {
+        "n": 133,
+        "groups": 37,
+        "correct": 117,
+        "accuracy": 0.8796992481203008,
+        "graded_accuracy": 0.8796992481203008,
+        "macro_f1": 0.8572991606714628,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8767123287671232,
+            "recall": 0.9696969696969697,
+            "f1": 0.920863309352518
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.9615384615384616,
+            "recall": 0.7352941176470589,
+            "f1": 0.8333333333333334
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.875,
+            "recall": 0.7368421052631579,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          }
+        },
+        "confusion": [
+          [
+            64,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            1,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            14,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.03361344537815126,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "body_mix_50": {
+        "n": 133,
+        "groups": 37,
+        "correct": 117,
+        "accuracy": 0.8796992481203008,
+        "graded_accuracy": 0.8796992481203008,
+        "macro_f1": 0.8572991606714628,
+        "per_class": {
+          "Class A": {
+            "support": 66,
+            "precision": 0.8767123287671232,
+            "recall": 0.9696969696969697,
+            "f1": 0.920863309352518
+          },
+          "Class B": {
+            "support": 34,
+            "precision": 0.9615384615384616,
+            "recall": 0.7352941176470589,
+            "f1": 0.8333333333333334
+          },
+          "Class C": {
+            "support": 19,
+            "precision": 0.875,
+            "recall": 0.7368421052631579,
+            "f1": 0.8
+          },
+          "Rejected": {
+            "support": 14,
+            "precision": 0.7777777777777778,
+            "recall": 1.0,
+            "f1": 0.875
+          }
+        },
+        "confusion": [
+          [
+            64,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            6,
+            25,
+            1,
+            2,
+            0
+          ],
+          [
+            3,
+            0,
+            14,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            14,
+            0
+          ]
+        ],
+        "ungraded": 0,
+        "ungraded_rate": 0.0,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.03361344537815126,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "detected_parents": 158,
+    "head_states": {
+      "OCCLUDED_OR_OUT_OF_FRAME": 20,
+      "PRESENT": 110,
+      "UNCERTAIN": 27,
+      "CONFIRMED_ABSENT": 1
+    },
+    "absent_with_unique_head": [],
+    "operational": {
+      "100_0": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 66,
+          "Rejected": 19,
+          "Class B": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_CONFIDENT": 101,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 0,
+          "texture": 0,
+          "size": 0,
+          "crack": 0
+        },
+        "changes_vs_baseline": 0
+      },
+      "70_30": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 66,
+          "Rejected": 19,
+          "Class B": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 86,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 86,
+          "texture": 78,
+          "size": 84,
+          "crack": 8
+        },
+        "changes_vs_baseline": 0
+      },
+      "60_40": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 56,
+          "Class A": 33,
+          "Rejected": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 53,
+          "GR_LARGE_CRACK_CLASS_B": 33,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 53,
+          "texture": 53,
+          "size": 51,
+          "crack": 51
+        },
+        "changes_vs_baseline": 33
+      },
+      "50_50": {
+        "grades": {
+          "Ungraded": 37,
+          "Class C": 13,
+          "Class B": 56,
+          "Class A": 33,
+          "Rejected": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 54,
+          "GR_LARGE_CRACK_CLASS_B": 33,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "UG_LOW_GRADE_SUPPORT": 4,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.23417721518987342,
+        "feature_applied": {
+          "color": 54,
+          "texture": 54,
+          "size": 52,
+          "crack": 52
+        },
+        "changes_vs_baseline": 34
+      },
+      "cut_15": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 70,
+          "Rejected": 19,
+          "Class A": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 39,
+          "GR_LARGE_CRACK_CLASS_B": 47,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 39,
+          "texture": 39,
+          "size": 37,
+          "crack": 37
+        },
+        "changes_vs_baseline": 47
+      },
+      "cut_20": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 66,
+          "Rejected": 19,
+          "Class A": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 43,
+          "GR_LARGE_CRACK_CLASS_B": 43,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 43,
+          "texture": 43,
+          "size": 41,
+          "crack": 41
+        },
+        "changes_vs_baseline": 43
+      },
+      "cut_30": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 48,
+          "Class A": 41,
+          "Rejected": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 61,
+          "GR_LARGE_CRACK_CLASS_B": 25,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 61,
+          "texture": 61,
+          "size": 59,
+          "crack": 59
+        },
+        "changes_vs_baseline": 25
+      },
+      "cut_35": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 40,
+          "Class A": 49,
+          "Rejected": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 69,
+          "GR_LARGE_CRACK_CLASS_B": 17,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 69,
+          "texture": 69,
+          "size": 67,
+          "crack": 67
+        },
+        "changes_vs_baseline": 17
+      },
+      "cut_40": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class B": 37,
+          "Class A": 52,
+          "Rejected": 19
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 72,
+          "GR_LARGE_CRACK_CLASS_B": 14,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 72,
+          "texture": 72,
+          "size": 70,
+          "crack": 70
+        },
+        "changes_vs_baseline": 14
+      },
+      "cut_50": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 62,
+          "Rejected": 19,
+          "Class B": 27
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 82,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_LARGE_CRACK_CLASS_B": 4,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 82,
+          "texture": 82,
+          "size": 80,
+          "crack": 80
+        },
+        "changes_vs_baseline": 4
+      },
+      "cut_60": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 65,
+          "Rejected": 19,
+          "Class B": 24
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 85,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4,
+          "GR_LARGE_CRACK_CLASS_B": 1
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 85,
+          "texture": 85,
+          "size": 83,
+          "crack": 83
+        },
+        "changes_vs_baseline": 1
+      },
+      "cut_75": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 66,
+          "Rejected": 19,
+          "Class B": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 86,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 86,
+          "texture": 86,
+          "size": 84,
+          "crack": 84
+        },
+        "changes_vs_baseline": 0
+      },
+      "soft_60": {
+        "grades": {
+          "Ungraded": 38,
+          "Class C": 12,
+          "Class A": 66,
+          "Rejected": 19,
+          "Class B": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 86,
+          "UG_LOW_GRADE_SUPPORT": 5,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.24050632911392406,
+        "feature_applied": {
+          "color": 86,
+          "texture": 86,
+          "size": 84,
+          "crack": 84
+        },
+        "changes_vs_baseline": 0
+      },
+      "soft_50": {
+        "grades": {
+          "Ungraded": 37,
+          "Class C": 13,
+          "Class A": 66,
+          "Rejected": 19,
+          "Class B": 23
+        },
+        "reasons": {
+          "UG_ASSOCIATION_AMBIGUOUS": 23,
+          "GR_WEIGHTED_SUPPORT": 87,
+          "MODEL1_DIRECT_REJECTION": 14,
+          "UG_LOW_GRADE_SUPPORT": 4,
+          "GR_CONFIDENT": 15,
+          "UG_MISSING_PART_EVIDENCE": 8,
+          "UG_HEAD_IDENTITY_UNCERTAIN": 2,
+          "RJ_CONFIRMED_HEAD_ABSENCE": 1,
+          "RJ_GRADE_EVIDENCE": 4
+        },
+        "ungraded_rate": 0.23417721518987342,
+        "feature_applied": {
+          "color": 87,
+          "texture": 87,
+          "size": 85,
+          "crack": 85
+        },
+        "changes_vs_baseline": 1
+      }
+    },
+    "unanimous_count": 33,
+    "agreement": {
+      "100_0": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "70_30": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "60_40": {
+        "n": 33,
+        "groups": 23,
+        "correct": 16,
+        "accuracy": 0.48484848484848486,
+        "graded_accuracy": 0.5,
+        "macro_f1": 0.48787138787138784,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.7777777777777778,
+            "recall": 0.3888888888888889,
+            "f1": 0.5185185185185185
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.375,
+            "recall": 0.6,
+            "f1": 0.46153846153846156
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            7,
+            10,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 10,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.30303030303030304,
+        "delta_ci95": [
+          -0.5135135135135135,
+          -0.12195121951219512
+        ]
+      },
+      "50_50": {
+        "n": 33,
+        "groups": 23,
+        "correct": 16,
+        "accuracy": 0.48484848484848486,
+        "graded_accuracy": 0.5,
+        "macro_f1": 0.48787138787138784,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.7777777777777778,
+            "recall": 0.3888888888888889,
+            "f1": 0.5185185185185185
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.375,
+            "recall": 0.6,
+            "f1": 0.46153846153846156
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            7,
+            10,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 10,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.30303030303030304,
+        "delta_ci95": [
+          -0.5135135135135135,
+          -0.12195121951219512
+        ]
+      },
+      "cut_15": {
+        "n": 33,
+        "groups": 23,
+        "correct": 15,
+        "accuracy": 0.45454545454545453,
+        "graded_accuracy": 0.46875,
+        "macro_f1": 0.46821946169772255,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 1.0,
+            "recall": 0.2777777777777778,
+            "f1": 0.43478260869565216
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.35,
+            "recall": 0.7,
+            "f1": 0.4666666666666667
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            5,
+            12,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            7,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 1,
+        "harmed": 12,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.3333333333333333,
+        "delta_ci95": [
+          -0.5517241379310345,
+          -0.13333333333333333
+        ]
+      },
+      "cut_20": {
+        "n": 33,
+        "groups": 23,
+        "correct": 16,
+        "accuracy": 0.48484848484848486,
+        "graded_accuracy": 0.5,
+        "macro_f1": 0.4885467980295567,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.3684210526315789,
+            "recall": 0.7,
+            "f1": 0.4827586206896552
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            6,
+            11,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            7,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 1,
+        "harmed": 11,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.30303030303030304,
+        "delta_ci95": [
+          -0.5172413793103449,
+          -0.1
+        ]
+      },
+      "cut_30": {
+        "n": 33,
+        "groups": 23,
+        "correct": 18,
+        "accuracy": 0.5454545454545454,
+        "graded_accuracy": 0.5625,
+        "macro_f1": 0.5230295566502463,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8181818181818182,
+            "recall": 0.5,
+            "f1": 0.6206896551724138
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.42857142857142855,
+            "recall": 0.6,
+            "f1": 0.5
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            9,
+            8,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 8,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.24242424242424243,
+        "delta_ci95": [
+          -0.4375,
+          -0.06666666666666667
+        ]
+      },
+      "cut_35": {
+        "n": 33,
+        "groups": 23,
+        "correct": 20,
+        "accuracy": 0.6060606060606061,
+        "graded_accuracy": 0.625,
+        "macro_f1": 0.5566401340594889,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8461538461538461,
+            "recall": 0.6111111111111112,
+            "f1": 0.7096774193548387
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.5,
+            "recall": 0.6,
+            "f1": 0.5454545454545454
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            11,
+            6,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 6,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.18181818181818182,
+        "delta_ci95": [
+          -0.34375,
+          -0.05263157894736842
+        ]
+      },
+      "cut_40": {
+        "n": 33,
+        "groups": 23,
+        "correct": 21,
+        "accuracy": 0.6363636363636364,
+        "graded_accuracy": 0.65625,
+        "macro_f1": 0.5732142857142857,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.5454545454545454,
+            "recall": 0.6,
+            "f1": 0.5714285714285714
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            12,
+            5,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 5,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.15151515151515152,
+        "delta_ci95": [
+          -0.3103448275862069,
+          -0.030303030303030304
+        ]
+      },
+      "cut_50": {
+        "n": 33,
+        "groups": 23,
+        "correct": 24,
+        "accuracy": 0.7272727272727273,
+        "graded_accuracy": 0.75,
+        "macro_f1": 0.6238095238095237,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8823529411764706,
+            "recall": 0.8333333333333334,
+            "f1": 0.8571428571428571
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6666666666666666
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            15,
+            2,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 2,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.06060606060606061,
+        "delta_ci95": [
+          -0.15625,
+          0.0
+        ]
+      },
+      "cut_60": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_75": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "soft_60": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "soft_50": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "cutoff_vs_current": {
+      "60_40": {
+        "n": 33,
+        "groups": 23,
+        "correct": 16,
+        "accuracy": 0.48484848484848486,
+        "graded_accuracy": 0.5,
+        "macro_f1": 0.48787138787138784,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.7777777777777778,
+            "recall": 0.3888888888888889,
+            "f1": 0.5185185185185185
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.375,
+            "recall": 0.6,
+            "f1": 0.46153846153846156
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            7,
+            10,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 0,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "cut_20": {
+        "n": 33,
+        "groups": 23,
+        "correct": 16,
+        "accuracy": 0.48484848484848486,
+        "graded_accuracy": 0.5,
+        "macro_f1": 0.4885467980295567,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 1.0,
+            "recall": 0.3333333333333333,
+            "f1": 0.5
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.3684210526315789,
+            "recall": 0.7,
+            "f1": 0.4827586206896552
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            6,
+            11,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            7,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 1,
+        "harmed": 1,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.0,
+        "delta_ci95": [
+          -0.09375,
+          0.09090909090909091
+        ]
+      },
+      "cut_30": {
+        "n": 33,
+        "groups": 23,
+        "correct": 18,
+        "accuracy": 0.5454545454545454,
+        "graded_accuracy": 0.5625,
+        "macro_f1": 0.5230295566502463,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8181818181818182,
+            "recall": 0.5,
+            "f1": 0.6206896551724138
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.42857142857142855,
+            "recall": 0.6,
+            "f1": 0.5
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            9,
+            8,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 2,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.06060606060606061,
+        "delta_ci95": [
+          0.0,
+          0.16666666666666666
+        ]
+      },
+      "cut_15": {
+        "n": 33,
+        "groups": 23,
+        "correct": 15,
+        "accuracy": 0.45454545454545453,
+        "graded_accuracy": 0.46875,
+        "macro_f1": 0.46821946169772255,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 1.0,
+            "recall": 0.2777777777777778,
+            "f1": 0.43478260869565216
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.35,
+            "recall": 0.7,
+            "f1": 0.4666666666666667
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            5,
+            12,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            7,
+            1,
+            2,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 1,
+        "harmed": 2,
+        "both_wrong": 1,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": -0.030303030303030304,
+        "delta_ci95": [
+          -0.14814814814814814,
+          0.06666666666666667
+        ]
+      },
+      "cut_35": {
+        "n": 33,
+        "groups": 23,
+        "correct": 20,
+        "accuracy": 0.6060606060606061,
+        "graded_accuracy": 0.625,
+        "macro_f1": 0.5566401340594889,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8461538461538461,
+            "recall": 0.6111111111111112,
+            "f1": 0.7096774193548387
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.5,
+            "recall": 0.6,
+            "f1": 0.5454545454545454
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            11,
+            6,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 4,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.12121212121212122,
+        "delta_ci95": [
+          0.029411764705882353,
+          0.2413793103448276
+        ]
+      },
+      "cut_40": {
+        "n": 33,
+        "groups": 23,
+        "correct": 21,
+        "accuracy": 0.6363636363636364,
+        "graded_accuracy": 0.65625,
+        "macro_f1": 0.5732142857142857,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8571428571428571,
+            "recall": 0.6666666666666666,
+            "f1": 0.75
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.5454545454545454,
+            "recall": 0.6,
+            "f1": 0.5714285714285714
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            12,
+            5,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 5,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.15151515151515152,
+        "delta_ci95": [
+          0.029411764705882353,
+          0.3103448275862069
+        ]
+      },
+      "cut_50": {
+        "n": 33,
+        "groups": 23,
+        "correct": 24,
+        "accuracy": 0.7272727272727273,
+        "graded_accuracy": 0.75,
+        "macro_f1": 0.6238095238095237,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8823529411764706,
+            "recall": 0.8333333333333334,
+            "f1": 0.8571428571428571
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6666666666666666
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            15,
+            2,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 8,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.24242424242424243,
+        "delta_ci95": [
+          0.08333333333333333,
+          0.42424242424242425
+        ]
+      },
+      "cut_60": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 10,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.30303030303030304,
+        "delta_ci95": [
+          0.12195121951219512,
+          0.5135135135135135
+        ]
+      },
+      "cut_75": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 10,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.30303030303030304,
+        "delta_ci95": [
+          0.12195121951219512,
+          0.5135135135135135
+        ]
+      },
+      "soft_60": {
+        "n": 33,
+        "groups": 23,
+        "correct": 26,
+        "accuracy": 0.7878787878787878,
+        "graded_accuracy": 0.8125,
+        "macro_f1": 0.6600868725868726,
+        "per_class": {
+          "Class A": {
+            "support": 18,
+            "precision": 0.8947368421052632,
+            "recall": 0.9444444444444444,
+            "f1": 0.918918918918919
+          },
+          "Class B": {
+            "support": 10,
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          },
+          "Class C": {
+            "support": 4,
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285714
+          },
+          "Rejected": {
+            "support": 1,
+            "precision": 0.25,
+            "recall": 1.0,
+            "f1": 0.4
+          }
+        },
+        "confusion": [
+          [
+            17,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            6,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ]
+        ],
+        "ungraded": 1,
+        "ungraded_rate": 0.030303030303030304,
+        "rejected_recall": 1.0,
+        "false_rejection_rate": 0.09375,
+        "corrected": 10,
+        "harmed": 0,
+        "both_wrong": 0,
+        "new_holds": 0,
+        "released_holds": 0,
+        "accuracy_delta": 0.30303030303030304,
+        "delta_ci95": [
+          0.12195121951219512,
+          0.5135135135135135
+        ]
+      }
+    },
+    "crack_caps": {
+      "60_40": {
+        "no_consensus": 23,
+        "Class A": 10
+      },
+      "cut_20": {
+        "no_consensus": 30,
+        "Class A": 11,
+        "Class C": 1,
+        "Class B": 1
+      },
+      "cut_30": {
+        "no_consensus": 17,
+        "Class A": 8
+      },
+      "cut_15": {
+        "no_consensus": 33,
+        "Class A": 12,
+        "Class C": 1,
+        "Class B": 1
+      },
+      "cut_35": {
+        "no_consensus": 11,
+        "Class A": 6
+      },
+      "cut_40": {
+        "no_consensus": 9,
+        "Class A": 5
+      },
+      "cut_50": {
+        "Class A": 2,
+        "no_consensus": 2
+      },
+      "cut_60": {
+        "no_consensus": 1
+      },
+      "cut_75": {},
+      "soft_60": {}
+    }
+  }
+}

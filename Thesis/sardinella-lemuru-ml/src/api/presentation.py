@@ -51,6 +51,7 @@ def _settle_label_top(left: int, top: int, box_width: int, box_height: int, fram
                       occupied: list[tuple[int, int, int, int]]) -> int:
     """Move a label upward until it clears labels that were already drawn."""
 
+    origin = top
     for _ in range(16):
         candidate = (left, top, left + box_width, top + box_height)
         if not any(_rects_overlap(candidate, other) for other in occupied):
@@ -58,11 +59,17 @@ def _settle_label_top(left: int, top: int, box_width: int, box_height: int, fram
         if top - box_height - 2 < 0:
             break
         top -= box_height + 2
+    # At the top edge try below the anchor before accepting an overlap.
+    for candidate_top in range(origin + box_height + 2, frame_height - box_height + 1, box_height + 2):
+        candidate = (left, candidate_top, left + box_width, candidate_top + box_height)
+        if not any(_rects_overlap(candidate, other) for other in occupied):
+            return candidate_top
     return max(0, min(top, max(0, frame_height - box_height)))
 
 
 def draw_compact_label(image: object, text: str, x: object, y: object, color: tuple[int, int, int], cv2: object,
-                       occupied: list[tuple[int, int, int, int]] | None = None) -> tuple[int, int, int, int] | None:
+                       occupied: list[tuple[int, int, int, int]] | None = None, *,
+                       secondary: tuple[str, tuple[int, int, int]] | None = None) -> tuple[int, int, int, int] | None:
     """Draw one compact label near a box, kept inside the frame and clear of earlier labels.
 
     The box outline and label keep the caller's grade color, while the fill stays a
@@ -81,6 +88,18 @@ def draw_compact_label(image: object, text: str, x: object, y: object, color: tu
     (text_width, text_height), baseline = cv2.getTextSize(text, font, scale, thickness)
     box_width = min(width, text_width + LABEL_PADDING * 2)
     box_height = text_height + baseline + LABEL_PADDING * 2
+    secondary_height = 0
+    if secondary:
+        subtitle, accent = secondary
+        small = scale * .85
+        (sw, sh), sb = cv2.getTextSize(subtitle, font, small, thickness)
+        if sw + 3*LABEL_PADDING > width:
+            small *= max(1, width-3*LABEL_PADDING)/max(sw, 1)
+            (sw, sh), sb = cv2.getTextSize(subtitle, font, small, thickness)
+        if small >= .25 and box_height + sh + sb + LABEL_PADDING <= height:
+            secondary_height = sh + sb + LABEL_PADDING
+            box_width = min(width, max(box_width, sw + 3*LABEL_PADDING))
+            box_height += secondary_height
     left = max(0, min(int(x), max(0, width - box_width)))
     above = int(y) - box_height - 2
     top = above if above >= 0 else int(y) + 2
@@ -92,6 +111,9 @@ def draw_compact_label(image: object, text: str, x: object, y: object, color: tu
         occupied.append((left, top, right, bottom))
     cv2.rectangle(image, (left, top), (right, bottom), LABEL_BACKGROUND_BGR, -1)
     cv2.rectangle(image, (left, top), (right, bottom), color, 1)
-    cv2.putText(image, text, (left + LABEL_PADDING, bottom - LABEL_PADDING - baseline), font, scale,
+    if secondary_height:
+        cv2.rectangle(image, (left+1,bottom-secondary_height), (right-1,bottom-1), accent, -1)
+        cv2.putText(image, subtitle, (left+LABEL_PADDING, bottom-2-sb), font, small, LABEL_TEXT_BGR, 1, cv2.LINE_AA)
+    cv2.putText(image, text, (left + LABEL_PADDING, bottom - secondary_height - LABEL_PADDING - baseline), font, scale,
                 LABEL_TEXT_BGR, thickness, cv2.LINE_AA)
     return (left, top, right, bottom)

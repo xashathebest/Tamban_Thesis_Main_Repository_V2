@@ -2,7 +2,8 @@
 from collections import Counter
 from collections.abc import Mapping
 
-from src.api.domain import ANATOMICAL_REJECTION, MODEL1_DIRECT_REJECTION, MODEL2_FEATURE_GRADING, PHYSICAL_REJECTION, anatomical_rejection, independently_rejected
+from src.api.domain import (ANATOMICAL_REJECTION, MODEL1_DIRECT_REJECTION, MODEL2_FEATURE_GRADING,
+                            PHYSICAL_REJECTION, anatomical_rejection, independently_rejected, large_crack_verdict)
 
 GRADES = ('Class A', 'Class B', 'Class C', 'Rejected', 'Ungraded')
 
@@ -41,6 +42,8 @@ def grade_sources(fish):
         verdict_source = ANATOMICAL_REJECTION
     elif original == 'Rejected' and verdict_source == PHYSICAL_REJECTION and independently_rejected(analysis):
         verdict_source = PHYSICAL_REJECTION
+    elif original == 'Class B' and large_crack_verdict(analysis):
+        verdict_source = 'Experimental crack size rule'
     elif original != 'Rejected' or verdict_source != MODEL1_DIRECT_REJECTION:
         verdict_source = MODEL2_FEATURE_GRADING
     return {'original_ai_grade': original, 'human_verified_grade': human, 'learning_assisted_grade': assisted,

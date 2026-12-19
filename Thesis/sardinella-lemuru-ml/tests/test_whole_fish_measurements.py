@@ -140,7 +140,8 @@ def test_exports_viewer_and_scoring_use_whole_protocol_and_reject_body_calibrati
     from src.inference.whole_fish_normalization import CALIBRATION_METHODS
     assert all(observed[name]['measurement_method'] == CALIBRATION_METHODS[name] for name in observed)
     assert not calibrated_evidence('color',observed['color'],config,source)['eligible']
-    assert config.weights == WEIGHTS == {'model2':.70,'size':.15,'crack':.05,'color':.05,'texture':.05}
+    assert WEIGHTS == {'model2':.70,'size':.15,'crack':.05,'color':.05,'texture':.05}
+    assert config.weights == {'model2':.60,'size':.04,'crack':.06,'color':.18,'texture':.12}
     script = "const fs=require('fs'),m=require('./frontend/viewer-features.js');console.log(JSON.stringify(m.values(JSON.parse(fs.readFileSync(0,'utf8')))));"
     values = node(script,{'id':1,'analysis':analysis})
     assert values['whole'] and values['length'] == fields['feature_size_length_px']

@@ -78,7 +78,11 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
         and structural.get('source_bound') is True and structural.get('status') == 'confirmed'
         and structural.get('calibration_status') == 'Calibrated'
         and structural.get('evidence_source') == 'validated_automatic_measurement'
+        and fish_id is not None and source.get('frame_id') is not None
         and structural.get('parent_track_id') == fish_id and structural.get('frame_id') == source.get('frame_id')
+        and (not structural.get('source_id') or structural.get('source_id') == source.get('source_id'))
+        and (structural.get('defect_kind', 'crack') == 'crack' or (
+            bool(structural.get('body_mask_sha256')) and structural.get('body_mask_sha256') == source.get('body_mask_sha256')))
         and structural.get('frame_pixels_sha256') == source.get('frame_pixels_sha256')
         and bool(source.get('frame_pixels_sha256')) and bool(structural.get('policy_id'))
         and bool(structural.get('validation_provenance')))
@@ -99,7 +103,10 @@ def assess_physical_rejection(analysis, policy, *, source=None, fish_id=None):
                              for details in (quality, latest))
     rejected_leads_both = all(regions[region].get('Rejected', 0.) > max(
         (value for grade, value in regions[region].items() if grade != 'Rejected'), default=0.) for region in required)
-    color_pass = bool(required_agree and rejected_leads_both and anatomy_ready and not blockers
+    # The historical whole-fish color override is not a validated physical
+    # rejection rule for any of the new profiles.
+    legacy_color_rule = (fusion.get('configuration') or {}).get('weight_profile', '70_30') == '70_30'
+    color_pass = bool(legacy_color_rule and required_agree and rejected_leads_both and anatomy_ready and not blockers
         and not visibility_blocked and head.get('grade_effect') != 'withhold'
         and source.get('frame_id') is not None and fusion.get('feature_observation_frame_id') == source['frame_id']
         and color.get('measurement_scope') == 'whole_fish_exclusive_native_mask'
@@ -158,6 +165,7 @@ def apply_physical_rejection(observation, policy, *, source=None):
         fusion = analysis['supporting_feature_fusion']
         fusion['reason'] = 'corroborated_provisional_color_threshold'
         fusion['experimental'] = True
+        fusion['changed_classification'] = fusion.get('original_grade') != 'Rejected'
         analysis['feature_fusion']['contributions_applied'] = [override]
         for name in ('model2', 'color'):
             entry = fusion['components'].get(name)

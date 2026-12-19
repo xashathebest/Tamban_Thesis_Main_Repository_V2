@@ -554,7 +554,17 @@ def apply_head_integrity(
         return published_grade
     override = analysis.get("override") if isinstance(analysis.get("override"), dict) else None
     model2_rejection = prior == "Rejected" and isinstance(override, dict) and override.get("source") == "Model 2 trained Rejected_* part label"
-    if effect == "withhold" and model2_rejection:
+    disputed = (payload.get("candidate_review") or {}).get("decision") in {"tail_conflict", "unverified"}
+    # Disputing the Head must not veto an independently authorized Body override.
+    # Do not infer a Body override from provisional scores or a missing region ID.
+    threshold, confidence = ((override or {}).get(key) for key in ("configured_threshold", "confidence"))
+    body_override = (model2_rejection and override.get("region") == "Body" and override.get("applied") is True
+                     and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (threshold, confidence))
+                     and 0 <= threshold <= confidence <= 1
+                     and (analysis.get("part_results") or {}).get("Body", {}).get("present") is True
+                     and (analysis.get("anatomical_verification") or {}).get("parts", {}).get("Body", {}).get("state") == "PRESENT"
+                     and report.get("reliable_ownership") is True)
+    if effect == "withhold" and model2_rejection and (not disputed or body_override):
         payload["grade_effect"] = "preserved_model2_rejection"
         payload["summary"] = payload["summary"] + " The existing Model 2 Rejected label was kept."
         return published_grade
@@ -569,11 +579,14 @@ def apply_head_integrity(
                                    if effect == "reject" else "Head visibility could not be verified.")
     analysis["verdict_status"] = "AUTO_GRADED" if grade == "Rejected" else "NEEDS_REVIEW"
     code = "RJ_CONFIRMED_HEAD_ABSENCE" if grade == "Rejected" else "UG_HEAD_NOT_VISIBLE"
+    if grade == "Ungraded" and payload.get("classification") == "unverified_head_identity":
+        code = "UG_HEAD_IDENTITY_UNCERTAIN"
     analysis["verdict_reason_code"] = code
     if grade == "Rejected":
         from src.api.domain import ANATOMICAL_REJECTION
         analysis["verdict_source"] = ANATOMICAL_REJECTION
-    analysis["reason_codes"] = [code]
+    earlier_holds = [r for r in analysis.get("reason_codes") or [] if isinstance(r, str) and r.startswith("UG_")]
+    analysis["reason_codes"] = list(dict.fromkeys([code, *earlier_holds])) if grade == "Ungraded" else [code]
     analysis["verdict_reason_text"] = payload["summary"]
     analysis["override"] = {
         "applied": True,

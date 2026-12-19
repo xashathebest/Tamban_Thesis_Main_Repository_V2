@@ -988,6 +988,11 @@ class YoloQualityModel:
         if sam_feature_path and not defer_diagnostics:
             from src.inference.body_feature_measurements import measure_body_window
             observed_body, observed_body_meta = mask_context.experimental_body_mask(track_id, context_crop_bounds)
+            geometry_body, geometry_meta = observed_body, observed_body_meta
+            if supporting_config.body_first:
+                from src.inference.anatomy_segmenter import verified_body_pixels
+                observed_body, observed_body_meta = verified_body_pixels(
+                    mask_context._experimental, observed_body, observed_body_meta, geometry_parts, context_crop_bounds)
             observed_body_meta = {**observed_body_meta,
                 "context_reliability_reasons": geometry_context_reasons,
                 "feature_mask_blockers": list(observed_body_meta.get("feature_mask_blockers") or [])+geometry_context_reasons}
@@ -1020,7 +1025,9 @@ class YoloQualityModel:
                         analysis['body_feature_measurements']['body_highlights'] = body_highlights
                 try:
                     analysis['scoped_body_geometry'] = timed("body_geometry")(measure_scoped_body)(
-                        observed_body, observed_body_meta, assigned_body[0] if len(assigned_body) == 1 else None,
+                        geometry_body, {**geometry_meta, "context_reliability_reasons": geometry_context_reasons,
+                                        "feature_mask_blockers": observed_body_meta["feature_mask_blockers"]},
+                        assigned_body[0] if len(assigned_body) == 1 else None,
                         context_crop_bounds)
                 except (ValueError, cv2.error, np.linalg.LinAlgError):
                     LOGGER.debug('Scoped Body geometry unavailable for fish %s', track_id, exc_info=True)
@@ -1067,7 +1074,7 @@ class YoloQualityModel:
                 profile = measure_owned_color(measurement_frame, whole_mask, whole_measurement['mask_metadata'], color_reference)
                 if profile:
                     whole_measurement['experimental_color_profile'] = profile
-                elif sam_feature_path and observed_body is not None:
+                if (not profile or supporting_config.body_first) and sam_feature_path and observed_body is not None:
                     analysis['body_feature_measurements']['experimental_color_profile'] = measure_owned_color(
                         crop, observed_body, observed_body_meta, color_reference)
             if (not analysis.get('scoped_body_geometry', {}).get('measurement_reliable')
@@ -1518,8 +1525,8 @@ class YoloQualityModel:
                 "parents": experimental.parents, "parent_id": analysis.get("fish_id"),
                 "frame_key": experimental.frame_key, "frame_shape": experimental.frame.shape,
                 "frame": experimental.frame}
-        report = assess_head_integrity(
-            mask, geometry_parts, other_heads=other, unassigned_heads=[*unassigned, *possible_heads],
+        integrity_inputs = dict(
+            other_heads=other, unassigned_heads=[*unassigned, *possible_heads],
             mask_metadata=mask_metadata, model2_available=model2_available, model2_failed=model2_failed,
             overlapping=overlapping, clipped=clipped, association_reliable=association_reliable,
             config=self._fish_geometry_config,
@@ -1528,8 +1535,23 @@ class YoloQualityModel:
                 self._grading_engine.config.minimum_part_confidence),
             native_instance_context=native_context,
         )
-        from src.inference.head_state import protect_presence
+        from src.inference.head_state import protect_presence, challenge_head
+        report = assess_head_integrity(mask, geometry_parts, **integrity_inputs)
         protect_presence(analysis, report)
+        if owned:
+            challenge_head(analysis, report, experimental, owned, bounds,
+                           self._grading_engine.config.final_verdict_threshold, landmarks=geometry_parts)
+        check = report.get("candidate_review") or {}
+        if (check.get("decision") == "tail_conflict" and check.get("shape_prediction") == "Tail"
+                and check.get("opposite_contact") is False and report["state"] == "UNCERTAIN"):
+            # Re-evaluate only the independently disputed assignment. Do not
+            # manufacture a Tail landmark or relax any ordinary absence gate.
+            remaining = [p for p in geometry_parts if p is not owned[0]]
+            reassessed = assess_head_integrity(mask, remaining, **integrity_inputs)
+            if (reassessed["grade_effect"] == "reject" and not reassessed["failed_rejection_gates"]
+                    and reassessed["measurements"].get("cut_end_axis") == check["opposite_axis"]):
+                reassessed.update(candidate_review=check, disputed_detection=report["head_detection_status"])
+                report = reassessed
         report["endpoint_review"]["frame_id"] = (analysis.get("anatomical_verification") or {}).get("frame_id")
         return apply_head_integrity(analysis, published_grade, report)
 

@@ -9,7 +9,7 @@ import pytest
 from src.api.image_analysis import VideoUploadAnalyzer
 
 
-def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, report_length=True):
+def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, report_length=True, backends=None):
     from threading import Lock
 
     frame_guard = Lock()
@@ -56,6 +56,7 @@ def analyze_sequence(monkeypatch, sequence, *, fps=10.0, analysis_profile=None, 
                     for index, row in enumerate(rows, 1)
                 ],
                 "annotated_image": "fixture",
+                "segmentation_schedule": {"backend": backends[int(frame[0, 0, 0])]} if backends else {},
             }
 
     capture = Capture()

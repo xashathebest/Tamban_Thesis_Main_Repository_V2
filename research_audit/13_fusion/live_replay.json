@@ -1,0 +1,2822 @@
+{
+  "scope": "diagnostic_only_repeated_stills_corner_pixel_varied_frozen_scheduler_clock",
+  "runs": [
+    {
+      "source": "20261218_035717",
+      "sha256": "09fcebe5d81f238383dca7bb0c1965ed472aece5de2b34e9606648b97ab4bdd3",
+      "tracker": "IoU fallback (optional ByteTrack lap dependency unavailable)",
+      "interval": 3,
+      "source_id": "camera:1",
+      "frames": [
+        {
+          "frame": 1,
+          "seconds": 37.771,
+          "samples": 1,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                953.7513427734375,
+                576.453369140625,
+                1926.1878662109375,
+                905.8822631835938
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.49974074959754944,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 13.52,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 162.0,
+                "span_width_fraction": 0.08345679012345679,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 40.5,
+                "meets_class_b_size": false,
+                "capped_extent_px": 13.52,
+                "weighted_extent_px": 10.727869629629627,
+                "sample_area_px": 120964,
+                "weighted_density": 0.03084504565233045,
+                "extent_weighted_likeness": 0.7934814814814813,
+                "hypothesis_score": 0.25704204710275375,
+                "severity_support": 0.03628828900274171,
+                "reliability": 0.14908438731959717,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.8578909484102546,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                319.8021545410156,
+                0.0,
+                935.7103881835938,
+                379.66375732421875
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                556.0070190429688,
+                561.1270751953125,
+                886.7140502929688,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                927.8388671875,
+                151.67160034179688,
+                1951.969482421875,
+                378.8031005859375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.480821430683136,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 1,
+                "largest_span_px": 79.97,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 202.0,
+                "span_width_fraction": 0.3958910891089109,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 50.5,
+                "meets_class_b_size": true,
+                "capped_extent_px": 145.75,
+                "weighted_extent_px": 102.50241955499988,
+                "sample_area_px": 149488,
+                "weighted_density": 0.26511295545804486,
+                "extent_weighted_likeness": 0.7032756058662084,
+                "hypothesis_score": 0.7032756058662084,
+                "severity_support": 0.3118975946565234,
+                "reliability": 0.40789985140240087,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6881260816988177,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 5,
+              "bbox": [
+                211.04612731933594,
+                609.7179565429688,
+                489.8692321777344,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": null,
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 6,
+              "bbox": [
+                254.866943359375,
+                298.1220703125,
+                1045.978271484375,
+                588.1569213867188
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_ANATOMICAL_REJECTION_PENDING",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 7,
+              "bbox": [
+                1001.0385131835938,
+                341.42047119140625,
+                1864.006591796875,
+                532.64599609375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_ANATOMICAL_REJECTION_PENDING",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 2,
+                "largest_span_px": 34.15,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 168.5,
+                "span_width_fraction": 0.20267062314540057,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 42.125,
+                "meets_class_b_size": false,
+                "capped_extent_px": 48.18,
+                "weighted_extent_px": 35.82677850411562,
+                "sample_area_px": 99670,
+                "weighted_density": 0.11348162070580003,
+                "extent_weighted_likeness": 0.7436027086781989,
+                "hypothesis_score": 0.7436027086781989,
+                "severity_support": 0.13350778906564711,
+                "reliability": 0.4312895710333553,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6760362430402084,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 8,
+              "bbox": [
+                492.47723388671875,
+                0.0,
+                1413.9837646484375,
+                149.82843017578125
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.6656974951426188,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 44.96,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 132.0,
+                "span_width_fraction": 0.34060606060606063,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 33.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 44.96,
+                "weighted_extent_px": 19.876703296168795,
+                "sample_area_px": 82739,
+                "weighted_density": 0.06910177786693118,
+                "extent_weighted_likeness": 0.4420974932421885,
+                "hypothesis_score": 0.4420974932421885,
+                "severity_support": 0.08129620925521316,
+                "reliability": 0.2564165460804693,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.778266277017947,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 9,
+              "bbox": [
+                978.95068359375,
+                787.81103515625,
+                1265.8583984375,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 26.23,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 128.25,
+                "span_width_fraction": 0.2045224171539961,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 32.0625,
+                "meets_class_b_size": false,
+                "capped_extent_px": 26.23,
+                "weighted_extent_px": 11.014378841442902,
+                "sample_area_px": 39969,
+                "weighted_density": 0.05509324697831988,
+                "extent_weighted_likeness": 0.41991531991776215,
+                "hypothesis_score": 0.41991531991776215,
+                "severity_support": 0.06481558468037633,
+                "reliability": 0.24355088555230203,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.787022257925432,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 10,
+              "bbox": [
+                757.9716796875,
+                682.4832763671875,
+                890.6644287109375,
+                1149.63134765625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 57.0,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 104.0,
+                "span_width_fraction": 0.5480769230769231,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 26.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 57.0,
+                "weighted_extent_px": 42.33959468444275,
+                "sample_area_px": 28886,
+                "weighted_density": 0.24911678633563172,
+                "extent_weighted_likeness": 0.7427999067446097,
+                "hypothesis_score": 0.7427999067446097,
+                "severity_support": 0.29307857215956673,
+                "reliability": 0.4308239459118736,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6762727727921403,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "first_sample"
+        },
+        {
+          "frame": 2,
+          "seconds": 1.985,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 3,
+          "seconds": 1.792,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 4,
+          "seconds": 27.712,
+          "samples": 2,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                953.7513427734375,
+                576.453369140625,
+                1926.1878662109375,
+                905.8822631835938
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_LOW_GRADE_SUPPORT",
+              "original": "Ungraded",
+              "support": 0.4997408390045166,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 13.52,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 162.0,
+                "span_width_fraction": 0.08345679012345679,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 40.5,
+                "meets_class_b_size": false,
+                "capped_extent_px": 13.52,
+                "weighted_extent_px": 10.727869629629627,
+                "sample_area_px": 120964,
+                "weighted_density": 0.03084504565233045,
+                "extent_weighted_likeness": 0.7934814814814813,
+                "hypothesis_score": 0.25704204710275375,
+                "severity_support": 0.03628828900274171,
+                "reliability": 0.14908438731959717,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.8578909484102546,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "color": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "texture": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "crack": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                319.8021545410156,
+                0.0,
+                935.7103881835938,
+                379.66375732421875
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                556.0070190429688,
+                561.1270751953125,
+                886.7140502929688,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                927.8388671875,
+                151.67160034179688,
+                1951.969482421875,
+                378.8031005859375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_LOW_GRADE_SUPPORT",
+              "original": "Ungraded",
+              "support": 0.48081429302692413,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 1,
+                "largest_span_px": 79.97,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 202.0,
+                "span_width_fraction": 0.3958910891089109,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 50.5,
+                "meets_class_b_size": true,
+                "capped_extent_px": 145.75,
+                "weighted_extent_px": 102.50241955499988,
+                "sample_area_px": 149489,
+                "weighted_density": 0.26511206872591464,
+                "extent_weighted_likeness": 0.7032756058662084,
+                "hypothesis_score": 0.7032756058662084,
+                "severity_support": 0.31189655144225253,
+                "reliability": 0.40789985140240087,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6881260816988177,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "color": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "texture": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "crack": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 5,
+              "bbox": [
+                211.04612731933594,
+                609.7179565429688,
+                489.8692321777344,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": null,
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 6,
+              "bbox": [
+                254.866943359375,
+                298.1220703125,
+                1045.978271484375,
+                588.1569213867188
+              ],
+              "locked": true,
+              "grade": "Rejected",
+              "state": "CONFIRMED_ABSENT",
+              "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": null,
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": null
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "insufficient_specific_native_crack_support"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 7,
+              "bbox": [
+                1001.0385131835938,
+                341.42047119140625,
+                1864.006591796875,
+                532.64599609375
+              ],
+              "locked": true,
+              "grade": "Rejected",
+              "state": "CONFIRMED_ABSENT",
+              "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 2,
+                "largest_span_px": 34.15,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 168.5,
+                "span_width_fraction": 0.20267062314540057,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 42.125,
+                "meets_class_b_size": false,
+                "capped_extent_px": 48.18,
+                "weighted_extent_px": 35.82677850411562,
+                "sample_area_px": 99670,
+                "weighted_density": 0.11348162070580003,
+                "extent_weighted_likeness": 0.7436027086781989,
+                "hypothesis_score": 0.7436027086781989,
+                "severity_support": 0.13350778906564711,
+                "reliability": 0.4312895710333553,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6760362430402084,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 8,
+              "bbox": [
+                492.47723388671875,
+                0.0,
+                1413.9837646484375,
+                149.82843017578125
+              ],
+              "locked": true,
+              "grade": "Class B",
+              "state": "PRESENT",
+              "reason": "GR_LARGE_CRACK_CLASS_B",
+              "original": "Class A",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 44.96,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 132.0,
+                "span_width_fraction": 0.34060606060606063,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 33.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 44.96,
+                "weighted_extent_px": 19.876703296168795,
+                "sample_area_px": 82739,
+                "weighted_density": 0.06910177786693118,
+                "extent_weighted_likeness": 0.4420974932421885,
+                "hypothesis_score": 0.4420974932421885,
+                "severity_support": 0.08129620925521316,
+                "reliability": 0.2564165460804693,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.778266277017947,
+                "decision_rule": "experimental_single_crack_class_b_v1",
+                "applied_weight": 0.0,
+                "exclusion_reason": null
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "large_crack_limit_supersedes_weighted_score",
+                "color": "large_crack_limit_supersedes_weighted_score",
+                "texture": "large_crack_limit_supersedes_weighted_score",
+                "crack": null
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 9,
+              "bbox": [
+                978.95068359375,
+                787.81103515625,
+                1265.8583984375,
+                1152.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 26.23,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 128.25,
+                "span_width_fraction": 0.2045224171539961,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 32.0625,
+                "meets_class_b_size": false,
+                "capped_extent_px": 26.23,
+                "weighted_extent_px": 11.014378841442902,
+                "sample_area_px": 39968,
+                "weighted_density": 0.05509393619096968,
+                "extent_weighted_likeness": 0.41991531991776215,
+                "hypothesis_score": 0.41991531991776215,
+                "severity_support": 0.06481639551878786,
+                "reliability": 0.24355088555230203,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.787022257925432,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 10,
+              "bbox": [
+                757.9716796875,
+                682.4832763671875,
+                890.6644287109375,
+                1149.63134765625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 1,
+                "largest_candidate_number": 1,
+                "largest_span_px": 57.0,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 104.0,
+                "span_width_fraction": 0.5480769230769231,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 26.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 57.0,
+                "weighted_extent_px": 42.33959468444275,
+                "sample_area_px": 28886,
+                "weighted_density": 0.24911678633563172,
+                "extent_weighted_likeness": 0.7427999067446097,
+                "hypothesis_score": 0.7427999067446097,
+                "severity_support": 0.29307857215956673,
+                "reliability": 0.4308239459118736,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6762727727921403,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "live_decision_refresh"
+        }
+      ]
+    },
+    {
+      "source": "20261218_184137",
+      "sha256": "25dcfb56d5cd1d7db7560fa11ab138217b0aef49ccdcbc675a0af7754d25f72b",
+      "tracker": "IoU fallback (optional ByteTrack lap dependency unavailable)",
+      "interval": 3,
+      "source_id": "camera:1",
+      "frames": [
+        {
+          "frame": 1,
+          "seconds": 76.432,
+          "samples": 1,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                652.9114990234375,
+                176.86874389648438,
+                1228.90185546875,
+                2149.56884765625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.4248424172401428,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 10,
+                "largest_candidate_number": 1,
+                "largest_span_px": 126.85,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 337.125,
+                "span_width_fraction": 0.37626992955135335,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 84.28125,
+                "meets_class_b_size": true,
+                "capped_extent_px": 479.0299999999999,
+                "weighted_extent_px": 365.3340868508714,
+                "sample_area_px": 512477,
+                "weighted_density": 0.5103322401539913,
+                "extent_weighted_likeness": 0.7626538773163924,
+                "hypothesis_score": 0.7626538773163924,
+                "severity_support": 0.6003908707694015,
+                "reliability": 0.4423392488435076,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6704713437943464,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                3179.142578125,
+                364.16046142578125,
+                3625.353515625,
+                2156.921142578125
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 7,
+                "largest_candidate_number": 4,
+                "largest_span_px": 236.21,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 395.5,
+                "span_width_fraction": 0.59724399494311,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 98.875,
+                "meets_class_b_size": true,
+                "capped_extent_px": 695.0000000000001,
+                "weighted_extent_px": 513.5311960514907,
+                "sample_area_px": 568964,
+                "weighted_density": 0.6808076658126789,
+                "extent_weighted_likeness": 0.7388938072683319,
+                "hypothesis_score": 0.7388938072683319,
+                "severity_support": 0.80095019507374,
+                "reliability": 0.42855840821563246,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6774259937948659,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                1302.82470703125,
+                286.95587158203125,
+                1759.998779296875,
+                2155.25927734375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_HEAD_NOT_VISIBLE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 9,
+                "largest_candidate_number": 8,
+                "largest_span_px": 67.18,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 425.0,
+                "span_width_fraction": 0.15807058823529413,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 106.25,
+                "meets_class_b_size": false,
+                "capped_extent_px": 324.10999999999996,
+                "weighted_extent_px": 226.50269961713516,
+                "sample_area_px": 552391,
+                "weighted_density": 0.3047544708343933,
+                "extent_weighted_likeness": 0.6988451439854839,
+                "hypothesis_score": 0.6988451439854839,
+                "severity_support": 0.35853467156987445,
+                "reliability": 0.4053301835115806,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6894807240102522,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                1910.250244140625,
+                0.47088623046875,
+                2579.290771484375,
+                2121.482177734375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.663726806640625,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 7,
+                "largest_candidate_number": 1,
+                "largest_span_px": 108.71,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 468.375,
+                "span_width_fraction": 0.23210034694422202,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 117.09375,
+                "meets_class_b_size": false,
+                "capped_extent_px": 462.0,
+                "weighted_extent_px": 321.42494810289287,
+                "sample_area_px": 829868,
+                "weighted_density": 0.35283777380259734,
+                "extent_weighted_likeness": 0.6957249958937075,
+                "hypothesis_score": 0.6957249958937075,
+                "severity_support": 0.41510326329717334,
+                "reliability": 0.40352049761835035,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6904379345352691,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 5,
+              "bbox": [
+                1700.0384521484375,
+                253.44818115234375,
+                2071.12548828125,
+                2147.427001953125
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.8339736262957255,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 1,
+                "largest_span_px": 78.32,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 271.625,
+                "span_width_fraction": 0.28833870225494707,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 67.90625,
+                "meets_class_b_size": true,
+                "capped_extent_px": 119.49,
+                "weighted_extent_px": 81.04735105481075,
+                "sample_area_px": 488301,
+                "weighted_density": 0.11598318164695455,
+                "extent_weighted_likeness": 0.6782772705231463,
+                "hypothesis_score": 0.6782772705231463,
+                "severity_support": 0.1364508019375936,
+                "reliability": 0.3934008169034249,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6958399811086564,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 6,
+              "bbox": [
+                2419.857421875,
+                315.01220703125,
+                2862.71337890625,
+                2155.908447265625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 7,
+                "largest_span_px": 90.8,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 347.375,
+                "span_width_fraction": 0.26138898884490824,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 86.84375,
+                "meets_class_b_size": true,
+                "capped_extent_px": 363.44,
+                "weighted_extent_px": 257.81089380735494,
+                "sample_area_px": 507751,
+                "weighted_density": 0.36180608841911105,
+                "extent_weighted_likeness": 0.7093630139977849,
+                "hypothesis_score": 0.7093630139977849,
+                "severity_support": 0.4256542216695424,
+                "reliability": 0.4114305481187152,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6862734753975922,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 7,
+              "bbox": [
+                2787.408447265625,
+                291.5995788574219,
+                3247.05078125,
+                2160.0
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.7974582115809122,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 5,
+                "largest_span_px": 94.45,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 391.75,
+                "span_width_fraction": 0.24109763880025528,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 97.9375,
+                "meets_class_b_size": false,
+                "capped_extent_px": 381.21000000000004,
+                "weighted_extent_px": 277.8254176014758,
+                "sample_area_px": 614210,
+                "weighted_density": 0.35449779185876734,
+                "extent_weighted_likeness": 0.7287988709673823,
+                "hypothesis_score": 0.7287988709673823,
+                "severity_support": 0.4170562257161969,
+                "reliability": 0.4227033451610817,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6804246797231741,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": null,
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "size_scope_requires_separate_validation",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "first_sample"
+        },
+        {
+          "frame": 2,
+          "seconds": 2.889,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 3,
+          "seconds": 2.477,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 4,
+          "seconds": 73.204,
+          "samples": 2,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                652.9114990234375,
+                176.86874389648438,
+                1228.90185546875,
+                2149.56884765625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_LOW_GRADE_SUPPORT",
+              "original": "Ungraded",
+              "support": 0.4248424172401428,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 10,
+                "largest_candidate_number": 1,
+                "largest_span_px": 126.85,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 337.125,
+                "span_width_fraction": 0.37626992955135335,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 84.28125,
+                "meets_class_b_size": true,
+                "capped_extent_px": 479.0299999999999,
+                "weighted_extent_px": 365.3340868508714,
+                "sample_area_px": 512477,
+                "weighted_density": 0.5103322401539913,
+                "extent_weighted_likeness": 0.7626538773163924,
+                "hypothesis_score": 0.7626538773163924,
+                "severity_support": 0.6003908707694015,
+                "reliability": 0.4423392488435076,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6704713437943464,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "color": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "texture": "grade_specific_owned_measurement_did_not_corroborate_model",
+                "crack": "grade_specific_owned_measurement_did_not_corroborate_model"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                3179.142578125,
+                364.16046142578125,
+                3625.353515625,
+                2156.921142578125
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 7,
+                "largest_candidate_number": 4,
+                "largest_span_px": 236.21,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 395.5,
+                "span_width_fraction": 0.59724399494311,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 98.875,
+                "meets_class_b_size": true,
+                "capped_extent_px": 695.0000000000001,
+                "weighted_extent_px": 513.5311960514907,
+                "sample_area_px": 568964,
+                "weighted_density": 0.6808076658126789,
+                "extent_weighted_likeness": 0.7388938072683319,
+                "hypothesis_score": 0.7388938072683319,
+                "severity_support": 0.80095019507374,
+                "reliability": 0.42855840821563246,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6774259937948659,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                1302.82470703125,
+                286.95587158203125,
+                1759.998779296875,
+                2155.25927734375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_HEAD_NOT_VISIBLE",
+              "original": "Class C",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 9,
+                "largest_candidate_number": 8,
+                "largest_span_px": 67.18,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 425.0,
+                "span_width_fraction": 0.15807058823529413,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 106.25,
+                "meets_class_b_size": false,
+                "capped_extent_px": 324.10999999999996,
+                "weighted_extent_px": 226.50269961713516,
+                "sample_area_px": 552391,
+                "weighted_density": 0.3047544708343933,
+                "extent_weighted_likeness": 0.6988451439854839,
+                "hypothesis_score": 0.6988451439854839,
+                "severity_support": 0.35853467156987445,
+                "reliability": 0.4053301835115806,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6894807240102522,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                1910.250244140625,
+                0.47088623046875,
+                2579.290771484375,
+                2121.482177734375
+              ],
+              "locked": true,
+              "grade": "Class A",
+              "state": "PRESENT",
+              "reason": "GR_WEIGHTED_SUPPORT",
+              "original": "Class A",
+              "support": 0.6132394776179962,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 7,
+                "largest_candidate_number": 1,
+                "largest_span_px": 108.71,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 468.375,
+                "span_width_fraction": 0.23210034694422202,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 117.09375,
+                "meets_class_b_size": false,
+                "capped_extent_px": 462.0,
+                "weighted_extent_px": 321.42494810289287,
+                "sample_area_px": 829868,
+                "weighted_density": 0.35283777380259734,
+                "extent_weighted_likeness": 0.6957249958937075,
+                "hypothesis_score": 0.6957249958937075,
+                "severity_support": 0.41510326329717334,
+                "reliability": 0.40352049761835035,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6904379345352691,
+                "decision_rule": null,
+                "applied_weight": 0.020706892767482447,
+                "exclusion_reason": null
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.7432324951054886,
+                "size": 0.03666613642520411,
+                "color": 0.15321044390981323,
+                "texture": 0.04618403179201153,
+                "crack": 0.020706892767482447
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": null,
+                "color": null,
+                "texture": null,
+                "crack": null
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "class_calibration_failed_acquisition_holdout_validation",
+                "texture": "class_calibration_failed_acquisition_holdout_validation",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 5,
+              "bbox": [
+                1700.0384521484375,
+                253.44818115234375,
+                2071.12548828125,
+                2147.427001953125
+              ],
+              "locked": true,
+              "grade": "Class B",
+              "state": "PRESENT",
+              "reason": "GR_WEIGHTED_SUPPORT",
+              "original": "Class B",
+              "support": 0.8070629456644948,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 2,
+                "largest_candidate_number": 1,
+                "largest_span_px": 78.32,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 271.625,
+                "span_width_fraction": 0.28833870225494707,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 67.90625,
+                "meets_class_b_size": true,
+                "capped_extent_px": 119.49,
+                "weighted_extent_px": 81.04735105481075,
+                "sample_area_px": 488301,
+                "weighted_density": 0.11598318164695455,
+                "extent_weighted_likeness": 0.6782772705231463,
+                "hypothesis_score": 0.6782772705231463,
+                "severity_support": 0.1364508019375936,
+                "reliability": 0.3934008169034249,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6958399811086564,
+                "decision_rule": null,
+                "applied_weight": 0.02038045621485457,
+                "exclusion_reason": null
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.7445078229669616,
+                "size": 0.036729052599703445,
+                "color": 0.15175742036630832,
+                "texture": 0.04662524785217198,
+                "crack": 0.02038045621485457
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": null,
+                "color": null,
+                "texture": null,
+                "crack": null
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 6,
+              "bbox": [
+                2419.857421875,
+                315.01220703125,
+                2862.71337890625,
+                2155.908447265625
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "OCCLUDED_OR_OUT_OF_FRAME",
+              "reason": "UG_MISSING_PART_EVIDENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 7,
+                "largest_span_px": 90.8,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 347.375,
+                "span_width_fraction": 0.26138898884490824,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 86.84375,
+                "meets_class_b_size": true,
+                "capped_extent_px": 363.44,
+                "weighted_extent_px": 257.81089380735494,
+                "sample_area_px": 507751,
+                "weighted_density": 0.36180608841911105,
+                "extent_weighted_likeness": 0.7093630139977849,
+                "hypothesis_score": 0.7093630139977849,
+                "severity_support": 0.4256542216695424,
+                "reliability": 0.4114305481187152,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6862734753975922,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "color": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "texture": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+                "crack": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 7,
+              "bbox": [
+                2787.408447265625,
+                291.5995788574219,
+                3247.05078125,
+                2160.0
+              ],
+              "locked": true,
+              "grade": "Class A",
+              "state": "PRESENT",
+              "reason": "GR_WEIGHTED_SUPPORT",
+              "original": "Class A",
+              "support": 0.7178530990193387,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 5,
+                "largest_span_px": 94.45,
+                "width_metric": "visible_torso_width_p85_px",
+                "reference_width_px": 391.75,
+                "span_width_fraction": 0.24109763880025528,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 97.9375,
+                "meets_class_b_size": false,
+                "capped_extent_px": 381.21000000000004,
+                "weighted_extent_px": 277.8254176014758,
+                "sample_area_px": 614210,
+                "weighted_density": 0.35449779185876734,
+                "extent_weighted_likeness": 0.7287988709673823,
+                "hypothesis_score": 0.7287988709673823,
+                "severity_support": 0.4170562257161969,
+                "reliability": 0.4227033451610817,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6804246797231741,
+                "decision_rule": null,
+                "applied_weight": 0.02228115524785144,
+                "exclusion_reason": null
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.7746793195054689,
+                "size": 0.0,
+                "color": 0.15559954173903898,
+                "texture": 0.04743998350764077,
+                "crack": 0.02228115524785144
+              },
+              "basis": {
+                "model2": "model2",
+                "size": null,
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "size_scope_requires_separate_validation",
+                "color": null,
+                "texture": null,
+                "crack": null
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "live_decision_refresh"
+        }
+      ]
+    },
+    {
+      "source": "20261217_071233",
+      "sha256": "0da3982d1a97bb1cc2ba9b758f1aa14476869647b71797487e58835009975af1",
+      "tracker": "IoU fallback (optional ByteTrack lap dependency unavailable)",
+      "interval": 3,
+      "source_id": "camera:1",
+      "frames": [
+        {
+          "frame": 1,
+          "seconds": 48.445,
+          "samples": 1,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                2370.3740234375,
+                603.4515380859375,
+                3838.29150390625,
+                2073.655029296875
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "PRESENT",
+              "reason": "UG_TEMPORAL_EVIDENCE",
+              "original": "Ungraded",
+              "support": 0.7494807541370392,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 5,
+                "largest_span_px": 69.75,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 367.125,
+                "span_width_fraction": 0.18998978549540346,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 91.78125,
+                "meets_class_b_size": false,
+                "capped_extent_px": 346.009,
+                "weighted_extent_px": 282.9646121679217,
+                "sample_area_px": 527656,
+                "weighted_density": 0.38954414864546605,
+                "extent_weighted_likeness": 0.8177955260352237,
+                "hypothesis_score": 0.8177955260352237,
+                "severity_support": 0.4582872337005483,
+                "reliability": 0.4743214051004297,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6548686476539538,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "color": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "texture": "original_evidence_quality_or_temporal_gate_not_satisfied",
+                "crack": "original_evidence_quality_or_temporal_gate_not_satisfied"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                672.25537109375,
+                241.69830322265625,
+                1498.933349609375,
+                1678.4613037109375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_ANATOMICAL_REJECTION_PENDING",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 5,
+                "largest_candidate_number": 1,
+                "largest_span_px": 106.55,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 400.0,
+                "span_width_fraction": 0.266375,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 100.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 251.64000000000001,
+                "weighted_extent_px": 186.86652922257198,
+                "sample_area_px": 412486,
+                "weighted_density": 0.2909557288702459,
+                "extent_weighted_likeness": 0.7425946956865839,
+                "hypothesis_score": 0.7425946956865839,
+                "severity_support": 0.342300857494407,
+                "reliability": 0.4307049234982186,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6763332607457696,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                1631.71875,
+                360.24749755859375,
+                2010.2032470703125,
+                1859.9639892578125
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_ANATOMICAL_REJECTION_PENDING",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 4,
+                "largest_candidate_number": 2,
+                "largest_span_px": 35.69,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 339.5,
+                "span_width_fraction": 0.10512518409425625,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 84.875,
+                "meets_class_b_size": false,
+                "capped_extent_px": 103.28,
+                "weighted_extent_px": 82.46158754745122,
+                "sample_area_px": 345415,
+                "weighted_density": 0.1403075673505577,
+                "extent_weighted_likeness": 0.7984274549520838,
+                "hypothesis_score": 0.7984274549520838,
+                "severity_support": 0.16506772629477376,
+                "reliability": 0.46308792387220854,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6602655516478454,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                80.15167236328125,
+                649.2618408203125,
+                680.739013671875,
+                1951.923583984375
+              ],
+              "locked": false,
+              "grade": "Ungraded",
+              "state": "UNCERTAIN",
+              "reason": "UG_ANATOMICAL_REJECTION_PENDING",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 4,
+                "largest_candidate_number": 1,
+                "largest_span_px": 24.97,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 310.0,
+                "span_width_fraction": 0.08054838709677418,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 77.5,
+                "meets_class_b_size": false,
+                "capped_extent_px": 87.34,
+                "weighted_extent_px": 60.69164099592052,
+                "sample_area_px": 284166,
+                "weighted_density": 0.11385256600575944,
+                "extent_weighted_likeness": 0.6948894091586961,
+                "hypothesis_score": 0.6948894091586961,
+                "severity_support": 0.13394419530089346,
+                "reliability": 0.4030358573120437,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6906947302713199,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 1,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "first_sample"
+        },
+        {
+          "frame": 2,
+          "seconds": 1.401,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 3,
+          "seconds": 1.461,
+          "samples": 1,
+          "observations": []
+        },
+        {
+          "frame": 4,
+          "seconds": 63.037,
+          "samples": 2,
+          "observations": [
+            {
+              "track_id": 1,
+              "bbox": [
+                2370.3740234375,
+                603.4515380859375,
+                3838.29150390625,
+                2073.655029296875
+              ],
+              "locked": true,
+              "grade": "Class A",
+              "state": "PRESENT",
+              "reason": "GR_WEIGHTED_SUPPORT",
+              "original": "Class A",
+              "support": 0.6807067362706894,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 8,
+                "largest_candidate_number": 5,
+                "largest_span_px": 69.75,
+                "width_metric": "body_width_p85_px",
+                "reference_width_px": 367.125,
+                "span_width_fraction": 0.18998978549540346,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 91.78125,
+                "meets_class_b_size": false,
+                "capped_extent_px": 346.009,
+                "weighted_extent_px": 282.9646121679217,
+                "sample_area_px": 527656,
+                "weighted_density": 0.38954414864546605,
+                "extent_weighted_likeness": 0.8177955260352237,
+                "hypothesis_score": 0.8177955260352237,
+                "severity_support": 0.4582872337005483,
+                "reliability": 0.4743214051004297,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6548686476539538,
+                "decision_rule": null,
+                "applied_weight": 0.02328554095026015,
+                "exclusion_reason": null
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.7496514907207104,
+                "size": 0.036982806875555045,
+                "color": 0.14589706823887064,
+                "texture": 0.04418309321460379,
+                "crack": 0.02328554095026015
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": null,
+                "color": null,
+                "texture": null,
+                "crack": null
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "independently_validated_class_calibration_unavailable",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 2,
+              "bbox": [
+                672.25537109375,
+                241.69830322265625,
+                1498.933349609375,
+                1678.4613037109375
+              ],
+              "locked": true,
+              "grade": "Rejected",
+              "state": "CONFIRMED_ABSENT",
+              "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 5,
+                "largest_candidate_number": 1,
+                "largest_span_px": 106.55,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 400.0,
+                "span_width_fraction": 0.266375,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 100.0,
+                "meets_class_b_size": true,
+                "capped_extent_px": 251.64000000000001,
+                "weighted_extent_px": 186.86652922257198,
+                "sample_area_px": 412486,
+                "weighted_density": 0.2909557288702459,
+                "extent_weighted_likeness": 0.7425946956865839,
+                "hypothesis_score": 0.7425946956865839,
+                "severity_support": 0.342300857494407,
+                "reliability": 0.4307049234982186,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6763332607457696,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 3,
+              "bbox": [
+                1631.71875,
+                360.24749755859375,
+                2010.2032470703125,
+                1859.9639892578125
+              ],
+              "locked": true,
+              "grade": "Rejected",
+              "state": "CONFIRMED_ABSENT",
+              "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 4,
+                "largest_candidate_number": 2,
+                "largest_span_px": 35.69,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 339.5,
+                "span_width_fraction": 0.10512518409425625,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 84.875,
+                "meets_class_b_size": false,
+                "capped_extent_px": 103.28,
+                "weighted_extent_px": 82.46158754745122,
+                "sample_area_px": 345415,
+                "weighted_density": 0.1403075673505577,
+                "extent_weighted_likeness": 0.7984274549520838,
+                "hypothesis_score": 0.7984274549520838,
+                "severity_support": 0.16506772629477376,
+                "reliability": 0.46308792387220854,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6602655516478454,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            },
+            {
+              "track_id": 4,
+              "bbox": [
+                80.15167236328125,
+                649.2618408203125,
+                680.739013671875,
+                1951.923583984375
+              ],
+              "locked": true,
+              "grade": "Rejected",
+              "state": "CONFIRMED_ABSENT",
+              "reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+              "original": "Ungraded",
+              "support": null,
+              "crack": {
+                "method": "native_crack_hypothesis_v1",
+                "candidate_count": 4,
+                "largest_candidate_number": 1,
+                "largest_span_px": 24.97,
+                "width_metric": "max_body_width_px",
+                "reference_width_px": 310.0,
+                "span_width_fraction": 0.08054838709677418,
+                "class_b_width_fraction": 0.25,
+                "class_b_cutoff_px": 77.5,
+                "meets_class_b_size": false,
+                "capped_extent_px": 87.34,
+                "weighted_extent_px": 60.69164099592052,
+                "sample_area_px": 284166,
+                "weighted_density": 0.11385256600575944,
+                "extent_weighted_likeness": 0.6948894091586961,
+                "hypothesis_score": 0.6948894091586961,
+                "severity_support": 0.13394419530089346,
+                "reliability": 0.4030358573120437,
+                "damage_cause_verified": false,
+                "surface_pool_factor": 0.6906947302713199,
+                "decision_rule": null,
+                "applied_weight": 0.0,
+                "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "feature_frame": 4,
+              "applied": {
+                "model2": 0.0,
+                "size": 0.0,
+                "color": 0.0,
+                "texture": 0.0,
+                "crack": 0.0
+              },
+              "basis": {
+                "model2": "model2",
+                "size": "experimental_unvalidated",
+                "color": "experimental_unvalidated",
+                "texture": "experimental_unvalidated",
+                "crack": "experimental_unvalidated"
+              },
+              "exclusion": {
+                "model2": null,
+                "size": "independent_integrity_or_existing_rejected_decision_preserved",
+                "color": "independent_integrity_or_existing_rejected_decision_preserved",
+                "texture": "independent_integrity_or_existing_rejected_decision_preserved",
+                "crack": "independent_integrity_or_existing_rejected_decision_preserved"
+              },
+              "calibration_exclusion": {
+                "model2": null,
+                "size": "class_calibration_failed_acquisition_holdout_validation",
+                "color": "independent_body_polygon_requires_separate_calibration",
+                "texture": "independent_body_polygon_requires_separate_calibration",
+                "crack": "calibration_measurement_protocol_mismatch"
+              }
+            }
+          ],
+          "sampling_reason": "live_decision_refresh"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+.provisional-grade {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: .22rem .5rem;
+  margin-block: .25rem;
+  border-radius: .5rem;
+  border: 1px dashed color-mix(in srgb, var(--provisional-color) 55%, transparent);
+  background: color-mix(in srgb, var(--provisional-color) 9%, #fff);
+  color: color-mix(in srgb, var(--provisional-color) 87%, #102738);
+  text-transform: none;
+  font: 600 .76rem/1.36 var(--font-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#latest-provisional:empty { display: none; }
+.operator-results-table td:has(.provisional-grade), .grade-cell:has(.provisional-grade) { white-space: normal; min-width: 10rem; }
+.fish-click-target > .provisional-overlay {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  width: max-content;
+  box-sizing: border-box;
+  max-width: min(210px, 55vw);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  color: white;
+  text-align: left;
+  background: rgb(6 34 46 / 91%);
+  border-radius: .4rem;
+  padding: .15rem .36rem;
+  pointer-events: none;
+}
+.fish-click-target > .provisional-overlay .provisional-grade { margin: .12rem 0; padding: .12rem .3rem; font-size: 11px; }
+.fish-click-target:has(.provisional-overlay)::before { content: none; }
+.decision-audit { min-width: 0; grid-column: 1 / -1; margin: .45rem 0; padding: .55rem .65rem; background: rgb(80 177 181 / 8%); border: 1px solid rgb(85 165 180 / 24%); border-radius: .7rem; }
+.decision-audit summary { cursor: pointer; font-size: .82rem; font-weight: 650; overflow-wrap: anywhere; }
+.decision-audit details { padding: .42rem 0; border-top: 1px solid rgb(85 165 180 / 24%); }
+.decision-audit dl { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); gap: .38rem .55rem; font-size: .78rem; line-height: 1.45; }
+.decision-audit :is(dt,dd) { margin: 0; overflow-wrap: anywhere; text-align: left; }
+.decision-audit dt { font-weight: 600; }
+.result-fish-card > summary .provisional-grade { flex: 0 1 auto; font-size: .75rem; }
+@media (max-width: 600px) {
+  .fish-click-target > .provisional-overlay { font-size: 11px; }
+  .fish-click-target > .provisional-overlay .provisional-grade { font-size: 10px; }
+}

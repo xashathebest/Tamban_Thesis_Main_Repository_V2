@@ -1,0 +1,909 @@
+{
+  "sha256": "0da3982d1a97bb1cc2ba9b758f1aa14476869647b71797487e58835009975af1",
+  "fish": [
+    {
+      "id": 1,
+      "bbox": [
+        2370.37,
+        603.45,
+        3838.29,
+        2073.66
+      ],
+      "grade": "Class A",
+      "provisional_grade": "Class A",
+      "provisional_score": 0.7234996776623093,
+      "final_support": 0.7234996776623093,
+      "verdict_reason_code": "GR_WEIGHTED_SUPPORT",
+      "reason_codes": [
+        "GR_WEIGHTED_SUPPORT"
+      ],
+      "verdict_reason_text": "Feature-assisted score corroborated by Model 2. Eligible measurements receive reliability-adjusted weights. Final Class A support is 0.7235.",
+      "weighted_scores": {
+        "Class A": 0.7234996776623093,
+        "Class B": 0.3372354894433834,
+        "Class C": 0.0797451716354544,
+        "Rejected": 0.0
+      },
+      "effective_weights": {
+        "Body": 0.5,
+        "Head": 0.25,
+        "Tail": 0.25
+      },
+      "original_weight_coverage": 1.0,
+      "observed_regions": [
+        "Head",
+        "Body",
+        "Tail"
+      ],
+      "grade_margin": 0.3862641882189259,
+      "decision_audit": null,
+      "traceability": {
+        "detection_threshold": 0.48,
+        "final_verdict_threshold": 0.5,
+        "grading_config_version": "4.3",
+        "grading_mode": "tail_optional_v1",
+        "minimum_grade_margin": 0.0,
+        "minimum_original_weight_coverage": 0.5,
+        "minimum_part_evidence_threshold": 0.25,
+        "model1_checkpoint": "model1_v4_best.pt",
+        "model1_checkpoint_sha256": "4c2cdd158cc4",
+        "model2_available": true,
+        "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+        "model2_checkpoint_sha256": "058d894a8f9d",
+        "model2_detector_threshold": 0.25,
+        "model2_id": "efficientnet_maskrcnn_v3",
+        "model2_name": "EfficientNet Mask R-CNN V3",
+        "part_weights": {
+          "Body": 0.5,
+          "Head": 0.25,
+          "Tail": 0.25
+        },
+        "quality_inference_mode": "full_frame",
+        "quality_threshold": 0.25,
+        "roi_padding": 0
+      },
+      "head": {
+        "state": null,
+        "candidate_review": null,
+        "decision_reason": "head_may_be_outside_frame",
+        "orientation_reliable": true
+      },
+      "anatomy": {
+        "Body": "PRESENT",
+        "Head": "PRESENT"
+      },
+      "components": {
+        "color": {
+          "measurement_method": "whole_fish_normalized_color_v2",
+          "measurement_reliability": 0.5799620294256917,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.03362106121951856,
+          "applied_weight": 0.03362106121951856,
+          "reason": "owned_hsv_proxy_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.014120845712197794,
+            "Class B": 0.032276218770737816,
+            "Class C": 0.019836426119515947,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.014120845712197794,
+            "Class B": 0.032276218770737816,
+            "Class C": 0.019836426119515947,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.42,
+            "Class B": 0.96,
+            "Class C": 0.59,
+            "Rejected": 0.0
+          }
+        },
+        "crack": {
+          "measurement_method": "whole_fish_native_surface_candidates_v1",
+          "measurement_reliability": 1.0,
+          "eligible": false,
+          "scoring_basis": null,
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.0,
+          "applied_weight": 0.0,
+          "reason": "insufficient_specific_native_crack_support",
+          "exclusion_reason": "insufficient_specific_native_crack_support",
+          "weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {}
+        },
+        "model2": {
+          "measurement_method": null,
+          "measurement_reliability": 1.0,
+          "eligible": true,
+          "scoring_basis": "model2",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.7,
+          "effective_weight": 0.8115959893777288,
+          "applied_weight": 0.8115959893777288,
+          "reason": "original_model2_anatomical_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.6082755741734166,
+            "Class B": 0.20282631407123358,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.6082755741734166,
+            "Class B": 0.20282631407123358,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.7494807541370392,
+            "Class B": 0.24991044402122498,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          }
+        },
+        "size": {
+          "measurement_method": "exclusive_model2_body_centerline_v1",
+          "measurement_reliability": 0.74,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.15,
+          "effective_weight": 0.12869593545846844,
+          "applied_weight": 0.12869593545846844,
+          "reason": "scoped_proportion_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.08622627675717386,
+            "Class B": 0.08622627675717386,
+            "Class C": 0.04504357741046395,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.08622627675717386,
+            "Class B": 0.08622627675717386,
+            "Class C": 0.04504357741046395,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.67,
+            "Class B": 0.67,
+            "Class C": 0.35,
+            "Rejected": 0.0
+          }
+        },
+        "texture": {
+          "measurement_method": "whole_fish_normalized_texture_v2",
+          "measurement_reliability": 0.45,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.026087013944284147,
+          "applied_weight": 0.026087013944284147,
+          "reason": "canonical_texture_supplement",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.014876981019521049,
+            "Class B": 0.01590667984423812,
+            "Class C": 0.01486516810547451,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.014876981019521049,
+            "Class B": 0.01590667984423812,
+            "Class C": 0.01486516810547451,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.5702830171093883,
+            "Class B": 0.6097547185051967,
+            "Class C": 0.5698301897343669,
+            "Rejected": 0.0
+          }
+        }
+      },
+      "crack": null,
+      "candidate": {
+        "Class A": 0.7234996776623093,
+        "Class B": 0.3372354894433834,
+        "Class C": 0.0797451716354544,
+        "Rejected": 0.0
+      },
+      "gate": "weighted_evidence_accepted"
+    },
+    {
+      "id": 2,
+      "bbox": [
+        672.26,
+        241.7,
+        1498.93,
+        1678.46
+      ],
+      "grade": "Rejected",
+      "provisional_grade": "Class C",
+      "provisional_score": 0.4950026571750641,
+      "final_support": null,
+      "verdict_reason_code": "RJ_CONFIRMED_HEAD_ABSENCE",
+      "reason_codes": [
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "verdict_reason_text": "The Head is physically absent. The eligible silhouette has a blunt severed anterior end, a posterior end, Body tissue, and no Head detection on this fish.",
+      "weighted_scores": {
+        "Class A": 0.2497773915529251,
+        "Class B": 0.0,
+        "Class C": 0.4950026571750641,
+        "Rejected": 0.0
+      },
+      "effective_weights": {
+        "Body": 0.5,
+        "Head": 0.0,
+        "Tail": 0.25
+      },
+      "original_weight_coverage": 0.75,
+      "observed_regions": [
+        "Body",
+        "Tail"
+      ],
+      "grade_margin": 0.24522526562213898,
+      "decision_audit": null,
+      "traceability": {
+        "detection_threshold": 0.48,
+        "final_verdict_threshold": 0.5,
+        "grading_config_version": "4.3",
+        "grading_mode": "tail_optional_v1",
+        "minimum_grade_margin": 0.0,
+        "minimum_original_weight_coverage": 0.5,
+        "minimum_part_evidence_threshold": 0.25,
+        "model1_checkpoint": "model1_v4_best.pt",
+        "model1_checkpoint_sha256": "4c2cdd158cc4",
+        "model2_available": true,
+        "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+        "model2_checkpoint_sha256": "058d894a8f9d",
+        "model2_detector_threshold": 0.25,
+        "model2_id": "efficientnet_maskrcnn_v3",
+        "model2_name": "EfficientNet Mask R-CNN V3",
+        "part_weights": {
+          "Body": 0.5,
+          "Head": 0.25,
+          "Tail": 0.25
+        },
+        "quality_inference_mode": "full_frame",
+        "quality_threshold": 0.25,
+        "roi_padding": 0
+      },
+      "head": {
+        "state": null,
+        "candidate_review": null,
+        "decision_reason": "severed_end_confirmed",
+        "orientation_reliable": true
+      },
+      "anatomy": {
+        "Body": "PRESENT",
+        "Head": "UNCERTAIN"
+      },
+      "components": {
+        "color": {
+          "measurement_method": "whole_fish_normalized_color_v2",
+          "measurement_reliability": 0.6394389574552324,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.03637425284178673,
+          "applied_weight": 0.0,
+          "reason": "owned_hsv_proxy_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.015277186193550427,
+            "Class B": 0.034919282728115265,
+            "Class C": 0.02146080917665417,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.42,
+            "Class B": 0.96,
+            "Class C": 0.59,
+            "Rejected": 0.0
+          }
+        },
+        "crack": {
+          "measurement_method": "whole_fish_native_surface_candidates_v1",
+          "measurement_reliability": 1.0,
+          "eligible": false,
+          "scoring_basis": null,
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.0,
+          "applied_weight": 0.0,
+          "reason": "insufficient_specific_native_crack_support",
+          "exclusion_reason": "insufficient_specific_native_crack_support",
+          "weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {}
+        },
+        "model2": {
+          "measurement_method": null,
+          "measurement_reliability": 1.0,
+          "eligible": true,
+          "scoring_basis": "model2",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.7,
+          "effective_weight": 0.7963849150067879,
+          "applied_weight": 0.0,
+          "reason": "original_model2_anatomical_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.19891894674249344,
+            "Class B": 0.0,
+            "Class C": 0.3942126490624976,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.2497773915529251,
+            "Class B": 0.0,
+            "Class C": 0.4950026571750641,
+            "Rejected": 0.0
+          }
+        },
+        "size": {
+          "measurement_method": "whole_fish_normalized_size_v3",
+          "measurement_reliability": 0.83,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.15,
+          "effective_weight": 0.14164274559763582,
+          "applied_weight": 0.0,
+          "reason": "scoped_proportion_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.094900639550416,
+            "Class B": 0.094900639550416,
+            "Class C": 0.049574960959172534,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.67,
+            "Class B": 0.67,
+            "Class C": 0.35,
+            "Rejected": 0.0
+          }
+        },
+        "texture": {
+          "measurement_method": "whole_fish_normalized_texture_v2",
+          "measurement_reliability": 0.45,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.025598086553789614,
+          "applied_weight": 0.0,
+          "reason": "canonical_texture_supplement",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.014743775862396407,
+            "Class B": 0.015482348474640181,
+            "Class C": 0.014499189419618282,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.5759717950564432,
+            "Class B": 0.6048244442844158,
+            "Class C": 0.566416922966134,
+            "Rejected": 0.0
+          }
+        }
+      },
+      "crack": null,
+      "candidate": {
+        "Class A": 0.3238405483488563,
+        "Class B": 0.14530227075317145,
+        "Class C": 0.4797476086179426,
+        "Rejected": 0.0
+      },
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved"
+    },
+    {
+      "id": 3,
+      "bbox": [
+        1631.72,
+        360.25,
+        2010.2,
+        1859.96
+      ],
+      "grade": "Rejected",
+      "provisional_grade": "Class B",
+      "provisional_score": 0.48743265867233276,
+      "final_support": null,
+      "verdict_reason_code": "RJ_CONFIRMED_HEAD_ABSENCE",
+      "reason_codes": [
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "verdict_reason_text": "The Head is physically absent. The eligible silhouette has a blunt severed anterior end, a posterior end, Body tissue, and no Head detection on this fish.",
+      "weighted_scores": {
+        "Class A": 0.23649483919143677,
+        "Class B": 0.48743265867233276,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "effective_weights": {
+        "Body": 0.5,
+        "Head": 0.0,
+        "Tail": 0.25
+      },
+      "original_weight_coverage": 0.75,
+      "observed_regions": [
+        "Body",
+        "Tail"
+      ],
+      "grade_margin": 0.250937819480896,
+      "decision_audit": null,
+      "traceability": {
+        "detection_threshold": 0.48,
+        "final_verdict_threshold": 0.5,
+        "grading_config_version": "4.3",
+        "grading_mode": "tail_optional_v1",
+        "minimum_grade_margin": 0.0,
+        "minimum_original_weight_coverage": 0.5,
+        "minimum_part_evidence_threshold": 0.25,
+        "model1_checkpoint": "model1_v4_best.pt",
+        "model1_checkpoint_sha256": "4c2cdd158cc4",
+        "model2_available": true,
+        "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+        "model2_checkpoint_sha256": "058d894a8f9d",
+        "model2_detector_threshold": 0.25,
+        "model2_id": "efficientnet_maskrcnn_v3",
+        "model2_name": "EfficientNet Mask R-CNN V3",
+        "part_weights": {
+          "Body": 0.5,
+          "Head": 0.25,
+          "Tail": 0.25
+        },
+        "quality_inference_mode": "full_frame",
+        "quality_threshold": 0.25,
+        "roi_padding": 0
+      },
+      "head": {
+        "state": null,
+        "candidate_review": null,
+        "decision_reason": "severed_end_confirmed",
+        "orientation_reliable": true
+      },
+      "anatomy": {
+        "Body": "PRESENT",
+        "Head": "UNCERTAIN"
+      },
+      "components": {
+        "color": {
+          "measurement_method": "whole_fish_normalized_color_v2",
+          "measurement_reliability": 0.6689668817893397,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.037711716034381636,
+          "applied_weight": 0.0,
+          "reason": "owned_hsv_proxy_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.015838920734440286,
+            "Class B": 0.03620324739300637,
+            "Class C": 0.022249912460285164,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.42,
+            "Class B": 0.96,
+            "Class C": 0.59,
+            "Rejected": 0.0
+          }
+        },
+        "crack": {
+          "measurement_method": "whole_fish_native_surface_candidates_v1",
+          "measurement_reliability": 0.58,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.03269637988869705,
+          "applied_weight": 0.0,
+          "reason": "native_structural_candidates_provisional",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.007193203575513351,
+            "Class B": 0.020022514005620606,
+            "Class C": 0.01732908134100944,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.22,
+            "Class B": 0.6123770910963227,
+            "Class C": 0.53,
+            "Rejected": 0.0
+          }
+        },
+        "model2": {
+          "measurement_method": null,
+          "measurement_reliability": 1.0,
+          "eligible": true,
+          "scoring_basis": "model2",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.7,
+          "effective_weight": 0.7892229628306185,
+          "applied_weight": 0.0,
+          "reason": "original_model2_anatomical_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.1866471576808164,
+            "Class B": 0.38469304705778407,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.23649483919143677,
+            "Class B": 0.48743265867233276,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          }
+        },
+        "size": {
+          "measurement_method": "whole_fish_normalized_size_v3",
+          "measurement_reliability": 0.83,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.15,
+          "effective_weight": 0.14036894124630286,
+          "applied_weight": 0.0,
+          "reason": "scoped_proportion_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.09404719063502293,
+            "Class B": 0.09404719063502293,
+            "Class C": 0.049129129436206,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.67,
+            "Class B": 0.67,
+            "Class C": 0.35,
+            "Rejected": 0.0
+          }
+        },
+        "texture": {
+          "measurement_method": "whole_fish_normalized_texture_v2",
+          "measurement_reliability": 1.0,
+          "eligible": false,
+          "scoring_basis": null,
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.0,
+          "applied_weight": 0.0,
+          "reason": "surface_signal_already_attributed_to_crack",
+          "exclusion_reason": "surface_signal_already_attributed_to_crack",
+          "weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {}
+        }
+      },
+      "crack": null,
+      "candidate": {
+        "Class A": 0.303726472625793,
+        "Class B": 0.5349659990914339,
+        "Class C": 0.0887081232375006,
+        "Rejected": 0.0
+      },
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved"
+    },
+    {
+      "id": 4,
+      "bbox": [
+        80.15,
+        649.26,
+        680.74,
+        1951.92
+      ],
+      "grade": "Rejected",
+      "provisional_grade": "Rejected",
+      "provisional_score": 0.49991375207901,
+      "final_support": null,
+      "verdict_reason_code": "RJ_CONFIRMED_HEAD_ABSENCE",
+      "reason_codes": [
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "verdict_reason_text": "The Head is physically absent. The eligible silhouette has a blunt severed anterior end, a posterior end, Body tissue, and no Head detection on this fish.",
+      "weighted_scores": {
+        "Class A": 0.0,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.49991375207901
+      },
+      "effective_weights": {
+        "Body": 0.5,
+        "Head": 0.0,
+        "Tail": 0.0
+      },
+      "original_weight_coverage": 0.5,
+      "observed_regions": [
+        "Body"
+      ],
+      "grade_margin": 0.49991375207901,
+      "decision_audit": null,
+      "traceability": {
+        "detection_threshold": 0.48,
+        "final_verdict_threshold": 0.5,
+        "grading_config_version": "4.3",
+        "grading_mode": "tail_optional_v1",
+        "minimum_grade_margin": 0.0,
+        "minimum_original_weight_coverage": 0.5,
+        "minimum_part_evidence_threshold": 0.25,
+        "model1_checkpoint": "model1_v4_best.pt",
+        "model1_checkpoint_sha256": "4c2cdd158cc4",
+        "model2_available": true,
+        "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+        "model2_checkpoint_sha256": "058d894a8f9d",
+        "model2_detector_threshold": 0.25,
+        "model2_id": "efficientnet_maskrcnn_v3",
+        "model2_name": "EfficientNet Mask R-CNN V3",
+        "part_weights": {
+          "Body": 0.5,
+          "Head": 0.25,
+          "Tail": 0.25
+        },
+        "quality_inference_mode": "full_frame",
+        "quality_threshold": 0.25,
+        "roi_padding": 0
+      },
+      "head": {
+        "state": null,
+        "candidate_review": null,
+        "decision_reason": "severed_end_confirmed",
+        "orientation_reliable": true
+      },
+      "anatomy": {
+        "Body": "PRESENT",
+        "Head": "UNCERTAIN"
+      },
+      "components": {
+        "color": {
+          "measurement_method": "whole_fish_normalized_color_v2",
+          "measurement_reliability": 0.698635870154455,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.03960827103056113,
+          "applied_weight": 0.0,
+          "reason": "owned_hsv_proxy_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.016635473832835673,
+            "Class B": 0.03802394018933868,
+            "Class C": 0.023368879908031066,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.42,
+            "Class B": 0.96,
+            "Class C": 0.59,
+            "Rejected": 0.0
+          }
+        },
+        "crack": {
+          "measurement_method": "whole_fish_native_surface_candidates_v1",
+          "measurement_reliability": 1.0,
+          "eligible": false,
+          "scoring_basis": null,
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.0,
+          "applied_weight": 0.0,
+          "reason": "insufficient_specific_native_crack_support",
+          "exclusion_reason": "insufficient_specific_native_crack_support",
+          "weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {}
+        },
+        "model2": {
+          "measurement_method": null,
+          "measurement_reliability": 1.0,
+          "eligible": true,
+          "scoring_basis": "model2",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.7,
+          "effective_weight": 0.7937121727020157,
+          "applied_weight": 0.0,
+          "reason": "original_model2_anatomical_support",
+          "exclusion_reason": null,
+          "weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.3967876303262478
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.49991375207901
+          }
+        },
+        "size": {
+          "measurement_method": "whole_fish_normalized_size_v3",
+          "measurement_reliability": 0.83,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.15,
+          "effective_weight": 0.14116737928771564,
+          "applied_weight": 0.0,
+          "reason": "scoped_proportion_support",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.09369654905428317,
+            "Class B": 0.0940612058471893,
+            "Class C": 0.049408582750700474,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.6637266309472151,
+            "Class B": 0.6663097829101265,
+            "Class C": 0.35,
+            "Rejected": 0.0
+          }
+        },
+        "texture": {
+          "measurement_method": "whole_fish_normalized_texture_v2",
+          "measurement_reliability": 0.45,
+          "eligible": true,
+          "scoring_basis": "experimental_unvalidated",
+          "calibration_exclusion_reason": null,
+          "configured_weight": 0.05,
+          "effective_weight": 0.02551217697970765,
+          "applied_weight": 0.0,
+          "reason": "canonical_texture_supplement",
+          "exclusion_reason": "independent_integrity_or_existing_rejected_decision_preserved",
+          "weighted_contribution": {
+            "Class A": 0.01209423121296962,
+            "Class B": 0.01768377633435691,
+            "Class C": 0.016010566677711606,
+            "Rejected": 0.0
+          },
+          "actual_weighted_contribution": {
+            "Class A": 0.0,
+            "Class B": 0.0,
+            "Class C": 0.0,
+            "Rejected": 0.0
+          },
+          "class_evidence": {
+            "Class A": 0.47405720110006117,
+            "Class B": 0.6931504257132803,
+            "Class C": 0.6275656793399633,
+            "Rejected": 0.0
+          }
+        }
+      },
+      "crack": null,
+      "candidate": {
+        "Class A": 0.12242625410008846,
+        "Class B": 0.1497689223708849,
+        "Class C": 0.08878802933644314,
+        "Rejected": 0.3967876303262478
+      },
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved"
+    }
+  ]
+}

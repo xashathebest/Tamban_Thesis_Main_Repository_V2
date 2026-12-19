@@ -870,11 +870,12 @@ def _learning_pipeline(fish=None):
         pipeline["development_feature_source_sha256"] = hashlib.sha256((REPO_ROOT /
             "src/inference/development_feature_support.py").read_bytes()).hexdigest()
     weighted = ((fish or {}).get("analysis") or {}).get("supporting_feature_fusion", {})
-    if weighted.get("contribution_applied"):
+    if weighted.get("contribution_applied") or weighted.get("changed_classification"):
         pipeline["supporting_fusion_configuration"] = weighted.get("configuration")
         pipeline["supporting_fusion_source_sha256"] = hashlib.sha256((REPO_ROOT /
             "src/inference/supporting_feature_fusion.py").read_bytes()).hexdigest()
         measurement_paths = ["src/inference/fish_geometry.py", "src/inference/grading_engine.py",
+                             "src/inference/experimental_support_policy.py",
                              "src/features/color.py", "src/features/damage.py", "src/features/texture.py", "src/features/runtime.py"]
         pipeline["supporting_measurement_source_sha256"] = hashlib.sha256(b"".join(
             (REPO_ROOT / name).read_bytes() for name in measurement_paths)).hexdigest()
@@ -2212,14 +2213,28 @@ def get_settings() -> dict[str, object]:
 def _feature_settings_snapshot():
     engine = getattr(quality_model, '_grading_engine', None)
     config = getattr(engine, 'supporting_fusion_config', None)
-    return config.snapshot() if config is not None else {"available": False}
+    if config is None:
+        return {"available": False}
+    snapshot = config.snapshot()
+    if isinstance(service, CameraInspectionService):
+        source_id = f"camera:{service.camera_index}"
+        references = [*config.calibrations.items(),
+                      *(('size', ref) for ref in config.geometry_calibrations.values())]
+        snapshot['live'] = {
+            'source_id': source_id, 'measurement_profile': service.performance_profile,
+            'segmentation_backend': service.segmentation_backend,
+            'source_matched_calibrations': sorted({name for name, ref in references
+                if name in config.scoring_families and ref.get('source_id') == source_id
+                and ref.get('enabled') and ref.get('calibration_validated')}),
+        }
+    return snapshot
 
 
 def _update_feature_settings(payload):
     """Commit one stopped-inspection policy and its restart settings atomically."""
     from dataclasses import replace
-    from src.inference.supporting_feature_fusion import MODES
-    if set(payload) - {'feature_fusion_mode', 'feature_measurement_profile'}:
+    from src.inference.supporting_feature_fusion import MODES, profile_settings
+    if set(payload) - {'feature_fusion_mode', 'feature_measurement_profile', 'feature_weight_profile'}:
         raise HTTPException(status_code=422, detail='Submit feature settings in a separate settings request.')
     if state.snapshot()['inspection_status'] in {'starting', 'running', 'stopping'} or service.has_live_worker():
         raise HTTPException(status_code=409, detail='Stop inspection before changing feature policy.')
@@ -2233,7 +2248,20 @@ def _update_feature_settings(payload):
         raise HTTPException(status_code=422, detail='Choose assisted, baseline, validated or experimental and realtime or research.')
     if os.getenv('FISH_FEATURE_FUSION_MODE') not in {None, mode} or os.getenv('FISH_WEIGHTED_SUPPORT') == '0' and mode != 'baseline':
         raise HTTPException(status_code=409, detail='A startup environment override locks the feature mode; remove that override before changing it here.')
-    updated = replace(previous, enabled=(mode != 'baseline'), mode=mode, measurement_profile=profile)
+    selected = payload.get('feature_weight_profile', previous.weight_profile)
+    if mode == 'baseline':
+        selected, mode = '100_0', 'assisted'
+    try:
+        changes = profile_settings(selected)
+        if previous.calibration_sha256 and selected != previous.weight_profile:
+            from src.inference.supporting_feature_fusion import load_supporting_fusion_config
+            # Recheck the unfiltered artifact for this profile, just like a restart.
+            loaded = load_supporting_fusion_config(weight_profile=selected)
+            changes.update(calibrations=loaded.calibrations, geometry_calibrations=loaded.geometry_calibrations,
+                           calibration_sha256=loaded.calibration_sha256)
+        updated = replace(previous, enabled=True, mode=mode, measurement_profile=profile, **changes)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     target = REPO_ROOT/'configs/feature_runtime.json'
     old_content = target.read_bytes() if target.exists() else None
     temporary = None
@@ -2242,7 +2270,7 @@ def _update_feature_settings(payload):
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent,
                                               prefix='.feature_runtime_', suffix='.tmp', delete=False) as handle:
                 temporary = Path(handle.name)
-                json.dump({'mode': mode, 'measurement_profile': profile}, handle, indent=2)
+                json.dump({'mode': mode, 'measurement_profile': profile, 'weight_profile': selected}, handle, indent=2)
             os.replace(temporary, target)
             engine.supporting_fusion_config = updated
             if inspection_sessions.active:
@@ -2257,13 +2285,16 @@ def _update_feature_settings(payload):
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
-        quality_model.reset_tracks()
+        if isinstance(service, CameraInspectionService) and service.quality_model is quality_model:
+            service.reset_active_policy_evidence()
+        else:
+            quality_model.reset_tracks()
     try:
         status = _status_payload()
     except Exception:
         LOGGER.exception('Feature settings committed; optional status unavailable')
         status = get_settings()
-    return {'updated': True, **status, 'supporting_features': updated.snapshot()}
+    return {'updated': True, **status, 'supporting_features': _feature_settings_snapshot()}
 
 
 @app.get("/api/debug/runtime")
@@ -2332,7 +2363,7 @@ async def update_settings(request: Request) -> dict[str, object]:
 
 
 def _update_settings_locked(payload: dict) -> dict[str, object]:
-    if {'feature_fusion_mode', 'feature_measurement_profile'} & payload.keys():
+    if {'feature_fusion_mode', 'feature_measurement_profile', 'feature_weight_profile'} & payload.keys():
         return _update_feature_settings(payload)
     allowed = {"confidence_threshold", "detection_confidence_threshold", "quality_confidence_threshold", "display_settings", "model2_id", "selected_model2"}
     unknown = set(payload) - allowed

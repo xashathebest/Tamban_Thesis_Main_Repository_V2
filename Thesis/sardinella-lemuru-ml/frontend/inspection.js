@@ -24,11 +24,12 @@
       ["Physical size","Pixels and ratios; centimeters require camera calibration."]];
   }
   function utilizationRows(record) {
+    const percent = value => Number.isFinite(value) ? number(100*value)+"%" : "Unavailable";
     return Object.entries(labels).map(([key,label])=>{
       const row=record?.utilization?.[key]||{};
-      return [label,key==="mobilesam"?"Mask support":`${number(100*(row.policy_weight||0),0)}%`,
+      return [label,key==="mobilesam"?"Mask support":percent(row.policy_weight),
         row.calculated?(row.partial?"Partial":"Calculated"):"Unavailable",row.eligible?"Yes":"No",row.applied?"Applied":"Excluded",
-        `${number(100*(row.effective_weight||0))}%`,row.reason||"—"];
+        percent(row.candidate_effective_weight),percent(row.applied_weight ?? row.effective_weight),row.reason||"—"];
     });
   }
   function append(container, event, {open = false, view = "combined", includeRecorded = true} = {}) {
@@ -43,7 +44,7 @@
     if (includeRecorded) {
       container.append(element("h3",record.geometry?.label||"Visible fish analysis"));
       container.append(table(["Geometry","Recorded measurement"],geometryRows(record)));
-      container.append(table(["Feature","Policy","Measurement","Eligible","Use","Applied weight","Reason"],utilizationRows(record)));
+      container.append(table(["Feature","Policy","Measurement","Eligible","Use","Effective weight","Applied weight","Reason"],utilizationRows(record)));
       const grade=analysis.supporting_feature_fusion||{};
       container.append(element("p",`Final grade: ${record.final_grade||analysis.final_grade||"Ungraded"}. ${grade.interpretation||"Recorded evidence"}`,"muted"));
     }
@@ -107,14 +108,18 @@
     const pct = v => Number.isFinite(v) ? (100*v).toFixed(2)+"%" : "Unavailable";
     const px = v => Number.isFinite(v) ? number(v,1)+" px" : "Not established";
     const human = v => String(v || "").replaceAll("_"," ");
-    const rule = (a.reason_codes || []).find(v => String(v).startsWith("RJ_CONFIRMED_"));
+    const codes = Array.isArray(a.reason_codes) ? a.reason_codes : String(a.reason_codes || "").split(",");
+    const rule = codes.find(v => String(v).startsWith("RJ_CONFIRMED_"));
+    const held = globalThis.TambanProvisional?.read(event);
     const frame = a.frame_performance || {}, origin = a.execution_provenance || {};
     const rows = [
-      ["Final verdict", a.final_grade || event.quality], ["Provisional verdict", a.provisional_grade],
+      ["Final AI verdict", a.grade_lock?.locked ? a.grade_lock.grade : a.final_grade || event.quality],
+      ...(globalThis.TambanProvisional?.rows(held) || []),
       ["Decision", rule ? human(rule.slice(3)).toLowerCase() : a.verdict_reason_text || fusion.reason],
       ["Model 1 detection", [a.model1_detection?.predicted_label, pct(a.model1_detection?.confidence)].filter(Boolean).join(" \u00b7 ")],
       ["Model 2 parts", Object.entries(a.part_results || {}).map(([part,v]) => part+" "+(v.grade || v.status || "unavailable")+" "+(Number.isFinite(v.grade_confidence)?pct(v.grade_confidence):"")).join(" \u00b7 ") || "Unavailable"],
-      ["Grade support", rule ? "Anatomical rule" : pct(a.final_support)],
+      ["Grade support", held ? "Withheld" : rule ? "Anatomical rule" : a.verdict_reason_code === "GR_LARGE_CRACK_CLASS_B"
+        ? "Crack size rule, no numeric score" : pct(a.final_support)],
       ["Visible specimen length / width", px(g.visible_length_px)+" / "+px(g.visible_max_width_px)],
       ["Complete fish length / width", px(g.whole_fish_length_px)+" / "+px(g.whole_fish_width_px)],
       ["Body length / width / H:W", px(g.body_length_px)+" / "+px(g.body_width_px)+" / "+number(g.body_height_to_width_ratio,3)],
@@ -138,7 +143,7 @@
     if (entries.length) {
       container.append(table(["Feature","Applied","Reliability","A","B","C","Rejected","Eligibility"],entries.map(([name,c]) => {
         const scores = c.actual_weighted_contribution || {};
-        return [labels[name] || name, pct(c.applied_weight), name==="model2" ? "Model evidence" : number(c.measurement_reliability,3),
+        return [labels[name] || name, c.decision_rule ? "Rule" : pct(c.applied_weight), name==="model2" ? "Model evidence" : number(c.measurement_reliability,3),
           ...["Class A","Class B","Class C","Rejected"].map(k=>number(scores[k],4)),
           human(c.exclusion_reason || c.decision_rule || (c.used_in_final_decision ? c.scoring_basis || "Applied" : "Excluded"))];
       })));

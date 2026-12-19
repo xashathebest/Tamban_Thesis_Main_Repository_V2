@@ -33,7 +33,7 @@ def test_setting_executes_and_persists_actual_engine_mode(settings, mode):
     response=app._update_settings_locked({'feature_fusion_mode':mode,'feature_measurement_profile':'realtime'})
     assert response['supporting_features']['mode']==engine.supporting_fusion_config.mode==mode
     assert engine.supporting_fusion_config.measurement_profile=='realtime'
-    assert json.loads(path.read_text())=={'mode':mode,'measurement_profile':'realtime'}
+    assert json.loads(path.read_text())=={'mode':mode,'measurement_profile':'realtime','weight_profile':'70_30'}
     quality.reset_tracks.assert_called_once()
     assert not any(response['supporting_features']['calibration_approved'].values())
 
@@ -65,3 +65,23 @@ def test_live_worker_locks_mode(settings,monkeypatch):
     monkeypatch.setattr(app.service,'has_live_worker',lambda:True)
     with pytest.raises(HTTPException) as error:app._update_settings_locked({'feature_fusion_mode':'experimental'})
     assert error.value.status_code==409
+
+
+@pytest.mark.parametrize("profile", ["100_0", "70_30", "60_40", "50_50"])
+def test_selectable_profile_persists_and_resets_tracks(settings, profile):
+    engine, quality, path = settings
+    snapshot = app._update_settings_locked({"feature_weight_profile": profile})["supporting_features"]
+    assert snapshot["weight_profile"] == json.loads(path.read_text())["weight_profile"] == profile
+    assert snapshot["weights"] == engine.supporting_fusion_config.weights
+    assert sum(snapshot["weights"].values()) == pytest.approx(1.)
+    quality.reset_tracks.assert_called_once()
+
+
+def test_unregistered_weight_mix_rejected_atomically(settings):
+    engine, quality, path = settings
+    old = engine.supporting_fusion_config
+    with pytest.raises(HTTPException) as exc:
+        app._update_settings_locked({"feature_weight_profile": "42_58"})
+    assert exc.value.status_code == 422 and not path.exists()
+    assert engine.supporting_fusion_config is old
+    quality.reset_tracks.assert_not_called()

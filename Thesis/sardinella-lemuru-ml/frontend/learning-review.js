@@ -68,6 +68,12 @@
     const bboxVerified = check(advanced, "I manually checked the fish bounding box", previous.bbox_manually_verified);
     const evidence = el("details"); evidence.append(el("summary", "Original AI evidence & measurements"));
     const original = observation.original;
+    // Keep the human grade picker independent of the recorded AI suggestion.
+    const held = globalThis.TambanProvisional?.read(original, observation.original_ai_grade);
+    if (held) {
+      globalThis.TambanProvisional.badge(evidence, held);
+      evidence.append(el("p", [held.primary, held.otherReasons].filter(Boolean).join(" · ")));
+    }
     evidence.append(el("pre", JSON.stringify({original_ai_grade: observation.original_ai_grade,
       ungraded_reasons: original.analysis?.reason_codes, head_integrity: original.analysis?.head_integrity?.decision_reason,
       parts: original.parts, geometry: observation.descriptors, source_sha256: observation.content_sha256,

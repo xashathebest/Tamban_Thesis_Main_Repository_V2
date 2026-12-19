@@ -154,7 +154,8 @@ def test_exact_pixels_masks_geometry_and_no_state_mutation(tmp_path):
     with stream, archive:
         manifest = json.loads(archive.read('manifest.json'))
         assert manifest['fish_count'] == manifest['original_image_count'] == 1
-        assert manifest['configured_weights'] == {'model2': .7, 'size': .15, 'crack': .05, 'color': .05, 'texture': .05}
+        # No recorded configuration for this legacy inspection. Never invent a mixture.
+        assert manifest['configured_weights'] is None
         summary, = csv.DictReader(io.StringIO(archive.read('summary/fish.csv').decode('utf-8-sig')))
         assert summary['grade_comparison'] == 'no_verified_label'
         assert summary['verdict_reason_text'] == 'Head evidence below threshold'
@@ -454,3 +455,57 @@ def test_old_recorded_width_is_preserved_and_discrepancy_explicit(tmp_path):
         assert geometry['recomputed_measurements']['max_perpendicular_width_px'] < 60
         assert geometry['recorded_measurement_discrepancy_reason']
         assert one_json(archive, '/recorded_ai_event.json') == fish
+
+
+@pytest.mark.parametrize("detail", ["summary", "recorded", "standard", "full"])
+def test_exported_decision_trace_and_applied_profile_match_runtime(tmp_path, detail):
+    from test_fusion_profiles import setup_policy, run
+    root, store, _, _, _, _, fish = setup_case(tmp_path)
+    cfg = setup_policy(outcomes={"color": "Class C", "texture": "Class C"})
+    result = run(cfg)
+    fish.update(quality=result.quality, quality_confidence=result.quality_confidence, analysis=result.analysis)
+    stream = build_research_zip([fish], root=root, database=store.path, media_root=store.media_root, detail=detail)
+    with stream, zipfile.ZipFile(stream) as archive:
+        assert json.loads(archive.read("manifest.json"))["configured_weights"] == cfg.weights
+        summary, = csv.DictReader(io.StringIO(archive.read("summary/fish.csv").decode("utf-8-sig")))
+        assert summary["weight_profile"] == "60_40" and summary["model2_grade"] == "Class A"
+        assert summary["feature_changed_grade"] == "True"
+        assert summary["assisted_grade"] == summary["final_classification"] == "Class C"
+        rows = list(csv.DictReader(io.StringIO(archive.read("summary/grading_components.csv").decode("utf-8-sig"))))
+        assert len(rows) == 5
+        for row in rows:
+            component = result.analysis["supporting_feature_fusion"]["components"][row["feature"]]
+            for field in ("configured_weight", "effective_weight", "applied_weight"):
+                assert float(row[field]) == component[field]
+            assert json.loads(row["actual_weighted_contribution"]) == component["actual_weighted_contribution"]
+        assert sum(float(row["applied_weight"]) for row in rows) == pytest.approx(1.)
+
+
+@pytest.mark.parametrize("detail", ["summary", "recorded", "standard", "full"])
+def test_large_crack_limit_is_exported_as_a_rule_without_numeric_support(tmp_path, detail):
+    from test_crack_hypothesis import sized_grade, line
+    from src.api.export import inspection_row
+    from src.inference.inspection_evidence import sync_inspection_evidence
+
+    root, store, _, _, _, _, fish = setup_case(tmp_path)
+    result = sized_grade(line())
+    fish.update(quality=result.quality, quality_confidence=result.quality_confidence,
+                analysis=sync_inspection_evidence(result.analysis))
+    exported = inspection_row(fish)
+    assert exported["grade"] == "Class B" and exported["verdict_source"] == "Experimental crack size rule"
+    assert exported["feature_crack_used"] == "Yes"
+    assert exported["feature_crack_reason"] == "experimental_single_crack_class_b_v1"
+    stream = build_research_zip([fish], root=root, database=store.path, media_root=store.media_root, detail=detail)
+    with stream, zipfile.ZipFile(stream) as archive:
+        summary, = csv.DictReader(io.StringIO(archive.read("summary/fish.csv").decode("utf-8-sig")))
+        assert summary["model2_grade"] == "Class A"
+        assert summary["assisted_grade"] == summary["final_classification"] == "Class B"
+        assert summary["feature_changed_grade"] == "True" and summary["final_reason"] == "GR_LARGE_CRACK_CLASS_B"
+        assert not summary["assisted_support"] and not summary["final_support"]
+        rows = list(csv.DictReader(io.StringIO(archive.read("summary/grading_components.csv").decode("utf-8-sig"))))
+        crack, = [row for row in rows if row["feature"] == "crack"]
+        h = json.loads(crack["crack_hypothesis"])
+        assert h["span_width_fraction"] == h["class_b_width_fraction"] == .25
+        assert crack["used_in_final_decision"] == "True"
+        assert crack["decision_rule"] == "experimental_single_crack_class_b_v1"
+        assert not any(float(row["applied_weight"]) for row in rows)

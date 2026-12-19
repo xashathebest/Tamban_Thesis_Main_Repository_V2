@@ -1,0 +1,130 @@
+{
+  "seconds": 32.096927200007485,
+  "source": "20261219_104439",
+  "counts": {
+    "Class A": 0,
+    "Class B": 1,
+    "Class C": 0,
+    "Rejected": 0,
+    "Ungraded": 5
+  },
+  "scope": "Two FFV1 repeats of one frame without motion",
+  "fish": [
+    {
+      "track": 1,
+      "grade": "Ungraded",
+      "provisional": "Class A",
+      "support": 0.4980449676513672,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 0,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Head": 2,
+          "Body": 2,
+          "Tail": 2
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    },
+    {
+      "track": 2,
+      "grade": "Class B",
+      "provisional": "Class B",
+      "support": 0.8253297607103982,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 1,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Body": 2,
+          "Tail": 1,
+          "Head": 1
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    },
+    {
+      "track": 3,
+      "grade": "Ungraded",
+      "provisional": "Class A",
+      "support": 0.4988330602645874,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 0,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Head": 2,
+          "Body": 2,
+          "Tail": 2
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    },
+    {
+      "track": 4,
+      "grade": "Ungraded",
+      "provisional": "Class B",
+      "support": 0.490090936422348,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 0,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Body": 2,
+          "Tail": 2
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    },
+    {
+      "track": 5,
+      "grade": "Ungraded",
+      "provisional": "Rejected",
+      "support": 0.40173712372779846,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 0,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Body": 2,
+          "Tail": 2
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    },
+    {
+      "track": 6,
+      "grade": "Ungraded",
+      "provisional": "Rejected",
+      "support": 0.49444958567619324,
+      "tracking": {
+        "first_sample_frame": 0,
+        "last_sample_frame": 1,
+        "selected_evidence_frame": 0,
+        "matched_sample_count": 2,
+        "unambiguous_region_observations": {
+          "Body": 2
+        },
+        "ambiguous_samples": 0,
+        "confirmation": "repeated_detection",
+        "evidence_selection": "Independent rejection first, then eligible grade support. Applied features are retained for the selected grade when available."
+      }
+    }
+  ]
+}

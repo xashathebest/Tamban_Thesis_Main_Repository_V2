@@ -167,6 +167,7 @@ function renderHistoryRows(rows) {
     const gradeCell = historyCell(null, "grade-cell");
     gradeCell.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
     gradeCell.replaceChildren(reportElement("span", grade, "history-verdict-chip"));
+    globalThis.TambanProvisional?.badge(gradeCell,globalThis.TambanProvisional.read(event,grade));
     const anatomy = observedRegions(event);
     const time = reportDate(event.timestamp);
     const timestamp = historyCell(time ? formatTime(event.timestamp) : null);

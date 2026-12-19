@@ -1,0 +1,232 @@
+{
+  "source": "20261219_104439",
+  "tracker": "IoU fallback (optional ByteTrack lap dependency unavailable)",
+  "frames": [
+    {
+      "index": 1,
+      "seconds": 55.17170919998898,
+      "fish": [
+        {
+          "track": 1,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4980449676513672,
+          "reason": "UG_TEMPORAL_EVIDENCE",
+          "locked": false,
+          "head": "owned_head_on_silhouette",
+          "dispute_frame": null
+        },
+        {
+          "track": 2,
+          "grade": "Ungraded",
+          "provisional": "Class B",
+          "score": 0.6189973205327988,
+          "reason": "UG_HEAD_IDENTITY_UNCERTAIN",
+          "locked": false,
+          "head": "head_and_tail_same_end_with_tail_appearance",
+          "dispute_frame": null
+        },
+        {
+          "track": 3,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4988330602645874,
+          "reason": "UG_TEMPORAL_EVIDENCE",
+          "locked": false,
+          "head": "owned_head_on_silhouette",
+          "dispute_frame": null
+        },
+        {
+          "track": 4,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        },
+        {
+          "track": 5,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        },
+        {
+          "track": 6,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        }
+      ],
+      "sampling": "first_sample"
+    },
+    {
+      "index": 2,
+      "seconds": 3.0334543000208214,
+      "fish": [],
+      "sampling": "first_sample"
+    },
+    {
+      "index": 3,
+      "seconds": 2.017293899989454,
+      "fish": [],
+      "sampling": "first_sample"
+    },
+    {
+      "index": 4,
+      "seconds": 63.492951100022765,
+      "fish": [
+        {
+          "track": 1,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4980449676513672,
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "locked": false,
+          "head": "owned_head_on_silhouette",
+          "dispute_frame": null
+        },
+        {
+          "track": 2,
+          "grade": "Ungraded",
+          "provisional": "Class B",
+          "score": 0.6189973205327988,
+          "reason": "UG_HEAD_IDENTITY_UNCERTAIN",
+          "locked": false,
+          "head": "head_and_tail_same_end_with_tail_appearance",
+          "dispute_frame": null
+        },
+        {
+          "track": 3,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4988330602645874,
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "locked": false,
+          "head": "owned_head_on_silhouette",
+          "dispute_frame": null
+        },
+        {
+          "track": 4,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        },
+        {
+          "track": 5,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        },
+        {
+          "track": 6,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "head_may_be_outside_frame",
+          "dispute_frame": null
+        }
+      ],
+      "sampling": "live_decision_refresh"
+    },
+    {
+      "index": 5,
+      "seconds": 3.036163500015391,
+      "fish": [],
+      "sampling": "live_decision_refresh"
+    },
+    {
+      "index": 6,
+      "seconds": 1.7916909000196029,
+      "fish": [],
+      "sampling": "live_decision_refresh"
+    },
+    {
+      "index": 7,
+      "seconds": 3.106111700006295,
+      "fish": [
+        {
+          "track": 1,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4980449676513672,
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "locked": false,
+          "head": "verified_head_presence",
+          "dispute_frame": null
+        },
+        {
+          "track": 2,
+          "grade": "Ungraded",
+          "provisional": "Class B",
+          "score": 0.6189973205327988,
+          "reason": "UG_HEAD_IDENTITY_UNCERTAIN",
+          "locked": false,
+          "head": "native_head_review_deferred",
+          "dispute_frame": 4
+        },
+        {
+          "track": 3,
+          "grade": "Ungraded",
+          "provisional": "Class A",
+          "score": 0.4988330602645874,
+          "reason": "UG_LOW_GRADE_SUPPORT",
+          "locked": false,
+          "head": "verified_head_presence",
+          "dispute_frame": null
+        },
+        {
+          "track": 4,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "silhouette_unusable",
+          "dispute_frame": null
+        },
+        {
+          "track": 5,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "silhouette_unusable",
+          "dispute_frame": null
+        },
+        {
+          "track": 6,
+          "grade": "Ungraded",
+          "provisional": null,
+          "score": null,
+          "reason": "UG_MISSING_PART_EVIDENCE",
+          "locked": false,
+          "head": "silhouette_unusable",
+          "dispute_frame": null
+        }
+      ],
+      "sampling": "stable_geometry_waiting_for_refresh"
+    }
+  ],
+  "scope": "Real pipeline, fixed repeated scene, synthetic timestamps and SAM cooldown, no camera or motion"
+}
