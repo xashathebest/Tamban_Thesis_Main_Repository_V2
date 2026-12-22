@@ -210,4 +210,6 @@ def apply_development_features(observation, damage, metadata, config, policy, *,
         analysis['fish_geometry'].update(used_for_grading=True, grading_mode='provisional_development')
     observation = replace(observation, quality=first, quality_confidence=combined[first],
         quality_votes={g: round(v, 4) for g, v in combined.items()}, analysis=analysis)
+    from src.inference.final_verdict import publish
+    publish(analysis, first, combined[first])
     return finish(report['reason'])

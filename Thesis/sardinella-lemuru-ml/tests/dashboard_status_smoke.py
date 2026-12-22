@@ -91,6 +91,13 @@ def main() -> None:
                             if "exceptionDetails" in message["result"]:
                                 raise AssertionError(message["result"]["exceptionDetails"])
                             return message["result"]["result"].get("value")
+                def wait_until(expression, timeout=15):
+                    deadline = time.monotonic() + timeout
+                    while not evaluate(expression):
+                        if time.monotonic() >= deadline:
+                            raise AssertionError(f"Timed out waiting for {expression}")
+                        time.sleep(.15)
+                evaluate("performance.setResourceTimingBufferSize(5000)")
                 result = read_page(1)
                 if result["status"] != "stopped" or not result["analytics"] or result["live"] < 2 or result["analyticsRequests"] != 1:
                     raise AssertionError(result)
@@ -135,16 +142,19 @@ def main() -> None:
                 if args.profile_file:
                     instrument = """(() => {
                       window.__pollProfile = {samples: [], analyticsCalls: 0, mutations: 0};
-                      const originalRender = render, originalAnalytics = renderAnalytics;
+                      const originalRender = render, originalAnalytics = refreshAnalytics;
                       render = function(...args) { const start = performance.now(); try { return originalRender(...args); }
                         finally { window.__pollProfile.samples.push(performance.now() - start); } };
-                      renderAnalytics = function(...args) { window.__pollProfile.analyticsCalls++; return originalAnalytics(...args); };
+                      refreshAnalytics = function(...args) { window.__pollProfile.analyticsCalls++; return originalAnalytics(...args); };
                       new MutationObserver(records => { window.__pollProfile.mutations += records.length; }).observe(document.querySelector('#view-live'),
                         {subtree: true, childList: true, attributes: true, characterData: true}); return true;
                     })()"""
                     ws.send(json.dumps({"id": 10, "method": "Runtime.evaluate", "params": {"expression": instrument, "returnByValue": True}}))
-                    while json.loads(ws.recv(timeout=10)).get("id") != 10:
-                        pass
+                    while True:
+                        setup = json.loads(ws.recv(timeout=10))
+                        if setup.get("id") == 10:
+                            assert "exceptionDetails" not in setup["result"], setup
+                            break
                     time.sleep(5)
                     ws.send(json.dumps({"id": 11, "method": "Runtime.evaluate", "params": {"expression": "JSON.stringify(window.__pollProfile)", "returnByValue": True}}))
                     while True:
@@ -152,6 +162,7 @@ def main() -> None:
                         if message.get("id") == 11:
                             profile = json.loads(message["result"]["result"]["value"])
                             break
+                    assert profile["samples"], profile
                     with args.profile_file.open("x", encoding="utf-8") as handle:
                         json.dump(profile, handle, indent=2)
                     print("profile:", json.dumps(profile))
@@ -172,14 +183,14 @@ def main() -> None:
                                                       "manual_override": False, "analysis": {"final_grade": "Ungraded", "verdict_status": "NEEDS_REVIEW"}})
                 time.sleep(3)
                 evaluate("showView('history')")
-                time.sleep(2)
+                wait_until("elements.historyPage.textContent === 'Page 1 of 2' && !elements.historyNext.disabled")
                 page_one = json.loads(evaluate("JSON.stringify({rows: elements.historyBody.rows.length, page: elements.historyPage.textContent, next: !elements.historyNext.disabled, requests: performance.getEntriesByType('resource').filter(x => x.name.includes('/api/history?')).length})"))
                 time.sleep(2)
                 stable_requests = evaluate("performance.getEntriesByType('resource').filter(x => x.name.includes('/api/history?')).length")
                 if page_one["rows"] != 25 or page_one["page"] != "Page 1 of 2" or not page_one["next"] or stable_requests != page_one["requests"]:
                     raise AssertionError((page_one, stable_requests))
                 evaluate("elements.historyNext.click()")
-                time.sleep(1)
+                wait_until("elements.historyPage.textContent === 'Page 2 of 2'")
                 page_two = json.loads(evaluate("JSON.stringify({rows: elements.historyBody.rows.length, page: elements.historyPage.textContent})"))
                 if page_two != {"rows": 2, "page": "Page 2 of 2"}:
                     raise AssertionError(page_two)
@@ -188,13 +199,20 @@ def main() -> None:
                   if (String(url).includes('/api/history?')) await new Promise(resolve => setTimeout(resolve, 1500));
                   return window.__realFetch(url, options);
                 }; showView('review'); showView('history'); showView('review'); true""")
-                time.sleep(3)
+                wait_until("elements.reviewBody.rows.length === 25 && selectedView === 'review'")
+                time.sleep(1.6)
                 rapid = json.loads(evaluate("JSON.stringify({view: selectedView, rows: elements.reviewBody.rows.length, aborted: historyController === null || historyController.signal.aborted})"))
                 if rapid["view"] != "review" or rapid["rows"] != 25 or not rapid["aborted"]:
                     raise AssertionError(rapid)
                 evaluate("window.fetch = window.__realFetch; elements.reviewBody.querySelector('.review-action').click(); const select = document.querySelector('[aria-label=\"Manual final grade\"]'); select.value = 'B'; select.dispatchEvent(new Event('change')); document.querySelector('.manual-review-panel button').click(); true")
-                time.sleep(3)
-                saved = evaluate("document.querySelector('.manual-review-message')?.textContent || ''")
+                # Wait for the review response, including its refreshed audit,
+                # rather than assuming a fixed disk/GPU load on the test PC.
+                deadline = time.monotonic() + 15
+                while True:
+                    saved = evaluate("document.querySelector('.manual-review-message')?.textContent || ''")
+                    if "Class B" in saved or time.monotonic() >= deadline:
+                        break
+                    time.sleep(.2)
                 if "Class B" not in saved:
                     raise AssertionError(saved)
                 evaluate("document.querySelector('#history-analysis-dialog').close(); Object.defineProperty(document, 'hidden', {value: true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); true")
@@ -207,6 +225,46 @@ def main() -> None:
                 resumed = evaluate("performance.getEntriesByType('resource').filter(x => x.name.includes('/api/status/live')).length")
                 if hidden_before != hidden_after or resumed <= hidden_after:
                     raise AssertionError((hidden_before, hidden_after, resumed))
+                evaluate("""showView('live'); window.previousRun = latestStatus;
+                  window.confirm = () => false; elements.reset.click(); true""")
+                assert evaluate("!controlRequestInFlight && elements.reset.disabled === false")
+                evaluate("window.confirm = () => true; elements.reset.click(); true")
+                for _ in range(100):
+                    if evaluate("!controlRequestInFlight"): break
+                    time.sleep(.1)
+                assert evaluate("""latestStatus.durable_session.session_id !== previousRun.durable_session.session_id
+                  && latestStatus.counters.total === 0 && latestStatus.latest_event == null && !elements.reset.disabled""")
+                assert evaluate("""render(previousRun); latestStatus.durable_session.session_id !==
+                  previousRun.durable_session.session_id && latestStatus.counters.total === 0""")
+                print("Reset confirmed. Cancel, saved prior session and stale response checks passed.")
+                for width, height in ((1440, 900), (390, 844), (360, 740)):
+                    next_id += 1
+                    ws.send(json.dumps({"id": next_id, "method": "Emulation.setDeviceMetricsOverride",
+                        "params": {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600}}))
+                    while True:
+                        reply = json.loads(ws.recv(timeout=10))
+                        if reply.get("id") == next_id:
+                            assert "error" not in reply, reply
+                            break
+                    for fullscreen in (False, True):
+                        if fullscreen:
+                            evaluate("document.querySelector('#live-fullscreen-button').click()")
+                        time.sleep(.3)
+                        layout = evaluate("""(() => {
+                          const panel = document.getElementById("live-inspection-viewer");
+                          const controls = ["start", "stop", "reset"].map(name =>
+                            document.getElementById(name + "-button").getBoundingClientRect());
+                          return {width: innerWidth, page: document.documentElement.scrollWidth,
+                            full: panel.classList.contains("is-fullscreen"),
+                            controls: controls.map(r => [r.x, r.y, r.width, r.height].map(Math.round)),
+                            preview: document.getElementById("live-media-stage").clientHeight};
+                        })()""")
+                        print("Layout", layout, flush=True)
+                        assert layout["full"] == fullscreen and layout["preview"] >= 140, layout
+                        assert layout["page"] <= width + 1 and layout["width"] <= width + 1, layout
+                        for x, y, w, h in layout["controls"]:
+                            assert w >= 60 and h >= 32 and x >= 0 and x+w <= width+1 and 0 <= y < height, layout
+                    evaluate("document.querySelector('#live-fullscreen-button').click()")
                 print(json.dumps({"history_page_one": page_one, "history_page_two": page_two, "rapid_views": rapid,
                                   "review": saved, "hidden_polls": [hidden_before, hidden_after], "resumed_polls": resumed}, indent=2))
             print(json.dumps({"initial": result, "queue_diagnostic": queue_diagnostic, "preview_diagnostic": preview_diagnostic,

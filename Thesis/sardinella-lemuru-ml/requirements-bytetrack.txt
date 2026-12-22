@@ -1,2 +1,2 @@
-# Optional association library. IoU tracking remains available without it.
-lap==0.5.13
+# Same Windows binary dependency as the canonical runtime manifest.
+lap==0.5.14

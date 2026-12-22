@@ -3,22 +3,19 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/assets/tamban.svg" type="image/svg+xml">
     <meta name="theme-color" content="#f4f6f5">
     <title>Tamban Quality Inspection System | Live Inspection</title>
     <link rel="stylesheet" href="/assets/styles.css?v=surface-inspection-20261206">
-    <link rel="stylesheet" href="/assets/operator-results.css?v=operator-workspace-1">
+    <link rel="stylesheet" href="/assets/operator-results.css?v=desk-14">
     <link rel="stylesheet" href="/assets/annotation-review.css?v=verified-export-2">
     <link rel="stylesheet" href="/assets/design-tokens.css?v=1">
-    <link rel="stylesheet" href="/assets/workspace.css?v=3">
+    <link rel="stylesheet" href="/assets/workspace.css?v=live-4">
   </head>
-  <body>
+  <body class="operator">
+    <div id="boot" role="status"><img src="/assets/tamban-dark.svg" alt="">Tamban <small>Connecting to inspection system…</small></div>
     <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <symbol id="icon-fish" viewBox="0 0 24 24">
-          <path d="M3 12s4-7 10-7c4 0 7 7 7 7s-3 7-7 7C7 19 3 12 3 12Z"></path>
-          <path d="m3 12-2-4v8l2-4M12 5l-2 5m2 9-2-5"></path>
-          <circle cx="16" cy="11" r=".8"></circle>
-        </symbol>
         <symbol id="icon-camera" viewBox="0 0 24 24">
           <rect x="3" y="6" width="18" height="14" rx="2"></rect>
           <path d="m8 6 2-3h4l2 3"></path>
@@ -58,11 +55,7 @@
       <aside class="sidebar surface" aria-label="Primary navigation">
         <div class="sidebar-top">
           <div class="brand-row">
-            <div class="brand-mark" aria-hidden="true">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                <use href="#icon-fish"></use>
-              </svg>
-            </div>
+            <img class="brand-mark" src="/assets/tamban-dark.svg" alt="">
             <div class="brand-copy">
               <strong>Tamban</strong>
               <span>Quality inspection</span>
@@ -80,15 +73,16 @@
                     <use href="#icon-camera"></use>
                   </svg>
                 </span>
-                <b>Live</b>
+                <b>Live Inspection</b>
               </a>
+              <button type="button" class="nav-item" id="nav-media" title="Analyze Media" aria-label="Analyze Media" data-tooltip="Analyze Media"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><b>Analyze Media</b></button>
               <a class="nav-item" href="/?view=history" data-view="history" data-tooltip="Inspection History" aria-label="Inspection History">
                 <span aria-hidden="true">
                   <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                     <use href="#icon-history"></use>
                   </svg>
                 </span>
-                <b>History</b>
+                <b>Inspection History</b>
               </a>
               <a class="nav-item" href="/?view=review" data-view="review" data-tooltip="Review Queue" aria-label="Review Queue">
                 <span aria-hidden="true">
@@ -96,7 +90,7 @@
                     <use href="#icon-review"></use>
                   </svg>
                 </span>
-                <b>Review</b>
+                <b>Review Queue</b>
                 <span class="nav-count hidden" id="review-count" aria-label="Fish awaiting review"></span>
               </a>
               <a class="nav-item" href="/?view=analytics" data-view="analytics" data-tooltip="Analytics" aria-label="Analytics">
@@ -113,8 +107,9 @@
                     <use href="#icon-model"></use>
                   </svg>
                 </span>
-                <b>Model</b>
+                <b>Models</b>
               </a>
+              <p class="nav-section-label" aria-hidden="true">Workspace</p>
               <details class="dataset-tools" id="dataset-tools">
                 <summary class="nav-item" aria-label="Dataset tools" title="Dataset tools">
                   <svg class="icon" aria-hidden="true"><use href="#icon-tools"></use></svg>
@@ -127,12 +122,15 @@
                   <a href="/annotation-workspace">Research annotation</a>
                 </div>
             </details>
+              <button type="button" class="nav-item" id="nav-settings" title="Settings" aria-label="Settings" data-tooltip="Settings"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-settings"/></svg></span><b>Settings</b></button>
+              <button type="button" class="nav-item" id="nav-help" title="Help &amp; About" aria-label="Help &amp; About" data-tooltip="Help &amp; About"><span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg></span><b>Help &amp; About</b></button>
             </div>
           </nav>
         </div>
       </aside>
       <div class="app-main">
         <header class="app-header surface">
+          <button id="nav-open" class="icon-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar-navigation"><svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
           <div class="page-heading">
             <h1 id="page-title" tabindex="-1">Live Inspection</h1>
             <p id="page-subtitle">Sardinella lemuru quality inspection</p>
@@ -142,13 +140,14 @@
           </div>
           <div class="header-tools">
             <details class="system-status" id="system-status">
-              <summary class="button quiet" aria-controls="system-status-details">
+              <summary class="button quiet" aria-controls="system-status-details" aria-label="System health and connection details" title="System health and connection details">
                 <span class="system-indicator" id="system-indicator" aria-hidden="true"></span>
                 <span id="system-summary">Connecting</span>
                 <svg class="icon system-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
               </summary>
               <div class="system-popover" id="system-status-details">
                 <h2>System status</h2>
+            <div id="health-readout"></div>
             <div class="status-cluster" aria-label="Runtime status">
               <span class="compact-status neutral" id="connection-pill">
                 <i></i>
@@ -178,7 +177,7 @@
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
                 <use href="#icon-export"></use>
               </svg>
-              <span>Export</span>
+              <span>Export</span><svg class="icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
             </button>
             <button class="icon-button" id="settings-button" type="button" aria-label="Open settings" data-tooltip="Settings">
               <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -203,20 +202,35 @@
             </details>
           </section>
           <section class="view live-view" id="view-live" aria-label="Live inspection workspace">
+            <section class="station-bar surface">
+              <div class="station-camera"><label for="live-camera-select">Camera</label><div id="station-source"></div>
+              <button id="station-refresh" class="icon-button" type="button" title="Refresh cameras" aria-label="Refresh cameras"><svg class="icon" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button></div>
+              <button class="button quiet" id="test-camera" type="button">Preview</button>
+              <div id="station-controls"></div>
+              <p id="station-error" role="status" hidden></p>
+            </section>
+            <section id="station-totals" aria-label="Session totals"></section>
             <section class="inspection-grid">
               <article class="camera-card surface" id="live-inspection-viewer">
                 <header class="camera-head">
                   <div class="camera-heading">
+                    <span class="station-dot" aria-hidden="true"></span>
                     <h2>Camera feed</h2>
                     <span class="live-badge neutral" id="live-badge">Stopped</span>
                     <button class="button quiet live-fullscreen" id="live-fullscreen-button" type="button" aria-pressed="false">Fullscreen</button>
                   </div>
                   <div class="machine-controls">
-                    <button class="button primary" id="start-button" type="button" disabled>Start inspection</button>
+                    <button class="button primary" id="start-button" type="button" disabled>Start Inspection</button>
+                    <button class="button quiet" type="button" id="pause-button" hidden>Pause</button>
+                    <button class="button danger" id="stop-button" type="button" disabled>Stop Inspection</button>
+                    <button class="button quiet" id="reset-button" type="button" disabled>Reset Session</button>
                     <button class="button quiet" id="upload-mode-button" type="button" aria-controls="upload-workspace" aria-expanded="false">Analyze Media</button>
                     <details class="camera-setup" id="camera-setup">
                       <summary class="button quiet">Setup <svg class="icon" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
                       <div class="camera-setup-fields">
+                        <label id="resolution-field">Resolution<select id="capture-size"></select></label>
+                        <label id="fps-field">Camera FPS<select id="capture-rate"></select></label>
+                        <label>Orientation<select id="capture-angle"><option value="0">Original</option><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° left</option></select></label>
                         <label for="live-camera-select">Camera
                           <select id="live-camera-select" disabled>
                             <option>Detecting cameras…</option>
@@ -228,13 +242,24 @@
                           </select>
                         </label>
                         <button class="button quiet" id="open-camera-controls" type="button" aria-controls="camera-calibration-drawer">Camera controls</button>
+                        <details class="camera-model-note"><summary>Model availability</summary>
+                          <p class="model-selector-status" id="live-model-selector-status" role="status"></p>
+                        </details>
                       </div>
-                      <p class="model-selector-status" id="live-model-selector-status" role="status"></p>
                     </details>
                   </div>
+                  <div class="live-context">
+                    <button type="button" class="text-button" id="live-session-id" disabled aria-label="Copy session ID">No active session</button>
+                    <span id="live-tracker"></span>
+                    <span id="live-model-names"></span>
+                  </div>
+                  <p class="control-feedback error hidden" id="tracker-warning" role="alert"></p>
                   <p class="control-feedback hidden" id="control-feedback" role="status" aria-live="polite"></p>
                 </header>
                 <div class="video-stage fish-media-stage" id="live-media-stage">
+                  <img id="test-feed" alt="Camera test without inference" hidden>
+                  <canvas id="held-frame" hidden></canvas><span id="feed-notice" hidden></span>
+                  <div id="guide-box" hidden></div>
                   <img id="video-feed" alt="Annotated local webcam feed">
                   <div class="fish-click-targets" id="live-fish-targets" aria-label="Detected fish"></div>
                   <div class="video-placeholder" id="video-placeholder">
@@ -248,6 +273,14 @@
                   </div>
                 </div>
                 <div class="camera-actions">
+                  <div id="feed-controls" hidden>
+                    <button type="button" id="freeze-frame" class="button quiet">Freeze</button>
+                    <button type="button" id="save-frame" class="button quiet">Snapshot</button>
+                    <button type="button" id="save-region" hidden class="button quiet" title="Save the framed region as a PNG">Save region</button>
+                    <button type="button" id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out">−</button>
+                    <button type="button" id="zoom-reset" class="button quiet" aria-label="Reset zoom and pan" title="Reset zoom and pan">100%</button>
+                    <button type="button" id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in">+</button>
+                  </div>
                   <button class="button quiet hidden" id="preview-mode-button" type="button" aria-pressed="false">View raw preview</button>
                   <p class="hidden" id="preview-mode-description" role="status" aria-hidden="true"></p>
                   <div class="inspection-state neutral hidden" id="inspection-state">
@@ -309,9 +342,7 @@
                   <span class="decision neutral" id="decision">Waiting</span>
                 </div>
                 <div class="result-empty" id="result-empty">
-                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
-                    <use href="#icon-fish"></use>
-                  </svg>
+                  <img src="/assets/tamban-light.svg" width="36" height="33" alt="">
                   <strong id="result-empty-title">No fish inspected yet</strong>
                   <p id="result-empty-copy">The latest automatic grade will appear here.</p>
                 </div>
@@ -349,6 +380,14 @@
                     <span>Reason</span>
                     <strong id="latest-verdict-reason">No final verdict yet.</strong>
                   </div>
+                  <div class="verdict-summary-row">
+                    <span>Observed parts</span>
+                    <strong id="latest-owned-parts">None recorded</strong>
+                  </div>
+                  <div class="verdict-summary-row">
+                    <span>Usable observations</span>
+                    <strong id="latest-usable-count">Unavailable</strong>
+                  </div>
                   <details class="latest-technical"><summary>Technical evidence</summary>
                   <dl class="verdict-evidence-facts">
                     <div>
@@ -376,10 +415,14 @@
                   </details>
                 </section>
               </section>
+              <section class="surface run-card">
+                <div class="run-heading"><h2>Session</h2><button type="button" class="text-button" id="edit-run">Edit details</button></div>
+                <div id="run-info"></div><div id="run-context"></div>
+              </section>
               <section class="live-session-card surface">
                 <div class="section-head">
                   <h2>Session totals</h2>
-                  <button class="text-button" id="reset-button" type="button" disabled>Reset session</button>
+                  <span class="muted" id="active-fish-count">0 active</span>
                 </div>
                 <div class="live-grade-mount" id="live-grade-mount"></div>
                 <p class="muted session-empty">No completed fish this session.</p>
@@ -544,7 +587,7 @@
                   <p class="results-summary" id="results-summary">Completed fish will appear here.</p>
                   <p class="muted" id="results-research-status" role="status" aria-live="polite"></p>
                 </div>
-                <div class="results-export-actions">
+                <div class="results-export-actions" hidden>
                   <button class="button quiet" id="results-export-csv" type="button">Export CSV</button>
                   <button class="button quiet" id="results-export-pdf" type="button">Export PDF</button>
                   <select id="results-zip-level" aria-label="Research ZIP detail">
@@ -632,6 +675,7 @@
                     <span>ROI boundary</span>
                   </label>
                 </div>
+                <a class="button quiet" id="download-diagnostics" href="/api/debug/live.json" download>Download session diagnostics</a>
                 <dl class="settings-list" id="runtime-diagnostics-values"></dl>
                 <div class="feature-list">
                   <h3>Saved Model 1 candidates</h3>
@@ -713,7 +757,7 @@
                   <div class="analytics-grid analytics-research-grid" id="analytics-research-grid"></div>
                 </details>
               </div>
-              <details class="advanced-panel surface analytics-disclosure-panel" id="advanced-saved-analytics">
+              <details open class="advanced-panel surface analytics-disclosure-panel" id="advanced-saved-analytics">
                 <summary>Session charts and exports</summary>
                 <div id="advanced-saved-analytics-root"></div>
               </details>
@@ -724,11 +768,13 @@
               <aside class="surface history-sessions" aria-labelledby="history-sessions-title">
                 <div class="history-panel-heading"><h2 id="history-sessions-title">Sessions</h2></div>
                 <div class="history-session-filters">
-                  <label>Search sessions <input id="history-session-search" type="search" placeholder="Date or session ID"></label>
+                  <label>Search sessions <input id="history-session-search" type="search" placeholder="Name, batch, date or ID"></label>
                   <details class="history-filter-disclosure">
                     <summary>Session filters <span id="history-session-filter-count"></span></summary>
                     <div class="history-extra-filters">
-                      <label>Date <input id="history-session-date" type="date"></label>
+                      <label>From<input id="history-from" type="date"></label><label>Through<input id="history-to" type="date"></label>
+                      <label>Order<select id="history-order"><option value="">Newest first</option><option value="oldest">Oldest first</option></select></label>
+                      <label>Exact date <input id="history-session-date" type="date"></label>
                       <label class="history-toggle"><input id="history-session-empty-toggle" type="checkbox"> Show empty sessions</label>
                     </div>
                   </details>
@@ -744,7 +790,7 @@
                     <h2 id="history-records-title">Fish records</h2>
                     <p class="muted" id="history-session-selection"></p>
                   </div>
-                  <details class="history-export-menu" id="history-export-menu">
+                  <details class="history-export-menu" hidden id="history-export-menu">
                     <summary>Export</summary>
                     <div class="history-export-actions surface">
                       <button class="button quiet" type="button" id="history-export-data">CSV, Excel or research ZIP</button>
@@ -752,14 +798,17 @@
                     </div>
                   </details>
                 </div>
+                <div id="history-operator"></div>
                 <p class="muted hidden" id="history-export-status" role="status"></p>
                 <form class="history-filters" id="history-filters">
                   <div class="history-primary-filters">
-                    <label>Fish ID <input id="history-search" type="search" placeholder="#0128"></label>
+                    <label>Fish ID <input id="history-search" type="search" placeholder="Fish #128"></label>
                     <label>
                       Grade
                       <select id="history-grade">
                         <option value="">All grades</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="graded">All graded</option>
                         <option>Class A</option>
                         <option>Class B</option>
                         <option>Class C</option>
@@ -772,7 +821,10 @@
                     <summary>More filters <span id="history-record-filter-count"></span></summary>
                     <div class="history-extra-filters">
                       <label>
-                        Detected region
+                        Model combination<select id="history-pair"><option value="">All models</option></select></label>
+                      <label>Source<select id="history-source"><option value="">All sources</option></select></label>
+                      <label>Defect<select id="history-defect"><option value="">All findings</option></select></label>
+                      <label>Detected region
                         <select id="history-feature">
                           <option value="">All regions</option>
                           <option>Head</option>
@@ -793,7 +845,7 @@
                       </label>
                     </div>
                   </details>
-                  <button class="button primary" id="history-filter-button" type="submit">Apply filters</button>
+                  <button class="text-button" id="clear-history" type="button">Clear filters</button><button class="button primary" id="history-filter-button" type="submit">Apply filters</button>
                 </form>
                 <div class="history-empty report-empty" id="history-empty" role="status">Completed inspections will appear here.</div>
                 <div class="table-wrap hidden" id="history-table-wrap">
@@ -898,7 +950,8 @@
               <div class="history-panel-heading">
                 <div>
                   <h2 id="grade-review-title">Fish grade review</h2>
-                  <p class="muted">Review the evidence for ungraded fish and assign a manual grade. The original AI verdict stays in the record.</p>
+                  <div class="review-filters"><label>Review status<select id="review-kind"><option value="pending">Awaiting review</option><option value="ungraded">Ungraded</option><option value="low">Detector confidence below 60%</option><option value="flagged">Flagged</option><option value="verified">Human verified</option></select></label><label>Session<select id="review-run"><option value="">All saved sessions</option></select></label><button class="button quiet" id="reload-review">Refresh</button></div>
+                  <p class="muted">Inspect evidence, add notes or verify a grade. The original AI verdict stays in the record.</p>
                 </div>
               </div>
               <div class="history-empty report-empty" id="review-empty" role="status">Loading fish grade reviews…</div>
@@ -1039,7 +1092,7 @@
           </div>
         </dl>
       </section>
-      <section class="settings-section hidden" aria-hidden="true">
+      <section class="settings-section" id="operator-display">
         <h3>Display</h3>
         <label class="switch-row">
           <span>Show part overlays</span>
@@ -1114,7 +1167,7 @@
           <dd id="camera-hardware-fps">-</dd>
         </div>
         <div>
-          <dt>Backend</dt>
+          <dt>Capture driver</dt>
           <dd id="camera-backend">-</dd>
         </div>
         <div>
@@ -1132,11 +1185,11 @@
           <span id="camera-device-note">Detecting cameras…</span>
         </div>
         <div class="camera-device-controls">
-          <label for="camera-device-select">Active camera</label>
+          <label for="camera-device-select">Selected camera</label>
           <select id="camera-device-select" aria-describedby="camera-device-help"></select>
           <button class="button quiet" id="camera-device-refresh-button" type="button">Rescan devices</button>
         </div>
-        <p class="muted" id="camera-device-help">Switching restarts the inspection worker on the selected device. OpenCV reports indexes, not brand names, so compare the live preview to identify the EMEET webcam. The last camera you select is remembered as the default for the next start.</p>
+        <p class="muted" id="camera-device-help">Stop inspection before changing cameras. Select a device to test it in Live Inspection. This browser remembers your choice.</p>
       </section>
       <section class="calibration-section">
         <label class="calibration-switch">
@@ -1274,6 +1327,14 @@
             Current session
           </label>
           <label>
+            <input type="radio" name="export-range" value="latest_completed">
+            Latest completed session
+          </label>
+          <label>
+            <input type="radio" name="export-range" value="selected_sessions">
+            Multiple sessions
+          </label>
+          <label>
             <input type="radio" name="export-range" value="specific_session">
             Specific inspection run
           </label>
@@ -1285,6 +1346,7 @@
             <input type="radio" name="export-range" value="custom">
             Custom date range
           </label>
+          <p id="export-scope-summary" class="muted" aria-live="polite"></p>
           <div class="date-range hidden" id="date-range">
             <label>
               From
@@ -1442,23 +1504,29 @@
       </div>
     </section>
     <link rel="stylesheet" href="/assets/inspection.css?v=visible-pixels-1">
-    <link rel="stylesheet" href="/assets/history-analytics.css?v=history-review-2">
+    <link rel="stylesheet" href="/assets/history-analytics.css?v=desk-14">
     <link rel="stylesheet" href="/assets/viewer-ui.css?v=inspection-layout-3">
     <link rel="stylesheet" href="/assets/provisional.css?v=1">
-    <script src="/assets/provisional.js?v=1" defer></script>
+    <script src="/assets/provisional.js?v=3" defer></script>
     <script src="/assets/inspection.js?v=provisional-1" defer></script>
-    <script src="/assets/operator-results.js?v=provisional-1" defer></script>
-    <script src="/assets/history-analytics.js?v=provisional-1" defer></script>
+    <script src="/assets/operator-results.js?v=desk-15" defer></script>
+    <script src="/assets/history-analytics.js?v=desk-14" defer></script>
     <link rel="stylesheet" href="/assets/learning-review.css?v=consolidation-1">
-    <link rel="stylesheet" href="/assets/analytics-workspace.css?v=workspace-2">
+    <link rel="stylesheet" href="/assets/analytics-workspace.css?v=desk-14">
     <link rel="stylesheet" href="/assets/model-workspace.css?v=1">
     <link rel="stylesheet" href="/assets/feature-monitor.css?v=consolidation-1">
-    <script src="/assets/feature-monitor.js?v=provisional-1" defer></script>
-    <script src="/assets/learning-review.js?v=provisional-1" defer></script>
-    <script src="/assets/analytics-workspace.js?v=provisional-1" defer></script>
-    <script src="/assets/app.js?v=provisional-1" defer></script>
-    <script src="/assets/viewer-ui.js?v=provisional-1" defer></script>
+    <script src="/assets/feature-monitor.js?v=verdict-1" defer></script>
+    <script src="/assets/learning-review.js?v=station-1" defer></script>
+    <script src="/assets/analytics-workspace.js?v=desk-14" defer></script>
+    <script src="/assets/app.js?v=desk-15" defer></script>
+    <script src="/assets/viewer-ui.js?v=station-1" defer></script>
     <script src="/assets/verified-annotations.js?v=1" defer></script>
     <script src="/assets/annotation-review.js?v=annotation-review-3" defer></script>
+    <link rel="stylesheet" href="/assets/station.css?v=desk-14">
+    <script src="/assets/station.js?v=desk-14" defer></script>
+    <script src="/assets/operator-desk.js?v=desk-14" defer></script>
+    <script src="/assets/operator-exports.js?v=desk-14" defer></script>
+    <script src="/assets/operator-settings.js?v=desk-14" defer></script>
+    <link rel="stylesheet" href="/assets/desk.css?v=desk-14">
   </body>
 </html>

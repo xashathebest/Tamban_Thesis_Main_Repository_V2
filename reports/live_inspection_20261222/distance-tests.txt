@@ -1,0 +1,18 @@
+﻿FF                                                                       [100%]
+================================== FAILURES ===================================
+_____ test_distance_limit_settles_one_in_time_sample_before_review[True] ______
+tests\test_live_worker_integration.py:234: in test_distance_limit_settles_one_in_time_sample_before_review
+    wait_for(lambda: camera._trails[1].skips["awaiting_last_observation"] > 0)
+tests\test_live_worker_integration.py:30: in wait_for
+    raise AssertionError("Timed out waiting for live worker transition")
+E   AssertionError: Timed out waiting for live worker transition
+_____ test_distance_limit_settles_one_in_time_sample_before_review[False] _____
+tests\test_live_worker_integration.py:234: in test_distance_limit_settles_one_in_time_sample_before_review
+    wait_for(lambda: camera._trails[1].skips["awaiting_last_observation"] > 0)
+tests\test_live_worker_integration.py:30: in wait_for
+    raise AssertionError("Timed out waiting for live worker transition")
+E   AssertionError: Timed out waiting for live worker transition
+=========================== short test summary info ===========================
+FAILED tests/test_live_worker_integration.py::test_distance_limit_settles_one_in_time_sample_before_review[True]
+FAILED tests/test_live_worker_integration.py::test_distance_limit_settles_one_in_time_sample_before_review[False]
+2 failed, 8 deselected in 21.07s

@@ -1,0 +1,18 @@
+# Scheduling only. Confidence and verdict gates remain in grading_engine.yaml.
+# The first sample is immediate. These deadlines only accelerate the normal stride.
+maximum_wait_seconds: 0.45
+# The existing native retry budget applies to each full-frame opportunity.
+crop_retry_budget: 2
+crop_retry_interval_frames: 12
+# Use freshly acquired pixels even if a different sequence number arrives.
+# A single observation is diagnostic only pending independent fish-level validation.
+single_observation_mode: audit_only
+# Measured distance from first visibility to the end of the inspection area.
+# Both values are required to enable the physical review deadline.
+inspection_distance_mm: null
+conveyor_speed_mm_s: null
+# Optional local ring of selected native evidence. Zero disables all image writes.
+retained_frame_slots: 0
+# Report conservative crack eligibility alongside the unchanged baseline rule.
+crack_shadow: false
+

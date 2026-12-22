@@ -13,7 +13,7 @@ from copy import deepcopy
 import os
 from pathlib import Path
 from threading import RLock
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Any, Callable, Mapping, Sequence
 
 import cv2
@@ -104,18 +104,23 @@ def resolve_yolo_quality_model_path(repo_root: Path, explicit_path: str | Path |
                 resolved = registry.resolve_checkpoint_path(active_entry)
                 if resolved.is_file():
                     return resolved
-            except Exception:
-                pass
+            except FileNotFoundError as exc:
+                LOGGER.error("Configured Model 2 %s could not be resolved: %s", active_id, exc)
+            # Never substitute an unrelated checkpoint for a saved selection.
+            return (repo_root / active_entry.path).resolve()
         default_entry = registry.get_model(registry.get_default_model2_id())
         if default_entry is not None:
             try:
                 resolved = registry.resolve_checkpoint_path(default_entry)
                 if resolved.is_file():
                     return resolved
-            except Exception:
-                pass
-    except Exception as exc:
+            except FileNotFoundError as exc:
+                LOGGER.error("Registry default Model 2 could not be resolved: %s", exc)
+            return (repo_root / default_entry.path).resolve()
+    except (OSError, ValueError, RuntimeError) as exc:
         LOGGER.warning("Could not resolve model from registry: %s", exc)
+        if (repo_root / "models/MODEL_REGISTRY.json").exists():
+            raise
 
     weights = repo_root / "models" / "fish_quality" / "weights"
     preferred = weights / "last.pt"
@@ -503,6 +508,7 @@ class YoloQualityModel:
                     debug_raw=self.debug_raw_output,
                 )
                 self.last_inference_seconds = self.adapter.last_inference_seconds
+                self.last_model2_stages = dict(getattr(self.adapter, "last_stage_ms", {}) or {})
             elif self.model is not None:
                 started = timed_start(str(self.device))
                 options = {"source": image, "conf": eval_floor, "imgsz": image_size or self.image_size, "device": self.device, "verbose": False}
@@ -959,6 +965,8 @@ class YoloQualityModel:
         self.last_grading_seconds = perf_counter() - grading_started
         votes = {name: round(value, 4) for name, value in verdict.weighted_scores.items()}
         analysis = verdict.to_dict()
+        if stabilize and (analysis.get("temporal_stability") or {}).get("current_observation") in ("complete", "pooled"):
+            analysis["quality_trace"] = {"evidence_accepted": monotonic()}
         decision_fusion = analysis.get("feature_fusion", {}).get("decision_fusion", {})
         size_contribution = decision_fusion.get("features", {}).get("size", {})
         # Measurement validation and actual grading use are separate facts.
@@ -1193,7 +1201,8 @@ class YoloQualityModel:
         }
         raw_detections = inference_metadata.get("raw_detections", ())
         selected_detections = inference_metadata.get("selected_detections", ())
-        include_debug_masks = feature_source.get("analysis_profile") != "quick"
+        include_debug_masks = (feature_source.get("analysis_profile") != "quick"
+                               and not (stabilize and feature_source.get("performance_profile") == "realtime"))
         if isinstance(raw_detections, Sequence) and not isinstance(raw_detections, (str, bytes)):
             def debug_row(item):
                 if isinstance(item, PartDetection):
@@ -1293,12 +1302,10 @@ class YoloQualityModel:
             analysis["inspection_evidence_error"] = {"type": type(error).__name__, "reason": str(error)}
         if final_grade == "Ungraded":
             final_grade = None
-        from src.inference.anatomical_resolution import apply_physical_rejection
-        from src.inference.inspection_evidence import sync_inspection_evidence
+        from src.inference.final_verdict import finalize_observation
         if not native_integrity_enabled:
             observation = FishQualityObservation(track_id, final_grade, final_support, tuple(parts), votes, analysis)
-            observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
-            return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
+            return finalize_observation(observation, self._grading_engine.config.to_policy(), source=feature_source)
         scoped_association = self._head_integrity_association_reliable(association, allow_body_ambiguity=True)
         required_pair = quality_payload.get("required_pair_geometry")
         required_pair = required_pair if isinstance(required_pair, Mapping) else {}
@@ -1357,10 +1364,7 @@ class YoloQualityModel:
                 source["frame_pixels_sha256"] = hashlib.sha256(memoryview(np.ascontiguousarray(measurement_frame))).hexdigest()
             observation = self._fuse_supporting_evidence(observation, damage, owned_metadata, source, stabilize=stabilize)
             observation.analysis["performance"]["supporting_fusion_ms"] = milliseconds(perf_counter()-fusion_started)
-        if observation.analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING":
-            return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
-        observation = apply_physical_rejection(observation, self._grading_engine.config.to_policy(), source=feature_source)
-        return replace(observation, analysis=sync_inspection_evidence(observation.analysis))
+        return finalize_observation(observation, self._grading_engine.config.to_policy(), source=feature_source)
 
     def _gate_live_anatomical_rejection(self, track_id, frame_id, pixel_digest, grade, analysis):
         """Require repeated owned geometry independently of Head grading readiness."""
@@ -1767,6 +1771,7 @@ class YoloQualityModel:
                 self.last_photo_frame_cache_hit = self.last_photo_part_cache_hits > 0
             else:
                 frame_parts, raw_parts = self._infer_parts(frame)
+            model2_finished = monotonic()
             association_started = perf_counter()
             associations = associate_parts_to_parents(frame_parts, parents)
             from src.inference.reviewed_features import load_reviewed_instances, refine_reviewed_associations
@@ -1813,6 +1818,7 @@ class YoloQualityModel:
                 from src.inference.model2_crop_recovery import recover_missing_parts
                 first_frame_call = getattr(self, "last_inference_was_first", False)
                 saved_inference=(self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts)
+                saved_stages = getattr(self, "last_model2_stages", {})
                 try:
                     live_budget = stabilize and source_context.get("performance_profile") != "research"
                     def infer_retry(image):
@@ -1822,13 +1828,16 @@ class YoloQualityModel:
                             return self._infer_photo_parts(image, digest, image_size=size)
                         return self._infer_parts(image, image_size=size)
 
+                    order = {key: i for i, key in enumerate(source_context.pop("crop_retry_order", ()))}
+                    retry_parents = (sorted(parents, key=lambda p: order.get(p.track_id, len(order)))
+                                     if live_budget and order else parents)
                     recovered,recovered_associations,retry_raw,crop_recovery=recover_missing_parts(
-                        frame,parents,frame_parts,associations,mask_context,
+                        frame,retry_parents,frame_parts,associations,mask_context,
                         infer_retry,
                         threshold=max(self.confidence_threshold,self._grading_engine.config.minimum_part_confidence),
-                        selected_ids=selected_ids, maximum_crops=2 if live_budget else None,
+                        selected_ids=selected_ids, maximum_crops=source_context.get('crop_retry_budget', 2) if live_budget else None,
                         recent_attempts=self._crop_retry_frames if live_budget else None,
-                        minimum_retry_gap=12 if live_budget else 0)
+                        minimum_retry_gap=source_context.get('crop_retry_interval_frames', 12) if live_budget else 0)
                     if len(recovered)>len(frame_parts):
                         mask_context.prepare_instances(parents,recovered,recovered_associations,trusted_parts=trusted_parts,
                             reviewed_instances=reviewed,ownership_only=True,additional_parts=True)
@@ -1838,8 +1847,10 @@ class YoloQualityModel:
                     LOGGER.warning('Optional Model 2 crop recovery withheld: %s',error)
                 finally:
                     self.last_inference_seconds,self.last_raw_parts,self.last_selected_parts=saved_inference
+                    self.last_model2_stages = saved_stages
                     self.last_inference_was_first = first_frame_call
             results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
+            masks_finished = monotonic()
             debug_part_cache = {}
             roi_seconds = 0.0
             assignment_seconds = 0.0
@@ -1868,7 +1879,8 @@ class YoloQualityModel:
                     if (translated := self._part_to_crop(part, bounds.origin, crop.shape)) is not None
                 ]
                 summary = association_summary(associations, parent.track_id,
-                                              include_masks=source_context.get("analysis_profile") not in {"quick", "full"})
+                                              include_masks=(not stabilize or source_context.get("performance_profile") != "realtime")
+                                              and source_context.get("analysis_profile") not in {"quick", "full"})
                 summary.update(coordinate_space="original_frame", frame_id=frame_id,
                                frame_width_px=frame.shape[1], frame_height_px=frame.shape[0])
                 summary["native_instance_refinement"] = instance_reports
@@ -1972,6 +1984,10 @@ class YoloQualityModel:
                         "resize_method": "Ultralytics letterbox inside model.predict",
                     },
                 )
+                if stabilize:
+                    observation.analysis["quality_trace"] = dict(observation.analysis.get("quality_trace") or {},
+                        model2_finished=model2_finished,
+                        masks_finished=masks_finished, required_features_finished=monotonic())
                 results[parent.track_id] = (observation, bounds)
             self.last_full_frame_roi_seconds = roi_seconds
             self.last_part_assignment_seconds = assignment_seconds
@@ -2018,10 +2034,10 @@ class YoloQualityModel:
             payload["best_crop_save_error"] = str(exc)
         return payload
 
-    def finalize_track(self, track_id: int) -> dict[str, object] | None:
+    def finalize_track(self, track_id: int, *, lock_measurements: bool = True) -> dict[str, object] | None:
         """Freeze representative-frame metadata when a fish crosses the line."""
 
-        if hasattr(self, "_inspection_measurements"):
+        if lock_measurements and hasattr(self, "_inspection_measurements"):
             self._inspection_measurements.finalize(track_id)
         existing = self._finalized_best_frames.get(track_id)
         if existing is not None:

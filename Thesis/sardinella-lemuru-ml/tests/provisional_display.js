@@ -33,7 +33,7 @@ function include(file,names){
     vm.runInContext(app.slice(start,app.slice(start,line).trimEnd().endsWith("}")?line:end+2),ctx);
   }
 }
-include("app.js","aiFinalGrade eventValue analysisFor weightedFinalSupport model1Confidence model2BestEvidence verdictReason fishZoomId fishZoomGrade observedRegions automaticResultGrade resultGrade resultIdentity manualGrade verdictStatus needsReview readableVerdictStatus effectiveWeightText coverageText scoreText finiteNumber asFraction mergeResultEvidence uniqueResultEvents resultExportRecord drawSurfaceBrightnessLabels renderLatest");
+include("app.js","aiFinalGrade eventValue analysisFor weightedFinalSupport model1Confidence model2BestEvidence verdictReason fishZoomId operatorFishLabel fishZoomGrade observedRegions automaticResultGrade resultGrade resultIdentity manualGrade verdictStatus needsReview readableVerdictStatus effectiveWeightText coverageText scoreText finiteNumber asFraction mergeResultEvidence uniqueResultEvents resultExportRecord drawSurfaceBrightnessLabels renderLatest");
 include("operator-results.js","renderGradeSummary resultTableEntry");
 const model = ctx.TambanProvisional;
 const event=(grade,score=.619,id=1)=>({track_id:id,quality:"Ungraded",bbox:[30,100,260,180],
@@ -92,15 +92,29 @@ assert.equal(ctx.resultExportRecord(locked,false)["Provisional grade"],"");
 assert.equal(ctx.aiFinalGrade(ctx.mergeResultEvidence({...locked,grade_locked:true},{track_id:1,quality:"Ungraded"})),"Class C");
 assert.equal(ctx.aiFinalGrade(ctx.mergeResultEvidence(locked,items[0])),"Class C");
 const update={...items[0],grade_state:"pending",_active_result:true};
-assert.equal(ctx.resultTableEntry(update,{}).grade,"Ungraded");
-assert.equal(ctx.fishZoomGrade(update),"Ungraded");
+// A provisional active track has no final grade in the results table or zoom.
+assert.equal(ctx.resultTableEntry(update,{}).grade,"");
+assert.equal(ctx.resultTableEntry(update,{}).status,"Provisionally Graded");
+const live={...update, live_track:true, counted:false, fish_number:null};
+assert.equal(ctx.resultTableEntry(live,{}).status,"Provisionally Graded");
+Object.assign(live,locked);
+assert.equal(ctx.resultTableEntry(live,{}).status,"Completed");
+assert.equal(ctx.operatorFishLabel(live,"live"),"Finalized");
+assert.equal(ctx.fishZoomGrade(live),"Class C");
+ctx.renderLatest({current_detection:live});
+assert.equal(node("decision").textContent,"Automatically Graded");
+assert.equal(node("resultLabel").textContent,"Class C");
+assert.equal(node("latest-provisional").children.length,0);
+assert.equal(ctx.fishZoomGrade(update),"Provisional");
 assert.equal(ctx.fishZoomGrade({grade_state:"pending",analysis:{}}),"Pending");
 for(const item of [update,event("Rejected",.68),event(null,null,2),locked,null]){
   ctx.renderLatest({current_detection:item});
   const info=model.read(item);
   assert.equal(node("latest-provisional").children.length,info?1:0);
   if(info){
-    assert.equal(node("resultLabel").textContent,"Ungraded");
+    assert.equal(node("resultLabel").textContent,item===update?"Provisional":"Ungraded");
+    if (item===update) assert.equal(node("decision").textContent,"Provisionally Graded");
+    else assert.equal(node("decision").textContent,"Needs Review");
     assert.equal(node("latest-provisional").children[0].textContent,info.label);
     assert.ok(node("latestVerdictReason").textContent.includes("low grade support"));
   }
@@ -119,3 +133,26 @@ node("media-grade-overlay").checked=false;words.length=0;
 ctx.drawSurfaceBrightnessLabels(canvas,entries,{width:1100,height:540},1,14);
 assert.ok(words.every(w=>!w.includes("Provisional")&&!w.includes("Ungraded")));
 console.log("Passed display, reasons, recorded support, refresh, grade lock, export, counts and overlay checks.");
+
+const adviceEvent = event("Class A",.48);
+adviceEvent.analysis.reason_codes = ["UG_LOW_GRADE_SUPPORT"];
+adviceEvent.analysis.verdict_reason_code = "UG_LOW_GRADE_SUPPORT";
+adviceEvent.analysis.verdict_reason_text = "Insufficient weighted support.";
+adviceEvent.analysis.decision_audit = {final_grade:"Ungraded",decision_method:"Low-confidence recommended grade",
+  review_recommendation:{automatic:false,grade:"Class B",support:.39,reason:"Review the surface line."}};
+const advice = model.read(adviceEvent);
+assert.match(advice.label,/Review only.*Class B.*low confidence/);
+assert.equal(advice.grade,"Class A");
+assert.equal(ctx.resultExportRecord(adviceEvent,false)["Final AI grade"],"Ungraded");
+assert.equal(ctx.resultExportRecord(adviceEvent,false)["Review-only recommendation"],"Class B");
+assert.equal(ctx.renderGradeSummary([adviceEvent]).Ungraded,1);
+assert.equal(model.read({...adviceEvent,grade_locked:true}),null);
+const review = {...update,grade_state:"review_required",fish_number:null};
+assert.equal(ctx.operatorFishLabel(review),"Needs Review");
+assert.equal(ctx.resultTableEntry(review,{}).grade,"Ungraded");
+for (const [state,suffix] of [["pending"," · Saving"],["failed"," · Save failed"],["committed",""]]) {
+  const record = {...locked, fish_number:1, grade_state:"finalized", persistence:{state}};
+  ctx.renderLatest({latest_event: record, runtime_mode:"whole_fish"});
+  assert.equal(node("decision").textContent,"Automatically Graded"+suffix);
+  assert.equal(node("resultLabel").textContent,"Class C");
+}

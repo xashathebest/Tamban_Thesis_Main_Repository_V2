@@ -1,0 +1,7 @@
+{
+  "accepted": 10,
+  "withheld": {
+    "instance_match_unresolved": 2
+  },
+  "read_only_database": true
+}

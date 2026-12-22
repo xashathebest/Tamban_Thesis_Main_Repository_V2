@@ -152,7 +152,7 @@ function include(name) {
   vm.runInThisContext(source.slice(start, next < 0 ? source.length : start + 1 + next));
 }
 for (const name of ["eventValue", "observedRegions", "titleCase", "verdictReason", "readableVerdictStatus", "verdictStatus",
-                    "analysisFor", "partFor", "partStatus", "latestFeatureRows", "surfaceDamageEvidence", "surfaceDamageRows", "resultGrade", "resultIdentity", "recordedResultTimestamp", "flattenResultData", "resultExportRecord", "resultReportHtml"]) include(name);
+                    "analysisFor", "partFor", "partStatus", "latestFeatureRows", "surfaceDamageEvidence", "surfaceDamageRows", "resultGrade", "resultIdentity", "recordedResultTimestamp", "fishZoomId", "operatorFishLabel", "flattenResultData", "resultExportRecord", "resultReportHtml"]) include(name);
 global.resultsFilter = "All"; global.resultsSource = "upload";
 global.resultDatasets = {upload: {scope: "photo", metadata: {source_name: "localized-damage regression"}}};
 global.sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"];

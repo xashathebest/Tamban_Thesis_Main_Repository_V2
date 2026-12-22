@@ -100,7 +100,9 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
     distribution = Counter({grade: 0 for grade in GRADES})
     counts_by_session = defaultdict(Counter)
     activity = {}
-    reasons = Counter()
+    from src.api.operator_records import defects, source_of
+    reasons, rejections, findings, source_counts, features = (Counter() for _ in range(5))
+    processing_by_bucket = defaultdict(list)
     anatomy = {region: {"raw_count": 0, "assigned_count": 0, "raw_candidate_count": 0,
                         "assigned_candidate_count": 0, "raw_fish_samples": 0,
                         "assigned_fish_samples": 0, "present_fish_count": 0} for region in REGIONS}
@@ -115,6 +117,10 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
         total += 1
         analysis = mapping(event.get("analysis"))
         grade = final_grade(event)
+        source_counts[source_of(analysis)] += 1
+        findings.update(defects(analysis))
+        usage = mapping(mapping(analysis.get("inspection_evidence")).get("utilization"))
+        features.update(key for key, value in usage.items() if mapping(value).get("applied") is True)
         session_id = event.get("session_id")
         distribution[grade] += 1
         counts_by_session[session_id][grade] += 1
@@ -133,14 +139,14 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
                 point["session_ids"].add(session_id)
         elif not bucket:
             missing_timestamps += 1
-        if grade == "Ungraded":
+        if grade in {"Ungraded", "Rejected"}:
             recorded = analysis.get("reason_codes") or event.get("reason_codes")
             codes = {code.strip() for code in recorded if isinstance(code, str) and code.strip()} if isinstance(recorded, (list, tuple)) else set()
             if not codes:
                 code = analysis.get("verdict_reason_code") or event.get("verdict_reason_code")
                 if isinstance(code, str) and code.strip():
                     codes.add(code.strip())
-            reasons.update(codes or {"Not recorded"})
+            (reasons if grade == "Ungraded" else rejections).update(codes or {"Not recorded"})
         debug = mapping(analysis.get("model2_debug"))
         raw = debug.get("raw_detections")
         assigned = debug.get("selected_detections")
@@ -169,6 +175,8 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
         fish_time = finite(event.get("processing_time_ms"))
         if fish_time is not None:
             fish_times.append(fish_time)
+            if bucket:
+                processing_by_bucket[bucket].append(fish_time)
         performance = mapping(analysis.get("performance"))
         frame_performance = mapping(analysis.get("frame_performance"))
         sources = [mapping(event.get("performance")), performance, frame_performance, event, analysis]
@@ -201,6 +209,8 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
             continue
         if scope.get("range") == "current_session" and not scope.get("session_id"):
             continue
+        if scope.get("source") and identifier not in selected_sessions:
+            continue
         grades = {grade: counts_by_session[identifier][grade] for grade in GRADES}
         fish_count = sum(grades.values())
         complete_count = int(session.get("fish_count") or 0)
@@ -210,7 +220,7 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
         except TypeError:
             duration = None
         active = finite(session.get("active_seconds"))
-        partial = bool(scope.get("grade")) or (custom and (fish_count != complete_count or not in_dates or bool(end and scope.get("end_date") and end.date().isoformat() > scope["end_date"])))
+        partial = bool(scope.get("grade") or scope.get("source") and fish_count != complete_count) or (custom and (fish_count != complete_count or not in_dates or bool(end and scope.get("end_date") and end.date().isoformat() > scope["end_date"])))
         rate = round(fish_count * 60 / active, 3) if active and not partial else None
         comparisons.append({"session_id": identifier, "started_at": session.get("started_at"),
                             "ended_at": session.get("ended_at"), "fish_count": fish_count,
@@ -220,6 +230,7 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
                             "duration_basis": "whole_saved_session", "rate_basis": "recorded_active_seconds"})
     for point in activity.values():
         point["session_ids"] = sorted(point["session_ids"])
+        point["average_ms"] = mean(processing_by_bucket[point["bucket"]])
     if granularity == "live":
         for offset in range(60):
             key = (live_start + timedelta(minutes=offset)).isoformat()
@@ -258,6 +269,8 @@ def build_dashboard(events, sessions, *, scope, granularity="day", now=None):
         "activity": {"granularity": granularity, "items": [activity[key] for key in sorted(activity, key=lambda value: timestamp(value).timestamp())],
                      "available_granularities": list(GRANULARITIES), "missing_timestamp_count": missing_timestamps,
                      "date_basis": "recorded_fish_timestamp_local_offset"},
+        "rejection_reasons": dict(rejections), "defects": dict(findings),
+        "source_counts": dict(source_counts), "features_used": dict(features),
         "session_comparison": comparisons, "anatomical_association": anatomy, "ungraded_reasons": dict(reasons),
         "performance": {**{key: list(values) for key, values in fps.items()}, "stage_ms": {key: mean(values) for key, values in sorted(stages.items())},
                         "stage_basis": "Mean of recorded per-fish evidence snapshots; shared frame stage timings can be repeated across fish.",
@@ -279,12 +292,13 @@ def latest_inspection(event):
     support = None if grade == "Ungraded" else _first_number(
         [fusion, analysis, event], ["final_support", "final_score", "quality_confidence"], maximum=1)
     parts = mapping(analysis.get("part_results"))
-    thumbnail = event.get("thumbnail") or event.get("thumbnail_url")
+    thumbnail = event.get("thumbnail") or event.get("thumbnail_url") or analysis.get("thumbnail")
     if not isinstance(thumbnail, str) or not thumbnail.startswith(("data:image/", "/api/")):
         thumbnail = None
     return {"inspection_id": f"{event.get('session_id')}:{event.get('track_id')}",
             "session_id": event.get("session_id"), "track_id": event.get("track_id"),
-            "fish_label": event.get("fish_label") or f"Fish #{event.get('track_id')}",
+            "fish_number": event.get("fish_number"),
+            "fish_label": event.get("fish_label") or "Inspection",
             "timestamp": event.get("finalized_at") or event.get("timestamp"),
             "final_grade": grade, "confidence": support, "confidence_basis": "recorded_grading_support",
             "provisional_grade": held.get("provisional_grade"), "provisional_score": held.get("provisional_score"),

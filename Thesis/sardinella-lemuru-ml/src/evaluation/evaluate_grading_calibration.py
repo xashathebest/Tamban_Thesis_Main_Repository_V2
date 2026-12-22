@@ -15,6 +15,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from src.api.domain import MODEL1_DIRECT_REJECTION
+
+from src.inference.reference_scope import part_only_reference
 from src.evaluation.evaluate_weighted_grading import iou, metrics
 from src.evaluation.replay_upload_grading import verdict_trace
 from src.inference.anatomical_resolution import apply_physical_rejection
@@ -33,7 +35,8 @@ def read_cases(archive, dataset):
         for role in ROLES:
             rows = json.loads(bundle.read(f'ground_truth/{role}/reference_records.json'))
             for row in rows:
-                if not row['annotation_eligibility']['verified_whole_fish_grade_eligible']:
+                if (part_only_reference(row)
+                        or not row['annotation_eligibility']['verified_whole_fish_grade_eligible']):
                     continue
                 if row['split_guard']['quarantined'] or row['grade'] not in GRADE_NAMES:
                     continue

@@ -22,7 +22,11 @@ from src.features.pixel_records import FrozenSequence
 
 
 class InspectionPreviewCache:
-    def __init__(self, maximum_bytes=128*1024*1024, ttl=1800):
+    def __init__(self, maximum_bytes=128*1024*1024, ttl=1800, maximum_items=128):
+        # Array bytes omit the ownership/geometry tree. Limit both populations.
+        if type(maximum_items) is not int or maximum_items < 1:
+            raise ValueError("Preview cache must have a positive item limit")
+        self.maximum_items = maximum_items
         self.maximum_bytes, self.ttl = maximum_bytes, ttl
         self.items, self.bytes, self.lock = OrderedDict(), 0, RLock()
 
@@ -37,7 +41,7 @@ class InspectionPreviewCache:
         token = secrets.token_urlsafe(24)
         with self.lock:
             self._expire()
-            while self.items and self.bytes+size>self.maximum_bytes:
+            while self.items and (self.bytes+size>self.maximum_bytes or len(self.items)>=self.maximum_items):
                 self.bytes-=self.items.popitem(last=False)[1][1]
             self.items[token]=(monotonic(),size,arrays,deepcopy(metadata))
             self.bytes+=size

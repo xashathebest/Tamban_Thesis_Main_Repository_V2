@@ -1,0 +1,216 @@
+{
+  "learning": {
+    "sources": {
+      "learning_train": 19
+    },
+    "inspections": 140,
+    "observations": 486,
+    "manual_grades": [
+      {
+        "manual_grade": "Class B",
+        "source": "operator",
+        "reviewer_present": 0
+      }
+    ],
+    "learning_audit": {
+      "correct": 2,
+      "verify": 13
+    },
+    "verified": 13,
+    "unique_source_boxes": 12,
+    "matched": 10,
+    "reviewed_head_vs_measured": {
+      "intact / present": 3,
+      "intact / unverified_endpoint_ownership": 1,
+      "intact / unverified_nondetection": 1,
+      "obscured/uncertain / present": 1,
+      "obscured/uncertain / unverified_nondetection": 1,
+      "intact / ungraded_out_of_frame": 1,
+      "missing / unverified_nondetection": 1,
+      "missing / unverified_ownership": 1
+    }
+  },
+  "legacy": {
+    "fish_inspections": 77,
+    "inspection_review_audit": 0
+  },
+  "archives": {
+    "fish-research-dataset_20261117_185225.zip": {
+      "part_derived": 1471,
+      "repeated_learning_references": 12,
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 9,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261206_095544.zip": {
+      "part_derived": 1471,
+      "repeated_learning_references": 12,
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 10,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261210_044635.zip": {
+      "part_derived": 1471,
+      "repeated_learning_references": 12,
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 7,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261210_081511.zip": {
+      "part_derived": 1471,
+      "repeated_learning_references": 12,
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 6,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261212_130454.zip": {
+      "part_derived": 1471,
+      "repeated_learning_references": 12,
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 10,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261216_032137.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 7,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261216_045000.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 10,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261217_071233.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 4,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261217_071541.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 4,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261218_035717.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 10,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261218_184043.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 7,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261218_184137.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 7,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261219_104439.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 6,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261219_222802.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0
+    },
+    "fish-research-dataset_20261219_223319.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 3,
+      "verified_grades": 0
+    },
+    "fish-research-dataset_20261220_190625.zip": {
+      "repeated_learning_reviews": 13,
+      "review_audit": 0,
+      "fish": 10,
+      "verified_grades": 0
+    }
+  },
+  "calibration": {
+    "supporting_feature_calibration": {
+      "entries": 2641,
+      "coco_ids": 2620,
+      "learning_entries": 21,
+      "body_labels": 0
+    },
+    "body_feature_calibration_reference": {
+      "entries": 2903,
+      "coco_ids": 2903,
+      "learning_entries": 0,
+      "body_labels": 0
+    },
+    "visible_geometry_references": {
+      "entries": 506,
+      "coco_ids": 0,
+      "learning_entries": 0,
+      "body_labels": 506
+    },
+    "scoped_size_references": {
+      "entries": 185,
+      "coco_ids": 185,
+      "learning_entries": 0,
+      "body_labels": 0
+    }
+  },
+  "annotation_workspace": {
+    "images": {
+      "documents": {
+        "Needs Review": 4601,
+        "Human Verified": 3
+      },
+      "whole_fish": {
+        "AI Proposed / None": 60,
+        "Human Verified / Ungraded": 5,
+        "AI Proposed / Ungraded": 2,
+        "Needs Review / None": 3
+      }
+    },
+    "history": {
+      "documents": {
+        "Needs Review": 5136,
+        "Human Verified": 3
+      },
+      "whole_fish": {
+        "AI Proposed / None": 74,
+        "Needs Review / None": 5,
+        "Needs Review / Ungraded": 5,
+        "Human Verified / Ungraded": 5,
+        "AI Proposed / Ungraded": 15
+      }
+    }
+  },
+  "segmentation_workspace": {
+    "images": {
+      "documents": {
+        "manual_verified": 1255,
+        "unreviewed": 2074
+      },
+      "whole_fish": {
+        "unreviewed / None": 92
+      }
+    },
+    "revisions": {
+      "documents": {
+        "manual_verified": 1255,
+        "unreviewed": 4559
+      },
+      "whole_fish": {
+        "unreviewed / None": 124
+      }
+    }
+  }
+}

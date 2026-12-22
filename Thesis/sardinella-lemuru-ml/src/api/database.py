@@ -13,11 +13,14 @@ from __future__ import annotations
 from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from datetime import date, datetime
+from functools import lru_cache, partial
 from hashlib import sha256
+from itertools import islice
 import json
 import math
 from pathlib import Path
 import sqlite3
+from src.api import operator_records
 from threading import RLock
 from time import monotonic
 from typing import Iterator, Mapping
@@ -67,6 +70,43 @@ def grading_config_hash(config: Mapping[str, object] | None) -> str | None:
     return sha256(_json(dict(config)).encode("utf-8")).hexdigest()
 
 
+def _session_numbers(connection: sqlite3.Connection):
+    """Lazily project unnumbered legacy completions without rewriting source records.
+
+    Work from the whole session, before sorting, filtering or pagination. Only
+    the small integer mapping survives the query. Live records already supply
+    their own number, so reading those never scans their session.
+    """
+    @lru_cache(maxsize=8)
+    def missing(session_id):
+        rows = connection.execute(
+            """SELECT track_id, CASE WHEN json_valid(event_json) THEN
+                      CASE WHEN json_type(event_json, '$.fish_number') = 'integer'
+                           THEN json_extract(event_json, '$.fish_number') END END
+               FROM fish_inspections WHERE session_id=?
+               ORDER BY julianday(timestamp), inspection_utc(timestamp), track_id""",
+            (session_id,),
+        ).fetchall()
+        reserved = {n for _, n in rows if isinstance(n, int) and n > 0}
+        numbers = {}
+        next_number = 1
+        for track_id, number in rows:
+            if isinstance(number, int) and number > 0:
+                continue
+            while next_number in reserved:
+                next_number += 1
+            numbers[track_id] = next_number
+            next_number += 1
+        return numbers
+
+    def number_for(event, session_id, track_id):
+        number = event.get("fish_number")
+        if type(number) is int and number > 0:
+            return number
+        return missing(session_id)[track_id]
+    return number_for
+
+
 class InspectionDatabase:
     """Thread-safe, standard-library SQLite store for the canonical web app."""
 
@@ -85,7 +125,10 @@ class InspectionDatabase:
         connection.create_function("event_local_date", 2, _event_local_date, deterministic=True)
         connection.create_function("inspection_local_date", 2, local_date, deterministic=True)
         connection.create_function("inspection_utc", 1, utc_time, deterministic=True)
-        connection.create_function("history_matches", 8, _history_matches, deterministic=True)
+        connection.create_function("history_matches", 9,
+                                   partial(_history_matches, number_for=_session_numbers(connection)))
+        connection.create_function("model_pair", 2, operator_records.combination, deterministic=True)
+        connection.create_function("operator_matches", 3, operator_records.record_matches, deterministic=True)
         connection.create_function("history_verdict", 2, _history_verdict, deterministic=True)
         connection.create_function("history_has_reason", 3, _history_has_reason, deterministic=True)
         connection.create_function("history_region_present", 3, _history_region_present, deterministic=True)
@@ -171,6 +214,12 @@ class InspectionDatabase:
                     CREATE INDEX IF NOT EXISTS idx_fish_inspection_instant
                         ON fish_inspections(julianday(timestamp) DESC, track_id DESC, session_id DESC);
 
+                    CREATE TABLE IF NOT EXISTS operator_notes (
+                        session_id TEXT NOT NULL, track_id INTEGER NOT NULL,
+                        flagged INTEGER NOT NULL, notes TEXT NOT NULL, reviewer TEXT NOT NULL,
+                        updated_at TEXT NOT NULL, PRIMARY KEY(session_id, track_id),
+                        FOREIGN KEY(session_id, track_id) REFERENCES fish_inspections(session_id, track_id)
+                    );
                     CREATE TABLE IF NOT EXISTS inspection_event_revisions (
                         session_id TEXT PRIMARY KEY,
                         revision INTEGER NOT NULL DEFAULT 0
@@ -249,6 +298,7 @@ class InspectionDatabase:
                 for name, declaration in {
                     "active_seconds": "REAL", "activity_status": "TEXT NOT NULL DEFAULT 'legacy'",
                     "heartbeat_at": "TEXT", "autosaved_at": "TEXT",
+                    "operator_json": "TEXT NOT NULL DEFAULT '{}'",
                 }.items():
                     if name not in columns:
                         connection.execute(f"ALTER TABLE inspection_sessions ADD COLUMN {name} {declaration}")
@@ -256,6 +306,17 @@ class InspectionDatabase:
             finally:
                 connection.close()
             self._initialized = True
+
+    def save_operator(self, identifier, values):
+        with self._lock, self._connection() as db:
+            return db.execute("UPDATE inspection_sessions SET operator_json=? WHERE session_id=?",
+                              (_json(values), identifier)).rowcount
+
+    def save_note(self, identifier, track_id, values):
+        with self._lock, self._connection() as db:
+            db.execute("INSERT INTO operator_notes VALUES(?,?,?,?,?,?) ON CONFLICT(session_id,track_id) "
+                       "DO UPDATE SET flagged=excluded.flagged, notes=excluded.notes, reviewer=excluded.reviewer, updated_at=excluded.updated_at",
+                       (identifier, track_id, values["flagged"], values["notes"], values["reviewer"], _now()))
 
     def event_revision(self, session_id: str | None) -> int | None:
         """Return the transactionally updated revision for one durable session."""
@@ -343,6 +404,18 @@ class InspectionDatabase:
         with self._lock, self._connection() as connection:
             row = connection.execute("SELECT COALESCE(SUM(active_seconds),0) FROM inspection_sessions").fetchone()
         return round(float(row[0]), 3)
+
+    def activate_empty_session(self, session_id, metadata):
+        """Seal actual start settings only for an unused, open Reset reservation."""
+        values = self._session_columns(metadata)
+        columns = ", ".join(f"{key}=:{key}" for key in values)
+        with self._lock, self._connection() as connection:
+            result = connection.execute(f"""UPDATE inspection_sessions SET {columns}, updated_at=:now
+                 WHERE session_id=:sid AND ended_at IS NULL AND active_seconds=0
+                   AND NOT EXISTS (SELECT 1 FROM fish_inspections WHERE session_id=:sid)""",
+                 {**values, "now": _now(), "sid": session_id})
+            if result.rowcount != 1:
+                raise ValueError("Cannot change an inspection that has already begun.")
 
     def update_session(self, session_id: str, metadata: Mapping[str, object]) -> None:
         """Refresh known session readbacks without replacing unavailable fields."""
@@ -458,6 +531,16 @@ class InspectionDatabase:
             if previous:
                 original = _decoded(previous["event_json"], {})
                 saved_event["timestamp"] = original.get("timestamp") or previous["timestamp"]
+                # The event key is (session, physical identity). Retries must
+                # not regress a locked decision, review, or operator number.
+                if original.get("fish_number") is not None:
+                    if original_grade(original) != "Ungraded" and original_grade(saved_event) != original_grade(original):
+                        return
+                    if original.get("review_timestamp") and not saved_event.get("review_timestamp"):
+                        return
+                    saved_event.update(fish_number=original["fish_number"], fish_label=original.get("fish_label") or f"Fish #{original['fish_number']}")
+                if saved_event == original:
+                    return
             else:
                 saved_event.setdefault("timestamp", now)
             values = self._event_columns(saved_event)
@@ -505,12 +588,27 @@ class InspectionDatabase:
         result.setdefault("track_id", row["track_id"])
         result.setdefault("timestamp", row["timestamp"])
         result["finalized_at"] = utc_time(row["timestamp"])
+        if (result.get("analysis") or {}).get("quality_trace"):
+            result["persistence_status"] = "committed"
         if not result.get("quality"):
             result["quality"] = row["final_grade"]
         if not isinstance(result.get("analysis"), Mapping):
             result["analysis"] = _decoded(row["analysis_json"], {})
         result["quality"] = original_grade(result)
         return result
+
+    @classmethod
+    def _display_events(cls, connection, rows):
+        number_for = _session_numbers(connection)
+        for row in rows:
+            event = cls._event_from_row(row)
+            number = number_for(event, row["session_id"], row["track_id"])
+            if type(event.get("fish_number")) is not int or event["fish_number"] <= 0:
+                event["fish_number_source"] = "legacy_session_order"
+            event.update(fish_number=number, fish_label=f"Fish #{number}")
+            if "operator_notes" in row.keys() and row["operator_notes"] is not None:
+                event["operator_note"] = _decoded(row["operator_notes"], {})
+            yield event
 
     @staticmethod
     def _event_query(session_id: str | None, range_name: str, start_date: str | None, end_date: str | None,
@@ -555,9 +653,11 @@ class InspectionDatabase:
                     page: int, page_size: int, search: str | None, grade: str | None,
                     feature: str | None, min_confidence: float | None, verdict: str | None = None,
                     track_id: int | None = None, reason_code: str | None = None,
-                    evidence_region: str | None = None, timezone_name: str | None = None) -> tuple[list[dict[str, object]], int]:
+                    evidence_region: str | None = None, timezone_name: str | None = None,
+                    model_pair=None, source=None, defect=None, review=None, oldest=False) -> tuple[list[dict[str, object]], int]:
         """Filter and paginate in SQLite, retaining only the requested page in memory."""
         where, params = self._event_query(session_id, range_name, start_date, end_date, timezone_name)
+        where = operator_records.filters(where, params, combination_name=model_pair, source=source, defect=defect, review=review)
         if track_id is not None:
             where += (" AND " if where else " WHERE ") + "track_id=:track_id"
             params["track_id"] = track_id
@@ -571,17 +671,20 @@ class InspectionDatabase:
             where += (" AND " if where else " WHERE ") + "history_region_present(event_json, analysis_json, :evidence_region)"
             params["evidence_region"] = evidence_region
         if search or (grade and grade.casefold() != "all") or (feature and feature.casefold() != "all") or min_confidence is not None:
-            where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, track_id, :search, :grade, :feature, :confidence)"
+            where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, session_id, track_id, :search, :grade, :feature, :confidence)"
             params.update(search=search, grade=grade, feature=feature, confidence=min_confidence)
         with self._lock, self._connection() as connection:
             connection.execute("BEGIN")
             total = connection.execute("SELECT count(*) FROM fish_inspections" + where, params).fetchone()[0]
             rows = connection.execute(
-                "SELECT session_id, track_id, timestamp, final_grade, event_json, analysis_json FROM fish_inspections"
-                + where + " ORDER BY julianday(timestamp) DESC, inspection_utc(timestamp) DESC, track_id DESC, session_id DESC LIMIT :limit OFFSET :offset",
+                "SELECT session_id, track_id, timestamp, final_grade, event_json, analysis_json, "
+                "(SELECT json_object('flagged',n.flagged,'notes',n.notes,'reviewer',n.reviewer,'updated_at',n.updated_at) "
+                "FROM operator_notes n WHERE n.session_id=fish_inspections.session_id AND n.track_id=fish_inspections.track_id) AS operator_notes FROM fish_inspections"
+                + where + (" ORDER BY julianday(timestamp) ASC, inspection_utc(timestamp) ASC, track_id ASC, session_id ASC" if oldest else
+                           " ORDER BY julianday(timestamp) DESC, inspection_utc(timestamp) DESC, track_id DESC, session_id DESC") + " LIMIT :limit OFFSET :offset",
                 {**params, "limit": page_size, "offset": (page - 1) * page_size},
             ).fetchall()
-        return [self._event_from_row(row) for row in rows], total
+            return list(self._display_events(connection, rows)), total
 
     def events(
         self,
@@ -591,16 +694,22 @@ class InspectionDatabase:
         start_date: str | None = None,
         end_date: str | None = None,
         timezone_name: str | None = None,
+        track_ids: list[int] | None = None,
     ) -> list[dict[str, object]]:
-        """Read durable events for all, one session, today, or a date range."""
+        """Read only the selected events, without buffering all JSON rows twice."""
 
         where, params = self._event_query(session_id, range_name, start_date, end_date, timezone_name)
-        with self._lock, self._connection() as connection:
+        if track_ids is not None:
+            # A single bound array avoids the SQLite variable limit on large selections.
+            where += (" AND " if where else " WHERE ") + "track_id IN (SELECT value FROM json_each(:selected_tracks))"
+            params["selected_tracks"] = _json(track_ids)
+        with self._connection() as connection:
+            connection.execute("BEGIN")
             rows = connection.execute(
                 "SELECT session_id, track_id, timestamp, final_grade, event_json, analysis_json FROM fish_inspections" + where + " ORDER BY julianday(timestamp) DESC, inspection_utc(timestamp) DESC, track_id DESC, session_id DESC",
                 params,
-            ).fetchall()
-        return [self._event_from_row(row) for row in rows]
+            )
+            return list(self._display_events(connection, rows))
 
     def iter_events_chronological(self, *, session_id: str | None, range_name: str,
                                   start_date: str | None, end_date: str | None) -> Iterator[dict[str, object]]:
@@ -612,9 +721,7 @@ class InspectionDatabase:
                 "SELECT session_id, track_id, timestamp, final_grade, event_json, analysis_json FROM fish_inspections"
                 + where + " ORDER BY timestamp ASC, updated_at ASC, track_id ASC, session_id ASC", params,
             )
-            while rows := cursor.fetchmany(256):
-                for row in rows:
-                    yield self._event_from_row(row)
+            yield from self._display_events(connection, cursor)
 
     def analytics_change_marker(self, session_id: str) -> tuple[int, tuple[str, str, int] | None]:
         with self._connection() as connection:
@@ -630,13 +737,13 @@ class InspectionDatabase:
                 "FROM inspection_event_changes c LEFT JOIN fish_inspections f ON f.session_id=c.session_id AND f.track_id=c.track_id "
                 "WHERE c.session_id=? AND c.change_id>? ORDER BY c.change_id LIMIT 101", (session_id, marker),
             ).fetchall()
-        if not rows or len(rows) > 100 or any(row["kind"] != "insert" for row in rows):
-            return None
-        rows = sorted(rows, key=lambda row: (row["timestamp"], row["updated_at"], row["track_id"]))
-        keys = [(row["timestamp"], row["updated_at"], row["track_id"]) for row in rows]
-        if (last_key is not None and keys[0] <= last_key) or any(a >= b for a, b in zip(keys, keys[1:])):
-            return None
-        return [self._event_from_row(row) for row in rows]
+            if not rows or len(rows) > 100 or any(row["kind"] != "insert" for row in rows):
+                return None
+            rows = sorted(rows, key=lambda row: (row["timestamp"], row["updated_at"], row["track_id"]))
+            keys = [(row["timestamp"], row["updated_at"], row["track_id"]) for row in rows]
+            if (last_key is not None and keys[0] <= last_key) or any(a >= b for a, b in zip(keys, keys[1:])):
+                return None
+            return list(self._display_events(connection, rows))
 
     def analytics_reviews_since(self, session_id: str, marker: int) -> list[tuple[bool, bool, bool]] | None:
         """Recognize changes limited to manual-review metadata."""
@@ -669,6 +776,24 @@ class InspectionDatabase:
             changes.append((old_reviewed, new_reviewed, needs_review))
         return changes
 
+    def export_choices(self):
+        with self._lock, self._connection() as connection:
+            return [dict(row) for row in connection.execute("""
+                SELECT s.session_id, s.started_at, s.ended_at, s.activity_status AS status,
+                       (SELECT COUNT(*) FROM fish_inspections f WHERE f.session_id=s.session_id) AS event_count
+                  FROM inspection_sessions s ORDER BY julianday(s.started_at) DESC, s.rowid DESC
+            """)]
+
+    def latest_completed_id(self):
+        """Include empty runs so 'latest' cannot silently reach into older history."""
+        with self._lock, self._connection() as connection:
+            row = connection.execute("""
+                SELECT session_id FROM inspection_sessions
+                WHERE ended_at IS NOT NULL AND activity_status IN ('completed','legacy')
+                ORDER BY julianday(ended_at) DESC, rowid DESC LIMIT 1
+            """).fetchone()
+            return row[0] if row else None
+
     def sessions(self, *, limit: int = 100, include_fish_counts: bool = False) -> list[dict[str, object]]:
         """Return recent session metadata for session-aware history selectors."""
         items, _ = self.sessions_page(
@@ -679,7 +804,7 @@ class InspectionDatabase:
     def dashboard_analytics(self, *, range_name: str = "all", session_id: str | None = None,
                             start_date: str | None = None, end_date: str | None = None,
                             granularity: str = "day", timezone_name: str | None = None,
-                            grade: str | None = None, _snapshot=None, _legacy_builder=None) -> dict[str, object]:
+                            grade: str | None = None, model_pair=None, source=None, _snapshot=None, _legacy_builder=None) -> dict[str, object]:
         """Summarize one read-only transaction of persisted sessions and fish."""
         from src.api.saved_analytics import build_dashboard, GRANULARITIES
 
@@ -698,10 +823,11 @@ class InspectionDatabase:
                 if latest is None:
                     effective_range = "current_session"
             where, params = self._event_query(session_id, effective_range, start_date, end_date, timezone_name)
+            where = operator_records.filters(where, params, combination_name=model_pair, source=source)
             if range_name == "current_session" and session_id is None:
                 where += (" AND " if where else " WHERE ") + "0"
             if grade:
-                where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, track_id, NULL, :grade, NULL, NULL)"
+                where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, session_id, track_id, NULL, :grade, NULL, NULL)"
                 params["grade"] = grade
             session_source = "SELECT * FROM inspection_sessions" + (" WHERE session_id = ?" if session_id else "")
             sessions = [self._session_from_row(row) for row in connection.execute(
@@ -722,15 +848,13 @@ class InspectionDatabase:
             legacy_value, legacy_state = {}, None
             def events():
                 nonlocal legacy_value, legacy_state
-                while rows := cursor.fetchmany(256):
-                    batch = []
-                    for row in rows:
-                        event = self._event_from_row(row)
+                stream = self._display_events(connection, cursor)
+                while batch := list(islice(stream, 256)):
+                    for event in batch:
                         if timezone_name:
                             value = local_time(event.get("finalized_at") or event.get("timestamp"), timezone_name)
                             if value:
                                 event["timestamp"] = value.isoformat()
-                        batch.append(event)
                     if _legacy_builder:
                         legacy_value, legacy_state = _legacy_builder(batch, legacy_state)
                     yield from batch
@@ -743,6 +867,11 @@ class InspectionDatabase:
                 scope.update(timezone=timezone_name, naive_timestamp_basis=f"assumed_{DEFAULT_TIMEZONE}")
             if grade:
                 scope["grade"] = grade
+            if model_pair:
+                sessions = [s for s in sessions if s["model_pair"] == model_pair]
+                scope["model_pair"] = model_pair
+            if source:
+                scope["source"] = source
             dashboard = build_dashboard(events(), sessions, scope=scope, granularity=granularity)
             if _legacy_builder:
                 if legacy_state is None:
@@ -753,7 +882,7 @@ class InspectionDatabase:
     def analytics_sync(self, *, cursor: str | None = None, range_name: str = "all", session_id: str | None = None,
                        start_date: str | None = None, end_date: str | None = None, grade: str | None = None,
                        granularity: str = "live", timezone_name: str = DEFAULT_TIMEZONE,
-                       current_session_id: str | None = None, latest_limit: int = 15, legacy_builder=None) -> dict[str, object]:
+                       current_session_id: str | None = None, latest_limit: int = 15, legacy_builder=None, model_pair=None, source=None) -> dict[str, object]:
         """Revision-gated polling: no history scan when the committed data is unchanged.
 
         Summaries, newest records and their cursor share a SQLite read transaction.
@@ -781,7 +910,7 @@ class InspectionDatabase:
             # activity heartbeats are not new fish and must not trigger full scans.
             minute = _now()[:16] if granularity == "live" else None
             version = sha256(_json([self._analytics_stream_id, marker, catalog, range_name, session_id, start_date,
-                                   end_date, grade, granularity, timezone_name, latest_limit, minute, bool(legacy_builder)]).encode()).hexdigest()
+                                   end_date, grade, model_pair, source, granularity, timezone_name, latest_limit, minute, bool(legacy_builder)]).encode()).hexdigest()
             envelope = {"cursor": version, "server_time": _now(), "timezone": timezone_name,
                         "current_session_id": current_session_id, "poll_after_ms": 1500}
             if cursor == version:
@@ -792,18 +921,19 @@ class InspectionDatabase:
                 return {**envelope, **deepcopy(cached), "changed": True}
             dashboard = self.dashboard_analytics(range_name=range_name, session_id=session_id, start_date=start_date,
                                                  end_date=end_date, granularity=granularity, timezone_name=timezone_name,
-                                                 grade=grade, _snapshot=connection, _legacy_builder=legacy_builder)
+                                                 grade=grade, model_pair=model_pair, source=source, _snapshot=connection, _legacy_builder=legacy_builder)
             legacy = dashboard.pop("_legacy", {})
             where, params = self._event_query(session_id, effective_range, start_date, end_date, timezone_name)
+            where = operator_records.filters(where, params, combination_name=model_pair, source=source)
             if range_name == "current_session" and session_id is None:
                 where += (" AND " if where else " WHERE ") + "0"
             if grade:
-                where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, track_id, NULL, :grade, NULL, NULL)"
+                where += (" AND " if where else " WHERE ") + "history_matches(event_json, analysis_json, final_grade, session_id, track_id, NULL, :grade, NULL, NULL)"
                 params["grade"] = grade
             rows = connection.execute("SELECT session_id, track_id, timestamp, final_grade, event_json, analysis_json FROM fish_inspections" +
                                       where + " ORDER BY julianday(timestamp) DESC, inspection_utc(timestamp) DESC, track_id DESC, session_id DESC LIMIT :limit",
                                       {**params, "limit": latest_limit}).fetchall()
-            payload = {"analytics_v2": dashboard, "latest_inspections": [latest_inspection(self._event_from_row(row)) for row in rows],
+            payload = {"analytics_v2": dashboard, "latest_inspections": [latest_inspection(event) for event in self._display_events(connection, rows)],
                        "latest_limit": latest_limit, "legacy_analytics": legacy,
                        "total_inspected": dashboard["kpis"]["total_inspected"]}
             with self._lock:
@@ -843,7 +973,7 @@ class InspectionDatabase:
             clauses.append(date_expression + "<=:end")
             params["end"] = upper.isoformat()
         if search:
-            clauses.append("(instr(lower(session_id),:search)>0 OR instr(" + date_expression + ",:search)>0)")
+            clauses.append("(instr(lower(session_id),:search)>0 OR instr(lower(operator_json),:search)>0 OR instr(" + date_expression + ",:search)>0)")
             params["search"] = search.casefold().strip()
         if session_id:
             clauses.append("session_id=:session_id")
@@ -860,6 +990,8 @@ class InspectionDatabase:
     def _session_from_row(row: sqlite3.Row, *, include_fish_counts: bool = True) -> dict[str, object]:
         result = {
             "session_id": row["session_id"], "started_at": row["started_at"], "ended_at": row["ended_at"],
+            "operator": _decoded(row["operator_json"], {}),
+            "model_pair": operator_records.combination(row["model1_path"], row["model2_path"]),
             "git_commit": row["git_commit"], "model1_path": row["model1_path"], "model1_sha256": row["model1_sha256"],
             "model2_path": row["model2_path"], "model2_sha256": row["model2_sha256"], "tracker_backend": row["tracker_backend"],
             "grading_config": _decoded(row["grading_config_json"], {}), "grading_config_hash": row["grading_config_hash"],
@@ -920,7 +1052,11 @@ class InspectionDatabase:
                 "INSERT INTO inspection_review_audit(session_id, track_id, previous_grade, manual_grade, reviewer, reviewed_at, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (session_id, int(track_id), previous_grade, manual_grade, reviewer, reviewed_at, "operator"),
             )
-            return event
+            # Only project the label after persisting the review in its original namespace.
+            reviewed = connection.execute(
+                "SELECT * FROM fish_inspections WHERE session_id=? AND track_id=?", (session_id, int(track_id))
+            ).fetchone()
+            return next(self._display_events(connection, [reviewed]))
 
     def review_audit(self, session_id: str, track_id: int) -> list[dict[str, object]]:
         with self._connection() as connection:
@@ -1134,8 +1270,8 @@ def _event_local_date(event_json: str, stored_timestamp: str) -> str | None:
     return parsed.date().isoformat() if parsed else None
 
 
-def _history_matches(event_json: str, analysis_json: str, final_grade: str, track_id: int, search: str | None,
-                     grade: str | None, feature: str | None, min_confidence: float | None) -> int:
+def _history_matches(event_json: str, analysis_json: str, final_grade: str, session_id: str, track_id: int, search: str | None,
+                     grade: str | None, feature: str | None, min_confidence: float | None, *, number_for) -> int:
     event = _decoded(event_json, {})
     event = event if isinstance(event, dict) else {}
     analysis = event.get("analysis")
@@ -1143,7 +1279,9 @@ def _history_matches(event_json: str, analysis_json: str, final_grade: str, trac
         analysis = _decoded(analysis_json, {})
     if search:
         needle = search.casefold().replace("fish", "").replace("#", "").strip()
-        if needle not in str(event.get("track_id", track_id)).casefold():
+        if needle.isdecimal():
+            needle = needle.lstrip("0") or "0"
+        if needle not in str(number_for(event, session_id, track_id)):
             return 0
     if grade and grade.casefold() != "all":
         quality = original_grade({**event, "quality": event.get("quality") or final_grade, "analysis": analysis}).casefold()

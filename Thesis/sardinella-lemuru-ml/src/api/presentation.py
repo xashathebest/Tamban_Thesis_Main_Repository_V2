@@ -69,7 +69,7 @@ def _settle_label_top(left: int, top: int, box_width: int, box_height: int, fram
 
 def draw_compact_label(image: object, text: str, x: object, y: object, color: tuple[int, int, int], cv2: object,
                        occupied: list[tuple[int, int, int, int]] | None = None, *,
-                       secondary: tuple[str, tuple[int, int, int]] | None = None) -> tuple[int, int, int, int] | None:
+                       secondary: tuple[str, tuple[int, int, int]] | None = None, size_factor: float = 1.) -> tuple[int, int, int, int] | None:
     """Draw one compact label near a box, kept inside the frame and clear of earlier labels.
 
     The box outline and label keep the caller's grade color, while the fill stays a
@@ -83,7 +83,7 @@ def draw_compact_label(image: object, text: str, x: object, y: object, color: tu
     if height <= 0 or width <= 0:
         return None
     font = cv2.FONT_HERSHEY_SIMPLEX
-    scale = label_font_scale(height)
+    scale = label_font_scale(height) * size_factor
     thickness = 1
     (text_width, text_height), baseline = cv2.getTextSize(text, font, scale, thickness)
     box_width = min(width, text_width + LABEL_PADDING * 2)

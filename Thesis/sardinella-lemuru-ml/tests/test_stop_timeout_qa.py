@@ -44,7 +44,7 @@ def test_stop_endpoint_does_not_claim_success_for_live_worker(monkeypatch):
     app = importlib.import_module("src.api.app")
     worker = SimpleNamespace(stop=lambda: True, has_live_worker=lambda: True)
     monkeypatch.setattr(app, "service", worker)
-    monkeypatch.setattr(app, "_status_payload", lambda: {"inspection_status": "stopping"})
+    monkeypatch.setattr(app, "get_live_status", lambda: {"inspection_status": "stopping"})
     assert app.stop_inspection()["stopped"] is False
 
 
@@ -90,7 +90,7 @@ def test_timeout_closes_durable_session_only_after_worker_exit(tmp_path, monkeyp
     monkeypatch.setattr(app, "inspection_sessions", sessions)
     monkeypatch.setattr(app, "_session_metadata", lambda: {})
     monkeypatch.setattr(app, "_camera_settings_snapshot", lambda: {})
-    monkeypatch.setattr(app, "_status_payload", lambda: service.state.snapshot())
+    monkeypatch.setattr(app, "get_live_status", lambda: service.state.snapshot())
     try:
         assert app.start_inspection()["started"] and entered.wait(2)
         session_id = sessions.session_id

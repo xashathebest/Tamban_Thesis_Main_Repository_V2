@@ -1,0 +1,99 @@
+path,declaration
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03-2\args.yaml,model: yolo26m.pt
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03-2\args.yaml,project: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03-2\args.yaml,save_dir: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03\args.yaml,model: yolo26m.pt
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03\args.yaml,project: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training
+C:\Users\User\Downloads\TestMainRepo\model2_r03_three_model_comparison-20260928T055202Z-1-001\model2_r03_three_model_comparison\yolo26m_training\model2_tamban_yolo26m_partdet_r03\args.yaml,save_dir: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03
+C:\Users\User\Downloads\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/args.yaml,task: detect
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/args.yaml,model: yolo26m.pt
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/args.yaml,imgsz: 768
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/args.yaml,project: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/args.yaml,name: model2_tamban_yolo26m_partdet_r03
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/args.yaml,task: detect
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/args.yaml,model: yolo26m.pt
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/args.yaml,imgsz: 768
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/args.yaml,project: /content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip!model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/args.yaml,name: model2_tamban_yolo26m_partdet_r03-2
+C:\Users\User\Downloads\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Downloads\Tamban_Three_Model_Mask_Benchmark_400.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Downloads\Tamban_Three_Model_Mask_Benchmark_400.ipynb,"""yolo_model"": ""yolo26s-seg.pt"", ""yolo_lr"": 1e-3, ""torch_lr"": 1e-4,"
+C:\Users\User\Downloads\Tamban_Three_Model_Mask_Benchmark_400.ipynb,"'yolo_model':'yolo26s-seg.pt','detector_size':1024,'max_epochs':400,'min_epochs':20,"
+C:\Users\User\Downloads\Tamban_Three_Model_Mask_Benchmark_400.ipynb,"initialization={'model_source':cfg.get('yolo_model','yolo26s-seg.pt'),'pretrained_requested':cfg.get('pretrained',True)})"
+C:\Users\User\Downloads\Tamban_Three_Model_Mask_Benchmark_400.ipynb,"model=YOLO(str(last) if resume else cfg.get('yolo_model','yolo26s-seg.pt'))"
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Tamban_ResNet50_Only.ipynb,**Existing experiment:** `tamban_mask_comparison_400_v3`
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\integration\Tamban_ResNet50_Only.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Tamban_ResNet50_Only.ipynb,**Existing experiment:** `tamban_mask_comparison_400_v3`
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Tamban_ResNet50_Only.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Tamban_ResNet50_Only.ipynb,**Existing experiment:** `tamban_mask_comparison_400_v3`
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Tamban_ResNet50_Only.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Tamban_ResNet50_Only.ipynb,"r""\tamban_mask_comparison_400_v3\models"""
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Tamban_ResNet50_Only.ipynb,"ROOT = Path.home() / ""Downloads"" / ""Tamban_Training"" / ""tamban_mask_comparison_400_v3"" / ""models"""
+C:\Users\User\Downloads\Tamban_ResNet50_Only.ipynb,**Existing experiment:** `tamban_mask_comparison_400_v3`
+C:\Users\User\Downloads\Tamban_ResNet50_Only.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Tamban_ResNet50_Only.ipynb,**Existing experiment:** `tamban_mask_comparison_400_v3`
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Tamban_ResNet50_Only.ipynb,"RUN_NAME = ""tamban_mask_comparison_400_v3"""
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\v2_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Consolidation_Backup_20261212_202021\source_snapshot\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Downloads\Tamban_Thesis_Main_Repository\Thesis\sardinella-lemuru-ml\docudraft\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_YOLO26m_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_FasterRCNN_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,YOLO_MODEL = 'yolo26m.pt'
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_Model2_EfficientNetV2M_RetinaNet_r03_Standalone_Colab.ipynb,OUT_ROOT = Path('/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison')
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"""yolo_model"": ""yolo26s-seg.pt"","
+C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\notebooks\Tamban_All_In_One_Training.ipynb,"Uses the official `yolo26s-seg.pt` weights. Mosaic, MixUp, Copy-Paste, HSV jitter,"

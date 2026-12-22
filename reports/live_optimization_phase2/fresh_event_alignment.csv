@@ -1,0 +1,59 @@
+before_number,previous,previous_reason,before_loop,before_frame,before_usable,candidate_count,alignment,matched_frames,median_iou,after_number,after_frame,after_grade,after_reason,after_usable,after_regions,after_eligible,after_crop_recovered,verified_physical_identity,independent_grade_verified
+1,Class A,GR_WEIGHTED_SUPPORT,0,1584,2,0,unresolved,,,,,,,,,,,False,False
+2,Ungraded,UG_TEMPORAL_EVIDENCE,0,2645,1,0,unresolved,,,,,,,,,,,False,False
+3,Class B,GR_LARGE_CRACK_CLASS_B,0,3227,2,1,unique common-frame geometry,50,1.0,1,3228,Class A,GR_WEIGHTED_SUPPORT,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":false,""size"":true,""texture"":true}",{},False,False
+4,Class A,GR_WEIGHTED_SUPPORT,0,3286,2,1,unique common-frame geometry,26,1.0,2,3283,Class A,GR_WEIGHTED_SUPPORT,2,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":false,""texture"":true}",{},False,False
+5,Class C,GR_WEIGHTED_SUPPORT,1,2643,2,0,unresolved,,,,,,,,,,,False,False
+6,Class B,GR_LARGE_CRACK_CLASS_B,1,3227,2,0,unresolved,,,,,,,,,,,False,False
+7,Class B,GR_LARGE_CRACK_CLASS_B,2,1586,2,0,unresolved,,,,,,,,,,,False,False
+8,Ungraded,UG_LOW_GRADE_SUPPORT,2,2645,2,1,unresolved,,,,,,,,,,,False,False
+9,Class B,GR_LARGE_CRACK_CLASS_B,2,3227,2,1,unresolved,,,,,,,,,,,False,False
+10,Ungraded,UG_TEMPORAL_EVIDENCE,3,2646,1,1,unique common-frame geometry,28,1.0,4,2646,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+11,Class B,GR_LARGE_CRACK_CLASS_B,3,3226,2,0,unresolved,,,,,,,,,,,False,False
+12,Class B,GR_LARGE_CRACK_CLASS_B,3,3383,2,0,unresolved,,,,,,,,,,,False,False
+13,Ungraded,UG_TEMPORAL_EVIDENCE,4,2388,1,0,unresolved,,,,,,,,,,,False,False
+14,Ungraded,UG_TEMPORAL_EVIDENCE,4,2644,1,1,unique common-frame geometry,61,1.0,6,2644,Class C,GR_WEIGHTED_SUPPORT,2,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+15,Class B,GR_LARGE_CRACK_CLASS_B,4,3226,2,1,unique common-frame geometry,127,1.0,7,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+16,Class A,GR_WEIGHTED_SUPPORT,4,3383,2,1,unique common-frame geometry,64,1.0,8,3280,Class A,GR_WEIGHTED_SUPPORT,2,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+17,Ungraded,UG_ANATOMICAL_REJECTION_PENDING,5,1587,1,0,unresolved,,,,,,,,,,,False,False
+18,Ungraded,UG_TEMPORAL_EVIDENCE,5,2645,1,1,unique common-frame geometry,65,1.0,9,2644,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+19,Class B,GR_LARGE_CRACK_CLASS_B,5,3226,2,1,unique common-frame geometry,114,1.0,10,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+20,Ungraded,UG_MISSING_PART_EVIDENCE,5,3279,0,0,unresolved,,,,,,,,,,,False,False
+21,Ungraded,UG_TEMPORAL_EVIDENCE,6,2643,1,1,unique common-frame geometry,77,1.0,13,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":false,""size"":false,""texture"":true}",{},False,False
+22,Class B,GR_LARGE_CRACK_CLASS_B,6,3227,2,1,unique common-frame geometry,134,1.0,14,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+23,Ungraded,UG_MISSING_PART_EVIDENCE,7,1588,0,0,unresolved,,,,,,,,,,,False,False
+24,Ungraded,UG_TEMPORAL_EVIDENCE,7,2643,1,1,unique common-frame geometry,69,1.0,15,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":false,""crack"":false,""size"":false,""texture"":false}",{},False,False
+25,Class B,GR_LARGE_CRACK_CLASS_B,7,3228,2,1,unique common-frame geometry,140,1.0,16,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+26,Class A,GR_WEIGHTED_SUPPORT,7,3269,2,1,unique common-frame geometry,66,1.0,17,3277,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+27,Class C,GR_WEIGHTED_SUPPORT,8,2644,2,1,unique common-frame geometry,60,1.0,18,2644,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+28,Class B,GR_LARGE_CRACK_CLASS_B,8,3227,2,1,unique common-frame geometry,107,1.0,19,3228,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+29,Ungraded,UG_MISSING_PART_EVIDENCE,9,2643,0,1,unique common-frame geometry,53,1.0,20,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+30,Class B,GR_LARGE_CRACK_CLASS_B,9,3227,2,1,unique common-frame geometry,101,1.0,21,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+31,Class B,GR_LARGE_CRACK_CLASS_B,10,3227,2,1,unique common-frame geometry,107,1.0,23,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+32,Ungraded,UG_TEMPORAL_EVIDENCE,11,2644,1,1,unique common-frame geometry,47,1.0,25,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+33,Ungraded,UG_TEMPORAL_EVIDENCE,12,2644,1,1,unique common-frame geometry,44,1.0,28,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+34,Class B,GR_LARGE_CRACK_CLASS_B,12,3228,2,1,unique common-frame geometry,71,1.0,29,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+35,Ungraded,UG_MISSING_PART_EVIDENCE,12,3282,0,0,unresolved,,,,,,,,,,,False,False
+36,Ungraded,UG_TEMPORAL_EVIDENCE,13,2643,1,1,unique common-frame geometry,43,1.0,30,2645,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+37,Class B,GR_LARGE_CRACK_CLASS_B,13,3227,2,1,unique common-frame geometry,80,1.0,31,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+38,Class B,GR_LARGE_CRACK_CLASS_B,13,3397,2,0,unresolved,,,,,,,,,,,False,False
+39,Ungraded,UG_TEMPORAL_EVIDENCE,14,2643,1,1,unique common-frame geometry,36,1.0,32,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+40,Class A,GR_WEIGHTED_SUPPORT,14,3228,2,1,unique common-frame geometry,76,1.0,33,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+41,Ungraded,UG_TEMPORAL_EVIDENCE,15,2643,1,1,unique common-frame geometry,39,1.0,34,2644,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+42,Class B,GR_LARGE_CRACK_CLASS_B,15,3226,2,1,unique common-frame geometry,84,1.0,35,3228,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+43,Ungraded,UG_MISSING_PART_EVIDENCE,16,2643,0,1,unique common-frame geometry,37,1.0,36,2644,Ungraded,UG_MISSING_PART_EVIDENCE,0,"[""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+44,Class A,GR_WEIGHTED_SUPPORT,16,3227,2,1,unique common-frame geometry,71,1.0,37,3226,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+45,Ungraded,UG_MISSING_PART_EVIDENCE,17,2645,0,1,unique common-frame geometry,30,1.0,38,2645,Ungraded,UG_MISSING_PART_EVIDENCE,0,"[""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+46,Ungraded,UG_HEAD_NOT_VISIBLE,17,2662,1,0,unresolved,,,,,,,,,,,False,False
+47,Class B,GR_LARGE_CRACK_CLASS_B,17,3227,2,1,unique common-frame geometry,78,1.0,39,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+48,Ungraded,UG_TEMPORAL_EVIDENCE,18,2645,1,0,unresolved,,,,,,,,,,,False,False
+49,Class B,GR_LARGE_CRACK_CLASS_B,18,3227,2,1,unique common-frame geometry,65,1.0,41,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+50,Ungraded,UG_MISSING_PART_EVIDENCE,19,2646,0,1,unique common-frame geometry,33,1.0,42,2643,Ungraded,UG_TEMPORAL_EVIDENCE,1,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+51,Class B,GR_LARGE_CRACK_CLASS_B,19,3228,2,1,unique common-frame geometry,73,1.0,43,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+52,Ungraded,UG_HEAD_IDENTITY_UNCERTAIN,20,2394,2,0,unresolved,,,,,,,,,,,False,False
+53,Ungraded,UG_MISSING_PART_EVIDENCE,20,2644,0,1,unique common-frame geometry,31,1.0,44,2643,Ungraded,UG_LOW_GRADE_SUPPORT,2,"[""Head"",""Body""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+54,Class B,GR_LARGE_CRACK_CLASS_B,20,3226,2,1,unique common-frame geometry,96,1.0,45,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+55,Class A,GR_WEIGHTED_SUPPORT,20,3435,2,0,unresolved,,,,,,,,,,,False,False
+56,Ungraded,UG_MISSING_PART_EVIDENCE,21,2643,0,1,unique common-frame geometry,32,1.0,46,2643,Ungraded,UG_MISSING_PART_EVIDENCE,0,[],"{""color"":false,""crack"":false,""size"":false,""texture"":false}",{},False,False
+57,Class B,GR_LARGE_CRACK_CLASS_B,21,3226,2,1,unique common-frame geometry,87,1.0,47,3227,Class B,GR_LARGE_CRACK_CLASS_B,2,"[""Head"",""Body"",""Tail""]","{""color"":true,""crack"":true,""size"":true,""texture"":true}",{},False,False
+58,Ungraded,UG_MISSING_PART_EVIDENCE,21,3280,0,0,unresolved,,,,,,,,,,,False,False

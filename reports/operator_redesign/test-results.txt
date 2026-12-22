@@ -1,0 +1,107 @@
+Final operator regression run
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 60%]
+........................................................................ [ 69%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+................................. [ 90%]
+.................................................................... [ 98%]
+.............                                                            [100%]
+834 passed, 43 subtests passed in 85.80s (0:01:25)
+
+Broad repository run during implementation
+E   ImportError: DLL load failed while importing _argkmin: An Application Control policy has blocked this file.
+E   ImportError: DLL load failed while importing _argkmin: An Application Control policy has blocked this file.
+E   ModuleNotFoundError: No module named 'pandas'
+E   ModuleNotFoundError: No module named 'pandas'
+E   ImportError: DLL load failed while importing _argkmin: An Application Control policy has blocked this file.
+E   ImportError: DLL load failed while importing _argkmin: An Application Control policy has blocked this file.
+FAILED tests/test_bc_color_experiment.py::test_scaffold_evaluates_validation_and_reserves_test
+FAILED tests/test_body_shape_dark.py::test_duplicate_groups_exclude_cross_role_copies
+FAILED tests/test_body_shape_dark.py::test_same_role_duplicates_are_kept_in_one_fold_group
+FAILED tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+FAILED tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_rejected_false_accept_is_complement_of_recall
+ERROR tests/test_bc_texture_experiment.py
+5 failed, 4465 passed, 10 skipped, 10 warnings, 1 error, 141 subtests passed in 258.86s (0:04:18)
+
+Final operator regression files (75)
+tests/test_analytics_workspace_ui.py
+tests/test_analyze_workspace_refinement.py
+tests/test_anatomical_debug_ui.py
+tests/test_anatomical_verification_ui_export.py
+tests/test_annotation_library_ui.py
+tests/test_annotation_review_ui.py
+tests/test_annotation_workspace.py
+tests/test_body_analysis_exports.py
+tests/test_body_width_exports.py
+tests/test_camera_automatic_quality.py
+tests/test_camera_backend_selection.py
+tests/test_camera_calibration.py
+tests/test_camera_calibration_ui.py
+tests/test_camera_crop_feature_sampling.py
+tests/test_camera_device_selection.py
+tests/test_camera_exposure.py
+tests/test_camera_exposure_integration.py
+tests/test_camera_exposure_ui.py
+tests/test_camera_lifecycle_repair.py
+tests/test_camera_settings_atomic_qa.py
+tests/test_coloredfish_ui.py
+tests/test_coloredfish_unavailable_ui.py
+tests/test_crack_review_ui.py
+tests/test_dataset_capture_ui.py
+tests/test_decision_fusion_ui.py
+tests/test_export_selection_qa.py
+tests/test_feature_exports.py
+tests/test_fish_geometry_exports.py
+tests/test_fixbody_evidence_exports.py
+tests/test_grade_locking.py
+tests/test_historical_export_qa.py
+tests/test_historical_review_qa.py
+tests/test_history_performance_qa.py
+tests/test_inspection_grade_workspace_ui.py
+tests/test_iou_tracker_stability.py
+tests/test_live_analytics_sync.py
+tests/test_live_feature_grading.py
+tests/test_live_frame_status.py
+tests/test_live_overlay_presentation.py
+tests/test_live_part_coordinates.py
+tests/test_live_phase2.py
+tests/test_live_stability_audit.py
+tests/test_live_worker_integration.py
+tests/test_mobilesam_ui_exports.py
+tests/test_model_selector_ui.py
+tests/test_operator_recovery_ui.py
+tests/test_operator_station.py
+tests/test_qualitycheck_ui_exports.py
+tests/test_raw_preview_qa.py
+tests/test_research_export.py
+tests/test_research_jobs.py
+tests/test_runtime_e2e_export_roundtrip.py
+tests/test_runtime_e2e_video_structure_ui.py
+tests/test_sam_features_ui.py
+tests/test_sam_preview_ui.py
+tests/test_saved_analytics_dashboard.py
+tests/test_session_history_analytics.py
+tests/test_session_lifecycle_qa.py
+tests/test_session_totals_ui.py
+tests/test_session_workspace_ui.py
+tests/test_surface_inspection_ui.py
+tests/test_tracker_backend_qa.py
+tests/test_tracker_warning_ui.py
+tests/test_tracking_confirmation_domain.py
+tests/test_upload_analysis.py
+tests/test_upload_control_ux.py
+tests/test_upload_csv_width_api.py
+tests/test_upload_csv_width_exports.py
+tests/test_upload_csv_width_frontend.py
+tests/test_upload_csv_width_regression.py
+tests/test_upload_evidence_ui.py
+tests/test_upload_limits_qa.py
+tests/test_v7_export_audit.py
+tests/test_video_counting_ui.py
+tests/test_workspace_navigation_ui.py

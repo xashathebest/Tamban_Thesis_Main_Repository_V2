@@ -35,7 +35,7 @@ def unavailable_surface_measurements(*, reason, parent_id, frame_id, crop_bounds
     return measurements
 
 
-def measure_owned_surface(provider, parent_id, *, include_damage=True):
+def measure_owned_surface(provider, parent_id, *, include_damage=True, cache_result=True):
     """Use the full native mask extent, including pixels beyond the prompt box.
 
     Shared pixels and pixels potentially owned by an unsegmented neighbor are
@@ -44,7 +44,9 @@ def measure_owned_surface(provider, parent_id, *, include_damage=True):
     current = provider.is_current()
     cache = getattr(provider, "_surface_results", {})
     if current and parent_id in cache and not (include_damage and cache[parent_id].get("surface_damage", {}).get("status") == "deferred"):
-        return deepcopy(cache[parent_id])
+        # A single-use live consumer only reads these nested values. It
+        # detaches the outer damage map before removing the overlay buffer.
+        return deepcopy(cache[parent_id]) if cache_result else cache[parent_id]
     frame = provider.frame
     candidate = provider.candidates.get(parent_id, {})
     report = provider.ownership.get(parent_id, {})
@@ -70,10 +72,11 @@ def measure_owned_surface(provider, parent_id, *, include_damage=True):
     if not reviewed_ok and (fatal.intersection(reasons) or report.get("status") == "unavailable" or no_anatomical_reference):
         valid = False
     if valid:
-        native = native.astype(bool)
+        native = native.astype(bool, copy=False)
         x, y, w, h = cv2.boundingRect(native.astype(np.uint8))
         # Reject rectangle/full-frame outputs without pretending they are fish.
-        valid = native.sum() < native.size and native.sum() / (w * h) < .995
+        area = np.count_nonzero(native)
+        valid = area < native.size and area / (w * h) < .995
     if not valid:
         native = np.zeros(frame.shape[:2], bool)
         x, y, w, h = 0, 0, 1, 1
@@ -166,7 +169,7 @@ def measure_owned_surface(provider, parent_id, *, include_damage=True):
         item["frame_bbox"] = [item["x"]+x, item["y"]+y, item["x"]+item["width"]+x, item["y"]+item["height"]+y]
         item["frame_contours"] = [[[px+x, py+y] for px, py in contour] for contour in item.get("contours", [])]
     result = {"brightness": brightness, "oiliness": oiliness, "surface_damage": damage}
-    if current:
+    if current and cache_result:
         if not hasattr(provider, "_surface_results"):
             provider._surface_results = {}
         provider._surface_results[parent_id] = deepcopy(result)

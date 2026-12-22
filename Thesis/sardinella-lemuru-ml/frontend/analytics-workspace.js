@@ -6,8 +6,14 @@ const COLORS={'Class A':'#087664','Class B':'#175cba','Class C':'#b54d0a',Reject
 const NS='http://www.w3.org/2000/svg';
 const DEFINITIONS=[
  ['grades','Fish grade distribution','Original final grades · select a category to inspect its fish','overview grades','doughnut'],
- ['activity','Fish Inspection Activity','Completed inspections over time','overview','line'],
- ['grade-trends','Grade Trends','Final grades over the selected time intervals','overview grades','line'],
+ ['stack','Grade mix over time','Unique fish by period · select a grade to view records','overview grades','stacked'],
+ ['activity','Inspection activity','Completed inspections over time','overview','line'],
+ ['throughput','Inspection throughput','Fish per active minute by completed session','performance','line'],
+ ['latency','Processing time','Mean processing time per fish by period','overview performance','line'],
+ ['rejections','Rejection reasons','Each recorded reason counts once per fish','grades','bars'],
+ ['defects','Defect frequency','Recorded findings, including suspected surface damage','evidence grades','bars'],
+ ['usage','Supporting features used','Unique fish with a recorded contribution to grading','evidence','bars'],
+ ['grade-trends','Grade trends','Final grades over the selected time intervals','grades','line'],
  ['coverage','Graded vs. Ungraded','Class A/B/C, Rejected and Ungraded remain distinct','grades','bars'],
  ['anatomy','Anatomical detection and association','Unique fish with recorded raw detections or assigned parts','evidence','bars'],
  ['reasons','Common Ungraded reasons','Recorded reasons only · one fish may have several reasons','grades evidence','bars'],
@@ -18,7 +24,7 @@ const DEFINITIONS=[
  ['color-trend','Colour measurement trend','Recorded whole-fish hue and yellow colour proxy over time','evidence','line'],
  ['decision-timing','Conveyor decision timing','Recorded decision latency and deadline outcomes','performance','bars']
 ];
-const state={mounted:false,visible:false,tab:'overview',sessions:[],data:null,scope:{session_id:'',start_date:'',end_date:''},mode:'',interval:'live',performance:'stage_ms',support:'detection_confidence',color:'mean_hue_deg',decision:'latency',comparisons:null,charts:new Map(),request:0,controller:null,onRecords:null,onSessions:null,loaded:false,timezone:preferredTimezone(),cursor:null,pollTimer:null,inFlight:false,errors:0,context:{},runtime:null,sessionPage:1,sessionPages:1,sessionRequest:0,sessionController:null,sessionLabels:new Map(),knownLatest:new Set(),observers:[],handlers:{}};
+const state={mounted:false,visible:false,tab:'overview',sessions:[],data:null,scope:{session_id:'',start_date:'',end_date:''},mode:'',interval:'day',performance:'stage_ms',support:'detection_confidence',color:'mean_hue_deg',decision:'latency',comparisons:null,charts:new Map(),request:0,controller:null,onRecords:null,onSessions:null,loaded:false,timezone:preferredTimezone(),cursor:null,pollTimer:null,inFlight:false,errors:0,context:{},runtime:null,sessionPage:1,sessionPages:1,sessionRequest:0,sessionController:null,sessionLabels:new Map(),knownLatest:new Set(),observers:[],handlers:{}};
 const $=id=>document.getElementById(id);
 const number=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
 const n=value=>Math.max(0,number(value)??0);
@@ -30,7 +36,7 @@ function button(label,fn,cls){const b=el('button',cls||'button quiet',label);b.t
 function status(text,error){const e=$('sa-status');if(e){e.textContent=text;e.classList.toggle('error',!!error);}}
 function sessionLabel(session){
  const date=new Date(session.started_at);const dateText=session.started_at&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:state.timezone}).format(date):'Saved session';
- return dateText+' · '+String(session.session_id||'').slice(-10);
+ return (session.operator?.name?session.operator.name+' · ':'')+dateText+' · '+String(session.session_id||'').slice(-10);
 }
 function icon(min){return'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(min?'M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5':'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5')+'"/></svg>';}
 function options(){
@@ -70,7 +76,9 @@ function mount(config){
    </div>
   </details>
  </div>
+ <button type="button" id="sa-filter-toggle" class="button quiet" aria-controls="sa-filters" aria-expanded="false">Filters · All dates</button>
  <form id="sa-filters" class="ax-filterbar surface" aria-label="Analytics scope">
+  <label>Period<select id="sa-period"><option value="">All dates</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="custom">Custom dates</option></select></label>
   <div class="ax-session-field"><span id="sa-session-label">Inspection session</span><div class="ax-session-picker">
    <button type="button" id="sa-session-toggle" class="ax-session-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="sa-session-menu" aria-labelledby="sa-session-label sa-session-toggle">All Sessions</button>
    <div id="sa-session-menu" class="ax-session-menu" role="dialog" aria-label="Choose inspection session" hidden><label>Search sessions<input id="sa-session-search" type="search" placeholder="Date or session identifier" autocomplete="off"></label><div id="sa-session-options" role="listbox" aria-label="Saved sessions"></div><nav class="ax-session-pagination" aria-label="Session result pages"><button id="sa-session-prev" type="button">Previous</button><span id="sa-session-page">Page 1</span><button id="sa-session-next" type="button">Next</button></nav></div>
@@ -78,6 +86,8 @@ function mount(config){
   </div></div>
   <label class="ax-date-label">From<input id="sa-start" type="date"></label><label class="ax-date-label">To<input id="sa-end" type="date"></label>
   <label>Final grade<select id="sa-grade"><option value="">All grades</option>${GRADES.map(grade=>'<option>'+esc(grade)+'</option>').join('')}</select></label>
+  <label>Models<select id="sa-model"><option value="">All combinations</option></select></label>
+  <label>Source<select id="sa-source"><option value="">All sources</option></select></label>
   <label>Timezone<select id="sa-timezone">${zones.map(zone=>'<option value="'+esc(zone)+'">'+esc(zone)+'</option>').join('')}</select></label>
   <div class="ax-filter-actions"><button type="submit" class="button primary">Apply filters</button><button type="button" id="sa-refresh" class="button quiet">Refresh</button></div>
  </form>
@@ -93,8 +103,27 @@ function mount(config){
  </section>
  </div>`;
  $('sa-timezone').value=state.timezone;
+ const filtersToggle=$('sa-filter-toggle');
+ filtersToggle.addEventListener('click',()=>{
+  const open=filtersToggle.getAttribute('aria-expanded')!=='true';
+  filtersToggle.setAttribute('aria-expanded',String(open));
+ });
+ $('sa-period').addEventListener('change',()=>{
+   const period=$('sa-period').value;
+   $('sa-filters').classList.toggle('has-custom-dates',period==='custom');
+   if(period==='custom'){$('sa-start').focus();return;}
+   $('sa-start').value='';$('sa-end').value='';
+   void applyScope();
+ });
+ window.Station?.loadFacets?.();
  for(const definition of DEFINITIONS)createChart(definition);
- $('sa-filters').addEventListener('submit',event=>{event.preventDefault();void applyScope();});
+ $('sa-filters').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(filtersToggle.offsetWidth && !($('sa-start').value && $('sa-end').value && $('sa-start').value>$('sa-end').value)){
+   filtersToggle.setAttribute('aria-expanded','false');filtersToggle.focus();
+  }
+  void applyScope();
+ });
  $('sa-session').addEventListener('change',()=>{updateSessionControl();if($('sa-session').value==='custom')$('sa-start').focus();else void applyScope();});
  $('sa-refresh').addEventListener('click',()=>void refresh());
  $('sa-records').addEventListener('click',()=>void records({}));
@@ -164,9 +193,9 @@ function createChart([id,title,description,tabs,type]){
  card.innerHTML='<header class="ax-chart-head"><div><h3 id="sa-title-'+id+'">'+esc(title)+'</h3><p>'+esc(description)+'</p></div><div class="ax-chart-actions"><button type="button" class="ax-export" data-chart-csv="'+id+'" title="Export chart data as CSV" aria-label="Export '+esc(title)+' as CSV">CSV</button><button type="button" class="ax-export" data-chart-png="'+id+'" title="Export graph as PNG" aria-label="Export '+esc(title)+' as PNG">PNG</button><button type="button" class="icon-button ax-expand" data-chart-fullscreen="'+id+'" title="Expand graph" aria-label="Expand '+esc(title)+'" aria-pressed="false">'+icon(false)+'</button></div></header><form class="ax-chart-context" aria-label="Fullscreen graph filters"><label>Session<select class="ax-context-session">'+options()+'</select></label><label>From<input type="date" class="ax-context-start"></label><label>Through<input type="date" class="ax-context-end"></label><button class="button primary" type="submit">Apply filters</button></form><div class="ax-local-controls"></div><div class="ax-chart-body" id="sa-'+id+'"></div><p class="ax-chart-note"></p>';
  $('sa-chart-grid').append(card);state.charts.set(id,{id,title,type,card,body:$('sa-'+id),rows:[],description});
  card.querySelector('[data-chart-fullscreen]').addEventListener('click',()=>void toggleFullscreen(id));card.querySelector('[data-chart-csv]').addEventListener('click',()=>exportCsv(id));card.querySelector('[data-chart-png]').addEventListener('click',()=>void exportPng(id));
- card.querySelector('.ax-chart-context').addEventListener('submit',e=>{e.preventDefault();$('sa-session').value=card.querySelector('.ax-context-session').value;$('sa-start').value=card.querySelector('.ax-context-start').value;$('sa-end').value=card.querySelector('.ax-context-end').value;void applyScope();});
+ card.querySelector('.ax-chart-context').addEventListener('submit',e=>{e.preventDefault();$('sa-period').value='custom';$('sa-session').value=card.querySelector('.ax-context-session').value;$('sa-start').value=card.querySelector('.ax-context-start').value;$('sa-end').value=card.querySelector('.ax-context-end').value;void applyScope();});
  const controls=card.querySelector('.ax-local-controls');
- if(id==='activity'){controls.innerHTML='<label>Group by <select id="sa-interval"><option value="live" selected>Live · last 60 minutes</option><option value="hour">Hourly</option><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>';$('sa-interval').addEventListener('change',()=>{state.interval=$('sa-interval').value;void load();});}
+ if(id==='activity'){controls.innerHTML='<label>Group by <select id="sa-interval"><option value="live">Live · last 60 minutes</option><option value="hour">Hourly</option><option value="day" selected>Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>';$('sa-interval').addEventListener('change',()=>{state.interval=$('sa-interval').value;void load();});}
  if(id==='performance'){controls.innerHTML='<label>Measure <select id="sa-performance-mode"><option value="stage_ms">Processing stages (ms)</option><option value="ai_fps">AI processing FPS</option><option value="camera_fps">Camera preview FPS</option><option value="throughput">Fish per minute</option></select></label><span id="sa-performance-average"></span>';$('sa-performance-mode').addEventListener('change',()=>{state.performance=$('sa-performance-mode').value;renderCharts();});}
  if(id==='support'){controls.innerHTML='<label>Distribution <select id="sa-support-mode"><option value="detection_confidence">Model 1 detection confidence</option><option value="final_support">Final grading support</option><option value="averages">Average model support</option></select></label>';$('sa-support-mode').addEventListener('change',()=>{state.support=$('sa-support-mode').value;renderCharts();});}
  if(id==='color-trend'){controls.innerHTML='<label>Measure <select id="sa-color-mode"><option value="mean_hue_deg">Whole-fish hue (degrees)</option><option value="yellow_ratio_proxy">Yellow colour proxy (%)</option></select></label>';$('sa-color-mode').addEventListener('change',()=>{state.color=$('sa-color-mode').value;renderCharts();});}
@@ -194,10 +223,18 @@ async function loadSessions(reset=false){
  }catch(error){if(error.name!=='AbortError')status(error.message,true);}finally{clearTimeout(timeout);}
 }
 async function applyScope(){
+ const period=$('sa-period').value;
+ if(Number(period)>0){
+   const day=new Intl.DateTimeFormat('sv-SE',{timeZone:$('sa-timezone').value}).format(new Date());
+   const first=new Date(day+'T00:00:00Z');first.setUTCDate(first.getUTCDate()-Number(period)+1);
+   $('sa-start').value=first.toISOString().slice(0,10);$('sa-end').value=day;
+ }
  const start=$('sa-start').value,end=$('sa-end').value;if(start&&end&&start>end){status('Choose an end date on or after the start date.',true);return;}
  const zone=$('sa-timezone').value;try{new Intl.DateTimeFormat(undefined,{timeZone:zone});}catch(_error){status('Choose a valid timezone.',true);return;}
  const zoneChanged=state.timezone!==zone;state.timezone=zone;try{localStorage.setItem('tamban.analytics.timezone',zone);}catch(_error){}
- state.mode=$('sa-session').value;state.scope={session_id:['','current','latest','custom'].includes(state.mode)?'':state.mode,start_date:start,end_date:end,grade:$('sa-grade').value,timezone:zone};state.knownLatest.clear();
+ state.mode=$('sa-session').value;state.scope={session_id:['','current','latest','custom'].includes(state.mode)?'':state.mode,start_date:start,end_date:end,grade:$('sa-grade').value,model_pair:$('sa-model').value,source:$('sa-source').value,timezone:zone};state.knownLatest.clear();
+ const extra=[state.scope.grade,state.scope.source,state.scope.model_pair,state.mode].filter(Boolean).length;
+ $('sa-filter-toggle').textContent='Filters · '+$('sa-period').selectedOptions[0].text+(extra?' · '+extra+' more':'');
  if(zoneChanged)void loadSessions();await load();
 }
 function query(){
@@ -220,7 +257,7 @@ async function syncSaved(force=false,quiet=true){
   if(recovered&&!data.changed)status('Connection restored; saved results are current.');
   if(previousSession!==data.current_session_id)void loadSessions();updateRuntime();
  }catch(error){if(version!==state.request)return;if(error.name==='AbortError'&&(!state.visible||document.hidden))return;state.errors++;
-  $('sa-sync-state').textContent='Reconnecting · saved results remain visible';$('sa-sync-state').classList.add('is-reconnecting');status(error.name==='AbortError'?'Saved analytics timed out; retrying automatically.':error.message+' Retrying automatically.',true);
+  $('sa-sync-state').textContent='Reconnecting · saved results remain visible';$('sa-sync-state').classList.add('is-reconnecting');status(error.name==='AbortError'?'Saved analytics timed out; retrying automatically.':(window.Station?.errorText(error)||error.message)+' Retrying automatically.',true);
  }finally{clearTimeout(timer);if(version===state.request){state.inFlight=false;$('sa-kpis')?.setAttribute('aria-busy','false');if(state.visible&&!document.hidden)state.pollTimer=setTimeout(()=>void syncSaved(false,true),Math.min(30000,1500*Math.pow(2,Math.min(state.errors,4))));}}
 }
 function onStatus(snapshot){state.runtime=snapshot;if(state.visible&&state.mounted)updateRuntime();}
@@ -232,7 +269,7 @@ function updateRuntime(){
 function renderLatest(rows,total){
  const body=$('sa-latest-body');if(!body)return;body.replaceChildren();let fresh=0;
  for(const row of rows){const tr=el('tr');tr.dataset.inspectionId=row.inspection_id;const isNew=state.loaded&&state.knownLatest.size&&!state.knownLatest.has(row.inspection_id);if(isNew){tr.classList.add('ax-new-row');fresh++;}
-  const identity=el('td');const name=el('strong','',row.fish_label||'Fish #'+row.track_id);name.title=row.inspection_id;identity.append(name);if(row.thumbnail){const image=el('img','ax-inspection-thumb');image.src=row.thumbnail;image.alt='';image.loading='lazy';identity.prepend(image);}
+  const identity=el('td');const name=el('strong','',row.fish_label||'Inspection');name.title=row.inspection_id;identity.append(name);if(row.thumbnail){const image=el('img','ax-inspection-thumb');image.src=row.thumbnail;image.alt='';image.loading='lazy';identity.prepend(image);}
   const timestamp=el('td','ax-inspection-time',eventTime(row.timestamp,true));
   if(timestamp.textContent!=='Not recorded')timestamp.append(el('small','',eventTime(row.timestamp)));
   tr.append(identity,timestamp);
@@ -263,7 +300,7 @@ function destroy(){
  document.removeEventListener('visibilitychange',state.handlers.visibility);document.removeEventListener('fullscreenchange',state.handlers.fullscreen);document.removeEventListener('click',state.handlers.outside);document.removeEventListener('keydown',state.handlers.key,true);if(state.handlers.resize)window.removeEventListener('resize',state.handlers.resize);
  state.mounted=false;state.visible=false;state.loaded=false;state.cursor=null;state.charts.clear();
 }
-function syncContexts(){for(const c of state.charts.values()){c.card.querySelector('.ax-context-session').value=state.mode;c.card.querySelector('.ax-context-start').value=state.scope.start_date;c.card.querySelector('.ax-context-end').value=state.scope.end_date;}$('sa-filters')?.classList.toggle('has-custom-dates',state.mode==='custom'||!!(state.scope.start_date||state.scope.end_date));}
+function syncContexts(){for(const c of state.charts.values()){c.card.querySelector('.ax-context-session').value=state.mode;c.card.querySelector('.ax-context-start').value=state.scope.start_date;c.card.querySelector('.ax-context-end').value=state.scope.end_date;}$('sa-filters')?.classList.toggle('has-custom-dates',$('sa-period').value==='custom');}
 async function refresh(){void loadSessions();await applyScope();}
 async function onView(name){
  state.visible=name==='analytics';
@@ -272,25 +309,79 @@ async function onView(name){
 }
 function render(data){
  state.data=data;const dashboard=data.analytics_v2||{},kpis=dashboard.kpis||{},grades=kpis.grade_distribution||data.grade_distribution||{},total=number(kpis.total_inspected??data.total_inspected)??0;
- const cards=[['Total Fish Inspected',total],...GRADES.map(grade=>[grade,n(grades[grade]),grade])];
- $('sa-kpis').replaceChildren(...cards.map(([label,value,grade])=>{const card=el('article','ax-kpi surface');if(grade)card.style.setProperty('--ax-grade',COLORS[grade]);card.append(el('span','',label),el('strong','',fmt(value)));return card;}));
- const current=(dashboard.session_comparison||[]).find(session=>session.session_id===state.context.current_session_id),performance=dashboard.performance||{};
- const operations=[['Current session',current?.fish_count??0,'fish within filters'],['Inspection rate',performance.fish_per_minute,'fish per active minute'],['Average processing time',performance.average_fish_processing_time_ms,'ms per fish']];
- $('sa-operations').replaceChildren(...operations.map(([label,value,detail])=>{const card=el('article','ax-operation');card.append(el('span','',label),el('strong','',fmt(value)),el('small','',detail));return card;}));
+ const perf=dashboard.performance||{},accepted=n(kpis.accepted_count),rejected=n(kpis.rejected_count);
+ const pct=v=>total?fmt(100*v/total)+'%':'—';
+ const cards=[
+  ['Total inspected',fmt(total),fmt(kpis.session_count)+' sessions','All unique finalized fish','#0b6256'],
+  ['Accepted',fmt(accepted),pct(accepted)+' acceptance','Class A, B or C as a share of all finalized fish',COLORS['Class A']],
+  ['Rejected',fmt(rejected),pct(rejected)+' rejection','Rejected as a share of all finalized fish',COLORS.Rejected],
+  ['Ungraded',fmt(kpis.ungraded_count),pct(n(kpis.ungraded_count))+' ungraded','No final class or rejection',COLORS.Ungraded],
+  ['Grading coverage',pct(n(kpis.graded_count)),fmt(kpis.graded_count)+' graded','Accepted plus rejected, divided by total fish','#175cba'],
+  ['Throughput',perf.fish_per_minute==null?'—':fmt(perf.fish_per_minute),'fish / active min','Requires complete sessions with recorded active duration','#137c92'],
+  ['Avg. processing',perf.average_fish_processing_time_ms==null?'—':fmt(perf.average_fish_processing_time_ms)+' ms',fmt(perf.fish_processing_samples)+' timed fish','Mean recorded processing latency per timed fish','#80561d']
+ ];
+ $('sa-kpis').replaceChildren(...cards.map(([label,value,caption,title,color])=>{
+   const card=el('article','ax-kpi surface');card.style.setProperty('--ax-grade',color);
+   card.title=title;card.append(el('span','',label),el('strong','',value),el('small','',caption));return card;
+ }));
+ $('sa-operations').replaceChildren();
+ window.Station?.analytics?.(dashboard);
+ if(typeof savedAnalytics!=="undefined" && $("analytics-content")){
+   savedAnalytics.data=data;
+   $("analytics-content").classList.toggle("hidden",!total);
+   if(typeof renderAnalyticsResearch==="function")renderAnalyticsResearch();
+ }
  const hasSession=Boolean((state.resolvedScope||state.scope).session_id);
  $('sa-export-csv').disabled=!total||!hasSession;
  $('sa-export-xlsx').disabled=!total;
  $('sa-export-hint').hidden=!total||hasSession;
  renderLatest(data.latest_inspections||[],total);renderComparisonPicker();renderCharts();status(total?fmt(total)+' finalized inspections · '+fmt(kpis.session_count)+' sessions · updates automatically.':'No saved inspections match this scope.');updateRuntime();
 }
+function includedInComparison(session){
+ return state.comparisons===null ? n(session.fish_count??session.event_count)>0 : state.comparisons.has(session.session_id);
+}
 function renderComparisonPicker(){
- const target=$('sa-comparison-sessions');if(!target)return;const sessions=state.data?.analytics_v2?.session_comparison||state.data?.session_activity||[];target.replaceChildren();
- for(const s of sessions){const label=el('label'),input=el('input');input.type='checkbox';input.value=s.session_id;input.checked=state.comparisons===null||state.comparisons.has(s.session_id);input.addEventListener('change',()=>{if(state.comparisons===null)state.comparisons=new Set(sessions.map(item=>item.session_id));if(input.checked)state.comparisons.add(input.value);else state.comparisons.delete(input.value);renderCharts();});label.append(input,document.createTextNode(sessionLabel(s)));target.append(label);}
- if(!sessions.length)target.append(el('p','','No saved sessions in this scope.'));
+ const target=$('sa-comparison-sessions');
+ if(!target)return;
+ const sessions=state.data?.analytics_v2?.session_comparison||state.data?.session_activity||[];
+ target.replaceChildren();
+ if(!sessions.length){target.append(el('p','','No saved sessions in this scope.'));return;}
+ for(const [title,selection] of [['With fish',null],['All',sessions],['Clear',[]]]){
+  const action=el('button','text-button',title);action.type='button';
+  action.addEventListener('click',()=>{
+   state.comparisons=selection===null?null:new Set(selection.map(s=>s.session_id));
+   renderComparisonPicker();renderCharts();
+  });
+  target.append(action);
+ }
+ for(const s of sessions){
+  const label=el('label'),input=el('input');input.type='checkbox';input.value=s.session_id;
+  input.checked=includedInComparison(s);
+  input.addEventListener('change',()=>{
+   if(state.comparisons===null)state.comparisons=new Set(sessions.filter(includedInComparison).map(item=>item.session_id));
+   if(input.checked)state.comparisons.add(s.session_id);else state.comparisons.delete(s.session_id);
+   renderCharts();
+  });
+  label.append(input,document.createTextNode(sessionLabel(s)+' · '+n(s.fish_count??s.event_count)+' fish'));target.append(label);
+ }
 }
 function renderCharts(){
  if(!state.data)return;const data=state.data,v2=data.analytics_v2||{},k=v2.kpis||{},dist=k.grade_distribution||data.grade_distribution||{},total=n(k.total_inspected??data.total_inspected);
  draw('grades',GRADES.map(g=>({label:g,value:n(dist[g]),color:COLORS[g],filter:{grade:g}})),'doughnut',{total});
+ const buckets=v2.activity?.items||[];
+ const periodFilter=bucket=>['live','hour'].includes(state.interval)?null:bucketScope(bucket,state.interval);
+ draw('stack',buckets.map(row=>({label:axisTime(row.bucket),value:row.fish_count,grades:row.grade_distribution,filter:periodFilter(row.bucket),period:true})),'stacked',{empty:'No recorded fish in this period.'});
+ draw('latency',buckets.map(row=>({label:row.bucket,value:number(row.average_ms),filter:periodFilter(row.bucket)})),'line',{unit:'ms',empty:'No processing times were recorded.'});
+ draw('throughput',(v2.session_comparison||[]).filter(s=>s.ended_at && number(s.fish_per_minute)!==null).reverse().map(s=>({label:s.started_at,value:s.fish_per_minute,filter:{session_id:s.session_id}})),'line',{unit:'fish/min',empty:'No complete sessions with recorded active time.'});
+ for(const [id,values,empty] of [
+   ['rejections',v2.rejection_reasons,'No rejection reasons recorded.'],
+   ['defects',v2.defects,'No recorded defect findings.'],
+   ['usage',v2.features_used,'No applied features recorded.']]){
+   draw(id,Object.entries(values||{}).sort((a,b)=>b[1]-a[1]).map(([label,value])=>({
+     label:label.replaceAll('_',' '),value,color:id==='rejections'?COLORS.Rejected:'#0e796b',
+     filter:id==='rejections'?{grade:'Rejected',reason_code:label}:id==='defects'?{defect:label}:null
+   })),'bars',{unit:'fish',empty});
+ }
  draw('activity',(v2.activity?.items||[]).map(item=>({label:item.bucket,value:number(item.fish_count),filter:['live','hour'].includes(state.interval)?null:bucketScope(item.bucket,state.interval),session_ids:item.session_ids||[]})),'line',{empty:'No timestamped fish records are available for this scope.'});
  draw('grade-trends',(v2.activity?.items||[]).flatMap(item=>GRADES.map(grade=>({label:item.bucket,value:n(item.grade_distribution?.[grade]),series:grade,color:COLORS[grade]}))),'line',{empty:'No finalized grade trends are available for these filters.'});
  draw('coverage',[{label:'Class A / B / C',value:GRADES.slice(0,3).reduce((s,g)=>s+n(dist[g]),0),color:COLORS['Class A'],filter:{grade:'accepted'}},{label:'Rejected',value:n(dist.Rejected),color:COLORS.Rejected,filter:{grade:'Rejected'}},{label:'Ungraded',value:n(dist.Ungraded),color:COLORS.Ungraded,filter:{grade:'Ungraded'}}],'bars');
@@ -299,13 +390,13 @@ function renderCharts(){
  for(const region of ['Head','Body','Tail'])anatomyRows.push({label:region+' · present recorded evidence',value:number(anatomy[region]?.present_fish_count??data.anatomical_evidence?.[region]?.count),series:'Present',color:'#175cba',filter:{evidence_region:region}});
  draw('anatomy',anatomyRows,'bars',{empty:'Raw detections and part assignment were not recorded in this selection.'});
  const reasons=v2.ungraded_reasons||data.ungraded_reasons||{};
- draw('reasons',Object.entries(reasons).sort((a,b)=>n(b[1])-n(a[1])).map(([code,value])=>({label:code.replaceAll('_',' '),value:n(value),code,color:COLORS.Ungraded,filter:{grade:'Ungraded',reason_code:code}})),'bars',{empty:'No Ungraded reason codes were recorded.'});
+ draw('reasons',Object.entries(reasons).sort((a,b)=>n(b[1])-n(a[1])).map(([code,value])=>({label:code.replace(/^UG_/,'').replaceAll('_',' ').toLowerCase().replace(/^./,c=>c.toUpperCase()),value:n(value),code,color:COLORS.Ungraded,filter:{grade:'Ungraded',reason_code:code}})),'bars',{empty:'No Ungraded reason codes were recorded.'});
  const perf=v2.performance||{};
  if(state.performance==='ai_fps'||state.performance==='camera_fps')draw('performance',(perf[state.performance]||[]).map(item=>({label:item.timestamp,value:number(item.value),session_id:item.session_id,color:state.performance==='ai_fps'?'#137c92':'#7e8791',filter:{session_id:item.session_id}})),'line',{unit:'FPS',empty:(state.performance==='ai_fps'?'AI processing':'Camera preview')+' FPS samples were not saved.'});
  else if(state.performance==='throughput')draw('performance',(v2.session_comparison||[]).map(item=>({label:String(item.session_id).slice(-14),value:number(item.fish_per_minute),session_id:item.session_id,filter:{session_id:item.session_id}})),'bars',{unit:'fish/min',empty:'Saved active inspection durations are required to calculate fish per minute.'});
  else{const stages=perf.stage_ms||data.performance||{};draw('performance',[['Model 1','model1_inference_ms'],['Model 2','model2_inference_ms'],['Grading','grading_engine_ms'],['Tracking','tracking_ms'],['Colour analysis','hsv_processing_ms'],['Total processing','total_processing_ms']].map(([label,key])=>({label,value:number(stages[key])})),'bars',{unit:'ms',empty:'Processing stage durations were not recorded.'});}
  $('sa-performance-average').textContent='Average image: '+(number(perf.average_image_processing_time_ms)===null?'Not recorded':fmt(perf.average_image_processing_time_ms)+' ms')+' · Per fish: '+(number(perf.average_fish_processing_time_ms??data.average_processing_time_ms)===null?'Not recorded':fmt(perf.average_fish_processing_time_ms??data.average_processing_time_ms)+' ms');
- const sessions=(v2.session_comparison||data.session_activity||[]).filter(s=>state.comparisons===null||state.comparisons.has(s.session_id));
+ const sessions=(v2.session_comparison||data.session_activity||[]).filter(includedInComparison);
  draw('comparison',sessions.map(s=>({label:sessionLabel(s),value:number(s.fish_count??s.event_count),grades:s.grade_distribution||{},session_id:s.session_id,partial_scope:s.partial_scope,filter:{session_id:s.session_id}})),'stacked',{empty:'No saved sessions are selected for comparison.'});
  if(state.support==='averages')draw('support',[['Model 1 detection',data.average_detection_confidence],['Final grading support',data.average_final_support??data.average_grade_confidence],['Best Model 2 evidence',data.average_best_evidence_support],['Anatomical coverage',data.average_evidence_coverage]].map(([label,value])=>({label,value:number(value)})),'bars',{unit:'%',empty:'Model support averages were not recorded.'});
  else draw('support',number(perf.distribution_samples?.[state.support])===0?[]:(perf.distributions?.[state.support]||[]).map(item=>({label:item.label,value:n(item.count),min:item.min,max:item.max,color:state.support==='final_support'?'#175cba':'#137c92'})),'bars',{empty:'This confidence/support distribution was not recorded in the selected fish.'});
@@ -344,7 +435,7 @@ function doughnut(root,rows,opts){
  const width=sizeGraphic(root,200),height=Number(root.dataset.logicalHeight),cx=width*.27,cy=height*.49,r=root.dataset.fullHeight?Math.min(width*.22,height*.35):Math.min(68,width*.17),stroke=Math.max(24,r*.43),total=rows.reduce((sum,item)=>sum+n(item.value),0);let angle=-Math.PI/2;
  for(const item of rows)if(n(item.value)>0){const arc=n(item.value)/Math.max(1,total)*Math.PI*2,end=angle+arc,x=cx+r*Math.cos(angle),y=cy+r*Math.sin(angle),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end),path=arc>=Math.PI*2-.001?sv('circle',{cx,cy,r,fill:'none',stroke:item.color,'stroke-width':stroke}):sv('path',{d:'M '+x+' '+y+' A '+r+' '+r+' 0 '+(arc>Math.PI?1:0)+' 1 '+x2+' '+y2,fill:'none',stroke:item.color,'stroke-width':stroke});bindPoint(path,item,item.label+': '+fmt(item.value)+' fish, '+fmt(n(item.value)/total*100)+'%');root.append(path);angle=end;}
  root.append(sv('text',{x:cx,y:cy+3,'text-anchor':'middle',class:'ax-svg-total'},fmt(total)),sv('text',{x:cx,y:cy+23,'text-anchor':'middle',class:'ax-svg-muted'},'unique fish'));
- const legendStep=root.dataset.fullHeight?Math.min(65,(height-40)/5):33;let y=(height-legendStep*4)/2;for(const item of rows){const g=sv('g',{class:'ax-interactive-legend'}),left=width*.54;g.append(sv('rect',{x:left-4,y:y-20,width:width-left+1,height:30,rx:4,fill:'transparent','pointer-events':'all'}),sv('rect',{x:left,y:y-10,width:9,height:9,rx:2,fill:item.color}),sv('text',{x:left+15,y,class:'ax-svg-label'},item.label),sv('text',{x:width-7,y,'text-anchor':'end',class:'ax-svg-label'},fmt(item.value)+' / '+fmt(total?n(item.value)/total*100:0)+'%'));bindPoint(g,item,item.label+': '+fmt(item.value)+' fish, '+fmt(total?n(item.value)/total*100:0)+'%');root.append(g);y+=legendStep;}
+ const legendStep=root.dataset.fullHeight?Math.min(65,(height-40)/5):33;let y=(height-legendStep*4)/2;for(const item of rows){const compact=width<355,g=sv('g',{class:'ax-interactive-legend'}),left=width*.54;g.append(sv('rect',{x:left-4,y:y-20,width:width-left+1,height:30,rx:4,fill:'transparent','pointer-events':'all'}),sv('rect',{x:left,y:y-10,width:9,height:9,rx:2,fill:item.color}),sv('text',{x:left+15,y:compact?y-6:y,class:'ax-svg-label'},item.label),sv('text',{x:compact?left+15:width-7,y:compact?y+8:y,'text-anchor':compact?'start':'end',class:'ax-svg-label'},fmt(item.value)+' / '+fmt(total?n(item.value)/total*100:0)+'%'));bindPoint(g,item,item.label+': '+fmt(item.value)+' fish, '+fmt(total?n(item.value)/total*100:0)+'%');root.append(g);y+=legendStep;}
 }
 function bars(root,rows,type,opts){
  const width=sizeGraphic(root,Math.max(170,rows.length*30+18)),height=Number(root.dataset.logicalHeight),step=root.dataset.fullHeight?(height-18)/Math.max(1,rows.length):30,barHeight=Math.min(28,step*.63),max=Math.max(1,...rows.map(item=>n(item.value))),labelWidth=Math.min(width*.43,Math.max(110,Math.max(...rows.map(item=>['Raw','Assigned','Present'].includes(item.series)?15:Math.min(36,item.label.length)))*6.3+10)),barLeft=labelWidth+5,barRight=width-96,barWidth=Math.max(30,barRight-barLeft),limit=Math.max(12,Math.floor(labelWidth/6.3));
@@ -352,9 +443,9 @@ function bars(root,rows,type,opts){
  if(['Raw','Assigned','Present'].includes(item.series))name=item.label.split(' \u00b7 ')[0]+' / '+item.series.toLowerCase();
  const label=name.length>limit?name.slice(0,limit-1)+'\u2026':name;
  g.append(sv('text',{x:2,y:y+14,class:'ax-svg-label'},label),sv('rect',{x:barLeft,y,width:barWidth,height:barHeight,rx:4,fill:'#edf2f5'}));
- if(type==='stacked'){let x=barLeft;for(const grade of GRADES){const segment=n(item.grades?.[grade])/max*barWidth;if(segment>0){const rect=sv('rect',{x,y,width:segment,height:barHeight,fill:COLORS[grade]});bindPoint(rect,{filter:{session_id:item.session_id,grade}},item.label+' / '+grade+': '+fmt(item.grades[grade]));g.append(rect);x+=segment;}}}
+ if(type==='stacked'){let x=barLeft;for(const grade of GRADES){const segment=n(item.grades?.[grade])/max*barWidth;if(segment>0){const rect=sv('rect',{x,y,width:segment,height:barHeight,fill:COLORS[grade]});bindPoint(rect,{filter:item.period?(item.filter?{...item.filter,grade}:null):{session_id:item.session_id,grade}},item.label+' / '+grade+': '+fmt(item.grades[grade]));g.append(rect);x+=segment;}}}
  else if(value!==null)g.append(sv('rect',{x:barLeft,y,width:Math.max(value>0?2:0,n(value)/max*barWidth),height:barHeight,rx:4,fill:item.color||'#137c92'}));
- const unit=item.unit||opts.unit;g.append(sv('text',{x:width-3,y:y+14,'text-anchor':'end',class:'ax-svg-label'},value===null?'Not recorded':fmt(value)+(unit?' '+unit:'')));bindPoint(g,item,item.label+': '+(value===null?'Not recorded':fmt(value)+(unit?' '+unit:'')));root.append(g);}
+ const unit=item.unit||opts.unit;g.append(sv('text',{x:width-3,y:y+14,'text-anchor':'end',class:'ax-svg-label'},value===null?'Not recorded':fmt(value)+(unit?' '+unit:'')));bindPoint(g,item,item.label+(item.code?' ('+item.code+')':'')+': '+(value===null?'Not recorded':fmt(value)+(unit?' '+unit:'')));root.append(g);}
 }
 function timePositions(labels,left,right){
  const times=labels.map(value=>Date.parse(value)),valid=times.every(Number.isFinite),minimum=Math.min(...times),maximum=Math.max(...times);
@@ -366,7 +457,34 @@ function line(root,rows,opts){
  const series=[...new Set(rows.map(item=>item.series||''))];
  for(const key of series){const items=rows.filter(item=>(item.series||'')===key),xs=timePositions(items.map(item=>item.label),left,right),points=items.map((item,i)=>({x:xs[i],y:bottom-n(item.value)/max*(bottom-top),item}));
  root.append(sv('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:items[0]?.color||'#137c92','stroke-width':2.5}));
- const every=Math.max(1,Math.ceil(points.length/(width<450?3:5)));points.forEach((p,i)=>{const circle=sv('circle',{cx:p.x,cy:p.y,r:4,fill:p.item.color||'#137c92',stroke:'#fff','stroke-width':1.5});bindPoint(circle,p.item,(key?key+' / ':'')+p.item.label+': '+fmt(p.item.value)+(opts.unit?' '+opts.unit:' fish'));root.append(circle);if(key===series[0]&&(i%every===0||i===points.length-1))root.append(sv('text',{x:p.x,y:height-15,'text-anchor':i===0?'start':i===points.length-1?'end':'middle',class:'ax-svg-muted'},axisTime(p.item.label)));});}
+ for(const p of points){
+  const circle=sv('circle',{cx:p.x,cy:p.y,r:4,fill:p.item.color||'#137c92',stroke:'#fff','stroke-width':1.5});
+  bindPoint(circle,p.item,(key?key+' / ':'')+p.item.label+': '+fmt(p.item.value)+(opts.unit?' '+opts.unit:' fish'));
+  root.append(circle);
+ }
+ if(key===series[0])drawTimeLabels(root,points,height);
+ }
+}
+
+// Timestamps are spaced by elapsed time. Closely timed inspections can share a
+// pixel, so reserve both endpoints and fit intermediate ticks into actual gaps.
+function drawTimeLabels(root,points,height){
+ const ticks=points.map(p=>({x:p.x,text:axisTime(p.item.label)})).sort((a,b)=>a.x-b.x);
+ if(!ticks.length)return;
+ const put=(tick,anchor)=>root.append(sv('text',{x:tick.x,y:height-15,'text-anchor':anchor,class:'ax-svg-muted'},tick.text));
+ const first=ticks[0],last=ticks[ticks.length-1];
+ if(first.x===last.x){put(first,'middle');return;}
+ const span=tick=>tick.text.length*7+10;
+ let edge=first.x+span(first);
+ put(first,'start');
+ const end=last.x-span(last);
+ if(edge>end)return;
+ for(const tick of ticks.slice(1,-1)){
+  const half=span(tick)/2;
+  if(tick.x-half<edge || tick.x+half>end)continue;
+  put(tick,'middle');edge=tick.x+half;
+ }
+ put(last,'end');
 }
 
 function axisTime(value){

@@ -14,7 +14,7 @@ LOGGER = logging.getLogger(__name__)
 class RawPreview:
     """One encoder shared by subscribers, with at most one waiting frame."""
 
-    def __init__(self, enabled: bool, max_fps: float = 15.0) -> None:
+    def __init__(self, enabled: bool, max_fps: float = 30.0) -> None:
         self.enabled = enabled
         self._interval = 1.0 / max_fps
         self._lock = Lock()
@@ -46,9 +46,19 @@ class RawPreview:
         with self._lock:
             if not self.enabled or not self._subscribers or captured_at < self._next_capture:
                 return
-            self._next_capture = captured_at + self._interval
+            # Keep the cadence phase through small USB arrival jitter. Rebase
+            # after a gap and never build a catch-up queue.
+            self._next_capture = max(captured_at + .5*self._interval,
+                                     self._next_capture + self._interval)
             # Copy before inference receives the original, even if a model mutates it.
             self._queue.offer((self._generation, frame.copy()), captured_at=captured_at)
+
+    def invalidate(self):
+        with self._lock:
+            self._generation += 1
+            self._jpeg = None
+            self._queue.clear()
+            self._next_capture = 0.0
 
     def start(self, stop: Event, cv2: Any) -> None:
         if not self.enabled:

@@ -53,7 +53,7 @@ def rejection_foreground(frame, detection, *, frame_id, neighbors=()):
 
 
 def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
-                  parent_context=None, frame_id=None):
+                  parent_context=None, frame_id=None, single_use=False):
     context = mask_context if isinstance(mask_context, RuntimeMaskContext) and mask_context.is_for_frame(frame) else RuntimeMaskContext(frame, frame_id=frame_id)
     flags = dict(parent_context or {})
     name = "surface_damage_v2:" + json.dumps(flags, sort_keys=True, separators=(",", ":"))
@@ -61,7 +61,7 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
         lookup_started = perf_counter()
         if context.backend == "mobilesam_experimental":
             from src.inference.surface_evidence import measure_owned_surface
-            evidence = measure_owned_surface(context._experimental, parent_id)
+            evidence = measure_owned_surface(context._experimental, parent_id, cache_result=not single_use)
             return {**evidence["surface_damage"], "brightness": evidence["brightness"], "oiliness": evidence["oiliness"]}
         else:
             mask, metadata = context.get(parent_id, bounds)
@@ -115,15 +115,16 @@ def _parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
                 for contour in location.get("contours", [])
             ]
         return result
-    return context.cached_feature(parent_id, bounds, name, calculate)
+    # The live caller already holds this one result for rendering and persistence.
+    return calculate() if single_use else context.cached_feature(parent_id, bounds, name, calculate)
 
 
 @timed("supplementary_surface")
 def parent_damage(frame, bounds: CropBounds, parent_id, *, mask_context=None,
-                  parent_context=None, frame_id=None):
+                  parent_context=None, frame_id=None, single_use=False):
     try:
         return _parent_damage(frame, bounds, parent_id, mask_context=mask_context,
-                              parent_context=parent_context, frame_id=frame_id)
+                              parent_context=parent_context, frame_id=frame_id, single_use=single_use)
     except Exception as error:
         logging.getLogger(__name__).warning("Optional damage diagnostics failed for fish %s: %s", parent_id, error)
         from src.inference.surface_evidence import unavailable_surface_measurements

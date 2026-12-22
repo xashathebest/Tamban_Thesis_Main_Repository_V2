@@ -61,25 +61,39 @@ def measure_brightness(image_rgb, owned_mask, *, metadata=None):
     return result
 
 
+# Clockwise neighbours from north, packed by correlation into one byte.
+_NEIGHBOURS = np.array([[128, 1, 2], [64, 0, 4], [32, 16, 8]], np.float32)
+
+
+def _survival_table(phase):
+    codes = np.arange(256)
+    p = [(codes >> i) & 1 for i in range(8)]
+    count = sum(p)
+    transitions = sum((p[i] == 0) & (p[(i+1) % 8] == 1) for i in range(8))
+    first = p[0] * p[2] * (p[4] if phase == 0 else p[6])
+    second = (p[2] if phase == 0 else p[0]) * p[4] * p[6]
+    return (~((count >= 2) & (count <= 6) & (transitions == 1)
+              & (first == 0) & (second == 0))).astype(np.uint8)
+
+
+_SURVIVAL = tuple(_survival_table(i) for i in (0, 1))
+
+
 def _thin(mask):
-    """Zhang-Suen thinning with a finite bound; retains connected branches."""
-    pixels = np.pad(mask.astype(np.uint8), 1)
+    """Zhang-Suen with the same phase order, zero border and convergence limit."""
+    pixels = np.ascontiguousarray(mask, dtype=bool).astype(np.uint8)
+    if not pixels.size:
+        return pixels.astype(bool), bool(max(mask.shape))
+    remaining = cv2.countNonZero(pixels)
     for _ in range(min(256, max(mask.shape))):
-        changed = False
-        for phase in (0, 1):
-            p = [pixels[:-2, 1:-1], pixels[:-2, 2:], pixels[1:-1, 2:], pixels[2:, 2:],
-                 pixels[2:, 1:-1], pixels[2:, :-2], pixels[1:-1, :-2], pixels[:-2, :-2]]
-            neighbors = sum(p)
-            transitions = sum((p[i] == 0) & (p[(i + 1) % 8] == 1) for i in range(8))
-            first = p[0] * p[2] * (p[4] if phase == 0 else p[6])
-            second = (p[2] if phase == 0 else p[0]) * p[4] * p[6]
-            remove = (pixels[1:-1, 1:-1] == 1) & (neighbors >= 2) & (neighbors <= 6) & (transitions == 1) & (first == 0) & (second == 0)
-            if remove.any():
-                pixels[1:-1, 1:-1][remove] = 0
-                changed = True
-        if not changed:
-            return pixels[1:-1, 1:-1].astype(bool), True
-    return pixels[1:-1, 1:-1].astype(bool), False
+        for survival in _SURVIVAL:
+            codes = cv2.filter2D(pixels, cv2.CV_8U, _NEIGHBOURS, borderType=cv2.BORDER_CONSTANT)
+            pixels &= cv2.LUT(codes, survival)
+        count = cv2.countNonZero(pixels)
+        if count == remaining:  # both phases can only remove pixels
+            return pixels.astype(bool), True
+        remaining = count
+    return pixels.astype(bool), False
 
 
 def _geometry(component, *, distance=None):
@@ -113,14 +127,22 @@ def _two_sided(gray, reference_mask, skeleton, offset, *, left, top):
     local_y, local_x = np.where(skeleton)
     xs, ys = local_x + left, local_y + top
     center = gray[ys, xs].astype(float)
-    best = np.full(len(xs), -255.)
-    for dx, dy in ((1., 0.), (0., 1.), (.707, .707), (.707, -.707)):
-        ax, ay = np.rint(xs + dx * offset).astype(int), np.rint(ys + dy * offset).astype(int)
-        bx, by = np.rint(xs - dx * offset).astype(int), np.rint(ys - dy * offset).astype(int)
-        valid = (ax >= 0) & (bx >= 0) & (ay >= 0) & (by >= 0) & (ax < gray.shape[1]) & (bx < gray.shape[1]) & (ay < gray.shape[0]) & (by < gray.shape[0])
-        ids = np.flatnonzero(valid)
-        ids = ids[reference_mask[ay[ids], ax[ids]] & reference_mask[by[ids], bx[ids]]]
-        best[ids] = np.maximum(best[ids], np.minimum(gray[ay[ids], ax[ids]], gray[by[ids], bx[ids]]).astype(float) - center[ids])
+    # Evaluate all four cross-sections in one pass. Round absolute sample
+    # positions as before, including half-integer offsets at odd coordinates.
+    dx = np.array([1., 0., .707, .707])[:, None] * offset
+    dy = np.array([0., 1., .707, -.707])[:, None] * offset
+    ax, ay = np.rint(xs + dx).astype(int), np.rint(ys + dy).astype(int)
+    bx, by = np.rint(xs - dx).astype(int), np.rint(ys - dy).astype(int)
+    valid = ((ax >= 0) & (bx >= 0) & (ay >= 0) & (by >= 0)
+             & (ax < gray.shape[1]) & (bx < gray.shape[1])
+             & (ay < gray.shape[0]) & (by < gray.shape[0]))
+    rows, cols = np.nonzero(valid)
+    a = ay[rows, cols], ax[rows, cols]
+    b = by[rows, cols], bx[rows, cols]
+    eligible = reference_mask[a] & reference_mask[b]
+    contrast = np.full(valid.shape, -255.)
+    contrast[rows, cols] = np.where(eligible, np.minimum(gray[a], gray[b]).astype(float) - center[cols], -255.)
+    best = contrast.max(axis=0)
     valid = best > -255
     values = (float(np.mean(best >= 10)) if len(best) else 0., float(np.median(best[valid])) if valid.any() else 0.)
     supported = np.zeros_like(skeleton)

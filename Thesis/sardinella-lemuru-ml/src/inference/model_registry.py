@@ -202,6 +202,8 @@ class ModelRegistry:
             compatible, _ = self.validate_compatibility(selected, "model2_grading")
             if compatible:
                 return selected
+        if selected is not None:
+            LOGGER.warning("Saved Model 2 %r is incompatible. Using registry default %s.", selected, self.get_default_model2_id())
         return self.get_default_model2_id()
 
     def get_persisted_model1_id(self) -> str:

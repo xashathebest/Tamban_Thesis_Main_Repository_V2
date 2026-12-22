@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from src.inference.reference_scope import part_only_reference
+
 from src.evaluation.replay_supporting_features import ATTRIBUTES, ROLES, VARIANTS, read_archive, reference_audit
 from src.inference.grading_policy import GRADE_NAMES
 
@@ -31,7 +33,8 @@ def eligible_references(records):
         specimens = defaultdict(set)
         for row in records[role]:
             key = row.get('instance_reference_id')
-            if (not key or row.get('grade') not in GRADE_NAMES or not row.get('capture_group')
+            if (part_only_reference(row)
+                    or not key or row.get('grade') not in GRADE_NAMES or not row.get('capture_group')
                     or row.get('label_scope') != 'annotator_verified_whole_fish_grade'
                     or (row.get('annotation_eligibility') or {}).get('verified_whole_fish_grade_eligible') is not True
                     or (row.get('split_guard') or {}).get('quarantined') is not False

@@ -72,8 +72,8 @@ def drawing(tmp_path, monkeypatch):
                                       camera_profile_path=tmp_path / "camera.yaml")
     state.set_display_settings({"confidence": False, "features": False})
     monkeypatch.setattr(state.tracking, "active_tracks", lambda: [
-        {"track_id": 1, "quality": "Class B", "counted": False},
-        {"track_id": 2, "quality": "Class C", "counted": False},
+        {"track_id": 1, "quality": "Class B", "counted": False, "grade_locked": True},
+        {"track_id": 2, "quality": "Class C", "counted": False, "grade_locked": True},
     ])
     detections = [Detection(0, "Fish", .99, (40, 200, 240, 350), 1),
                   Detection(0, "Fish", .99, (500, 200, 700, 350), 2)]
@@ -95,8 +95,8 @@ def test_live_boxes_and_labels_use_engine_grade_colors(drawing, monkeypatch):
     orange = annotated[275, 500]
     assert int(blue[0]) > int(blue[1]) > int(blue[2])
     assert int(orange[2]) > int(orange[1]) > int(orange[0])
-    assert "Fish #1" in labels[0][0] and "Class B" in labels[0][0]
-    assert "Fish #2" in labels[1][0] and "Class C" in labels[1][0]
+    assert "Finalized" in labels[0][0] and "Fish #" not in labels[0][0] and "Class B" in labels[0][0]
+    assert "Finalized" in labels[1][0] and "Fish #" not in labels[1][0] and "Class C" in labels[1][0]
     np.testing.assert_array_equal(blue, labels[0][1])
     np.testing.assert_array_equal(orange, labels[1][1])
     assert np.all(original == 35)
@@ -106,8 +106,8 @@ def test_same_grade_masks_keep_distinct_identity_fills_and_separate_review_notes
     service, detections, original = drawing
     service.state.set_display_settings({"fish_masks": True})
     monkeypatch.setattr(service.state.tracking, "active_tracks", lambda: [
-        {"track_id": 1, "quality": "Class B", "counted": False},
-        {"track_id": 2, "quality": "Class B", "counted": False},
+        {"track_id": 1, "quality": "Class B", "counted": False, "grade_locked": True},
+        {"track_id": 2, "quality": "Class B", "counted": False, "grade_locked": True},
     ])
     masks = {}
     for detection in detections:
@@ -127,7 +127,8 @@ def test_same_grade_masks_keep_distinct_identity_fills_and_separate_review_notes
     annotated = service._annotate(original, detections, cv2)
     assert not np.array_equal(annotated[275, 100], annotated[275, 600]), "Fish ID, rather than shared grade, distinguishes mask fills"
     np.testing.assert_array_equal(annotated[275, 40], annotated[275, 500])
-    primary = [label for label in text if "Fish #" in label]
+    primary = [label for label in text if "Finalized" in label]
+    assert not any("Fish #" in label for label in text)
     assert len(primary) == 2 and all("Class B" in label for label in primary)
     assert all("Requires Review" not in label and "Estimated" not in label for label in primary)
     assert "Mask: Estimated" in text and "Mask: Requires Review" in text

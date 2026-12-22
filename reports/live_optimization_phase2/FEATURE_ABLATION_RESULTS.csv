@@ -1,0 +1,9 @@
+experiment,feature,profile,requested_families,configured,effective,applied,with_grade,without_grade,changed,support_with,support_without,decision_class_support_delta,validation
+synthetic_assisted,size,70_30,size+color,0.15,0.14459930313588848,0.14459930313588848,Class C,Ungraded,True,0.5601800232288037,,0.06589624861916343,policy behavior only
+synthetic_assisted,crack,70_30,crack+texture,0.05,0.039780521262002745,0.039780521262002745,Class B,Ungraded,True,0.5033750130812854,,0.013375013081285414,policy behavior only
+synthetic_assisted,color,70_30,color,0.05,0.04955872369314324,0.04955872369314324,Class B,Ungraded,True,0.5132926001357774,,0.023292600135777386,policy behavior only
+synthetic_assisted,texture,70_30,texture,0.05,0.031141868512110735,0.031141868512110735,Class A,Class A,False,0.7622005946955284,0.77,-0.007799405304471652,policy behavior only
+synthetic_active_weights,size,60_40,size+color,0.04,0.038896189224704336,0.038896189224704336,Class A,Class A,False,0.7608672798948751,0.7645447087776867,-0.0036774288828115287,policy behavior only
+synthetic_active_weights,crack,60_40,crack+texture,0.06,0.032358046119514004,0.032358046119514004,Class A,Class A,False,0.8038480949684286,0.8135410263028227,-0.009692931334394084,policy behavior only
+synthetic_active_weights,color,60_40,color,0.18,0.17965545529122232,0.17965545529122232,Class A,Class A,False,0.7645447087776867,0.84,-0.07545529122231331,policy behavior only
+synthetic_active_weights,texture,60_40,texture,0.12,0.08256880733944953,0.08256880733944953,Class A,Class A,False,0.8135410263028227,0.84,-0.026458973697177313,policy behavior only

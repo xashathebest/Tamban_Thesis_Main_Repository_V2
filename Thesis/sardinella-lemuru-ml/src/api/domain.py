@@ -39,6 +39,7 @@ class FishLifecycle(StrEnum):
     CANDIDATE = "Candidate"
     CONFIRMED = "Confirmed"
     INSPECTING = "Inspecting"
+    REVIEW_REQUIRED = "Needs Review"
     GRADED = "Graded"
     TEMPORARILY_LOST = "Temporarily Lost"
     FINALIZED = "Finalized"
@@ -80,6 +81,8 @@ class Detection:
     model1_source_class: str | None = field(default=None, compare=False)
     lifecycle: FishLifecycle | None = field(default=None, compare=False)
     model1_label: str | None = field(default=None, compare=False)
+    native_track_id: int | None = field(default=None, compare=False)
+    detection_index: int | None = field(default=None, compare=False)
 
     @property
     def center(self) -> tuple[float, float]:
@@ -91,6 +94,9 @@ class Detection:
 
     def to_dict(self) -> dict[str, object]:
         payload = asdict(self)
+        for key in ("native_track_id", "detection_index"):
+            if payload[key] is None:
+                payload.pop(key)
         if self.confirmation is None:
             payload.pop("confirmation")
         if not self.model1_rejected:
@@ -274,7 +280,11 @@ def model1_rejection_analysis(evidence: dict, *, reason: str) -> dict:
         "model1_direct_rejection": evidence,
         "model2_used_for_grading": False,
     }
+    from src.inference.final_verdict import publish
+    publish(analysis, "Rejected", confidence)
     from src.inference.inspection_evidence import grade_trace
+    from src.inference.decision_audit import decision_audit
+    analysis["decision_audit"] = decision_audit(analysis)
     analysis["grade_trace"] = grade_trace(analysis)
     return analysis
 
@@ -295,6 +305,7 @@ class TrackingConfig:
     # When configured by an operator, it is recorded with each counted event
     # and never changes the count, class, or grade.
     decision_deadline_seconds: float | None = None
+    line_hysteresis: float = 0.0
 
     def __post_init__(self) -> None:
         if self.line_orientation not in {"vertical", "horizontal"}:
@@ -306,7 +317,9 @@ class TrackingConfig:
         expected = "vertical" if self.conveyor_direction in {"left_to_right", "right_to_left"} else "horizontal"
         if self.line_orientation != expected:
             raise ValueError(f"{self.conveyor_direction} requires a {expected} inspection line.")
-        if self.track_timeout <= 0:
+        if not 0 <= self.line_hysteresis < min(self.line_position, 1 - self.line_position):
+            raise ValueError("Line hysteresis must fit on both sides of the line.")
+        if not isfinite(self.track_timeout) or self.track_timeout <= 0:
             raise ValueError("Track timeout must be greater than zero.")
         if self.history_limit <= 0 or self.evidence_limit <= 0:
             raise ValueError("History and evidence limits must be greater than zero.")
@@ -321,6 +334,12 @@ class TrackingConfig:
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
+
+    def distance(self, center, frame_size) -> float:
+        """Signed distance in fractions of frame width/height. Positive is downstream."""
+        axis = 0 if self.line_orientation == "vertical" else 1
+        direction = 1 if self.conveyor_direction in {"left_to_right", "top_to_bottom"} else -1
+        return direction * (center[axis] / frame_size[axis] - self.line_position)
 
     def crossed(self, previous: tuple[float, float], current: tuple[float, float],
                 frame_size: tuple[int, int]) -> bool:
@@ -359,16 +378,23 @@ class TrackState:
     quality_analysis: dict[str, object] = field(default_factory=dict)
     temporarily_lost: bool = False
     pending_line_crossing: bool = False
+    crossed_at: float | None = None
     confirmation_reason: str | None = None
+    armed: bool = False
+    fish_number: int | None = None
+    native_track_id: int | None = None
+    detection_index: int | None = None
 
     @property
     def lifecycle(self) -> FishLifecycle:
-        if self.counted and self.grade_locked:
-            return FishLifecycle.FINALIZED
         if self.temporarily_lost:
             return FishLifecycle.TEMPORARILY_LOST
+        if self.counted and self.grade_locked:
+            return FishLifecycle.FINALIZED
         if self.grade_locked:
             return FishLifecycle.GRADED
+        if self.quality_analysis.get("terminal_review"):
+            return FishLifecycle.REVIEW_REQUIRED
         return FishLifecycle.INSPECTING if self.quality_analysis else FishLifecycle.CONFIRMED
 
     @property
@@ -425,6 +451,8 @@ class TrackState:
     def set_grade(self, grade: QualitySummary) -> None:
         if grade.track_id != self.track_id:
             raise ValueError("A grading result must use the same Model 1 track ID.")
+        if self.counted and self.grade_locked:
+            return
         if self.grade_locked:
             physical = (grade.analysis.get("verdict_source") == ANATOMICAL_REJECTION
                         and confirmed_head_absence(grade.analysis)
@@ -441,9 +469,15 @@ class TrackState:
         self.quality_confidence = grade.quality_confidence
         self.quality_parts = deepcopy(grade.parts)
         self.quality_votes = deepcopy(grade.quality_votes)
-        self.quality_analysis = deepcopy(grade.analysis)
+        # Camera summaries are immutable after publication. Copy the envelope
+        # we modify, leaving source-bound mask/feature arrays shared.
+        self.quality_analysis = dict(grade.analysis) if grade.analysis.get("inspection_source", {}).get("type") == "live_camera" else deepcopy(grade.analysis)
         if self.grade_locked:
             self.quality_analysis["final_grade"] = self.quality
+            trace = dict(self.quality_analysis.get("quality_trace") or {})
+            trace.setdefault("grade_locked", monotonic())
+            trace.setdefault("verdict_established", trace["grade_locked"])
+            self.quality_analysis["quality_trace"] = trace
             self.quality_analysis.setdefault("verdict_source", MODEL2_FEATURE_GRADING)
         self.quality_analysis["grade_lock"] = {
             "locked": self.grade_locked,
@@ -468,7 +502,13 @@ class TrackState:
         provisional_class, provisional_confidence = self.aggregate_classification()
         return {
             "track_id": self.track_id,
-            "label": f"Fish #{self.track_id}",
+            "fish_number": self.fish_number,
+            "native_track_id": self.native_track_id,
+            "detection_index": self.detection_index,
+            "fish_label": f"Fish #{self.fish_number}" if self.fish_number else (
+                "Needs Review" if self.quality_analysis.get("terminal_review") else "Analyzing"),
+            "label": f"Fish #{self.fish_number}" if self.fish_number else (
+                "Needs Review" if self.quality_analysis.get("terminal_review") else "Analyzing"),
             "bbox": list(self.bbox),
             "current_class": self.current_class,
             "current_confidence": self.current_confidence,
@@ -476,6 +516,7 @@ class TrackState:
             "previous_center": list(self.previous_center) if self.previous_center else None,
             "current_center": list(self.current_center),
             "counted": self.counted,
+            "line_crossed_monotonic": self.crossed_at,
             "observation_count": len(self.observations),
             "track_lifetime_detection_frames": self.lifetime_detection_frames,
             "provisional_class": provisional_class,
@@ -484,7 +525,8 @@ class TrackState:
             "final_confidence": self.final_confidence,
             "quality": self.quality,
             "grade_locked": self.grade_locked,
-            "grade_state": "finalized" if self.grade_locked or self.counted else "pending",
+            "grade_state": ("finalized" if self.grade_locked or self.counted else
+                            "review_required" if self.quality_analysis.get("terminal_review") else "pending"),
             "quality_confidence": self.quality_confidence,
             "parts": [dict(part) for part in self.quality_parts],
             "quality_votes": dict(self.quality_votes),
@@ -499,7 +541,7 @@ class TrackState:
 
 @dataclass(frozen=True)
 class InspectionEvent:
-    """A single immutable fish-counting event completed at the virtual line."""
+    """One inspection, created on a valid verdict or a qualifying line crossing."""
 
     track_id: int
     timestamp: str
@@ -518,11 +560,13 @@ class InspectionEvent:
     review_timestamp: str | None = None
     reviewer: str | None = None
     review_source: str | None = None
+    fish_number: int | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
             "track_id": self.track_id,
-            "fish_label": f"Fish #{self.track_id}",
+            "fish_number": self.fish_number,
+            "fish_label": f"Fish #{self.fish_number}" if self.fish_number else "Inspection",
             "timestamp": self.timestamp,
             "final_class": self.final_class,
             "final_confidence": self.final_confidence,
@@ -595,7 +639,7 @@ class SessionStatistics:
 
 
 class TrackingManager:
-    """Convert ByteTrack identities into direction-aware fish-counting events."""
+    """Record each verified identity once, on grade lock or a qualifying crossing."""
 
     def __init__(self, config: TrackingConfig | None = None) -> None:
         self.config = config or TrackingConfig()
@@ -609,6 +653,7 @@ class TrackingManager:
         # update the same durable event even after display eviction.
         self._locked_grades: dict[int, QualitySummary] = {}
         self._events_by_track: dict[int, InspectionEvent] = {}
+        self._saved_retired: set[int] = set()
         self._history: deque[InspectionEvent] = deque(maxlen=self.config.history_limit)
         # Keep a bounded session archive for the history page and file exports;
         # ``_history`` stays intentionally compact for the live dashboard.
@@ -640,7 +685,7 @@ class TrackingManager:
             try:
                 listener(action, dict(payload))
             except Exception as exc:  # pragma: no cover - defensive integration boundary
-                LOGGER.exception("Inspection event listener failed for %s / Fish #%s: %s", action, event.track_id, exc)
+                LOGGER.exception("Inspection event listener failed for %s / track %s: %s", action, event.track_id, exc)
 
     def reset_session(self) -> None:
         """Clear statistics and active tracks to avoid stale post-reset crossings."""
@@ -650,6 +695,7 @@ class TrackingManager:
             self._counted_track_ids.clear()
             self._locked_grades.clear()
             self._events_by_track.clear()
+            self._saved_retired.clear()
             self._history.clear()
             self._archive.clear()
             self._statistics.reset()
@@ -681,6 +727,19 @@ class TrackingManager:
         """Merge grade evidence with non-claiming persistent-track diagnostics."""
 
         result = dict(track.quality_analysis)
+        trace = dict(result.get("quality_trace") or {})
+        trace["first_persistent_detection"] = (result.get("live_evidence") or {}).get(
+            "first_detection_monotonic", track.created_at)
+        if track.crossed_at is not None:
+            trace["line_crossed"] = track.crossed_at
+        result["quality_trace"] = trace
+        if not track.grade_locked and not result.get("verdict_reason_code"):
+            result.update(verdict_status="NEEDS_REVIEW", final_grade="Ungraded",
+                          verdict_reason_code="UG_NO_GRADING_EVIDENCE",
+                          reason_codes=["UG_NO_GRADING_EVIDENCE"],
+                          verdict_reason_text="Confirmed crossing without usable grading evidence.")
+        from src.inference.final_verdict import publish
+        publish(result, track.quality, track.quality_confidence)
         result["track_stability"] = {
             "track_id": track.track_id,
             "number_of_frames": track.lifetime_detection_frames,
@@ -693,15 +752,19 @@ class TrackingManager:
             "finalized_state": "counted" if track.counted else "active",
             "lifecycle": track.lifecycle,
             "confirmation_reason": track.confirmation_reason,
-            "id_switch_check": "No separate ID-switch classifier is configured; evidence remains keyed to the persistent Model 1 tracker ID.",
+            "native_track_id": track.native_track_id,
+            "detection_index": track.detection_index,
+            "fish_number": track.fish_number,
         }
         if conveyor_timing is not None:
             # The count-line decision is final. Later Model 2 refreshes may
             # update quality evidence, but must never rewrite this elapsed time.
             result["conveyor_timing"] = dict(conveyor_timing)
+        from src.api.live_audit import grade_audit
+        result["inspection_audit"] = grade_audit(result)
         return result
 
-    def _conveyor_timing(self, track: TrackState, decision_timestamp: float) -> dict[str, object]:
+    def _conveyor_timing(self, track: TrackState, decision_timestamp: float, *, at_line: bool) -> dict[str, object]:
         """Describe elapsed tracked time without claiming a physical conveyor SLA."""
 
         elapsed_seconds = max(0.0, decision_timestamp - track.created_at)
@@ -718,7 +781,8 @@ class TrackingManager:
             "deadline_status": deadline_status,
             "measurement_scope": (
                 "Elapsed monotonic time from the first persistent Model 1 detection "
-                "to the virtual count-line decision; not physical entry or actuator confirmation."
+                + ("to the virtual count-line decision; not physical entry or actuator confirmation."
+                   if at_line else "to the accepted grading verdict, independent of line crossing.")
             ),
         }
 
@@ -758,12 +822,44 @@ class TrackingManager:
             and finite_number(confirmation.timestamp) and confirmation.timestamp <= timestamp
         )
 
+    def acknowledge_retirement(self, record: dict) -> None:
+        """Release full evidence only after SQLite committed the final live snapshot."""
+        analysis = record.get("analysis") or {}
+        if not (analysis.get("live_evidence") or {}).get("retired"):
+            return
+        key = record.get("track_id")
+        with self._lock:
+            current = self._events_by_track.get(key)
+            if (current is not None and current.timestamp == record.get("timestamp")
+                    and current.quality == record.get("quality")
+                    and current.analysis.get("live_evidence") == analysis["live_evidence"]):
+                self._saved_retired.add(key)
+
+    def prune_live_cache(self, retained: set[int]) -> None:
+        """The live verifier never recycles expired IDs. Keep session counts and locks
+        through recovery and late work. Offload only acknowledged historical evidence.
+        """
+        with self._lock:
+            for key in self._locked_grades.keys() - retained:
+                # A counted grade can be restored from its event until offloaded.
+                del self._locked_grades[key]
+            if not self._saved_retired:
+                return
+            expired = self._saved_retired - retained - {e.track_id for e in self._history}
+            if expired:
+                self._archive = deque((e for e in self._archive if e.track_id not in expired),
+                                      maxlen=SESSION_ARCHIVE_LIMIT)
+                for key in expired:
+                    self._events_by_track.pop(key, None)
+                self._saved_retired.difference_update(expired)
+
     def _restore_counted_track(self, track: TrackState) -> None:
         """Keep a returning ID finalized even after its live state timed out."""
 
         track.counted = True
         event = self._events_by_track.get(track.track_id)
         if event is not None:
+            track.fish_number = event.fish_number
             track.final_class = event.final_class
             track.final_confidence = event.final_confidence
             track.quality = event.quality
@@ -783,6 +879,147 @@ class TrackingManager:
             maxlen=SESSION_ARCHIVE_LIMIT,
         )
 
+    def _apply_grade(self, track, grade, notifications):
+        track_id = track.track_id
+        previous_quality = track.quality
+        was_locked = track.grade_locked
+        direct_rejection = (not (track.counted and was_locked) and grade is not None and is_model1_rejection(grade)
+                            and track.quality_analysis.get("verdict_source") != MODEL1_DIRECT_REJECTION)
+        if grade is not None:
+            track.set_grade(grade)
+        rejection_update = direct_rejection or (was_locked and track.quality != previous_quality
+            and track.quality_analysis.get("verdict_source") == ANATOMICAL_REJECTION)
+        if track.grade_locked and (rejection_update or track_id not in self._locked_grades):
+            self._locked_grades[track_id] = QualitySummary(
+                track_id, track.quality, track.quality_confidence,
+                track.quality_parts, track.quality_votes, track.quality_analysis,
+            )
+        if track.counted and grade is not None and not was_locked:
+            if previous_quality != track.quality:
+                self._statistics.reclassify(previous_quality, track.quality)
+            event = self._events_by_track[track_id]
+            current_analysis = self._event_analysis(track)
+            # A direct decision has no weighted verdict. Keeping an
+            # older fusion payload made readers restore its old grade.
+            analysis = current_analysis if direct_rejection else {**event.analysis, **current_analysis}
+            analysis["quality_trace"] = {**event.analysis.get("quality_trace", {}), **current_analysis["quality_trace"]}
+            # A provisional pair and its reasons belong to exactly one
+            # grading observation. An unavailable refresh clears them.
+            for field in ("provisional_grade", "provisional_score", "verdict_reason_code",
+                          "verdict_reason_text", "reason_codes"):
+                if field not in current_analysis:
+                    analysis.pop(field, None)
+            # Metadata captured at counting/review time stays attached
+            # when an Ungraded result later receives its final grade.
+            for key in ("conveyor_timing", "inspection_trigger", "structural_evidence", "best_frame", "thumbnail"):
+                if key in event.analysis:
+                    analysis[key] = event.analysis[key]
+            if "inspection_audit" in analysis and "conveyor_timing" in analysis:
+                analysis["inspection_audit"]["conveyor_timing"] = analysis["conveyor_timing"]
+            updated_event = replace(
+                event, quality=track.quality,
+                quality_confidence=track.quality_confidence,
+                parts=track.quality_parts, analysis=analysis,
+            )
+            if updated_event != event:
+                self._replace_event(updated_event)
+                notifications.append(("updated", updated_event))
+
+    def _create_inspection(self, track: TrackState, notifications, now: float, *, at_line=False,
+                           event_timestamp=None, processing_time_ms=None, event_metadata=None) -> InspectionEvent:
+        """Called under the tracker lock. One identity owns one number and one creation."""
+        if track.track_id in self._counted_track_ids or not (track.grade_locked or at_line):
+            raise RuntimeError("Inspection creation requires a new, eligible track.")
+        metadata = event_metadata(track) if event_metadata else {}
+        track.final_class, track.final_confidence = track.aggregate_classification()
+        track.counted = True
+        track.fish_number = len(self._counted_track_ids) + 1
+        track.pending_crossing = track.pending_line_crossing = False
+        timing = self._conveyor_timing(track, now, at_line=at_line)
+        analysis = self._event_analysis(track, conveyor_timing=timing)
+        analysis["quality_trace"]["inspection_created"] = monotonic()
+        analysis.update(metadata)
+        analysis["inspection_trigger"] = "directional_crossing" if at_line else "final_verdict"
+        event = InspectionEvent(
+            track_id=track.track_id, fish_number=track.fish_number,
+            timestamp=event_timestamp or utc_now(), final_class=track.final_class,
+            final_confidence=track.final_confidence, decision="COUNTED", bbox=track.bbox,
+            quality=track.quality, quality_confidence=track.quality_confidence,
+            parts=track.quality_parts, processing_time_ms=processing_time_ms, analysis=analysis,
+        )
+        self._counted_track_ids.add(track.track_id)
+        self._history.appendleft(event)
+        self._archive.appendleft(event)
+        self._events_by_track[track.track_id] = event
+        self._statistics.record(event)
+        notifications.append(("created", event))
+        return event
+
+    def accept_evidence(self, grade: QualitySummary, *, confirmation: tuple[Detection, float, bool] | None = None,
+                        decision_timestamp: float | None = None, processing_time_ms: float | None = None) -> bool:
+        """Apply one source-bound delayed result without simulating a detection."""
+        if grade.quality in LOCKABLE_GRADE_NAMES and not is_lockable_verdict(grade, require_temporal_evidence=True):
+            return False
+        notifications = []
+        with self._lock:
+            track = self._tracks.get(grade.track_id)
+            if track is None and confirmation is not None and grade.track_id not in self._counted_track_ids:
+                # A delayed verdict can itself confirm a candidate. Use the verifier's
+                # latest real observation without advancing any other track.
+                detection, observed_at, visible = confirmation
+                if (detection.track_id != grade.track_id or detection.lifecycle != FishLifecycle.CONFIRMED
+                        or not self._valid_detection(detection, observed_at)):
+                    return False
+                track = TrackState.from_detection(detection, observed_at)
+                track.native_track_id = detection.native_track_id
+                track.detection_index = detection.detection_index
+                track.temporarily_lost = not visible
+                self._tracks[grade.track_id] = track
+            if track is None:
+                event = self._events_by_track.get(grade.track_id)
+                if event is None or event.quality in LOCKABLE_GRADE_NAMES:
+                    return False
+                evidence = event.analysis.get("track_stability", {})
+                last = evidence.get("last_seen_monotonic", 0.)
+                track = TrackState.from_detection(Detection(0, "Fish", event.final_confidence,
+                                                            event.bbox, event.track_id), last)
+                self._restore_counted_track(track)
+                track.created_at = evidence.get("first_seen_monotonic", last)
+                track.lifetime_detection_frames = evidence.get("track_lifetime_detection_frames", 1)
+                track.confirmation_reason = evidence.get("confirmation_reason")
+                track.native_track_id = evidence.get("native_track_id")
+                track.detection_index = evidence.get("detection_index")
+            if track.grade_locked:
+                return False
+            self._apply_grade(track, grade, notifications)
+            if track.grade_locked and not track.counted:
+                self._create_inspection(track, notifications,
+                    track.last_seen if decision_timestamp is None else decision_timestamp,
+                    processing_time_ms=processing_time_ms)
+        for action, event in notifications:
+            self._notify_event_listeners(action, event)
+        return True
+
+    def _qualifying_crossing(self, track: TrackState, frame_size: tuple[int, int]) -> bool:
+        """Fallback for a verified fish with no accepted grade at the line."""
+        if track.previous_center is None:
+            return False
+        band = self.config.line_hysteresis
+        if band:
+            track.armed |= self.config.distance(track.previous_center, frame_size) <= -band
+            distance = self.config.distance(track.current_center, frame_size)
+            crossed = track.armed and distance >= band
+            if distance < band:
+                track.pending_crossing = track.pending_line_crossing = False
+        else:
+            crossed = self._crossed(track.previous_center, track.current_center, frame_size)
+        if crossed:
+            track.pending_crossing = True
+        elif not self._downstream(track.current_center, frame_size):
+            track.pending_crossing = track.pending_line_crossing = False
+        return (track.current_confidence >= self.config.counting_confidence_threshold
+                and (track.pending_crossing or track.pending_line_crossing))
+
     def update(
         self,
         detections: Iterable[Detection],
@@ -792,6 +1029,7 @@ class TrackingManager:
         grades: dict[int, QualitySummary] | None = None,
         processing_time_ms: float | None = None,
         retained_track_ids: set[int] | None = None,
+        event_metadata: Callable[[TrackState], dict] | None = None,
     ) -> list[InspectionEvent]:
         now = monotonic() if timestamp is None else timestamp
         notifications: list[tuple[str, InspectionEvent]] = []
@@ -816,6 +1054,9 @@ class TrackingManager:
 
             events: list[InspectionEvent] = []
             for track_id, detection in tracked_detections.items():
+                if track_id in self._counted_track_ids and track_id not in self._events_by_track:
+                    # A stale delivery cannot resurrect an archived physical identity.
+                    continue
                 grade = (grades or {}).get(track_id)
                 if (detection.lifecycle == FishLifecycle.CONFIRMED and grade is not None
                         and grade.quality in LOCKABLE_GRADE_NAMES
@@ -835,86 +1076,27 @@ class TrackingManager:
                         track.set_grade(locked)
                 else:
                     track.observe(detection, now, self.config.evidence_limit)
-                previous_quality = track.quality
-                was_locked = track.grade_locked
-                direct_rejection = (grade is not None and is_model1_rejection(grade)
-                                    and track.quality_analysis.get("verdict_source") != MODEL1_DIRECT_REJECTION)
-                if grade is not None:
-                    track.set_grade(grade)
-                rejection_update = direct_rejection or (was_locked and track.quality != previous_quality
-                    and track.quality_analysis.get("verdict_source") == ANATOMICAL_REJECTION)
-                if track.grade_locked and (rejection_update or track_id not in self._locked_grades):
-                    self._locked_grades[track_id] = deepcopy(QualitySummary(
-                        track_id, track.quality, track.quality_confidence,
-                        track.quality_parts, track.quality_votes, track.quality_analysis,
-                    ))
-
-                if track.counted and grade is not None and (not was_locked or rejection_update):
-                    if previous_quality != track.quality:
-                        self._statistics.reclassify(previous_quality, track.quality)
-                    event = self._events_by_track[track_id]
-                    current_analysis = self._event_analysis(track)
-                    # A direct decision has no weighted verdict. Keeping an
-                    # older fusion payload made readers restore its old grade.
-                    analysis = current_analysis if direct_rejection else {**event.analysis, **current_analysis}
-                    # A provisional pair and its reasons belong to exactly one
-                    # grading observation. An unavailable refresh clears them.
-                    for field in ("provisional_grade", "provisional_score", "verdict_reason_code",
-                                  "verdict_reason_text", "reason_codes"):
-                        if field not in current_analysis:
-                            analysis.pop(field, None)
-                    # Metadata captured at counting/review time stays attached
-                    # when an Ungraded result later receives its final grade.
-                    for key in ("conveyor_timing", "structural_evidence", "best_frame"):
-                        if key in event.analysis:
-                            analysis[key] = event.analysis[key]
-                    updated_event = replace(
-                        event, quality=track.quality,
-                        quality_confidence=track.quality_confidence,
-                        parts=track.quality_parts, analysis=analysis,
-                    )
-                    if updated_event != event:
-                        self._replace_event(updated_event)
-                        notifications.append(("updated", updated_event))
-                if track_id in self._counted_track_ids or track.counted or track.previous_center is None:
+                track.native_track_id = detection.native_track_id
+                track.detection_index = detection.detection_index
+                crossing = track.crossed_at is None and self._qualifying_crossing(track, frame_size)
+                if crossing:
+                    track.crossed_at = now
+                    if track.counted and track_id in self._events_by_track:
+                        previous = self._events_by_track[track_id]
+                        trace = previous.analysis.get("quality_trace") or {}
+                        if "line_crossed" not in trace:
+                            updated = replace(previous, analysis={**previous.analysis,
+                                "quality_trace": {**trace, "line_crossed": now}})
+                            self._replace_event(updated)
+                            # Persist this telemetry with the existing retirement update.
+                            # A crossing after lock must never create another delivery.
+                self._apply_grade(track, grade, notifications)
+                if track.counted:
                     continue
-                crossed = self._crossed(track.previous_center, track.current_center, frame_size)
-                if crossed:
-                    track.pending_crossing = True
-                elif not self._downstream(track.current_center, frame_size):
-                    track.pending_crossing = False
-                    track.pending_line_crossing = False
-                if detection.confidence < self.config.counting_confidence_threshold:
+                if not track.grade_locked and not crossing:
                     continue
-                if not (track.pending_crossing or track.pending_line_crossing):
-                    continue
-
-                final_class, final_confidence = track.aggregate_classification()
-                track.counted = True
-                track.pending_crossing = False
-                self._counted_track_ids.add(track_id)
-                track.final_class = final_class
-                track.final_confidence = final_confidence
-                conveyor_timing = self._conveyor_timing(track, now)
-                event = InspectionEvent(
-                    track_id=track.track_id,
-                    timestamp=event_timestamp or utc_now(),
-                    final_class=final_class,
-                    final_confidence=final_confidence,
-                    decision="COUNTED",
-                    bbox=track.bbox,
-                    quality=track.quality,
-                    quality_confidence=track.quality_confidence,
-                    parts=track.quality_parts,
-                    processing_time_ms=processing_time_ms,
-                    analysis=self._event_analysis(track, conveyor_timing=conveyor_timing),
-                )
-                self._history.appendleft(event)
-                self._archive.appendleft(event)
-                self._events_by_track[track_id] = event
-                self._statistics.record(event)
-                events.append(event)
-                notifications.append(("created", event))
+                events.append(self._create_inspection(track, notifications, now, at_line=not track.grade_locked,
+                    event_timestamp=event_timestamp, processing_time_ms=processing_time_ms, event_metadata=event_metadata))
         for action, event in notifications:
             self._notify_event_listeners(action, event)
         return events
@@ -999,6 +1181,32 @@ class TrackingManager:
         if notify:
             self._notify_event_listeners("reviewed", reviewed_event)
         return reviewed_event.to_dict()
+
+    def attach_surface(self, track_id, frame_id, updates, elapsed):
+        """A delayed diagnostic can enrich only the exact observation that produced it."""
+        def merge(analysis):
+            if (analysis.get("inspection_source") or {}).get("frame_id") != frame_id:
+                return None
+            return {**analysis, **updates, "performance": {**analysis.get("performance", {}),
+                    "structural_damage_ms": round(elapsed * 1000, 3), "structural_damage_scope": "background"}}
+
+        with self._lock:
+            track = self._tracks.get(track_id)
+            active = merge(track.quality_analysis) if track else None
+            if active is not None:
+                track.quality_analysis = active
+            locked = self._locked_grades.get(track_id)
+            refreshed = merge(locked.analysis) if locked else None
+            if refreshed is not None:
+                self._locked_grades[track_id] = replace(locked, analysis=refreshed)
+            event = self._events_by_track.get(track_id)
+            enriched = merge(event.analysis) if event else None
+            if enriched is not None:
+                event = replace(event, analysis=enriched)
+                self._replace_event(event)
+        if enriched is not None:
+            self._notify_event_listeners("updated", event)
+        return active is not None or enriched is not None
 
     def update_event_analysis(self, track_id: int, updates: dict[str, object]) -> dict[str, object] | None:
         """Add finalized metadata (for example one saved best crop) to an event.
@@ -1086,6 +1294,9 @@ class InspectionState:
         self.frame_jpeg: bytes | None = None
         self.frame_version = 0
         self._frame_generation = 0
+        self._session_frame_base = 0
+        self._started_monotonic: float | None = None
+        self._capturing_seconds = 0.0
         self.frame_size: tuple[int, int] | None = None
         self.session_started_at = datetime.now().astimezone().isoformat(timespec="seconds")
         self.display_settings = {
@@ -1139,6 +1350,8 @@ class InspectionState:
                 return False
             self.inspection_status = "starting"
             self.camera_status = "connecting"
+            if not self._capturing_seconds:
+                self.session_started_at = datetime.now().astimezone().isoformat(timespec="seconds")
             self.tracker_status = "disabled" if self.runtime_mode == PART_PREVIEW_MODE else "starting"
             self.message = (
                 "Opening the camera for raw part-model preview. Fish counting is disabled."
@@ -1157,6 +1370,7 @@ class InspectionState:
             if self.inspection_status != "starting":
                 return
             self.inspection_status = "running"
+            self._started_monotonic = monotonic()
             self.camera_status = "connected"
             self.tracker_status = "disabled" if self.runtime_mode == PART_PREVIEW_MODE else "ready"
             self.message = (
@@ -1165,8 +1379,14 @@ class InspectionState:
                 else "Inspection is running."
             )
 
+    def _pause_clock(self):
+        if self._started_monotonic is not None:
+            self._capturing_seconds += max(0., monotonic()-self._started_monotonic)
+            self._started_monotonic = None
+
     def mark_stopping(self) -> None:
         with self._lock:
+            self._pause_clock()
             if self.inspection_status != "errored":
                 self.inspection_status = "stopping"
                 self.message = "Stop requested; waiting for the camera and inference worker to finish."
@@ -1174,6 +1394,7 @@ class InspectionState:
 
     def mark_stopped(self, message: str = "Inspection is stopped.") -> None:
         with self._lock:
+            self._pause_clock()
             self.inspection_status = "stopped"
             self.camera_status = "disconnected"
             self.tracker_status = "disabled" if self.runtime_mode == PART_PREVIEW_MODE else "stopped"
@@ -1191,8 +1412,20 @@ class InspectionState:
             self.detections = []
             self.fps = 0.0
 
+    def camera_gap(self, reason: str) -> None:
+        with self._lock:
+            if self.inspection_status in {"starting", "running"}:
+                self.inspection_status = "starting"
+                self._pause_clock()
+                self.camera_status = "reconnecting"
+                self.message = reason
+                self._frame_generation += 1
+                self.frame_jpeg = None
+                self.fps = 0.
+
     def mark_error(self, message: str) -> None:
         with self._lock:
+            self._pause_clock()
             self.inspection_status = "errored"
             self.camera_status = "error"
             self.tracker_status = "disabled" if self.runtime_mode == PART_PREVIEW_MODE else "error"
@@ -1207,6 +1440,17 @@ class InspectionState:
             self.tracker_status = "error"
             self.message = message
 
+    def accept_quality_result(self, grade: QualitySummary, *, confirmation, decision_timestamp, processing_time_ms) -> bool:
+        """Publish delayed evidence atomically with respect to status snapshots."""
+        with self._lock:
+            accepted = self.tracking.accept_evidence(grade, confirmation=confirmation,
+                decision_timestamp=decision_timestamp, processing_time_ms=processing_time_ms)
+            if accepted and confirmation is not None:
+                detection, _, visible = confirmation
+                if visible:
+                    self.detections = [detection if d.track_id == grade.track_id else d for d in self.detections]
+            return accepted
+
     def process_detections(
         self,
         detections: list[Detection],
@@ -1215,6 +1459,7 @@ class InspectionState:
         grades: dict[int, QualitySummary] | None = None,
         processing_time_ms: float | None = None,
         retained_track_ids: set[int] | None = None,
+        event_metadata: Callable[[TrackState], dict] | None = None,
     ) -> list[InspectionEvent]:
         with self._lock:
             if self.runtime_mode != WHOLE_FISH_MODE:
@@ -1227,6 +1472,7 @@ class InspectionState:
                 grades=grades,
                 processing_time_ms=processing_time_ms,
                 retained_track_ids=retained_track_ids,
+                event_metadata=event_metadata,
             )
             self.tracker_status = "ready"
             if events:
@@ -1302,7 +1548,11 @@ class InspectionState:
             self.tracking.reset_session()
             self.detections = []
             self._frame_generation += 1
+            self._session_frame_base = self.frame_version
+            self._started_monotonic = monotonic() if self.inspection_status == "running" else None
+            self._capturing_seconds = 0.0
             self.frame_jpeg = None
+            self.fps = 0.0
             self.session_started_at = datetime.now().astimezone().isoformat(timespec="seconds")
             self.message = (
                 "Part preview reset. Fish counting remains disabled."
@@ -1323,7 +1573,8 @@ class InspectionState:
                 system_status = "healthy"
             else:
                 system_status = "attention"
-            active_tracks = self.tracking.active_tracks()
+            active_tracks = [row for row in self.tracking.active_tracks()
+                             if row["lifecycle"] != FishLifecycle.TEMPORARILY_LOST]
             # The live result panel must follow a currently detected fish, not
             # wait until that fish crosses the virtual counting line.  Completed
             # events remain available as the fallback when no track is active.
@@ -1336,10 +1587,9 @@ class InspectionState:
             elif latest_event is not None:
                 current_detection = dict(latest_event)
             counters = self.tracking.counters()
-            try:
-                elapsed_seconds = max(0.0, (datetime.now().astimezone() - datetime.fromisoformat(self.session_started_at)).total_seconds())
-            except ValueError:
-                elapsed_seconds = 0.0
+            elapsed_seconds = self._capturing_seconds
+            if self._started_monotonic is not None:
+                elapsed_seconds += max(0., monotonic() - self._started_monotonic)
             fish_per_minute = counters["total"] / elapsed_seconds * 60.0 if elapsed_seconds else 0.0
             archive_size, review_queue_count = self.tracking.archive_counts()
             return {
@@ -1363,6 +1613,7 @@ class InspectionState:
                 "display_settings": dict(self.display_settings),
                 "frame_size": list(self.frame_size) if self.frame_size else None,
                 "session_started_at": self.session_started_at,
+                "session_capture_seconds": round(elapsed_seconds, 3),
                 "active_fish_count": len(active_tracks),
                 "active_tracks": active_tracks,
                 "latest_event": latest_event,
@@ -1375,7 +1626,7 @@ class InspectionState:
                 "review_queue_count": review_queue_count,
                 "system_performance": {
                     "fps": round(self.fps, 2),
-                    "frames_published": self.frame_version,
+                    "frames_published": self.frame_version - self._session_frame_base,
                     "fish_per_minute": round(fish_per_minute, 2),
                     "dropped_frames": None,
                     "dropped_frames_note": "Camera backend does not expose a reliable dropped-frame count.",

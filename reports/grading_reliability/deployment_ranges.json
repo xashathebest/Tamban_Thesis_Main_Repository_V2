@@ -1,0 +1,1196 @@
+[
+  {
+    "family": "size",
+    "measurement_method": "exclusive_model2_body_centerline_v1",
+    "scope": "complete_anatomical_body",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 2,
+    "by_grade": {
+      "Class B": {
+        "n": 3,
+        "metrics": {
+          "body_area_to_length_squared": {
+            "n": 3,
+            "median": 0.20043863576160212,
+            "min": 0.19201461284076912,
+            "max": 0.2005095736696889
+          },
+          "body_height_to_width_ratio": {
+            "n": 3,
+            "median": 3.73375371800923,
+            "min": 3.678152274209884,
+            "max": 3.9983822424561417
+          },
+          "body_median_width_px": {
+            "n": 3,
+            "median": 308.75,
+            "min": 302.75,
+            "max": 403.75
+          },
+          "body_profile_axis_ratio": {
+            "n": 3,
+            "median": 4.116724,
+            "min": 3.885025,
+            "max": 4.460129
+          },
+          "body_profile_residual_width_ratio": {
+            "n": 3,
+            "median": 0.060667,
+            "min": 0.056411,
+            "max": 0.060876
+          },
+          "body_region_length_px": {
+            "n": 3,
+            "median": 1485.3990030724567,
+            "min": 1450.5633194465859,
+            "max": 1684.593741588127
+          },
+          "body_region_max_width_px": {
+            "n": 3,
+            "median": 388.5,
+            "min": 371.5,
+            "max": 458.0
+          },
+          "body_region_width_cv": {
+            "n": 3,
+            "median": 0.3073093271794656,
+            "min": 0.2573406914698915,
+            "max": 0.3475310398088141
+          },
+          "body_width_p85_px": {
+            "n": 3,
+            "median": 378.875,
+            "min": 359.75,
+            "max": 427.125
+          },
+          "body_width_to_length_ratio": {
+            "n": 3,
+            "median": 0.2678269847249545,
+            "min": 0.2501011507558407,
+            "max": 0.27187563902987494
+          },
+          "centerline_arc_to_chord_ratio": {
+            "n": 3,
+            "median": 1.007448211468825,
+            "min": 1.0014105255550678,
+            "max": 1.007791558779229
+          },
+          "centerline_internal_gap_pixels": {
+            "n": 3,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "native_body_pixels": {
+            "n": 3,
+            "median": 423663.0,
+            "min": 421899,
+            "max": 568816
+          },
+          "projected_corner_samples_excluded": {
+            "n": 3,
+            "median": 83.0,
+            "min": 74,
+            "max": 86
+          },
+          "robust_body_width_to_length_ratio": {
+            "n": 3,
+            "median": 0.25354777799265354,
+            "min": 0.24219081826221722,
+            "max": 0.2611916314997867
+          },
+          "transect_coverage": {
+            "n": 3,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        }
+      },
+      "Rejected": {
+        "n": 1,
+        "metrics": {
+          "body_area_to_length_squared": {
+            "n": 1,
+            "median": 0.1878134278523133,
+            "min": 0.1878134278523133,
+            "max": 0.1878134278523133
+          },
+          "body_height_to_width_ratio": {
+            "n": 1,
+            "median": 3.434362560210156,
+            "min": 3.434362560210156,
+            "max": 3.434362560210156
+          },
+          "body_median_width_px": {
+            "n": 1,
+            "median": 337.25,
+            "min": 337.25,
+            "max": 337.25
+          },
+          "body_profile_axis_ratio": {
+            "n": 1,
+            "median": 3.722178,
+            "min": 3.722178,
+            "max": 3.722178
+          },
+          "body_profile_residual_width_ratio": {
+            "n": 1,
+            "median": 0.020634,
+            "min": 0.020634,
+            "max": 0.020634
+          },
+          "body_region_length_px": {
+            "n": 1,
+            "median": 1583.241140256882,
+            "min": 1583.241140256882,
+            "max": 1583.241140256882
+          },
+          "body_region_max_width_px": {
+            "n": 1,
+            "median": 461.0,
+            "min": 461.0,
+            "max": 461.0
+          },
+          "body_region_width_cv": {
+            "n": 1,
+            "median": 0.3553711384632497,
+            "min": 0.3553711384632497,
+            "max": 0.3553711384632497
+          },
+          "body_width_p85_px": {
+            "n": 1,
+            "median": 442.0,
+            "min": 442.0,
+            "max": 442.0
+          },
+          "body_width_to_length_ratio": {
+            "n": 1,
+            "median": 0.2911748490348112,
+            "min": 0.2911748490348112,
+            "max": 0.2911748490348112
+          },
+          "centerline_arc_to_chord_ratio": {
+            "n": 1,
+            "median": 1.0127308760665903,
+            "min": 1.0127308760665903,
+            "max": 1.0127308760665903
+          },
+          "centerline_internal_gap_pixels": {
+            "n": 1,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "native_body_pixels": {
+            "n": 1,
+            "median": 470783.0,
+            "min": 470783,
+            "max": 470783
+          },
+          "projected_corner_samples_excluded": {
+            "n": 1,
+            "median": 11.0,
+            "min": 11,
+            "max": 11
+          },
+          "robust_body_width_to_length_ratio": {
+            "n": 1,
+            "median": 0.2791741502676498,
+            "min": 0.2791741502676498,
+            "max": 0.2791741502676498
+          },
+          "transect_coverage": {
+            "n": 1,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "color",
+    "measurement_method": "owned_body_native_hsv_v3",
+    "scope": "assigned_body_observation_window",
+    "body_region_source": "owned_body_polygon_with_semantic_agreement",
+    "polygon_implementation": "e08f4caf86df370b87eec7edcbd0a61c9633783571b26ff7fa7482335badfeb3",
+    "split": "learning_train",
+    "groups": 3,
+    "by_grade": {
+      "Class B": {
+        "n": 3,
+        "metrics": {
+          "body_highlight_contrast": {
+            "n": 2,
+            "median": 0.134969001450981,
+            "min": 0.10803324099720002,
+            "max": 0.161904761904762
+          },
+          "body_highlight_diffuse_warmth": {
+            "n": 2,
+            "median": 0.0850401092336576,
+            "min": 0.048387096774193505,
+            "max": 0.12169312169312167
+          },
+          "body_highlight_exposure_v90": {
+            "n": 2,
+            "median": 0.41823529411765276,
+            "min": 0.4117647058823529,
+            "max": 0.4247058823529526
+          },
+          "body_highlight_interior_sample_count": {
+            "n": 2,
+            "median": 49592.0,
+            "min": 47171,
+            "max": 52013
+          },
+          "body_highlight_specular_fraction": {
+            "n": 2,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "body_highlight_yellow_fraction": {
+            "n": 2,
+            "median": 0.3824139688045656,
+            "min": 0.32669285093847955,
+            "max": 0.43813508667065154
+          },
+          "brown_ratio_proxy": {
+            "n": 3,
+            "median": 0.13429541876444248,
+            "min": 0.1199339178334151,
+            "max": 0.3095605608843633
+          },
+          "dark_patch_ratio_proxy": {
+            "n": 3,
+            "median": 0.34927760979835387,
+            "min": 0.3351228611587133,
+            "max": 0.45547066186605156
+          },
+          "discoloration_coverage_proxy": {
+            "n": 3,
+            "median": 0.620691445795361,
+            "min": 0.4879390565040448,
+            "max": 0.8603449973277826
+          },
+          "mean_hue_deg": {
+            "n": 3,
+            "median": 41.64672888021919,
+            "min": 31.001297918354435,
+            "max": 183.6009778787038
+          },
+          "mean_saturation": {
+            "n": 3,
+            "median": 0.2400533746327558,
+            "min": 0.21406865180739917,
+            "max": 0.40422297956215325
+          },
+          "mean_value": {
+            "n": 3,
+            "median": 0.2873571497387931,
+            "min": 0.2631473026047639,
+            "max": 0.2939807735643382
+          },
+          "median_hue_deg": {
+            "n": 3,
+            "median": 45.0,
+            "min": 44.0,
+            "max": 173.3333333333333
+          },
+          "median_saturation": {
+            "n": 3,
+            "median": 0.19101123595505615,
+            "min": 0.1509433962264151,
+            "max": 0.3555555555555556
+          },
+          "median_value": {
+            "n": 3,
+            "median": 0.3137254901960784,
+            "min": 0.2823529411764706,
+            "max": 0.3176470588235294
+          },
+          "specular_ratio_proxy": {
+            "n": 3,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "yellow_ratio_proxy": {
+            "n": 3,
+            "median": 0.26757115915243956,
+            "min": 0.13931059329365558,
+            "max": 0.33203179938679644
+          }
+        }
+      },
+      "Rejected": {
+        "n": 4,
+        "metrics": {
+          "body_highlight_contrast": {
+            "n": 3,
+            "median": 0.13441666666664465,
+            "min": 0.12195121951219501,
+            "max": 0.24137931034482762
+          },
+          "body_highlight_diffuse_warmth": {
+            "n": 3,
+            "median": 0.07920792079207921,
+            "min": -0.00506329113924056,
+            "max": 0.22797927461139897
+          },
+          "body_highlight_exposure_v90": {
+            "n": 3,
+            "median": 0.47058823529411764,
+            "min": 0.3411764705882353,
+            "max": 0.4823529411764706
+          },
+          "body_highlight_interior_sample_count": {
+            "n": 3,
+            "median": 50079.0,
+            "min": 45088,
+            "max": 50393
+          },
+          "body_highlight_specular_fraction": {
+            "n": 3,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "body_highlight_yellow_fraction": {
+            "n": 3,
+            "median": 0.2909773215220019,
+            "min": 0.031144870569071142,
+            "max": 0.5029426507992499
+          },
+          "brown_ratio_proxy": {
+            "n": 4,
+            "median": 0.11596523056119001,
+            "min": 0.030560932999669485,
+            "max": 0.49172677302049966
+          },
+          "dark_patch_ratio_proxy": {
+            "n": 4,
+            "median": 0.2264007092265608,
+            "min": 0.20867762091379827,
+            "max": 0.7482328932438989
+          },
+          "discoloration_coverage_proxy": {
+            "n": 4,
+            "median": 0.578464241096373,
+            "min": 0.2452901458992398,
+            "max": 0.9830305630284781
+          },
+          "mean_hue_deg": {
+            "n": 4,
+            "median": 44.35970527138407,
+            "min": 25.44283800100996,
+            "max": 219.65301256720937
+          },
+          "mean_saturation": {
+            "n": 4,
+            "median": 0.25781466443607715,
+            "min": 0.16212933364498056,
+            "max": 0.5902332913889998
+          },
+          "mean_value": {
+            "n": 4,
+            "median": 0.33636945656528333,
+            "min": 0.20462455137897337,
+            "max": 0.36640422887760016
+          },
+          "median_hue_deg": {
+            "n": 4,
+            "median": 55.26315789473685,
+            "min": 37.24137931034485,
+            "max": 191.99999999999994
+          },
+          "median_saturation": {
+            "n": 4,
+            "median": 0.18506493506493504,
+            "min": 0.08695652173913043,
+            "max": 0.588235294117647
+          },
+          "median_value": {
+            "n": 4,
+            "median": 0.3764705882352941,
+            "min": 0.21176470588235294,
+            "max": 0.403921568627451
+          },
+          "specular_ratio_proxy": {
+            "n": 4,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "yellow_ratio_proxy": {
+            "n": 4,
+            "median": 0.20532629117647766,
+            "min": 0.029610699277586288,
+            "max": 0.4610847211281651
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "texture",
+    "measurement_method": "owned_body_128px_masked_texture_v2",
+    "scope": "assigned_body_observation_window",
+    "body_region_source": "owned_body_polygon_with_semantic_agreement",
+    "polygon_implementation": "e08f4caf86df370b87eec7edcbd0a61c9633783571b26ff7fa7482335badfeb3",
+    "split": "learning_train",
+    "groups": 3,
+    "by_grade": {
+      "Class B": {
+        "n": 3,
+        "metrics": {
+          "edge_density_proxy": {
+            "n": 3,
+            "median": 0.014145810663764961,
+            "min": 0.01092896174863388,
+            "max": 0.02722222222222222
+          },
+          "glcm_contrast": {
+            "n": 3,
+            "median": 0.8490123456790124,
+            "min": 0.8147854636024001,
+            "max": 0.9298707815832392
+          },
+          "glcm_correlation": {
+            "n": 3,
+            "median": 0.8115089921945567,
+            "min": 0.8064862847119115,
+            "max": 0.8578361638737432
+          },
+          "glcm_energy": {
+            "n": 3,
+            "median": 0.07767996494436824,
+            "min": 0.05702361935892119,
+            "max": 0.08111210628177123
+          },
+          "glcm_entropy": {
+            "n": 3,
+            "median": 4.288853720892622,
+            "min": 4.253921763138659,
+            "max": 4.541648857313616
+          },
+          "glcm_homogeneity": {
+            "n": 3,
+            "median": 0.7237639796659403,
+            "min": 0.7226074270027093,
+            "max": 0.7257970624128829
+          },
+          "glcm_valid_pair_count": {
+            "n": 3,
+            "median": 8100.0,
+            "min": 7971,
+            "max": 8833
+          },
+          "gradient_p90_proxy": {
+            "n": 3,
+            "median": 0.0751684091320751,
+            "min": 0.07360913051636084,
+            "max": 0.07895054681392166
+          },
+          "gradient_std_proxy": {
+            "n": 3,
+            "median": 0.026744522779957806,
+            "min": 0.026538708938818843,
+            "max": 0.031033937446808962
+          },
+          "lbp_entropy": {
+            "n": 3,
+            "median": 3.157438376934169,
+            "min": 3.152356400280495,
+            "max": 3.1581152601772136
+          },
+          "lbp_nonuniform_ratio": {
+            "n": 3,
+            "median": 0.2410228509249184,
+            "min": 0.22553402881271734,
+            "max": 0.25
+          },
+          "lbp_uniform_bin_0": {
+            "n": 3,
+            "median": 0.05767138193688792,
+            "min": 0.04967709885742673,
+            "max": 0.059444444444444446
+          },
+          "lbp_uniform_bin_1": {
+            "n": 3,
+            "median": 0.08378672470076169,
+            "min": 0.07451564828614009,
+            "max": 0.08555555555555555
+          },
+          "lbp_uniform_bin_2": {
+            "n": 3,
+            "median": 0.07388888888888889,
+            "min": 0.07127312295973885,
+            "max": 0.08147044212617983
+          },
+          "lbp_uniform_bin_3": {
+            "n": 3,
+            "median": 0.10388888888888889,
+            "min": 0.09793253536452666,
+            "max": 0.12220566318926974
+          },
+          "lbp_uniform_bin_4": {
+            "n": 3,
+            "median": 0.1425462459194777,
+            "min": 0.1272222222222222,
+            "max": 0.14356681569796323
+          },
+          "lbp_uniform_bin_5": {
+            "n": 3,
+            "median": 0.10065288356909684,
+            "min": 0.09555555555555556,
+            "max": 0.10233482364629906
+          },
+          "lbp_uniform_bin_6": {
+            "n": 3,
+            "median": 0.07127312295973885,
+            "min": 0.065,
+            "max": 0.07799304520615996
+          },
+          "lbp_uniform_bin_7": {
+            "n": 3,
+            "median": 0.07699950322901143,
+            "min": 0.07671381936887922,
+            "max": 0.08444444444444445
+          },
+          "lbp_uniform_bin_8": {
+            "n": 3,
+            "median": 0.055,
+            "min": 0.04570293094883259,
+            "max": 0.057127312295973884
+          },
+          "lbp_uniform_bin_nonuniform": {
+            "n": 3,
+            "median": 0.2410228509249184,
+            "min": 0.22553402881271734,
+            "max": 0.25
+          },
+          "lbp_valid_pixel_count": {
+            "n": 3,
+            "median": 1838.0,
+            "min": 1800,
+            "max": 2013
+          },
+          "local_edge_variance_proxy": {
+            "n": 3,
+            "median": 0.000715269498727682,
+            "min": 0.0007043030721393432,
+            "max": 0.0009631052734524517
+          },
+          "mean_gradient_proxy": {
+            "n": 3,
+            "median": 0.03839281009601112,
+            "min": 0.03773482537358909,
+            "max": 0.03884338643772715
+          },
+          "texture_fish_pixels": {
+            "n": 3,
+            "median": 2125.0,
+            "min": 2092,
+            "max": 2309
+          },
+          "texture_interior_pixel_count": {
+            "n": 3,
+            "median": 1838.0,
+            "min": 1800,
+            "max": 2013
+          }
+        }
+      },
+      "Rejected": {
+        "n": 4,
+        "metrics": {
+          "edge_density_proxy": {
+            "n": 4,
+            "median": 0.013097262026197763,
+            "min": 0.007310704960835509,
+            "max": 0.022143489813994686
+          },
+          "glcm_contrast": {
+            "n": 4,
+            "median": 0.7719860911716571,
+            "min": 0.6589164290414565,
+            "max": 0.8132986275437766
+          },
+          "glcm_correlation": {
+            "n": 4,
+            "median": 0.8434405097952158,
+            "min": 0.7896903080763132,
+            "max": 0.8824711002387067
+          },
+          "glcm_energy": {
+            "n": 4,
+            "median": 0.10906727279572888,
+            "min": 0.06994243431183114,
+            "max": 0.1355272192385287
+          },
+          "glcm_entropy": {
+            "n": 4,
+            "median": 4.052380714668468,
+            "min": 3.857114914776191,
+            "max": 4.180904558732637
+          },
+          "glcm_homogeneity": {
+            "n": 4,
+            "median": 0.7697722100444918,
+            "min": 0.7223515990073157,
+            "max": 0.7771055833041209
+          },
+          "glcm_valid_pair_count": {
+            "n": 4,
+            "median": 8785.0,
+            "min": 7918,
+            "max": 9823
+          },
+          "gradient_p90_proxy": {
+            "n": 4,
+            "median": 0.06807840173084324,
+            "min": 0.06415737651423724,
+            "max": 0.07232583540238682
+          },
+          "gradient_std_proxy": {
+            "n": 4,
+            "median": 0.02699891880929642,
+            "min": 0.024529106335322376,
+            "max": 0.02915115714002698
+          },
+          "lbp_entropy": {
+            "n": 4,
+            "median": 3.136835747507314,
+            "min": 3.1188935620227496,
+            "max": 3.157425811566167
+          },
+          "lbp_nonuniform_ratio": {
+            "n": 4,
+            "median": 0.2581794382124103,
+            "min": 0.20840336134453782,
+            "max": 0.28407310704960836
+          },
+          "lbp_uniform_bin_0": {
+            "n": 4,
+            "median": 0.061712924800879254,
+            "min": 0.044257703081232495,
+            "max": 0.07362924281984334
+          },
+          "lbp_uniform_bin_1": {
+            "n": 4,
+            "median": 0.08551064761013598,
+            "min": 0.06946778711484594,
+            "max": 0.09698848538529672
+          },
+          "lbp_uniform_bin_2": {
+            "n": 4,
+            "median": 0.07503400204012241,
+            "min": 0.06475195822454308,
+            "max": 0.08104517271922054
+          },
+          "lbp_uniform_bin_3": {
+            "n": 4,
+            "median": 0.08653264713724425,
+            "min": 0.08193091231178033,
+            "max": 0.13333333333333333
+          },
+          "lbp_uniform_bin_4": {
+            "n": 4,
+            "median": 0.11335416069263546,
+            "min": 0.10008857395925598,
+            "max": 0.1753501400560224
+          },
+          "lbp_uniform_bin_5": {
+            "n": 4,
+            "median": 0.0883736438712452,
+            "min": 0.0751958224543081,
+            "max": 0.12773109243697478
+          },
+          "lbp_uniform_bin_6": {
+            "n": 4,
+            "median": 0.07323239448020036,
+            "min": 0.056022408963585436,
+            "max": 0.07947976878612717
+          },
+          "lbp_uniform_bin_7": {
+            "n": 4,
+            "median": 0.08683938588721582,
+            "min": 0.06610644257703081,
+            "max": 0.09138381201044386
+          },
+          "lbp_uniform_bin_8": {
+            "n": 4,
+            "median": 0.05934327273099628,
+            "min": 0.04873949579831933,
+            "max": 0.06579634464751959
+          },
+          "lbp_uniform_bin_nonuniform": {
+            "n": 4,
+            "median": 0.2581794382124103,
+            "min": 0.20840336134453782,
+            "max": 0.28407310704960836
+          },
+          "lbp_valid_pixel_count": {
+            "n": 4,
+            "median": 1995.5,
+            "min": 1785,
+            "max": 2258
+          },
+          "local_edge_variance_proxy": {
+            "n": 4,
+            "median": 0.0007335478934318671,
+            "min": 0.0006016770576095523,
+            "max": 0.000849789962602546
+          },
+          "mean_gradient_proxy": {
+            "n": 4,
+            "median": 0.03133946195204051,
+            "min": 0.029239149176847522,
+            "max": 0.03784503737118817
+          },
+          "texture_fish_pixels": {
+            "n": 4,
+            "median": 2297.5,
+            "min": 2078,
+            "max": 2557
+          },
+          "texture_interior_pixel_count": {
+            "n": 4,
+            "median": 1995.5,
+            "min": 1785,
+            "max": 2258
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "crack",
+    "measurement_method": "whole_fish_native_surface_candidates_v1",
+    "scope": "whole_fish_exclusive_native_mask",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 3,
+    "by_grade": {
+      "Class B": {
+        "n": 5,
+        "metrics": {
+          "candidate_area_to_fish_area": {
+            "n": 5,
+            "median": 0.0015666263819882726,
+            "min": 0.0006870713047566857,
+            "max": 0.0039745597321752275
+          },
+          "candidate_count": {
+            "n": 5,
+            "median": 6.0,
+            "min": 4,
+            "max": 12
+          },
+          "candidate_length_px": {
+            "n": 5,
+            "median": 58.36,
+            "min": 36.66,
+            "max": 138.67
+          }
+        }
+      },
+      "Rejected": {
+        "n": 4,
+        "metrics": {
+          "candidate_area_to_fish_area": {
+            "n": 4,
+            "median": 0.0038016518692159025,
+            "min": 0.0008684769417475728,
+            "max": 0.003900902117841197
+          },
+          "candidate_count": {
+            "n": 4,
+            "median": 4.5,
+            "min": 2,
+            "max": 11
+          },
+          "candidate_length_px": {
+            "n": 4,
+            "median": 133.41,
+            "min": 37.1,
+            "max": 163.67
+          },
+          "candidate_length_to_fish_length": {
+            "n": 3,
+            "median": 0.07963058284381042,
+            "min": 0.019133355387437406,
+            "max": 0.07984924667791769
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "size",
+    "measurement_method": "whole_fish_normalized_size_v3",
+    "scope": "whole_fish_exclusive_native_mask",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 2,
+    "by_grade": {
+      "Rejected": {
+        "n": 3,
+        "metrics": {
+          "anatomical_height_to_width_ratio": {
+            "n": 3,
+            "median": 4.644364443648345,
+            "min": 4.109374890643154,
+            "max": 4.824803036891696
+          },
+          "anatomical_width_to_length_ratio": {
+            "n": 3,
+            "median": 0.21531471359178211,
+            "min": 0.20726234674322258,
+            "max": 0.24334601408037781
+          },
+          "centerline_deviation_width_ratio": {
+            "n": 3,
+            "median": 0.226012,
+            "min": 0.030039,
+            "max": 0.287453
+          },
+          "centerline_tortuosity": {
+            "n": 3,
+            "median": 1.010984,
+            "min": 1.000136,
+            "max": 1.012029
+          },
+          "fish_length_px": {
+            "n": 3,
+            "median": 1939.0221552231842,
+            "min": 1637.585893921297,
+            "max": 2055.3660937158625
+          },
+          "longitudinal_gap_pixels": {
+            "n": 3,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "max_body_width_px": {
+            "n": 3,
+            "median": 417.5,
+            "min": 398.5,
+            "max": 426.0
+          },
+          "max_perpendicular_width_px": {
+            "n": 3,
+            "median": 417.5,
+            "min": 398.5,
+            "max": 426.0
+          },
+          "median_perpendicular_width_px": {
+            "n": 3,
+            "median": 278.5,
+            "min": 270.5,
+            "max": 317.5
+          },
+          "median_width_to_length_ratio": {
+            "n": 3,
+            "median": 0.1637423271027325,
+            "min": 0.1316067248686425,
+            "max": 0.17006741511012602
+          },
+          "native_fish_pixels": {
+            "n": 3,
+            "median": 527360.0,
+            "min": 415323,
+            "max": 547822
+          },
+          "orientation_degrees": {
+            "n": 3,
+            "median": 93.6365,
+            "min": 75.2298,
+            "max": 116.8641
+          },
+          "perpendicular_width_profile_cv": {
+            "n": 3,
+            "median": 0.3533731546000499,
+            "min": 0.34230378316537047,
+            "max": 0.38412029111891877
+          },
+          "principal_axis_ratio": {
+            "n": 3,
+            "median": 4.324205,
+            "min": 4.109039,
+            "max": 5.124723
+          },
+          "profile_bin_width_px": {
+            "n": 3,
+            "median": 1.0,
+            "min": 1,
+            "max": 1
+          },
+          "profile_estimated_length_px": {
+            "n": 3,
+            "median": 1847.0314,
+            "min": 1568.9488,
+            "max": 2000.3184
+          },
+          "profile_residual_width_ratio": {
+            "n": 3,
+            "median": 0.047135,
+            "min": 0.029508,
+            "max": 0.049018
+          },
+          "silhouette_area_px": {
+            "n": 3,
+            "median": 527360.0,
+            "min": 415323,
+            "max": 547822
+          },
+          "silhouette_area_to_length_squared": {
+            "n": 3,
+            "median": 0.14026252183660462,
+            "min": 0.12967644415662177,
+            "max": 0.15487374674052043
+          },
+          "width_section_count": {
+            "n": 3,
+            "median": 1823.0,
+            "min": 1549,
+            "max": 2000
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "size",
+    "measurement_method": "exclusive_visible_torso_centerline_v1",
+    "scope": "exclusive_visible_torso",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 2,
+    "by_grade": {
+      "Class B": {
+        "n": 2,
+        "metrics": {
+          "native_body_pixels": {
+            "n": 2,
+            "median": 362620.0,
+            "min": 311128,
+            "max": 414112
+          },
+          "visible_torso_area_to_length_squared": {
+            "n": 2,
+            "median": 0.35290890910403705,
+            "min": 0.34021256750209317,
+            "max": 0.36560525070598093
+          },
+          "visible_torso_length_px": {
+            "n": 2,
+            "median": 1010.2863110097715,
+            "min": 956.3004769693922,
+            "max": 1064.2721450501506
+          },
+          "visible_torso_width_p85_px": {
+            "n": 2,
+            "median": 373.8125,
+            "min": 343.375,
+            "max": 404.25
+          },
+          "visible_torso_width_to_length_ratio": {
+            "n": 2,
+            "median": 0.36945153553494214,
+            "min": 0.35906601352766054,
+            "max": 0.3798370575422238
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "color",
+    "measurement_method": "whole_fish_normalized_color_v2",
+    "scope": "whole_fish_exclusive_native_mask",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 2,
+    "by_grade": {
+      "Class B": {
+        "n": 2,
+        "metrics": {
+          "brown_ratio_proxy": {
+            "n": 2,
+            "median": 0.0671298125697558,
+            "min": 0.044209986346490586,
+            "max": 0.09004963879302101
+          },
+          "chromatic_blue_green_log_ratio": {
+            "n": 2,
+            "median": -0.10861687209935819,
+            "min": -0.1232384889757006,
+            "max": -0.09399525522301579
+          },
+          "chromatic_red_green_log_ratio": {
+            "n": 2,
+            "median": 0.0049373364557645,
+            "min": 0.0,
+            "max": 0.009874672911529
+          },
+          "dark_patch_ratio_proxy": {
+            "n": 2,
+            "median": 0.2611930513693066,
+            "min": 0.1709619938752054,
+            "max": 0.35142410886340786
+          },
+          "discoloration_coverage_proxy": {
+            "n": 2,
+            "median": 0.584695498928911,
+            "min": 0.5380061247946188,
+            "max": 0.6313848730632032
+          },
+          "hue_cos": {
+            "n": 2,
+            "median": 0.25856357746050707,
+            "min": 0.2265568394964651,
+            "max": 0.29057031542454903
+          },
+          "hue_sin": {
+            "n": 2,
+            "median": 0.3924830535636072,
+            "min": 0.29502491551009324,
+            "max": 0.48994119161712113
+          },
+          "mean_hue_deg": {
+            "n": 2,
+            "median": 44.97800068658613,
+            "min": 39.3929041002,
+            "max": 50.563097272972264
+          },
+          "mean_saturation": {
+            "n": 2,
+            "median": 0.21580890810942144,
+            "min": 0.21079924512568224,
+            "max": 0.2208185710931606
+          },
+          "mean_value": {
+            "n": 2,
+            "median": 0.31574954165093777,
+            "min": 0.2904878554192524,
+            "max": 0.3410112278826231
+          },
+          "median_hue_deg": {
+            "n": 2,
+            "median": 54.13533834586468,
+            "min": 51.42857142857145,
+            "max": 56.842105263157904
+          },
+          "median_saturation": {
+            "n": 2,
+            "median": 0.15672514619883043,
+            "min": 0.1555555555555556,
+            "max": 0.15789473684210525
+          },
+          "median_value": {
+            "n": 2,
+            "median": 0.3411764705882353,
+            "min": 0.30980392156862746,
+            "max": 0.37254901960784315
+          },
+          "relative_dark_fraction": {
+            "n": 2,
+            "median": 0.1776414753562486,
+            "min": 0.1133858389194443,
+            "max": 0.2418971117930529
+          },
+          "relative_value_iqr": {
+            "n": 2,
+            "median": 0.34235747051114024,
+            "min": 0.22935779816513757,
+            "max": 0.4553571428571429
+          },
+          "specular_ratio_proxy": {
+            "n": 2,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "yellow_ratio_proxy": {
+            "n": 2,
+            "median": 0.3165409103378991,
+            "min": 0.26671650830355875,
+            "max": 0.3663653123722394
+          }
+        }
+      }
+    },
+    "enabled": false
+  },
+  {
+    "family": "texture",
+    "measurement_method": "whole_fish_normalized_texture_v2",
+    "scope": "whole_fish_exclusive_native_mask",
+    "body_region_source": null,
+    "polygon_implementation": null,
+    "split": "learning_train",
+    "groups": 2,
+    "by_grade": {
+      "Class B": {
+        "n": 2,
+        "metrics": {
+          "normalized_edge_density_proxy": {
+            "n": 2,
+            "median": 0.1481841880444242,
+            "min": 0.1317097415506958,
+            "max": 0.1646586345381526
+          },
+          "normalized_glcm_contrast": {
+            "n": 2,
+            "median": 2.543474848917201,
+            "min": 2.5289936823104693,
+            "max": 2.557956015523933
+          },
+          "normalized_glcm_entropy": {
+            "n": 2,
+            "median": 5.654166896016473,
+            "min": 5.226983072225923,
+            "max": 6.0813507198070225
+          },
+          "normalized_glcm_homogeneity": {
+            "n": 2,
+            "median": 0.6147612615831608,
+            "min": 0.6002697269695287,
+            "max": 0.6292527961967929
+          },
+          "normalized_gradient_std_proxy": {
+            "n": 2,
+            "median": 0.05721829053348873,
+            "min": 0.05444875047679323,
+            "max": 0.059987830590184234
+          },
+          "normalized_lbp_nonuniform_ratio": {
+            "n": 2,
+            "median": 0.23013111805358327,
+            "min": 0.22216699801192843,
+            "max": 0.23809523809523808
+          }
+        }
+      }
+    },
+    "enabled": false
+  }
+]

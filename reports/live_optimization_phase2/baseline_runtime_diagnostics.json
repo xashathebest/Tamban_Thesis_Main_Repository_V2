@@ -1,0 +1,116 @@
+{
+  "fish_verification": {
+    "recoveries": 0,
+    "stale_frames": 0,
+    "last_changes": [],
+    "current_candidates": 0,
+    "temporarily_lost": 0,
+    "confirmed_fish": 0,
+    "discarded_candidates": 0,
+    "suppressed_transient_detections": 0,
+    "duplicate_boxes_suppressed": 0,
+    "model1_rejected_threshold": 0.5,
+    "model1_rejected_minimum_observations": 1,
+    "recent_terminal_states": []
+  },
+  "enabled": false,
+  "paused": false,
+  "debug_capture_limit": 50,
+  "debug_capture_count": 0,
+  "model2_raw_candidates": 0,
+  "model2_associated_parts": 0,
+  "model2_rejected_candidates": 0,
+  "model2_unassigned_candidates": 0,
+  "model1_detections": [],
+  "active_tracks": 0,
+  "quality_inference_mode": "full_frame",
+  "performance_profile": "realtime",
+  "sam_schedule": {
+    "mode": "adaptive_identity_geometry_overlap_latency",
+    "last_reason": "not_sampled",
+    "samples": 0,
+    "deferred_frames": 0,
+    "last_segmentation_ms": 0.0,
+    "minimum_frame_interval": 3,
+    "refresh_frame_interval": 15,
+    "latency_multiplier": 2.0,
+    "masks_reused_across_frames": false
+  },
+  "camera_open_attempts": [],
+  "timing_provenance": {
+    "model1_inference": "Host-observed model call duration; GPU work may be asynchronous.",
+    "model2_inference": "Host-observed duration per successful Model 2 call; GPU work may be asynchronous.",
+    "tracker": "Model 1 tracker update; separate from event_tracking.",
+    "event_tracking": "Inspection state/counting update, including durable-event target capture and queue hand-off; normal SQLite work is excluded, but pathological ordered backpressure is included.",
+    "roi_extraction": "Crop mode: per-fish extraction; full-frame mode: summed extraction per Model 2 invocation.",
+    "part_assignment": "Summed full-frame per-fish part translation and association-summary preparation, excluding association and grading.",
+    "hsv": "Legacy alias for per-fish color-only extraction; excludes texture and part scoring.",
+    "texture": "Per-fish texture extraction, included in grading_engine.",
+    "grading_engine": "Per-fish grading; includes color, texture, and evidence preparation.",
+    "total_processing": "Frame processing including stages and overlays, excluding JPEG and publication.",
+    "capture_to_publish": "Capture timestamp to encoded JPEG publication in the server state; excludes client, network, and browser paint.",
+    "first_detection_to_decision": "First persistent Model 1 detection to virtual count-line decision; not physical entry or actuator confirmation.",
+    "event_persistence": "Background FIFO durable-event worker duration; normal SQLite work is outside frame processing and does not affect grading or counts.",
+    "mjpeg_dispatch": "Generator yield-to-resume time, including consumer pacing; not browser paint or network latency.",
+    "frontend_render": "Browser DOM render samples only while debug capture is enabled.",
+    "note": "Stage windows overlap and do not sum to total processing. Counts and percentiles use bounded rolling samples."
+  },
+  "skipped_model2_reasons": {},
+  "frame_queue": {
+    "capacity": 1,
+    "depth": 0,
+    "captured_frames": 0,
+    "dropped_frames": 0,
+    "processed_frames": 0
+  },
+  "quality_queue": {
+    "capacity": 1,
+    "in_flight": 0
+  },
+  "performance": {
+    "recording_enabled": true,
+    "timings": {
+      "api_serialization": {
+        "count": 7,
+        "min": 0.67,
+        "p25": 0.748,
+        "p50": 0.83,
+        "mean": 0.943,
+        "p75": 1.069,
+        "p95": 1.368,
+        "max": 1.462,
+        "unit": "ms"
+      }
+    },
+    "confidence_distributions": {},
+    "calls_per_second": {},
+    "processing_fps": 0,
+    "counters": {}
+  },
+  "frame_performance": {},
+  "hard_negative_records": [],
+  "artifacts": {
+    "model2_directory": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\results\\debug\\model2\\session_20261220_035430",
+    "hard_negative_directory": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\results\\hard_negatives\\session_20261220_035430",
+    "note": "Debug artifacts are bounded and never enter production inspection history or inference."
+  },
+  "event_persistence_queue": {
+    "capacity": 256,
+    "pending": 0,
+    "in_flight": false,
+    "accepting": true,
+    "stopping": false,
+    "worker_alive": true,
+    "accepted": 0,
+    "completed": 0,
+    "rejected_full": 0,
+    "backpressure_waits": 0,
+    "backpressure_wait_ms": 0.0,
+    "rejected_timeout": 0,
+    "rejected_stopped": 0,
+    "rejected_failed": 0,
+    "failed": false,
+    "failure": null
+  },
+  "event_persistence_drained": true
+}

@@ -1,0 +1,21 @@
+path,entry,bytes_or_issue
+C:\Users\User\Downloads\verified_model2_segmentation.zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (8).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (7).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (6).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (5).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (4).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (3).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (2).zip,invalid ZIP,14
+C:\Users\User\Downloads\verified_model2_segmentation (1).zip,invalid ZIP,14
+C:\Users\User\Downloads\tamban_yolo26_complete_v2_results.zip,last.pt,40293359
+C:\Users\User\Downloads\tamban_mask_comparison_400_v3-20261203T005350Z-1-002.zip,tamban_mask_comparison_400_v3/models/yolo_native/weights/last.pt,115379673
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/weights/last.pt,44082329
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03/weights/best.pt,44082329
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/model2_tamban_yolo26m_partdet_r03_devbest.pt,44082329
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/weights/best.pt,44079961
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/yolo26m_training/model2_tamban_yolo26m_partdet_r03-2/weights/last.pt,44079961
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_devbest.pth,173649885
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/model2_tamban_effnetv2m_retinanet_partdet_r03_last.pth,243819629
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/model2_tamban_fasterrcnn_r50fpn_v2_partdet_r03_last.pth,173648143
+C:\Users\User\Downloads\model2_r03_three_model_comparison-20260928T055202Z-1-001.zip,model2_r03_three_model_comparison/model2_tamban_effnetv2m_retinanet_partdet_r03_devbest.pth,243823557

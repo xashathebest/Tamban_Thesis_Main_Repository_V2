@@ -1,0 +1,188 @@
+number,physical_track,t,frame_id,reason,grade,observations,regions,qualified_regions,assignment,head_state,required_deficit,age_ms
+1,94,53.58717,491,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",3750.72
+1,94,63.87997,527,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body"",""Tail""]","{""Body"":1,""Head"":1,""Tail"":1}",VALID,present,"{""Body"":1,""Head"":1}",10302.9
+1,94,74.99603,588,GR_WEIGHTED_SUPPORT,Class A,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",11130.56
+2,120,76.68011,649,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1766.89
+2,120,87.10697,652,GR_WEIGHTED_SUPPORT,Class A,2,"[""Head"",""Body""]","{""Body"":2,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",10480.47
+3,335,208.9424,1539,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",513.01
+3,335,217.37587,1542,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",8439.84
+3,335,217.81244,1593,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",445.31
+3,335,225.69987,1596,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":4,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",7903.5
+4,446,289.92096,2130,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",407.79
+4,446,298.17342,2133,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",8259.99
+5,487,317.17994,2350,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",306.99
+5,487,322.08832,2353,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",4915.9
+5,487,327.36702,2405,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",5295.01
+6,572,368.13216,2948,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",236.95
+6,572,371.20436,2951,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",3075.49
+6,572,374.25575,2993,GR_WEIGHTED_SUPPORT,Class C,2,"[""Head"",""Body""]","{""Body"":3,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",3055.8
+7,585,377.9916,3074,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",354.86
+7,585,380.92804,3077,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",2943.43
+8,608,396.88837,3328,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",173.6
+8,608,398.53431,3346,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",211.51
+8,608,401.25949,3349,GR_WEIGHTED_SUPPORT,Class A,2,"[""Head"",""Body""]","{""Body"":2,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",2736.5
+9,705,448.00127,4215,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",172.31
+9,705,448.16655,4218,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",170.54
+9,705,448.33643,4221,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",174.45
+9,705,451.13145,4224,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",2802.38
+9,705,454.16522,4267,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",3038.49
+9,705,457.64691,4310,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",3486.94
+10,720,458.21721,4351,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",596.64
+10,720,461.27259,4354,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",3060.5
+11,741,478.77506,4643,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":2,""Head"":1}",604.92
+11,741,479.07924,4645,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":0}",379.08
+11,741,481.80504,4648,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body""]","{""Body"":2,""Head"":3,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",2738.69
+12,748,500.2749,5107,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",174.94
+12,748,501.96476,5110,GR_WEIGHTED_SUPPORT,Class A,2,"[""Head"",""Body""]","{""Body"":2,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",1693.42
+13,826,528.66257,5522,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",106.62
+13,826,528.90054,5526,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",143.8
+13,826,529.06093,5529,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",169.1
+13,826,529.22792,5532,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",171.23
+13,826,529.39556,5535,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",172.39
+13,826,530.86038,5538,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",1470.77
+13,826,533.72368,5562,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",2867.7
+13,826,536.46115,5608,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",2741.75
+13,826,536.69401,5653,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",240.65
+13,826,536.92541,5656,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",238.73
+13,826,537.15803,5659,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":5,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",238.42
+13,826,537.35989,5662,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",207.81
+13,826,538.99579,5665,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",1641.39
+14,844,539.4865,5689,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",500.25
+14,844,542.25597,5692,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",2775.27
+15,963,609.80025,6879,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",170.03
+15,963,609.9319,6882,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",135.64
+15,963,610.06422,6885,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",136.61
+15,963,610.23339,6888,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",172.8
+15,963,610.36776,6891,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",140.15
+15,963,611.86442,6894,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",1502.01
+15,963,612.06685,6919,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",206.4
+15,963,612.23254,6922,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",170.76
+15,963,615.05519,6925,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",2828.23
+15,963,617.95474,6965,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",2906.97
+15,963,618.18879,7007,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":5,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",240.86
+15,963,618.42534,7010,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",244.02
+15,963,618.62345,7013,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":0,""Head"":1}",208.9
+15,963,618.7885,7015,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":0,""Head"":1}",173.99
+16,975,618.78636,7015,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",171.85
+16,975,620.01981,7033,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",172.21
+16,975,622.91736,7036,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",2903.83
+17,996,640.17638,7330,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",137.0
+17,996,640.44333,7334,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",136.59
+17,996,642.10145,7336,UG_HEAD_IDENTITY_UNCERTAIN,Ungraded,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",VALID,unverified_head_identity,"{""Body"":2,""Head"":1}",1662.57
+17,996,642.49532,7358,UG_HEAD_IDENTITY_UNCERTAIN,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":2,""Tail"":0}",VALID,unverified_head_identity,"{""Body"":1,""Head"":0}",427.99
+17,996,645.66309,7361,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body""]","{""Body"":2,""Head"":3,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",3187.58
+18,1092,690.99655,8172,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",171.23
+18,1092,691.16313,8175,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",170.9
+18,1092,691.33196,8178,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",173.06
+18,1092,691.49774,8181,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",170.4
+18,1092,691.66401,8184,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",172.19
+18,1092,694.79656,8187,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",3137.48
+18,1092,697.63501,8225,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",2842.52
+18,1092,697.86877,8266,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",241.27
+18,1092,698.10113,8269,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",239.87
+18,1092,698.33458,8272,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":5,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",240.46
+18,1092,698.5719,8275,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":1}",243.15
+18,1092,701.3453,8278,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":7,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",2778.84
+19,1105,702.07595,8310,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",761.13
+19,1105,705.27874,8313,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",3209.16
+20,1220,773.01036,9459,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",174.71
+20,1220,773.20785,9462,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",202.65
+20,1220,776.30617,9465,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",3103.58
+20,1220,776.57522,9506,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",273.77
+20,1220,776.84175,9509,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",273.84
+20,1220,780.26284,9512,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":5,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",3427.34
+20,1220,783.65012,9552,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",3394.09
+21,1236,784.56563,9592,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",950.56
+21,1236,787.73635,9595,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",3175.85
+22,1348,855.14458,10684,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",243.08
+22,1348,857.93713,10687,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",2802.84
+22,1348,861.06695,10727,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",3133.99
+22,1348,864.48545,10767,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":4,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",3427.68
+23,1360,865.31795,10811,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",866.38
+23,1360,868.25486,10814,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",2942.19
+24,1384,885.04239,11072,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",288.08
+24,1384,885.24528,11075,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",207.0
+24,1384,888.22648,11078,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body""]","{""Body"":2,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",2988.19
+25,1477,935.82578,11916,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",138.71
+25,1477,935.92634,11918,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",104.92
+25,1477,936.05929,11920,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",137.97
+25,1477,936.22478,11923,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",170.66
+25,1477,936.69717,11926,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",477.18
+25,1477,939.39057,11929,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",2702.82
+25,1477,939.59441,11972,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",207.75
+25,1477,939.82624,11975,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":4,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",239.11
+25,1477,940.05951,11978,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":5,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",239.04
+25,1477,942.69259,11981,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":6,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",2639.02
+25,1477,946.03313,12018,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":7,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",3346.27
+26,1489,946.93769,12061,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",936.64
+26,1489,950.04314,12064,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",3110.1
+27,1514,967.14189,12336,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":2,""Head"":1}",325.71
+27,1514,967.34273,12339,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":1}",205.57
+27,1514,970.13455,12342,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",2797.98
+27,1514,973.03923,12383,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",2918.48
+27,1514,975.82692,12426,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",2803.6
+27,1514,976.12346,12461,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":1}",314.99
+28,1611,1017.63164,13196,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",205.85
+28,1611,1017.7671,13199,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",140.19
+28,1611,1017.99988,13202,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",204.1
+28,1611,1021.50562,13205,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",3510.49
+28,1611,1024.67891,13245,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",3178.28
+28,1611,1031.28537,13284,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":4,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",6614.16
+29,1635,1032.45621,13334,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1233.22
+29,1635,1038.89956,13337,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6451.11
+30,1728,1100.3288,14031,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",281.22
+30,1728,1100.62445,14034,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",301.97
+30,1728,1100.93064,14037,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",312.32
+30,1728,1106.3924,14040,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",5476.77
+30,1728,1112.75886,14096,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",6373.59
+31,1753,1113.74882,14150,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1048.65
+31,1753,1120.14187,14153,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6400.92
+32,1857,1184.51073,14842,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",339.85
+32,1857,1189.97513,14845,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",5470.03
+32,1857,1196.51235,14897,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",6544.2
+33,1873,1197.44676,14953,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",982.8
+33,1873,1203.44842,14956,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6008.91
+34,1981,1265.71959,15705,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",310.99
+34,1981,1271.72059,15708,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",6010.16
+34,1981,1278.17171,15762,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",6462.61
+35,1999,1279.74109,15818,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1640.25
+35,1999,1286.04717,15821,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6316.05
+36,2097,1347.5243,16499,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",331.42
+36,2097,1353.19058,16502,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",5672.59
+36,2097,1359.82236,16555,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",6638.43
+37,2127,1360.85986,16608,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1084.32
+37,2127,1366.93275,16611,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6082.67
+38,2235,1428.56939,17328,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",343.88
+38,2235,1434.41635,17331,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",5855.73
+38,2235,1440.44947,17381,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",6040.05
+39,2255,1441.7253,17431,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1328.46
+39,2255,1447.90615,17434,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6188.12
+40,2274,1459.03176,17619,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":2,""Head"":1}",280.87
+40,2274,1459.26481,17622,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":1}",239.22
+40,2274,1462.31716,17625,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",3058.95
+40,2274,1465.1883,17667,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",2885.43
+40,2274,1468.04667,17709,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":1}",2872.8
+40,2274,1468.33783,17747,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":1,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":1}",308.41
+41,2376,1523.34248,18441,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",380.06
+41,2376,1529.71674,18444,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",6388.7
+42,2487,1591.79586,19109,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",406.69
+42,2487,1598.12986,19112,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",6341.45
+42,2487,1605.06941,19164,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":3,""Head"":1,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":1}",6949.6
+43,2503,1606.70175,19215,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1731.88
+43,2503,1612.6366,19218,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",5949.15
+44,2605,1674.15834,20005,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",344.36
+44,2605,1679.68929,20008,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":2,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":1}",5542.54
+44,2605,1686.61102,20060,UG_LOW_GRADE_SUPPORT,,2,"[""Head"",""Body""]","{""Body"":3,""Head"":2,""Tail"":0}",VALID,present,"{""Body"":0,""Head"":0}",6928.84
+45,2631,1687.85592,20112,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",1764.55
+45,2631,1693.72522,20115,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",5877.41
+46,2733,1755.50704,21036,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":2,""Head"":2}",376.32
+46,2733,1755.82443,21039,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":1,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":1,""Head"":2}",327.11
+46,2733,1761.87395,21042,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":2,""Head"":0,""Tail"":0}",VALID,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",6072.84
+46,2733,1762.67887,21094,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":3,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",812.29
+46,2733,1763.01328,21097,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":4,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",345.19
+46,2733,1763.27346,21100,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":5,""Head"":0,""Tail"":0}",VALID,unavailable,"{""Body"":0,""Head"":2}",269.12
+46,2733,1763.63534,21103,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":5,""Head"":0,""Tail"":0}",MISSING,unavailable,"{""Body"":0,""Head"":2}",370.32
+46,2733,1767.51491,21106,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":5,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":0,""Head"":2}",3946.24
+47,2747,1767.5156,21106,UG_MISSING_PART_EVIDENCE,,0,[],"{""Body"":0,""Head"":0,""Tail"":0}",MISSING,ungraded_out_of_frame,"{""Body"":2,""Head"":2}",3946.95
+47,2747,1767.93827,21143,UG_TEMPORAL_EVIDENCE,,1,"[""Head"",""Body""]","{""Body"":1,""Head"":1,""Tail"":0}",VALID,present,"{""Body"":1,""Head"":1}",451.66
+47,2747,1773.8561,21146,GR_LARGE_CRACK_CLASS_B,Class B,2,"[""Head"",""Body"",""Tail""]","{""Body"":2,""Head"":2,""Tail"":1}",VALID,present,"{""Body"":0,""Head"":0}",5927.25

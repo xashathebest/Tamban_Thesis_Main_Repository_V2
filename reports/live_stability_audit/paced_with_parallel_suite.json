@@ -1,0 +1,440 @@
+{
+  "source": "WIN_20261105_13_31_44_Pro.mp4",
+  "seconds": 60.0005960999988,
+  "queue": {
+    "capacity": 1,
+    "depth": 1,
+    "captured_frames": 1633,
+    "dropped_frames": 1069,
+    "processed_frames": 562
+  },
+  "performance": {
+    "recording_enabled": true,
+    "timings": {
+      "resize": {
+        "count": 1633,
+        "min": 3.235,
+        "p25": 5.138,
+        "p50": 5.55,
+        "mean": 6.039,
+        "p75": 6.118,
+        "p95": 9.333,
+        "max": 41.31,
+        "unit": "ms"
+      },
+      "camera_capture": {
+        "count": 1634,
+        "min": 10.407,
+        "p25": 30.583,
+        "p50": 32.839,
+        "mean": 35.819,
+        "p75": 35.45,
+        "p95": 52.759,
+        "max": 1597.766,
+        "unit": "ms"
+      },
+      "capture_to_process": {
+        "count": 562,
+        "min": 0.283,
+        "p25": 2.943,
+        "p50": 5.223,
+        "mean": 8.257,
+        "p75": 8.448,
+        "p95": 19.44,
+        "max": 631.83,
+        "unit": "ms"
+      },
+      "api_serialization": {
+        "count": 129,
+        "min": 0.843,
+        "p25": 1.956,
+        "p50": 3.3,
+        "mean": 3.67,
+        "p75": 4.102,
+        "p95": 6.096,
+        "max": 47.249,
+        "unit": "ms"
+      },
+      "status_http_testclient": {
+        "count": 129,
+        "min": 13.167,
+        "p25": 21.462,
+        "p50": 31.967,
+        "mean": 69.055,
+        "p75": 78.264,
+        "p95": 167.348,
+        "max": 1732.69,
+        "unit": "ms"
+      },
+      "read_decode": {
+        "count": 1632,
+        "min": 4.179,
+        "p25": 5.988,
+        "p50": 9.234,
+        "mean": 13.259,
+        "p75": 15.069,
+        "p95": 36.257,
+        "max": 193.482,
+        "unit": "ms"
+      },
+      "model1_inference": {
+        "count": 561,
+        "min": 17.164,
+        "p25": 27.022,
+        "p50": 42.661,
+        "mean": 75.412,
+        "p75": 76.724,
+        "p95": 197.374,
+        "max": 3660.939,
+        "unit": "ms"
+      },
+      "tracker": {
+        "count": 561,
+        "min": 0.128,
+        "p25": 0.231,
+        "p50": 2.003,
+        "mean": 2.175,
+        "p75": 2.733,
+        "p95": 5.563,
+        "max": 40.423,
+        "unit": "ms"
+      },
+      "event_tracking": {
+        "count": 561,
+        "min": 0.005,
+        "p25": 0.009,
+        "p50": 0.031,
+        "mean": 0.135,
+        "p75": 0.09,
+        "p95": 0.172,
+        "max": 17.322,
+        "unit": "ms"
+      },
+      "overlay_rendering": {
+        "count": 561,
+        "min": 0.169,
+        "p25": 0.271,
+        "p50": 1.915,
+        "mean": 3.964,
+        "p75": 3.931,
+        "p95": 15.506,
+        "max": 35.58,
+        "unit": "ms"
+      },
+      "total_processing": {
+        "count": 561,
+        "min": 26.049,
+        "p25": 34.457,
+        "p50": 65.893,
+        "mean": 103.224,
+        "p75": 112.381,
+        "p95": 242.531,
+        "max": 3731.69,
+        "unit": "ms"
+      },
+      "exposure_preview": {
+        "count": 561,
+        "min": 0.006,
+        "p25": 0.009,
+        "p50": 0.011,
+        "mean": 0.014,
+        "p75": 0.016,
+        "p95": 0.029,
+        "max": 0.29,
+        "unit": "ms"
+      },
+      "jpeg_encoding": {
+        "count": 561,
+        "min": 0.538,
+        "p25": 0.766,
+        "p50": 0.898,
+        "mean": 1.05,
+        "p75": 1.008,
+        "p95": 1.726,
+        "max": 16.3,
+        "unit": "ms"
+      },
+      "capture_to_publish": {
+        "count": 561,
+        "min": 30.055,
+        "p25": 38.406,
+        "p50": 74.205,
+        "mean": 114.856,
+        "p75": 126.522,
+        "p95": 272.95,
+        "max": 3734.922,
+        "unit": "ms"
+      },
+      "model2_inference": {
+        "count": 10,
+        "min": 65.644,
+        "p25": 102.938,
+        "p50": 127.952,
+        "mean": 254.344,
+        "p75": 202.751,
+        "p95": 824.885,
+        "max": 1236.381,
+        "unit": "ms"
+      },
+      "association": {
+        "count": 10,
+        "min": 2.164,
+        "p25": 4.066,
+        "p50": 27.071,
+        "mean": 23.607,
+        "p75": 38.878,
+        "p95": 47.079,
+        "max": 50.343,
+        "unit": "ms"
+      },
+      "roi_extraction": {
+        "count": 10,
+        "min": 0.205,
+        "p25": 0.633,
+        "p50": 0.719,
+        "mean": 0.87,
+        "p75": 1.102,
+        "p95": 1.621,
+        "max": 1.861,
+        "unit": "ms"
+      },
+      "part_assignment": {
+        "count": 10,
+        "min": 0.076,
+        "p25": 4.569,
+        "p50": 6.223,
+        "mean": 6.763,
+        "p75": 7.698,
+        "p95": 13.629,
+        "max": 15.014,
+        "unit": "ms"
+      },
+      "segmentation": {
+        "count": 10,
+        "min": 0.0,
+        "p25": 130.255,
+        "p50": 599.719,
+        "mean": 720.567,
+        "p75": 985.302,
+        "p95": 1908.062,
+        "max": 2557.06,
+        "unit": "ms"
+      },
+      "quality_batch": {
+        "count": 10,
+        "min": 190.872,
+        "p25": 1467.677,
+        "p50": 4704.473,
+        "mean": 4697.873,
+        "p75": 5957.019,
+        "p95": 10483.848,
+        "max": 11053.491,
+        "unit": "ms"
+      },
+      "capture_to_quality_result": {
+        "count": 10,
+        "min": 305.06,
+        "p25": 1723.017,
+        "p50": 4809.609,
+        "mean": 4833.675,
+        "p75": 6064.904,
+        "p95": 10607.957,
+        "max": 11217.817,
+        "unit": "ms"
+      },
+      "model1_rejection_foreground": {
+        "count": 1,
+        "min": 71.289,
+        "p25": 71.289,
+        "p50": 71.289,
+        "mean": 71.289,
+        "p75": 71.289,
+        "p95": 71.289,
+        "max": 71.289,
+        "unit": "ms"
+      },
+      "grading_engine": {
+        "count": 37,
+        "min": 1.717,
+        "p25": 2.226,
+        "p50": 3.03,
+        "mean": 8.31,
+        "p75": 4.038,
+        "p95": 6.583,
+        "max": 190.757,
+        "unit": "ms"
+      },
+      "hsv": {
+        "count": 37,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "color": {
+        "count": 37,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 3.249,
+        "p75": 7.637,
+        "p95": 10.17,
+        "max": 12.653,
+        "unit": "ms"
+      },
+      "texture": {
+        "count": 37,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "mask_processing": {
+        "count": 37,
+        "min": 0.297,
+        "p25": 0.431,
+        "p50": 1.439,
+        "mean": 2.378,
+        "p75": 4.185,
+        "p95": 5.219,
+        "max": 6.647,
+        "unit": "ms"
+      },
+      "grading_policy": {
+        "count": 37,
+        "min": 1.709,
+        "p25": 2.219,
+        "p50": 3.023,
+        "mean": 8.303,
+        "p75": 4.031,
+        "p95": 6.574,
+        "max": 190.739,
+        "unit": "ms"
+      },
+      "geometry": {
+        "count": 37,
+        "min": 0.078,
+        "p25": 0.116,
+        "p50": 0.574,
+        "mean": 4.269,
+        "p75": 6.936,
+        "p95": 13.915,
+        "max": 16.94,
+        "unit": "ms"
+      },
+      "structural_damage": {
+        "count": 37,
+        "min": 0.382,
+        "p25": 0.621,
+        "p50": 2.739,
+        "mean": 172.026,
+        "p75": 381.901,
+        "p95": 466.283,
+        "max": 566.724,
+        "unit": "ms"
+      },
+      "supporting_measurement": {
+        "count": 17,
+        "min": 16.1,
+        "p25": 93.548,
+        "p50": 134.718,
+        "mean": 162.044,
+        "p75": 185.358,
+        "p95": 357.065,
+        "max": 774.678,
+        "unit": "ms"
+      },
+      "native_crack": {
+        "count": 14,
+        "min": 2.171,
+        "p25": 4.11,
+        "p50": 5.181,
+        "mean": 6.794,
+        "p75": 6.534,
+        "p95": 18.858,
+        "max": 21.063,
+        "unit": "ms"
+      }
+    },
+    "confidence_distributions": {
+      "Head": {
+        "count": 201,
+        "min": 26.218,
+        "p25": 42.372,
+        "p50": 61.949,
+        "mean": 62.02,
+        "p75": 85.116,
+        "p95": 89.586,
+        "max": 90.92,
+        "unit": "percent"
+      },
+      "Body": {
+        "count": 250,
+        "min": 27.414,
+        "p25": 54.971,
+        "p50": 77.074,
+        "mean": 70.132,
+        "p75": 84.282,
+        "p95": 88.902,
+        "max": 89.606,
+        "unit": "percent"
+      },
+      "Tail": {
+        "count": 39,
+        "min": 28.354,
+        "p25": 39.068,
+        "p50": 51.006,
+        "mean": 53.334,
+        "p75": 69.947,
+        "p95": 79.743,
+        "max": 79.743,
+        "unit": "percent"
+      }
+    },
+    "calls_per_second": {
+      "camera_capture": 27,
+      "raw_preview_received": 23,
+      "model1": 8,
+      "processed_frame": 8,
+      "annotated_received": 8,
+      "model2": 0,
+      "model2_roi": 0
+    },
+    "processing_fps": 8,
+    "counters": {
+      "camera_capture": 1633,
+      "raw_preview_received": 1492,
+      "model1": 561,
+      "processed_frame": 561,
+      "annotated_received": 560,
+      "model2_skipped_quality_worker_busy": 2405,
+      "model2_skipped_untracked_detection": 7,
+      "model2": 10,
+      "model2_roi": 37,
+      "model2_skipped_finalized_track": 239
+    }
+  },
+  "backend": "ByteTrack",
+  "model2": "yolo26_v3_seg",
+  "saved": 0,
+  "counts": {
+    "Fish": 0,
+    "total": 0
+  },
+  "quality": {
+    "Class A": 0,
+    "Class B": 0,
+    "Class C": 0,
+    "Rejected": 0,
+    "Ungraded": 0
+  },
+  "errors": []
+}

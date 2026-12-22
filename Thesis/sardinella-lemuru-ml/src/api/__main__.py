@@ -11,6 +11,30 @@ import uvicorn
 from src.api import lan_security
 
 
+def _claim_local_database():
+    """Keep a second Windows launcher from recovering the live worker's open session."""
+    if os.name != "nt":
+        return None
+    import ctypes
+    from hashlib import sha256
+    from src.api.app import INSPECTION_DATABASE_PATH
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    identity = sha256(os.path.normcase(str(INSPECTION_DATABASE_PATH)).encode()).hexdigest()
+    ctypes.set_last_error(0)
+    handle = kernel.CreateMutexW(None, False, "Local\\TambanInspection-" + identity)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+        kernel.CloseHandle(ctypes.c_void_p(handle))
+        raise SystemExit("A dashboard already owns this inspection database. Reconnect to the existing backend.")
+    # The process owns this handle through Uvicorn shutdown. Windows releases
+    # it automatically on normal exit or a crash.
+    return handle
+
+
 def main() -> None:
     host = os.getenv("LEMURU_HOST", "127.0.0.1")
     try:
@@ -32,14 +56,20 @@ def main() -> None:
             raise SystemExit(str(exc)) from exc
     if bool(certfile) != bool(keyfile) or (certfile and (not Path(certfile).is_file() or not Path(keyfile).is_file())):
         raise SystemExit("Both TLS certificate and key must be existing files.")
-    uvicorn.run(
-        "src.api.app:app",
-        host=host,
-        port=int(os.getenv("LEMURU_PORT", "8000")),
-        reload=False,
-        ssl_certfile=certfile,
-        ssl_keyfile=keyfile,
-    )
+    owner = _claim_local_database()
+    try:
+        uvicorn.run(
+            "src.api.app:app",
+            host=host,
+            port=int(os.getenv("LEMURU_PORT", "8000")),
+            reload=False,
+            ssl_certfile=certfile,
+            ssl_keyfile=keyfile,
+        )
+    finally:
+        if owner is not None:
+            import ctypes
+            ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(owner))
 
 
 if __name__ == "__main__":

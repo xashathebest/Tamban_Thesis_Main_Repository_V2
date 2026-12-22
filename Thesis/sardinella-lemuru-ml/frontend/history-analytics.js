@@ -38,6 +38,7 @@ function sessionDuration(start, end) {
 }
 
 function selectHistorySession(id) {
+  window.Station?.selectRun(id);
   elements.historySession.value = id || "";
   renderHistorySessions();
   void loadHistory(true);
@@ -65,8 +66,11 @@ function renderHistorySessions() {
     const started = reportDate(session.started_at);
     if (!includeEmpty && session.fish_count === 0) return false;
     if (date && sessionDateValue(started) !== date) return false;
-    return !query || `${session.session_id} ${reportDateLabel(started)} ${sessionDateValue(started)}`.toLocaleLowerCase().includes(query);
+    const day = sessionDateValue(started);
+    if ($("history-from").value && day < $("history-from").value || $("history-to").value && day > $("history-to").value) return false;
+    return !query || `${session.operator?.name || ""} ${session.operator?.batch || ""} ${session.session_id} ${reportDateLabel(started)} ${sessionDateValue(started)}`.toLocaleLowerCase().includes(query);
   });
+  if ($("history-order").value === "oldest") visible.reverse();
   const focusedSession = list.contains(document.activeElement) ? document.activeElement.dataset.sessionId : null;
   let restoreFocus = null;
   const rows = visible.slice(0, savedHistory.limit).map((session) => {
@@ -83,12 +87,13 @@ function renderHistorySessions() {
     if (session.session_id === selected) button.setAttribute("aria-current", "true");
     if (session.session_id === focusedSession) restoreFocus = button;
     const top = reportElement("span", null, "history-session-top");
-    top.append(reportElement("strong", reportDateLabel(start)), reportElement("small", state));
+    top.append(reportElement("strong", session.operator?.name || reportDateLabel(start)), reportElement("small", state));
     const meta = reportElement("span", null, "history-session-meta");
     const times = [start && formatTime(session.started_at), end && formatTime(session.ended_at)].filter(Boolean).join(" – ");
     meta.append(reportElement("span", [times, duration].filter(Boolean).join(" · ") || "Timing unavailable"),
       reportElement("span", count == null ? "Fish count unavailable" : `${count.toLocaleString()} fish`));
     button.append(top, meta);
+    window.Station?.sessionCard(button,session);
     button.addEventListener("click", () => selectHistorySession(session.session_id));
     const item = reportElement("li");
     item.append(button);
@@ -106,6 +111,7 @@ function renderHistorySessions() {
   $("history-session-selection").textContent = session
     ? [reportDateLabel(reportDate(session.started_at)), formatTime(session.started_at), fishCount == null ? "" : `${fishCount.toLocaleString()} completed`].filter(Boolean).join(" · ")
     : "Latest run";
+  window.Station?.sessionHeader(session);
   $("history-export-pdf").disabled = !session || fishCount === 0;
 }
 
@@ -123,7 +129,7 @@ async function loadHistorySessions(revision = analyticsVersion(latestStatus)) {
     savedHistory.active = data.active;
     savedHistory.revision = revision;
     const selected = elements.historySession.value;
-    if (!savedHistory.sessions.some((session) => session.session_id === selected)) {
+    if (!window.Station?.allRuns && !savedHistory.sessions.some((session) => session.session_id === selected)) {
       const preferred = savedHistory.sessions.find((session) => session.fish_count !== 0);
       elements.historySession.value = preferred?.session_id || "";
     }
@@ -141,7 +147,7 @@ async function loadHistorySessions(revision = analyticsVersion(latestStatus)) {
 
 function savedFishThumbnail(event) {
   const segmentation = event.analysis?.segmentation;
-  const url = event.thumbnail || event.thumbnail_url || segmentation?.mask_overlay?.source_preview_image || segmentation?.source_preview_image;
+  const url = event.thumbnail || event.thumbnail_url || event.analysis?.thumbnail || segmentation?.mask_overlay?.source_preview_image || segmentation?.source_preview_image;
   if (typeof url !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(url)) return null;
   const image = reportElement("img", null, "history-fish-thumbnail");
   image.alt = "";
@@ -161,6 +167,7 @@ function renderHistoryRows(rows) {
     const evidence = identity.firstElementChild;
     evidence.classList.add("history-evidence-button", "history-fish-id");
     evidence.setAttribute("aria-label", `View evidence for ${evidence.textContent}`);
+    window.Station?.selection(identity,event);
     const image = savedFishThumbnail(event);
     if (image) evidence.prepend(image);
     const grade = aiFinalGrade(event);

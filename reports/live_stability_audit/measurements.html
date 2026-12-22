@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measured live inspection performance</title>
+<style>
+body{margin:0;color:var(--foreground,#173346);font-family:var(--font-sans,system-ui);font-variant-numeric:tabular-nums}h3{font-size:15px;font-weight:600;line-height:1.3;margin:3px 0 6px}p,small{font-size:12px;line-height:1.5;color:color-mix(in srgb,var(--foreground,#173346) 74%, transparent);margin:0}section{margin:14px 0 16px}.row{display:grid;grid-template-columns:minmax(116px,1.1fr) 2fr 68px;align-items:center;gap:9px;margin:10px 0;font-size:12px}.bar{height:12px;border-radius:3px;background:var(--secondary,#e7eff4);overflow:hidden}.fill{height:12px;border-radius:3px;background:var(--chart-2,#068693)}.old{background:var(--chart-4,#ab7140)}.other{background:var(--chart-1,#487ddb)}b{text-align:right;font-size:12px}hr{border:0;border-top:1px solid var(--border,#c6d9dd);margin:14px 0}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}strong{font-size:clamp(18px,3.5vw,24px);font-weight:600;display:block}small{display:block}@media(max-width:420px){.row{grid-template-columns:108px 1fr 64px;gap:7px}}
+</style><body>
+<h3>Mean processing time per frame</h3>
+<p>Same 72 recorded frames in synchronous mode. Shorter is faster.</p>
+<section>
+<div class="row"><span>EfficientNet before</span><div class="bar"><div class="fill old" style="width:100%"></div></div><b>1,017 ms</b></div>
+<div class="row"><span>EfficientNet after</span><div class="bar"><div class="fill" style="width:53.37%"></div></div><b>542 ms</b></div>
+<div class="row"><span>ResNet50 after</span><div class="bar"><div class="fill other" style="width:52.25%"></div></div><b>531 ms</b></div>
+<div class="row"><span>YOLO26s seg after</span><div class="bar"><div class="fill other" style="width:38.01%"></div></div><b>386 ms</b></div>
+</section><hr>
+<h3>30-minute GPU replay</h3>
+<div class="metrics"><div><strong>13.88</strong><small>Processed FPS</small></div><div><strong>28.18</strong><small>Raw preview FPS</small></div><div><strong>30 / 59</strong><small>Ungraded events</small></div></div>
+<p>Recorded video loop on the RTX 2050 with other tests running. Preview counts sampled JPEG versions. Physical accuracy requires a labeled belt run.</p></body></html>

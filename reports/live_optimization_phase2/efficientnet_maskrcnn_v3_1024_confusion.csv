@@ -1,0 +1,376 @@
+model,size,split,threshold,region,reference,predicted,count
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class A,Class A,273
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class A,Class B,17
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class A,Class C,15
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class A,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class A,missed region,20
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class B,Class A,66
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class B,Class B,245
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class B,Class C,13
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class B,Rejected,14
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class B,missed region,44
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class C,Class A,38
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class C,Class B,3
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class C,Class C,93
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class C,Rejected,7
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Class C,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Rejected,Class A,7
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Rejected,Class C,4
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Rejected,Rejected,52
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,Rejected,missed region,14
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,unmatched prediction,Class A,100
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,unmatched prediction,Class B,103
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,unmatched prediction,Class C,64
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,unmatched prediction,Rejected,55
+efficientnet_maskrcnn_v3,1024,val,0.2,Body,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class A,Class A,153
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class A,Class B,62
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class A,Class C,8
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class A,Rejected,2
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class A,missed region,4
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class B,Class A,48
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class B,Class B,262
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class B,Class C,0
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class B,Rejected,0
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class B,missed region,11
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class C,Class A,45
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class C,Class B,15
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class C,Class C,69
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class C,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Class C,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Rejected,Rejected,10
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,Rejected,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,unmatched prediction,Class A,76
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,unmatched prediction,Class B,57
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,unmatched prediction,Class C,28
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,unmatched prediction,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.2,Head,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class A,Class A,169
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class A,Class B,12
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class A,Class C,23
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class A,missed region,15
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class B,Class A,74
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class B,Class B,200
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class B,Class C,19
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class B,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class B,missed region,33
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class C,Class A,13
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class C,Class B,0
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class C,Class C,78
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class C,Rejected,8
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Class C,missed region,8
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Rejected,Class A,1
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Rejected,Class B,2
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Rejected,Class C,1
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Rejected,Rejected,41
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,Rejected,missed region,4
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,unmatched prediction,Class A,54
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,unmatched prediction,Class B,45
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,unmatched prediction,Class C,43
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,unmatched prediction,Rejected,16
+efficientnet_maskrcnn_v3,1024,val,0.2,Tail,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class A,Class A,273
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class A,Class B,18
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class A,Class C,14
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class A,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class A,missed region,20
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class B,Class A,65
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class B,Class B,247
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class B,Class C,11
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class B,Rejected,14
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class B,missed region,45
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class C,Class A,37
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class C,Class B,3
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class C,Class C,94
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class C,Rejected,7
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Class C,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Rejected,Class A,7
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Rejected,Class C,4
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Rejected,Rejected,52
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,Rejected,missed region,14
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,unmatched prediction,Class A,88
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,unmatched prediction,Class B,94
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,unmatched prediction,Class C,59
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,unmatched prediction,Rejected,49
+efficientnet_maskrcnn_v3,1024,val,0.25,Body,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class A,Class A,154
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class A,Class B,60
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class A,Class C,9
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class A,Rejected,2
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class A,missed region,4
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class B,Class A,48
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class B,Class B,262
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class B,Class C,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class B,Rejected,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class B,missed region,11
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class C,Class A,47
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class C,Class B,15
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class C,Class C,67
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class C,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Class C,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Rejected,Rejected,10
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,Rejected,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,unmatched prediction,Class A,70
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,unmatched prediction,Class B,53
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,unmatched prediction,Class C,20
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,unmatched prediction,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Head,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class A,Class A,170
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class A,Class B,12
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class A,Class C,22
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class A,missed region,15
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class B,Class A,74
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class B,Class B,200
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class B,Class C,19
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class B,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class B,missed region,33
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class C,Class A,13
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class C,Class B,0
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class C,Class C,78
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class C,Rejected,8
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Class C,missed region,8
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Rejected,Class A,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Rejected,Class B,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Rejected,Class C,1
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Rejected,Rejected,41
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,Rejected,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,unmatched prediction,Class A,49
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,unmatched prediction,Class B,39
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,unmatched prediction,Class C,37
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,unmatched prediction,Rejected,15
+efficientnet_maskrcnn_v3,1024,val,0.25,Tail,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class A,Class A,274
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class A,Class B,16
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class A,Class C,14
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class A,Rejected,5
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class A,missed region,20
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class B,Class A,66
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class B,Class B,247
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class B,Class C,8
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class B,Rejected,15
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class B,missed region,46
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class C,Class A,37
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class C,Class B,4
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class C,Class C,94
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class C,Rejected,6
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Class C,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Rejected,Class A,7
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Rejected,Rejected,54
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,Rejected,missed region,14
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,unmatched prediction,Class A,78
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,unmatched prediction,Class B,84
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,unmatched prediction,Class C,54
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,unmatched prediction,Rejected,37
+efficientnet_maskrcnn_v3,1024,val,0.3,Body,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class A,Class A,155
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class A,Class B,59
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class A,Class C,8
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class A,Rejected,2
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class A,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class B,Class A,49
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class B,Class B,261
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class B,Class C,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class B,Rejected,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class B,missed region,11
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class C,Class A,44
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class C,Class B,16
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class C,Class C,69
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class C,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Class C,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Rejected,Rejected,10
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,Rejected,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,unmatched prediction,Class A,60
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,unmatched prediction,Class B,51
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,unmatched prediction,Class C,17
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,unmatched prediction,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Head,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class A,Class A,171
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class A,Class B,12
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class A,Class C,21
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class A,missed region,15
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class B,Class A,75
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class B,Class B,198
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class B,Class C,19
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class B,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class B,missed region,34
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class C,Class A,13
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class C,Class B,0
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class C,Class C,79
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class C,Rejected,7
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Class C,missed region,8
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Rejected,Class A,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Rejected,Class B,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Rejected,Class C,1
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Rejected,Rejected,41
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,Rejected,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,unmatched prediction,Class A,47
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,unmatched prediction,Class B,36
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,unmatched prediction,Class C,35
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,unmatched prediction,Rejected,15
+efficientnet_maskrcnn_v3,1024,val,0.3,Tail,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class A,Class A,273
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class A,Class B,15
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class A,Class C,15
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class A,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class A,missed region,22
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class B,Class A,65
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class B,Class B,248
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class B,Class C,8
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class B,Rejected,14
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class B,missed region,47
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class C,Class A,35
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class C,Class B,4
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class C,Class C,96
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class C,Rejected,6
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Class C,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Rejected,Class A,7
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Rejected,Rejected,54
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,Rejected,missed region,14
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,unmatched prediction,Class A,66
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,unmatched prediction,Class B,75
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,unmatched prediction,Class C,46
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,unmatched prediction,Rejected,30
+efficientnet_maskrcnn_v3,1024,val,0.4,Body,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class A,Class A,156
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class A,Class B,59
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class A,Class C,7
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class A,Rejected,2
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class A,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class B,Class A,49
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class B,Class B,260
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class B,Class C,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class B,Rejected,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class B,missed region,12
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class C,Class A,47
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class C,Class B,14
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class C,Class C,68
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class C,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Class C,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Rejected,Class B,6
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Rejected,Rejected,10
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,Rejected,missed region,9
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,unmatched prediction,Class A,48
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,unmatched prediction,Class B,42
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,unmatched prediction,Class C,12
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,unmatched prediction,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.4,Head,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class A,Class A,173
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class A,Class B,12
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class A,Class C,18
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class A,missed region,16
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class B,Class A,73
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class B,Class B,198
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class B,Class C,19
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class B,Rejected,4
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class B,missed region,36
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class C,Class A,14
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class C,Class B,0
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class C,Class C,78
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class C,Rejected,7
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Class C,missed region,8
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Rejected,Class A,1
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Rejected,Class B,2
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Rejected,Class C,1
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Rejected,Rejected,40
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,Rejected,missed region,5
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,unmatched prediction,Class A,36
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,unmatched prediction,Class B,30
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,unmatched prediction,Class C,30
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,unmatched prediction,Rejected,13
+efficientnet_maskrcnn_v3,1024,val,0.4,Tail,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class A,Class A,277
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class A,Class B,8
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class A,Class C,17
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class A,missed region,7
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class B,Class A,44
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class B,Class B,167
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class B,Class C,6
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class B,Rejected,12
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class B,missed region,15
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class C,Class A,51
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class C,Class B,3
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class C,Class C,71
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class C,Rejected,6
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Class C,missed region,5
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Rejected,Class B,4
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Rejected,Class C,5
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Rejected,Rejected,62
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,Rejected,missed region,16
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,unmatched prediction,Class A,60
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,unmatched prediction,Class B,55
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,unmatched prediction,Class C,64
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,unmatched prediction,Rejected,33
+efficientnet_maskrcnn_v3,1024,test,0.25,Body,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class A,Class A,176
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class A,Class B,38
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class A,Class C,11
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class A,missed region,4
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class B,Class A,48
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class B,Class B,182
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class B,Class C,1
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class B,Rejected,0
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class B,missed region,5
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class C,Class A,53
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class C,Class B,25
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class C,Class C,56
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class C,Rejected,2
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Class C,missed region,1
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Rejected,Class A,2
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Rejected,Class B,14
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Rejected,Class C,2
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Rejected,Rejected,5
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,Rejected,missed region,4
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,unmatched prediction,Class A,62
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,unmatched prediction,Class B,49
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,unmatched prediction,Class C,31
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,unmatched prediction,Rejected,10
+efficientnet_maskrcnn_v3,1024,test,0.25,Head,unmatched prediction,missed region,0
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class A,Class A,175
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class A,Class B,8
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class A,Class C,9
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class A,Rejected,1
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class A,missed region,17
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class B,Class A,65
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class B,Class B,146
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class B,Class C,15
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class B,Rejected,8
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class B,missed region,17
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class C,Class A,20
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class C,Class B,5
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class C,Class C,58
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class C,Rejected,13
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Class C,missed region,13
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Rejected,Class A,3
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Rejected,Class B,4
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Rejected,Class C,4
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Rejected,Rejected,33
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,Rejected,missed region,16
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,unmatched prediction,Class A,42
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,unmatched prediction,Class B,32
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,unmatched prediction,Class C,19
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,unmatched prediction,Rejected,26
+efficientnet_maskrcnn_v3,1024,test,0.25,Tail,unmatched prediction,missed region,0

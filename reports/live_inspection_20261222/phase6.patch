@@ -1,0 +1,349 @@
+--- a/frontend/app.js
++++ b/frontend/app.js
+@@ -247,6 +247,7 @@
+ function operatorFishLabel(fish, source = fish?._inspection_source) {
+   const number = fish?.fish_number;
+   if (Number.isSafeInteger(number) && number > 0) return `Fish #${number}`;
++  if (fish?.grade_state === "review_required") return "Needs Review";
+   if ((source === "live" || fish?.live_track || fish?._active_result || fish?.counted === false) &&
+       (fish?.grade_locked || fish?.analysis?.grade_lock?.locked)) return "Finalized";
+   if (source === "live" || fish?.live_track || fish?._active_result || fish?.counted === false ||
+@@ -1259,8 +1260,27 @@
+     ["Actual combined-score contribution", numberText(event?.analysis?.geometric_support?.applied_score_shift ?? width.applied_body_score_shift)],
+   ];
+ }
++function acknowledgeLiveDisplay(session, event, grade, node) {
++  if (!session || !event?.fish_number || !grade || !globalThis.requestAnimationFrame || document.hidden) return;
++  const seen = acknowledgeLiveDisplay.seen ??= new Map();
++  const key = JSON.stringify([session, event.track_id, grade]);
++  if (seen.has(key)) return;
++  if (seen.size >= 2048) seen.delete(seen.keys().next().value);
++  seen.set(key, true);
++  requestAnimationFrame(() => {
++    if (document.hidden || !node.isConnected || !node.getClientRects().length) {
++      seen.delete(key);
++      return;
++    }
++    // A render opportunity is observable. The server timestamps receipt on its own clock.
++    performance.clearMarks?.("tamban-verdict-displayed");
++    performance.mark?.("tamban-verdict-displayed", {detail: {session, track: event.track_id, grade}});
++    const query = new URLSearchParams({session_id: session, track_id: event.track_id, grade});
++    fetch(`/api/status/displayed?${query}`, {method: "POST"}).catch(() => seen.delete(key));
++  });
++}
+ function renderLatest(data) {
+-  const evidenceKey = JSON.stringify([data.session_id, data.latest_event || data.current_detection, data.runtime_mode]);
++  const evidenceKey = JSON.stringify([data.durable_session?.session_id ?? data.session_id, data.latest_event || data.current_detection, data.runtime_mode]);
+   if (latestEvidenceKey === evidenceKey) return;
+   latestEvidenceKey = evidenceKey;
+   const event = data.latest_event || data.current_detection; const hasEvent = Boolean(event); const liveTrack = Boolean(event?.live_track); const status = verdictStatus(event); const aiGrade = aiFinalGrade(event); const support = weightedFinalSupport(event); const evidence = model2BestEvidence(event); const reason = verdictReason(event);
+@@ -1285,17 +1305,8 @@
+   elements.decision.textContent = hasEvent ? outcome + saveLabel : "Waiting";
+   if (save === "failed") elements.decision.className = "decision error";
+   const session = event?.session_id ?? data.session_id ?? data.durable_session?.session_id;
+-  const displayKey = JSON.stringify([session, event?.track_id, aiGrade]);
+-  if (session && event?.fish_number && !pending && data.runtime_mode !== "part_preview" &&
+-      globalThis.requestAnimationFrame && renderLatest.lastDisplayed !== displayKey) {
+-    renderLatest.lastDisplayed = displayKey;
+-    requestAnimationFrame(() => {
+-      if (renderLatest.lastDisplayed !== displayKey || document.hidden) return;
+-      performance.mark?.("tamban-verdict-displayed", {detail: {session, track: event.track_id, grade: aiGrade}});
+-      const query = new URLSearchParams({session_id: session, track_id: event.track_id});
+-      fetch(`/api/status/displayed?${query}`, {method: "POST"}).catch(() => {});
+-    });
+-  }
++  if (!pending && data.runtime_mode !== "part_preview" && typeof acknowledgeLiveDisplay === "function")
++    acknowledgeLiveDisplay(session, event, aiGrade, elements.decision);
+   const previousAudit = elements.latestFeatures.querySelector?.(".decision-audit[open]");
+   const auditKey = JSON.stringify([event?.session_id ?? data.session_id,event?.track_id ?? event?.id]);
+   const keepAuditOpen = previousAudit?.dataset.observation === auditKey;
+@@ -3343,7 +3354,8 @@
+     renderFishClickTargets("live", rawPreview ? [] : data.active_tracks || []);
+     renderLatest(data); renderKpis(data);
+     const resultVersion = JSON.stringify([incoming, data.event_revision, data.counters, data.quality_counters,
+-      data.latest_event?.timestamp, data.latest_event?.quality, data.latest_event?.analysis?.observation_count]);
++      data.latest_event?.timestamp, data.latest_event?.quality, data.latest_event?.analysis?.observation_count,
++      data.recent_history?.map(row => row.persistence?.state)]);
+     if (resultVersion !== renderedLiveResults || data.active_tracks?.length || resultDatasets.live.active?.length) {
+       renderResultsDashboard((data.recent_history || []).map(row => ({...row, session_id: incoming})), {
+         active: (data.active_tracks || []).filter(track => track.finalized_state !== "counted"),
+--- a/frontend/operator-results.js
++++ b/frontend/operator-results.js
+@@ -42,7 +42,7 @@
+ const resultTableEntries = new WeakMap();
+ 
+ function resultTableEntry(event, metadata) {
+-  const tracked = event._active_result === true;
++  const tracked = event._active_result === true && event.grade_state !== "review_required";
+   const cached = resultTableEntries.get(event);
+   if (!tracked && cached && cached.number === event.fish_number && cached.analyzedAt === metadata.analyzed_at) return cached.entry;
+   const provisional = globalThis.TambanProvisional?.read(event);
+@@ -161,7 +161,11 @@
+     const method = globalThis.TambanProvisional?.auditFor?.(event,grade)?.decision_method;
+     if (method && grade !== "Ungraded") verdictCell.append(Object.assign(document.createElement("small"), {textContent: method}));
+     globalThis.TambanProvisional?.badge(verdictCell, globalThis.TambanProvisional.read(event,grade || undefined));
+-    for (const value of [scoreText(support), anatomy, status, runtime, timestamp]) row.insertCell().textContent = value;
++    const save = event.persistence?.state;
++    const label = status + (save === "failed" ? " · Save failed" : save === "pending" ? " · Saving" : "");
++    for (const value of [scoreText(support), anatomy, label, runtime, timestamp]) row.insertCell().textContent = value;
++    if (resultsSource === "live" && typeof acknowledgeLiveDisplay === "function")
++      acknowledgeLiveDisplay(event.session_id, event, grade, verdictCell);
+     const actions = row.insertCell();
+     const view = Object.assign(document.createElement("button"), {type: "button", className: "text-button", textContent: "View evidence"});
+     view.dataset.resultAction = `view:${id}`;
+--- a/src/api/app.py
++++ b/src/api/app.py
+@@ -490,7 +490,12 @@
+     try:
+         analysis = event.get("analysis") or {}
+         if session_id:
+-            _write_receipts.note(session_id, event.get("track_id"), status)
++            durations = _write_receipts.note(session_id, event.get("track_id"), status,
++                grade=event.get("quality"), trace=analysis.get("quality_trace"))
++            metrics = getattr(service, "_runtime_metrics", None)
++            if metrics:
++                for name, seconds in durations.items():
++                    metrics.record_latency(name, seconds)
+         live_audit.emit(session_id, "inspection_persistence", identity=event.get("track_id"),
+             trace=analysis.get("quality_trace"),
+             fish_number=event.get("fish_number"), action=action, persistence_status=status,
+@@ -563,6 +568,12 @@
+         raise ValueError("Queued event persistence requires a captured session ID.")
+     if not isinstance(action, str) or not isinstance(event, dict):
+         raise ValueError("Queued event persistence record is malformed.")
++    # Enrich an existing later delivery, never acknowledge a commit before it succeeds
++    # and never generate a new write just for telemetry.
++    analysis = event.get("analysis") or {}
++    if action == "updated" and analysis.get("quality_trace"):
++        milestones = _write_receipts.milestones(session_id, event.get("track_id"))
++        event = {**event, "analysis": {**analysis, "quality_trace": {**analysis["quality_trace"], **milestones}}}
+     _persist_tracking_event(action, event, session_id=session_id, raise_on_failure=True)
+     if session_id == inspection_sessions.session_id:
+         state.tracking.acknowledge_retirement(event)
+@@ -1478,9 +1489,10 @@
+ 
+ 
+ @app.post("/api/status/displayed")
+-def displayed_verdict(session_id: str, track_id: int):
+-    if session_id == inspection_sessions.session_id and state.tracking.is_counted(track_id):
+-        live_audit.emit(session_id, "display_acknowledged", identity=track_id)
++def displayed_verdict(session_id: str, track_id: int, grade: str):
++    if (session_id == inspection_sessions.session_id and state.tracking.is_counted(track_id)
++            and _write_receipts.displayed(session_id, track_id, grade)):
++        live_audit.emit(session_id, "display_acknowledged", identity=track_id, grade=grade)
+     return Response(status_code=204)
+ 
+ 
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -1788,6 +1788,13 @@
+                 verifier.end_quality_batch()
+ 
+     def _consume_quality(self, batch, future, *, discard):
++        if discard or batch.generation != self._quality_generation:
++            # Cancel unstarted work, or wait for a running model before resetting its caches.
++            # A failed job from another generation must not back off this one.
++            if not future.cancel():
++                future.exception()
++            self._runtime_metrics.increment("discarded_old_quality_batches")
++            return
+         try:
+             observations = future.result()
+         except Exception as exc:
+@@ -1802,25 +1809,26 @@
+                 for detection in batch.selected:
+                     self.audit.emit(self.session_id, "quality_error", identity=detection.track_id,
+                         frame_id=batch.index, reason=str(exc), finalization_blockers=["quality_job_failed"])
+-            if not discard and batch.generation == self._quality_generation:
+-                self._finalize_ready_tracks()
++            self._finalize_ready_tracks()
+             return
+         finally:
+             if self._sam_schedule is not None:
+                 self._sam_schedule.record(batch.context.diagnostics().get("segmentation_ms", 0.))
+-        if discard or batch.generation != self._quality_generation:
+-            self._runtime_metrics.increment("discarded_old_quality_batches")
+-            return
+         if self._model2_failure_count:
+             self._model2_failure_count = 0
+             self._model2_retry_after = 0.
+             self.state.set_segmenter("ready", self.quality_model.name, str(self.quality_model.weights_path),
+                                      "Quality Model inference recovered.")
+         selected_frames = []
++        surfaces = []
+         for detection, result, bounds, analysis in observations:
+             key = detection.track_id
+             trail = self._trails.get(key)
+-            reason = ("identity_mismatch" if result.track_id != key or key not in batch.flags else
++            association = (analysis.get("quality_inference") or {}).get("association") or {}
++            reason = ("missing_result" if result is None else
++                      "identity_mismatch" if result.track_id != key or key not in batch.flags
++                          or analysis.get("fish_id") not in (None, key) else
++                      "source_frame_mismatch" if association.get("frame_id") not in (None, batch.index) else
+                       "identity_retired" if trail is None or trail.first > batch.captured_at else
+                       "out_of_order_result" if batch.index <= max(trail.last_result_frame,
+                           self._last_segmented_frame.get(key, -1)) else None)
+@@ -1840,7 +1848,10 @@
+                 (bounds.height, bounds.width, batch.frame.shape[2]), [], frame=batch.frame,
+                 overlapping=batch.flags[key]["overlapping"], batch=batch)
+             grade = self._track_grades[key]
+-            self._latest_damage_evidence[key] = analysis["surface_damage"]
++            if (grade.analysis.get("inspection_source") or {}).get("frame_id") == batch.index:
++                self._latest_damage_evidence[key] = analysis["surface_damage"]
++                if batch.defer_surface:
++                    surfaces.append((detection, result, bounds, analysis))
+             confirmation = None
+             if detection.lifecycle == FishLifecycle.CANDIDATE and is_lockable_verdict(grade, require_temporal_evidence=True):
+                 confirmation = self.model.candidate_verification.publish_ready(key - self._track_id_epoch_offset)
+@@ -1872,10 +1883,10 @@
+                     observations=grade.analysis.get("observation_count"), age_ms=round((monotonic()-batch.captured_at)*1000,2),
+                     timings={k:v for k,v in analysis["performance"].items() if k.endswith("_ms")})
+         self._selected_frames.offer(batch, self.session_id, selected_frames, self._runtime_metrics)
+-        if getattr(batch, "defer_surface", False):
++        if surfaces:
+             if self._surface_pool is None:
+                 self._surface_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-surface")
+-            future = self._surface_pool.submit(batch.supplementary, observations, self._runtime_metrics)
++            future = self._surface_pool.submit(batch.supplementary, surfaces, self._runtime_metrics)
+             self._surface_jobs.append((batch, future))
+             future.add_done_callback(lambda _: self._latest_frames.wake())
+         self._last_batch_seconds = max(0., monotonic() - batch.captured_at)
+--- a/src/api/live_audit.py
++++ b/src/api/live_audit.py
+@@ -88,7 +88,7 @@
+         return row
+     raw = row.get("analysis") or {}
+     analysis = select(raw, (
+-        "inspection_trigger", "final_verdict", "final_grade", "final_score", "final_support", "provisional_grade", "provisional_score",
++        "inspection_trigger", "terminal_review", "quality_trace", "final_verdict", "final_grade", "final_score", "final_support", "provisional_grade", "provisional_score",
+         "reason_codes", "verdict_reason_code", "verdict_reason_text", "verdict_status",
+         "verdict_source", "weighted_scores", "grade_margin", "second_grade", "second_support",
+         "observed_regions", "original_weight_coverage", "evidence_coverage", "observation_count",
+@@ -178,24 +178,48 @@
+         self.limit = limit
+         self.lock = Lock()
+ 
+-    def note(self, session, identity, status):
++    def note(self, session, identity, status, *, grade=None, trace=None):
+         key = (session, identity)
+         with self.lock:
+             row = self.rows.setdefault(key, {"outstanding": 0})
+             self.rows.move_to_end(key)
++            durations = {}
+             if status == "submitting":
+                 row["outstanding"] += 1
++                row["grade"] = grade or "Ungraded"
+                 if row.get("state") != "failed":
+                     row["state"] = "pending"
+             elif status == "committed":
+                 row["outstanding"] = max(0, row["outstanding"] - 1)
+-                row["committed_monotonic"] = monotonic()
++                now = row["committed_monotonic"] = monotonic()
++                for field, origin, name in (
++                    ("record_persisted", "inspection_created", "creation_to_first_commit"),
++                    ("verdict_persisted", "grade_locked", "lock_to_verdict_commit"),
++                ):
++                    start = (trace or {}).get(origin)
++                    if field not in row and isinstance(start, (float, int)) and start <= now:
++                        row[field] = now
++                        durations[name] = now - start
+                 if not row["outstanding"]:
+                     row["state"] = "committed"
+             else:
+                 row["state"] = "failed"
+             if len(self.rows) > self.limit:
+                 self.rows.popitem(last=False)
++            return durations
++
++    def displayed(self, session, identity, grade):
++        with self.lock:
++            row = self.rows.get((session, identity))
++            if row is None or row.get("grade") != grade or row.get("displayed_grade") == grade:
++                return False
++            row.update(display_acknowledged=monotonic(), displayed_grade=grade)
++            return True
++
++    def milestones(self, session, identity):
++        with self.lock:
++            row = self.rows.get((session, identity), {})
++            return select(row, ("record_persisted", "verdict_persisted", "display_acknowledged", "displayed_grade"))
+ 
+     def attach(self, session, snapshot):
+         rows = [snapshot.get("latest_event"), snapshot.get("current_detection"),
+--- a/src/api/live_quality.py
++++ b/src/api/live_quality.py
+@@ -69,9 +69,12 @@
+         observations = []
+         for detection in self.selected:
+             key = detection.track_id
+-            result, bounds = results[key]
+-            if result.track_id != key:
+-                raise ValueError("Quality result belongs to a different physical identity.")
++            result, bounds = results.get(key, (None, None))
++            if result is None or result.track_id != key:
++                # Let the owner log and invalidate only this fish. The remaining
++                # observations are independent even though inference was shared.
++                observations.append((detection, result, bounds, {}))
++                continue
+             analysis = dict(result.analysis)
+             analysis["quality_trace"] = dict(generation=self.generation, frame_id=self.index,
+                 captured=self.captured_at, submitted=self.submitted_at,
+--- a/tests/provisional_display.js
++++ b/tests/provisional_display.js
+@@ -147,3 +147,12 @@
+ assert.equal(ctx.resultExportRecord(adviceEvent,false)["Review-only recommendation"],"Class B");
+ assert.equal(ctx.renderGradeSummary([adviceEvent]).Ungraded,1);
+ assert.equal(model.read({...adviceEvent,grade_locked:true}),null);
++const review = {...update,grade_state:"review_required",fish_number:null};
++assert.equal(ctx.operatorFishLabel(review),"Needs Review");
++assert.equal(ctx.resultTableEntry(review,{}).grade,"Ungraded");
++for (const [state,suffix] of [["pending"," · Saving"],["failed"," · Save failed"],["committed",""]]) {
++  const record = {...locked, fish_number:1, grade_state:"finalized", persistence:{state}};
++  ctx.renderLatest({latest_event: record, runtime_mode:"whole_fish"});
++  assert.equal(node("decision").textContent,"Automatically Graded"+suffix);
++  assert.equal(node("resultLabel").textContent,"Class C");
++}
+--- a/tests/test_live_trace.py
++++ b/tests/test_live_trace.py
+@@ -86,3 +86,14 @@
+     batch = SimpleNamespace(index=index, flags={1: {}}, captured_at=2., generation=service._quality_generation)
+     service._consume_quality(batch, future, discard=False)
+     assert metrics.snapshot()["counters"]["invalidated_quality_results"] == 1
++
++
++def test_failed_expired_work_cannot_pause_current_generation(monkeypatch):
++    service = app.service
++    monkeypatch.setattr(service, "_runtime_metrics", RuntimeDiagnostics())
++    future = Future()
++    future.set_exception(RuntimeError("old worker"))
++    previous = service._model2_retry_after
++    service._consume_quality(SimpleNamespace(generation=service._quality_generation-1), future, discard=False)
++    assert service._model2_retry_after == previous
++    assert service._runtime_metrics.snapshot()["counters"]["discarded_old_quality_batches"] == 1
+--- a/tests/test_live_worker_integration.py
++++ b/tests/test_live_worker_integration.py
+@@ -150,7 +150,13 @@
+     assert status["counters"]["total"] == status["quality_counters"]["Class B"] == 1
+     assert status["detections"][0]["track_id"] == track["track_id"]
+     assert app.event_persistence_dispatcher.drain(timeout=5)
++    receipt = client.get("/api/status/live").json()["latest_event"]["persistence"]
++    assert receipt["state"] == "committed" and receipt["record_persisted"] == receipt["verdict_persisted"]
++    for grade in ("Class A","Class B","Class B"):
++        response = client.post("/api/status/displayed",params={"session_id":sid,"track_id":1,"grade":grade})
++        assert response.status_code == 204
+     records = camera.audit.snapshot(sid)["records"]
++    assert [r["grade"] for r in records if r["kind"] == "display_acknowledged"] == ["Class B"]
+     result, = [r for r in records if r["kind"] == "quality_result"]
+     assert result["accepted"] and result["verdict_status"] == "AUTO_GRADED"
+     assert result["finalization_blockers"] == [] and result["pending_requirements"] == {}
+@@ -164,6 +170,10 @@
+     saved, = sessions.database.events(session_id=sid)
+     assert saved["quality"] == "Class B" and saved["fish_number"] == 1
+     assert saved["analysis"]["inspection_source"]["frame_id"] == samples[0][1]
++    trace = saved["analysis"]["quality_trace"]
++    assert trace["submitted"] <= trace["worker_started"] <= trace["result_received"] <= trace["grade_locked"]
++    assert trace["grade_locked"] <= trace["record_persisted"] <= trace["display_acknowledged"]
++    assert trace["line_crossed"] > trace["grade_locked"]
+     assert len(samples) == 1 and finalized == [1]
+ 
+ 

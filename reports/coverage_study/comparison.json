@@ -1,0 +1,2904 @@
+{
+  "policy": {
+    "part_weights": {
+      "Head": 0.25,
+      "Body": 0.5,
+      "Tail": 0.25
+    },
+    "require_body": true,
+    "minimum_part_confidence": 0.25,
+    "final_verdict_threshold": 0.5,
+    "grading_mode": "tail_optional_v1",
+    "minimum_regions_observed": 2,
+    "minimum_original_weight_coverage": 0.5,
+    "strict_minimum_regions_observed": 3,
+    "strict_minimum_original_weight_coverage": 1.0,
+    "minimum_grade_margin": 0.0,
+    "rejected_override_threshold": null,
+    "maximum_grade_stddev": null
+  },
+  "high_margin_minimum": 0.15,
+  "excluded": {},
+  "activated": false,
+  "held_out_test_used": false,
+  "cohorts": {
+    "reference": {
+      "groups": 3,
+      "classes": {
+        "Class B": 6,
+        "Rejected": 4
+      },
+      "published": {
+        "n": 10,
+        "automatic": 4,
+        "coverage": 0.4,
+        "ungraded": 6,
+        "ungraded_rate": 0.6,
+        "predictions": {
+          "Class B": 2,
+          "Ungraded": 6,
+          "Rejected": 1,
+          "Class C": 1
+        },
+        "correct": 2,
+        "accuracy_graded": 0.5,
+        "correct_per_fish": 0.2,
+        "incorrect_acceptance": 0,
+        "incorrect_rejection": 1,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.16666666666666666,
+        "rejected_truth": 4,
+        "quality_truth": 6
+      },
+      "before_fusion": {
+        "n": 10,
+        "automatic": 4,
+        "coverage": 0.4,
+        "ungraded": 6,
+        "ungraded_rate": 0.6,
+        "predictions": {
+          "Class A": 2,
+          "Ungraded": 6,
+          "Rejected": 1,
+          "Class C": 1
+        },
+        "correct": 0,
+        "accuracy_graded": 0.0,
+        "correct_per_fish": 0.0,
+        "incorrect_acceptance": 0,
+        "incorrect_rejection": 1,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.16666666666666666,
+        "rejected_truth": 4,
+        "quality_truth": 6
+      },
+      "score_only_holds": 0,
+      "profiles": {
+        "50/25/25 @ 0.5": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "50/25/25 @ 0.49": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "50/25/25 @ 0.475": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "50/25/25 @ 0.45": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "60/25/15 @ 0.5": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "60/25/15 @ 0.49": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "60/25/15 @ 0.475": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "60/25/15 @ 0.45": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "70/20/10 @ 0.5": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "70/20/10 @ 0.49": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "70/20/10 @ 0.475": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "70/20/10 @ 0.45": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "adaptive @ 0.5": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "adaptive @ 0.49": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "adaptive @ 0.475": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        },
+        "adaptive @ 0.45": {
+          "model": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class A": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 0,
+            "accuracy_graded": 0.0,
+            "correct_per_fish": 0.0,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "fallback": {
+            "n": 10,
+            "automatic": 4,
+            "coverage": 0.4,
+            "ungraded": 6,
+            "ungraded_rate": 0.6,
+            "predictions": {
+              "Class B": 2,
+              "Ungraded": 6,
+              "Rejected": 1,
+              "Class C": 1
+            },
+            "correct": 2,
+            "accuracy_graded": 0.5,
+            "correct_per_fish": 0.2,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 1,
+            "false_accept_rate": 0.0,
+            "false_reject_rate": 0.16666666666666666,
+            "rejected_truth": 4,
+            "quality_truth": 6
+          },
+          "replay_counts": {
+            "scored": 4,
+            "withheld": 6
+          },
+          "changed": []
+        }
+      }
+    },
+    "validation": {
+      "groups": 0,
+      "classes": {},
+      "published": {
+        "n": 0,
+        "automatic": 0,
+        "coverage": null,
+        "ungraded": 0,
+        "ungraded_rate": null,
+        "predictions": {},
+        "correct": 0,
+        "accuracy_graded": null,
+        "correct_per_fish": null,
+        "incorrect_acceptance": 0,
+        "incorrect_rejection": 0,
+        "false_accept_rate": null,
+        "false_reject_rate": null,
+        "rejected_truth": 0,
+        "quality_truth": 0
+      },
+      "before_fusion": {
+        "n": 0,
+        "automatic": 0,
+        "coverage": null,
+        "ungraded": 0,
+        "ungraded_rate": null,
+        "predictions": {},
+        "correct": 0,
+        "accuracy_graded": null,
+        "correct_per_fish": null,
+        "incorrect_acceptance": 0,
+        "incorrect_rejection": 0,
+        "false_accept_rate": null,
+        "false_reject_rate": null,
+        "rejected_truth": 0,
+        "quality_truth": 0
+      },
+      "score_only_holds": 0,
+      "profiles": {
+        "50/25/25 @ 0.5": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "50/25/25 @ 0.49": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "50/25/25 @ 0.475": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "50/25/25 @ 0.45": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "60/25/15 @ 0.5": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "60/25/15 @ 0.49": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "60/25/15 @ 0.475": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "60/25/15 @ 0.45": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "70/20/10 @ 0.5": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "70/20/10 @ 0.49": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "70/20/10 @ 0.475": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "70/20/10 @ 0.45": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "adaptive @ 0.5": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "adaptive @ 0.49": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "adaptive @ 0.475": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        },
+        "adaptive @ 0.45": {
+          "model": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "fallback": {
+            "n": 0,
+            "automatic": 0,
+            "coverage": null,
+            "ungraded": 0,
+            "ungraded_rate": null,
+            "predictions": {},
+            "correct": 0,
+            "accuracy_graded": null,
+            "correct_per_fish": null,
+            "incorrect_acceptance": 0,
+            "incorrect_rejection": 0,
+            "false_accept_rate": null,
+            "false_reject_rate": null,
+            "rejected_truth": 0,
+            "quality_truth": 0
+          },
+          "replay_counts": {},
+          "changed": []
+        }
+      }
+    }
+  },
+  "features": {
+    "size": {
+      "active": false,
+      "failures": [
+        "no_validation_improvement_over_class_prior",
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "metrics": [
+        "anatomical_width_to_length_ratio",
+        "anatomical_height_to_width_ratio",
+        "median_width_to_length_ratio",
+        "perpendicular_width_profile_cv",
+        "silhouette_area_to_length_squared"
+      ],
+      "reference": {
+        "usable": 3,
+        "groups": 2,
+        "classes": {
+          "Rejected": 3
+        }
+      },
+      "validation": {
+        "usable": 0,
+        "groups": 0,
+        "classes": {}
+      }
+    },
+    "crack": {
+      "active": false,
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "metrics": [
+        "normalized_crack_area_fraction",
+        "normalized_crack_length_density",
+        "normalized_crack_count_density"
+      ],
+      "reference": {
+        "usable": 9,
+        "groups": 3,
+        "classes": {
+          "Class B": 5,
+          "Rejected": 4
+        }
+      },
+      "validation": {
+        "usable": 0,
+        "groups": 0,
+        "classes": {}
+      }
+    },
+    "color": {
+      "active": false,
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "metrics": [
+        "chromatic_red_green_log_ratio",
+        "chromatic_blue_green_log_ratio",
+        "hue_sin",
+        "hue_cos",
+        "mean_saturation",
+        "relative_dark_fraction",
+        "relative_value_iqr"
+      ],
+      "reference": {
+        "usable": 9,
+        "groups": 3,
+        "classes": {
+          "Class B": 5,
+          "Rejected": 4
+        }
+      },
+      "validation": {
+        "usable": 0,
+        "groups": 0,
+        "classes": {}
+      }
+    },
+    "texture": {
+      "active": false,
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "metrics": [
+        "normalized_glcm_contrast",
+        "normalized_glcm_homogeneity",
+        "normalized_glcm_entropy",
+        "normalized_lbp_nonuniform_ratio",
+        "normalized_gradient_std_proxy",
+        "normalized_edge_density_proxy"
+      ],
+      "reference": {
+        "usable": 9,
+        "groups": 3,
+        "classes": {
+          "Class B": 5,
+          "Rejected": 4
+        }
+      },
+      "validation": {
+        "usable": 0,
+        "groups": 0,
+        "classes": {}
+      }
+    }
+  },
+  "model2_checkpoint_sha256": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+  "promotion_blockers": [
+    "missing_independent_validation_grades",
+    "no_validation_score_holds_to_resolve",
+    "no_approved_feature_calibrations"
+  ],
+  "unlabelled": {
+    "archive": "fish-research-dataset_20261220_190625.zip",
+    "fish_order": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "published": {
+      "n": 10,
+      "automatic": 3,
+      "coverage": 0.3,
+      "ungraded": 7,
+      "ungraded_rate": 0.7,
+      "predictions": {
+        "Ungraded": 7,
+        "Rejected": 2,
+        "Class B": 1
+      },
+      "correct": null,
+      "accuracy_graded": null,
+      "correct_per_fish": null,
+      "incorrect_acceptance": null,
+      "incorrect_rejection": null,
+      "false_accept_rate": null,
+      "false_reject_rate": null
+    },
+    "before_fusion": {
+      "n": 10,
+      "automatic": 3,
+      "coverage": 0.3,
+      "ungraded": 7,
+      "ungraded_rate": 0.7,
+      "predictions": {
+        "Ungraded": 7,
+        "Rejected": 2,
+        "Class A": 1
+      },
+      "correct": null,
+      "accuracy_graded": null,
+      "correct_per_fish": null,
+      "incorrect_acceptance": null,
+      "incorrect_rejection": null,
+      "false_accept_rate": null,
+      "false_reject_rate": null
+    },
+    "score_only_holds": 2,
+    "profiles": {
+      "50/25/25 @ 0.5": {
+        "model": {
+          "n": 10,
+          "automatic": 3,
+          "coverage": 0.3,
+          "ungraded": 7,
+          "ungraded_rate": 0.7,
+          "predictions": {
+            "Ungraded": 7,
+            "Rejected": 2,
+            "Class A": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 3,
+          "coverage": 0.3,
+          "ungraded": 7,
+          "ungraded_rate": 0.7,
+          "predictions": {
+            "Ungraded": 7,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": []
+      },
+      "50/25/25 @ 0.49": {
+        "model": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 6,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 1,
+            "Ungraded": 6,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.5,
+              "Tail": 0.25
+            },
+            "support": 0.49974074959754944,
+            "margin": 0.24976038932800293,
+            "threshold": 0.49,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "50/25/25 @ 0.475": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.5,
+              "Tail": 0.25
+            },
+            "support": 0.49974074959754944,
+            "margin": 0.24976038932800293,
+            "threshold": 0.475,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.5,
+              "Tail": 0.25
+            },
+            "support": 0.480821430683136,
+            "margin": 0.23090633749961853,
+            "threshold": 0.475,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "50/25/25 @ 0.45": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.5,
+              "Tail": 0.25
+            },
+            "support": 0.49974074959754944,
+            "margin": 0.24976038932800293,
+            "threshold": 0.45,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.5,
+              "Tail": 0.25
+            },
+            "support": 0.480821430683136,
+            "margin": 0.23090633749961853,
+            "threshold": 0.45,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "60/25/15 @ 0.5": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5996888995170593,
+            "margin": 0.3497085392475128,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5769857168197632,
+            "margin": 0.3270706236362457,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "60/25/15 @ 0.49": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5996888995170593,
+            "margin": 0.3497085392475128,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5769857168197632,
+            "margin": 0.3270706236362457,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "60/25/15 @ 0.475": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5996888995170593,
+            "margin": 0.3497085392475128,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5769857168197632,
+            "margin": 0.3270706236362457,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "60/25/15 @ 0.45": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5996888995170593,
+            "margin": 0.3497085392475128,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.25,
+              "Body": 0.6,
+              "Tail": 0.15
+            },
+            "support": 0.5769857168197632,
+            "margin": 0.3270706236362457,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "70/20/10 @ 0.5": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6996370494365691,
+            "margin": 0.49965276122093194,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6731500029563904,
+            "margin": 0.47321792840957644,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "70/20/10 @ 0.49": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6996370494365691,
+            "margin": 0.49965276122093194,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6731500029563904,
+            "margin": 0.47321792840957644,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "70/20/10 @ 0.475": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6996370494365691,
+            "margin": 0.49965276122093194,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6731500029563904,
+            "margin": 0.47321792840957644,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "70/20/10 @ 0.45": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6996370494365691,
+            "margin": 0.49965276122093194,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2,
+              "Body": 0.7,
+              "Tail": 0.1
+            },
+            "support": 0.6731500029563904,
+            "margin": 0.47321792840957644,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "adaptive @ 0.5": {
+        "model": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 6,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 1,
+            "Ungraded": 6,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.26314691618048397,
+              "Body": 0.5260622754704423,
+              "Tail": 0.2107908083490737
+            },
+            "support": 0.5257895117571827,
+            "margin": 0.2626632681147125,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "adaptive @ 0.49": {
+        "model": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 6,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 1,
+            "Ungraded": 6,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.26314691618048397,
+              "Body": 0.5260622754704423,
+              "Tail": 0.2107908083490737
+            },
+            "support": 0.5257895117571827,
+            "margin": 0.2626632681147125,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "adaptive @ 0.475": {
+        "model": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 6,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 4,
+          "coverage": 0.4,
+          "ungraded": 6,
+          "ungraded_rate": 0.6,
+          "predictions": {
+            "Class A": 1,
+            "Ungraded": 6,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.26314691618048397,
+              "Body": 0.5260622754704423,
+              "Tail": 0.2107908083490737
+            },
+            "support": 0.5257895117571827,
+            "margin": 0.2626632681147125,
+            "threshold": 0.5,
+            "winner": "Class A"
+          }
+        ]
+      },
+      "adaptive @ 0.45": {
+        "model": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 3,
+            "Ungraded": 5,
+            "Rejected": 2
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "fallback": {
+          "n": 10,
+          "automatic": 5,
+          "coverage": 0.5,
+          "ungraded": 5,
+          "ungraded_rate": 0.5,
+          "predictions": {
+            "Class A": 2,
+            "Ungraded": 5,
+            "Rejected": 2,
+            "Class B": 1
+          },
+          "correct": null,
+          "accuracy_graded": null,
+          "correct_per_fish": null,
+          "incorrect_acceptance": null,
+          "incorrect_rejection": null,
+          "false_accept_rate": null,
+          "false_reject_rate": null
+        },
+        "replay_counts": {
+          "scored": 3,
+          "withheld": 5,
+          "physical_rejection": 2
+        },
+        "changed": [
+          {
+            "index": 1,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.26314691618048397,
+              "Body": 0.5260622754704423,
+              "Tail": 0.2107908083490737
+            },
+            "support": 0.5257895117571827,
+            "margin": 0.2626632681147125,
+            "threshold": 0.5,
+            "winner": "Class A"
+          },
+          {
+            "index": 4,
+            "before": "Ungraded",
+            "after": "Class A",
+            "grade": "Class A",
+            "reason": "scored",
+            "weights": {
+              "Head": 0.2549519322292385,
+              "Body": 0.4905120024898812,
+              "Tail": 0.2545360652808803
+            },
+            "support": 0.47169736560886927,
+            "margin": 0.21683202200731738,
+            "threshold": 0.45,
+            "winner": "Class A"
+          }
+        ]
+      }
+    }
+  }
+}

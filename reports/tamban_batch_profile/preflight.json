@@ -1,0 +1,310 @@
+[
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 65.04570000106469,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 41.82849999051541,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.813900004606694,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 55.33389997435734,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 55.79750001197681,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 10.321499954443425,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 10.511100001167506,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 66.1238000029698,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 76.95439999224618,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 10.586999997030944,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.816700025927275,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 61.01659999694675,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 59.093000018037856,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 10.92819997575134,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 10.685799992643297,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 59.53659996157512,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 69.77260002167895,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 12.993899988941848,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 14.123600034508854,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 54.89049997413531,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 56.70689995167777,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 25.03889997024089,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 16.10190002247691,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 55.18679996021092,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 55.88579998584464,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 13.860600010957569,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.99079995462671,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 54.88730000797659,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 60.01379998633638,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 9.96529997792095,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 21.10430004540831,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 54.93939999723807,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 67.4762999988161,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 9.333499998319894,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.895099982619286,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 68.90519999433309,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 53.92159998882562,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 16.190199996344745,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.960500014945865,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 55.194899963680655,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  },
+  {
+    "_cli_gpu_free_memory": {
+      "ms": 60.371799976564944,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    },
+    "_gpu_free_memory": {
+      "ms": 17.391800007317215,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    }
+  },
+  {
+    "_gpu_free_memory": {
+      "ms": 13.163399999029934,
+      "total_mb": 4096.0,
+      "free_mb": 3816.62890625,
+      "source": "NVML device-wide preflight"
+    },
+    "_cli_gpu_free_memory": {
+      "ms": 71.59359997604042,
+      "total_mb": 4096.0,
+      "free_mb": 3817.0,
+      "source": "nvidia-smi device-wide preflight"
+    }
+  }
+]

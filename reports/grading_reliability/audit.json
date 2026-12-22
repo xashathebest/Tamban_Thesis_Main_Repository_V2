@@ -1,0 +1,947 @@
+{
+  "archive_sha256": "ca46549b6ad5a5a1a89e3ff965cbeb7acb1154b48aaccc79ec9fa81c4c1ca09c",
+  "verified_files": 426,
+  "decoded_frames": 1,
+  "ground_truth": {
+    "no_active_separately_verified_annotation": 10
+  },
+  "calibration": {
+    "size": {
+      "method": "whole_fish_normalized_size_v3",
+      "failures": [
+        "no_validation_improvement_over_class_prior",
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "metrics": {
+        "records": 49,
+        "source_groups": 19,
+        "class_counts": {
+          "Class A": 7,
+          "Class B": 10,
+          "Class C": 32
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6785305737846338,
+        "prior_balanced_brier": 0.6666666666666666,
+        "brier_improvement": -0.011863907117967143,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.08232240223927466,
+          0.058846567657410975
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.46938775510204084,
+        "whole_fish_confusion_matrix": [
+          [
+            4,
+            0,
+            3
+          ],
+          [
+            2,
+            0,
+            8
+          ],
+          [
+            13,
+            0,
+            19
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "implementation_matches": false
+    },
+    "crack": {
+      "method": "whole_fish_normalized_crack_v2",
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6613604109056401,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.005306255761026724,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.0003104289543526706,
+          0.016278863710248247
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.11688311688311688,
+        "whole_fish_confusion_matrix": [
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            18,
+            1,
+            0
+          ],
+          [
+            43,
+            7,
+            0
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "implementation_matches": false
+    },
+    "color": {
+      "method": "whole_fish_normalized_color_v2",
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.5379889291225872,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.12867773754407963,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.011373740415684301,
+          0.23349023742728856
+        ],
+        "reference_support_coverage": 0.987012987012987,
+        "whole_fish_grade_accuracy": 0.4805194805194805,
+        "whole_fish_confusion_matrix": [
+          [
+            7,
+            1,
+            0
+          ],
+          [
+            4,
+            9,
+            6
+          ],
+          [
+            23,
+            6,
+            21
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "implementation_matches": false
+    },
+    "texture": {
+      "method": "whole_fish_normalized_texture_v2",
+      "failures": [
+        "validation_improvement_not_statistically_demonstrated"
+      ],
+      "metrics": {
+        "records": 77,
+        "source_groups": 21,
+        "class_counts": {
+          "Class A": 8,
+          "Class B": 19,
+          "Class C": 50
+        },
+        "weighting_protocol": "equal_class_equal_source_within_class_v1",
+        "balanced_brier": 0.6417063067560704,
+        "prior_balanced_brier": 0.6666666666666669,
+        "brier_improvement": 0.02496035991059642,
+        "source_group_bootstrap_improvement_90_interval": [
+          -0.028802641129216832,
+          0.07949191833982094
+        ],
+        "reference_support_coverage": 1.0,
+        "whole_fish_grade_accuracy": 0.35064935064935066,
+        "whole_fish_confusion_matrix": [
+          [
+            5,
+            1,
+            2
+          ],
+          [
+            7,
+            9,
+            3
+          ],
+          [
+            24,
+            13,
+            13
+          ]
+        ],
+        "crack_cause_accuracy_measured": false
+      },
+      "implementation_matches": false
+    }
+  },
+  "excluded": {
+    "color": {
+      "independent_body_polygon_requires_separate_calibration": 8,
+      "class_calibration_failed_acquisition_holdout_validation": 2
+    },
+    "crack": {
+      "calibration_measurement_protocol_mismatch": 10
+    },
+    "size": {
+      "class_calibration_failed_acquisition_holdout_validation": 4,
+      "independently_validated_class_calibration_unavailable": 5,
+      "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded": 1
+    },
+    "texture": {
+      "independent_body_polygon_requires_separate_calibration": 8,
+      "class_calibration_failed_acquisition_holdout_validation": 2
+    }
+  },
+  "used": {
+    "color_used": 0,
+    "crack_used": 1,
+    "size_used": 0,
+    "texture_used": 0
+  },
+  "decisions": [
+    {
+      "fish": 1,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Low-confidence recommended grade",
+      "model_support": {
+        "Class A": 0.49974074959754944,
+        "Class B": 0.2499803602695465,
+        "Class C": 0.0,
+        "Rejected": 0.20024389028549194
+      },
+      "candidate_support": {
+        "Class A": 0.49981965705605735,
+        "Class B": 0.3946568033888058,
+        "Class C": 0.1383167547840263,
+        "Rejected": 0.14862475333069455
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": {
+        "grade": "Class A",
+        "status": "LOW_CONFIDENCE_REVIEW",
+        "automatic": false,
+        "support": 0.49981965705605735,
+        "weighted_leader": "Class A",
+        "leader_margin": 0.10516285366725153,
+        "regional_votes": {
+          "Head": "Class B",
+          "Body": "Class A",
+          "Tail": "Rejected"
+        },
+        "weights": {
+          "model2": 0.742218667040463,
+          "size": 0.04106943290957229,
+          "color": 0.14991222001632304,
+          "texture": 0.0573068408575624,
+          "crack": 0.009492839176079277
+        },
+        "reason": "Weighted leader agrees with a required region. Automatic grading gates were not met."
+      },
+      "gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+      "head": {
+        "state": "PRESENT",
+        "integrity": "present",
+        "scene_proposals": 3,
+        "eligible_for_parent": 1,
+        "failed": {
+          "part_not_contained": 2,
+          "part_center_outside": 2,
+          "association_score_below_threshold": 2
+        },
+        "crop_recovery": "not_needed"
+      },
+      "original_reason": "UG_LOW_GRADE_SUPPORT",
+      "regions": [
+        "Head",
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.748,
+        "candidate_count": 1,
+        "capped_extent_px": 13.52,
+        "class_b_cutoff_px": 40.5,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 1.9561268687997764,
+        "extent_weighted_likeness": 0.7934814814814813,
+        "hypothesis_score": 0.25704204710275375,
+        "largest_candidate_number": 1,
+        "largest_span_px": 13.52,
+        "local_area_fraction": 0.00023147382692371285,
+        "location": {
+          "height": 8,
+          "width": 12,
+          "x": 444,
+          "y": 197
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": false,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 162.0,
+        "relative_line_width": 0.012074857214813434,
+        "reliability": 0.14908438731959717,
+        "sample_area_px": 120964,
+        "severity_support": 0.03628828900274171,
+        "span_width_fraction": 0.08345679012345679,
+        "weighted_density": 0.03084504565233045,
+        "weighted_extent_px": 10.727869629629627,
+        "width_metric": "max_body_width_px"
+      },
+      "sample_id": "b9c7ba34-6d7e-5e30-8113-49284b55e6bc"
+    },
+    {
+      "fish": 2,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.4820360839366913,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.1311166151137273,
+        "Class B": 0.5658899994453173,
+        "Class C": 0.13765267364451883,
+        "Rejected": 0.0
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "head": {
+        "state": "UNCERTAIN",
+        "integrity": "unverified_nondetection",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "UG_MISSING_PART_EVIDENCE",
+      "regions": [
+        "Body"
+      ],
+      "original_gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": null,
+      "sample_id": "bf8c0c22-5b64-5362-bb64-734e81f2caad"
+    },
+    {
+      "fish": 3,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.22252091765403748,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.37875378131866455
+      },
+      "candidate_support": {
+        "Class A": 0.28922002074197284,
+        "Class B": 0.20759078632835062,
+        "Class C": 0.14016691280982002,
+        "Rejected": 0.28143900422118223
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "head": {
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "integrity": "ungraded_out_of_frame",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "UG_MISSING_PART_EVIDENCE",
+      "regions": [
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": null,
+      "sample_id": "a4de6c0b-abd0-5b46-8576-1bae7df43ce0"
+    },
+    {
+      "fish": 4,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Low-confidence recommended grade",
+      "model_support": {
+        "Class A": 0.480821430683136,
+        "Class B": 0.24991509318351746,
+        "Class C": 0.0,
+        "Rejected": 0.24950744211673737
+      },
+      "candidate_support": {
+        "Class A": 0.4812423370503695,
+        "Class B": 0.3933969535455424,
+        "Class C": 0.13511341380115563,
+        "Rejected": 0.18656747877140084
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": {
+        "grade": "Class B",
+        "status": "LOW_CONFIDENCE_REVIEW",
+        "automatic": false,
+        "support": 0.3933969535455424,
+        "weighted_leader": "Class A",
+        "leader_margin": 0.08784538350482712,
+        "regional_votes": {
+          "Head": "Class B",
+          "Body": "Class A",
+          "Tail": "Rejected"
+        },
+        "weights": {
+          "model2": 0.747743142202994,
+          "size": 0.04137512053523234,
+          "color": 0.1435848544635042,
+          "texture": 0.04630874027051773,
+          "crack": 0.020988142527751733
+        },
+        "reason": "A required region supports Class B and an owned line meets the Class B size criterion. Verify damage before accepting this recommendation."
+      },
+      "gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+      "head": {
+        "state": "PRESENT",
+        "integrity": "present",
+        "scene_proposals": 3,
+        "eligible_for_parent": 1,
+        "failed": {
+          "part_not_contained": 2,
+          "part_center_outside": 2,
+          "association_score_below_threshold": 2
+        },
+        "crop_recovery": "not_needed"
+      },
+      "original_reason": "UG_LOW_GRADE_SUPPORT",
+      "regions": [
+        "Head",
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.747,
+        "candidate_count": 2,
+        "capped_extent_px": 145.75,
+        "class_b_cutoff_px": 50.5,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 2.2925846148515596,
+        "extent_weighted_likeness": 0.7032756058662084,
+        "hypothesis_score": 0.7032756058662084,
+        "largest_candidate_number": 1,
+        "largest_span_px": 79.97,
+        "local_area_fraction": 0.0026557315637375577,
+        "location": {
+          "height": 71,
+          "width": 38,
+          "x": 786,
+          "y": 76
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": true,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 202.0,
+        "relative_line_width": 0.01134942878639386,
+        "reliability": 0.40789985140240087,
+        "sample_area_px": 149488,
+        "severity_support": 0.3118975946565234,
+        "span_width_fraction": 0.3958910891089109,
+        "weighted_density": 0.26511295545804486,
+        "weighted_extent_px": 102.50241955499988,
+        "width_metric": "max_body_width_px"
+      },
+      "sample_id": "c46db81a-91bc-5ecb-8c3d-1325e430105b"
+    },
+    {
+      "fish": 5,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.4969494342803955,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.5290346810522288,
+        "Class B": 0.14773935241484637,
+        "Class C": 0.11133599051698286,
+        "Rejected": 0.0
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "head": {
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "integrity": "ungraded_out_of_frame",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "UG_MISSING_PART_EVIDENCE",
+      "regions": [
+        "Body"
+      ],
+      "original_gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": null,
+      "sample_id": "2d14967c-c7af-512b-be0f-7cb8f0763273"
+    },
+    {
+      "fish": 6,
+      "before": "Rejected",
+      "after": "Rejected",
+      "method": "Anatomical rejection",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.0,
+        "Class C": 0.3622000813484192,
+        "Rejected": 0.24851267039775848
+      },
+      "candidate_support": {
+        "Class A": 0.13136388292254503,
+        "Class B": 0.20413827382452765,
+        "Class C": 0.4060542050457466,
+        "Rejected": 0.18548469139420984
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved",
+      "head": {
+        "state": "CONFIRMED_ABSENT",
+        "integrity": "confirmed_absent",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+      "regions": [
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "independent_integrity_or_existing_rejected_decision_preserved",
+      "original_grade": "Rejected",
+      "association": "VALID",
+      "crack": null,
+      "sample_id": "318a7ff6-ae81-543e-bb2f-b2a58713721a"
+    },
+    {
+      "fish": 7,
+      "before": "Rejected",
+      "after": "Rejected",
+      "method": "Anatomical rejection",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.6762633770704269
+      },
+      "candidate_support": {
+        "Class A": 0.1264571552429703,
+        "Class B": 0.2175587460526989,
+        "Class C": 0.142466784482478,
+        "Rejected": 0.49737383937623664
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved",
+      "head": {
+        "state": "CONFIRMED_ABSENT",
+        "integrity": "confirmed_absent",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "RJ_CONFIRMED_HEAD_ABSENCE",
+      "regions": [
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "independent_integrity_or_existing_rejected_decision_preserved",
+      "original_grade": "Rejected",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.732,
+        "candidate_count": 2,
+        "capped_extent_px": 48.18,
+        "class_b_cutoff_px": 42.125,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 2.2077979423323177,
+        "extent_weighted_likeness": 0.7436027086781989,
+        "hypothesis_score": 0.7436027086781989,
+        "largest_candidate_number": 2,
+        "largest_span_px": 34.15,
+        "local_area_fraction": 0.0015049663890839772,
+        "location": {
+          "height": 8,
+          "width": 34,
+          "x": 771,
+          "y": 83
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": false,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 168.5,
+        "relative_line_width": 0.01310265841146776,
+        "reliability": 0.4312895710333553,
+        "sample_area_px": 99670,
+        "severity_support": 0.13350778906564711,
+        "span_width_fraction": 0.20267062314540057,
+        "weighted_density": 0.11348162070580003,
+        "weighted_extent_px": 35.82677850411562,
+        "width_metric": "max_body_width_px"
+      },
+      "sample_id": "8beef58a-380a-5bd7-b830-13a6c0b8f9a6"
+    },
+    {
+      "fish": 8,
+      "before": "Class B",
+      "after": "Class B",
+      "method": "Feature-assisted grading (experimental)",
+      "model_support": {
+        "Class A": 0.6656974951426188,
+        "Class B": 0.3332481582959493,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.6377381784880626,
+        "Class B": 0.4333136444391521,
+        "Class C": 0.12475303849463602,
+        "Rejected": 0.0
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "experimental_single_crack_class_b_v1",
+      "head": {
+        "state": "PRESENT",
+        "integrity": "present",
+        "scene_proposals": 3,
+        "eligible_for_parent": 1,
+        "failed": {
+          "part_not_contained": 2,
+          "part_center_outside": 2,
+          "association_score_below_threshold": 2
+        },
+        "crop_recovery": "not_needed"
+      },
+      "original_reason": "GR_LARGE_CRACK_CLASS_B",
+      "regions": [
+        "Head",
+        "Body"
+      ],
+      "original_gate": "experimental_single_crack_class_b_v1",
+      "original_grade": "Class A",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.758,
+        "candidate_count": 1,
+        "capped_extent_px": 44.96,
+        "class_b_cutoff_px": 33.0,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 2.160856455045148,
+        "extent_weighted_likeness": 0.4420974932421885,
+        "hypothesis_score": 0.4420974932421885,
+        "largest_candidate_number": 1,
+        "largest_span_px": 44.96,
+        "local_area_fraction": 0.0031786702764113658,
+        "location": {
+          "height": 45,
+          "width": 12,
+          "x": 680,
+          "y": 44
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": true,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 132.0,
+        "relative_line_width": 0.01637012465943294,
+        "reliability": 0.2564165460804693,
+        "sample_area_px": 82739,
+        "severity_support": 0.08129620925521316,
+        "span_width_fraction": 0.34060606060606063,
+        "weighted_density": 0.06910177786693118,
+        "weighted_extent_px": 19.876703296168795,
+        "width_metric": "body_width_p85_px"
+      },
+      "sample_id": "e2571dd1-4d9a-5425-86da-9701f846a093"
+    },
+    {
+      "fish": 9,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.7436807304620743,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.7339308109499104,
+        "Class B": 0.13430268041221202,
+        "Class C": 0.1048291389443184,
+        "Rejected": 0.0
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "head": {
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "integrity": "ungraded_out_of_frame",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "UG_MISSING_PART_EVIDENCE",
+      "regions": [
+        "Body",
+        "Tail"
+      ],
+      "original_gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.728,
+        "candidate_count": 1,
+        "capped_extent_px": 26.23,
+        "class_b_cutoff_px": 32.0625,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 0.8348389508441842,
+        "extent_weighted_likeness": 0.41991531991776215,
+        "hypothesis_score": 0.41991531991776215,
+        "largest_candidate_number": 1,
+        "largest_span_px": 26.23,
+        "local_area_fraction": 0.001676299131827166,
+        "location": {
+          "height": 22,
+          "width": 15,
+          "x": 142,
+          "y": 268
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": false,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 128.25,
+        "relative_line_width": 0.006509465503658357,
+        "reliability": 0.24355088555230203,
+        "sample_area_px": 39969,
+        "severity_support": 0.06481558468037633,
+        "span_width_fraction": 0.2045224171539961,
+        "weighted_density": 0.05509324697831988,
+        "weighted_extent_px": 11.014378841442902,
+        "width_metric": "body_width_p85_px"
+      },
+      "sample_id": "cbb8a833-7517-5558-aa17-032e1544f904"
+    },
+    {
+      "fish": 10,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.23518355190753937,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.2975833642693661,
+        "Class B": 0.19381637181883482,
+        "Class C": 0.12803617525452238,
+        "Rejected": 0.0
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "head": {
+        "state": "OCCLUDED_OR_OUT_OF_FRAME",
+        "integrity": "ungraded_out_of_frame",
+        "scene_proposals": 3,
+        "eligible_for_parent": 0,
+        "failed": {
+          "part_not_contained": 3,
+          "part_center_outside": 3,
+          "association_score_below_threshold": 3
+        },
+        "crop_recovery": "no_new_reliable_parts"
+      },
+      "original_reason": "UG_MISSING_PART_EVIDENCE",
+      "regions": [
+        "Body"
+      ],
+      "original_gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+      "original_grade": "Ungraded",
+      "association": "VALID",
+      "crack": {
+        "candidate_confidence": 0.737,
+        "candidate_count": 1,
+        "capped_extent_px": 57.0,
+        "class_b_cutoff_px": 26.0,
+        "class_b_width_fraction": 0.25,
+        "damage_cause_verified": false,
+        "estimated_line_width_px": 2.400462823047897,
+        "extent_weighted_likeness": 0.7427999067446097,
+        "hypothesis_score": 0.7427999067446097,
+        "largest_candidate_number": 1,
+        "largest_span_px": 57.0,
+        "local_area_fraction": 0.009624039327009623,
+        "location": {
+          "height": 57,
+          "width": 9,
+          "x": 28,
+          "y": 189
+        },
+        "location_scope": "whole_fish_exclusive_native_mask",
+        "meets_class_b_size": true,
+        "method": "native_crack_hypothesis_v1",
+        "reference_width_px": 104.0,
+        "relative_line_width": 0.02308137329853747,
+        "reliability": 0.4308239459118736,
+        "sample_area_px": 28886,
+        "severity_support": 0.29307857215956673,
+        "span_width_fraction": 0.5480769230769231,
+        "weighted_density": 0.24911678633563172,
+        "weighted_extent_px": 42.33959468444275,
+        "width_metric": "body_width_p85_px"
+      },
+      "sample_id": "114594fa-6975-5203-9394-5f0f258b808e"
+    }
+  ],
+  "learning": {
+    "scope": "Paired comparison to pre-fusion grades. Independence from training is not established.",
+    "deployment": true,
+    "detector_size": 768,
+    "quality_size": 1024,
+    "model2": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+    "policy": {
+      "part_weights": {
+        "Head": 0.25,
+        "Body": 0.5,
+        "Tail": 0.25
+      },
+      "require_body": true,
+      "minimum_part_confidence": 0.25,
+      "final_verdict_threshold": 0.5,
+      "grading_mode": "tail_optional_v1",
+      "minimum_regions_observed": 2,
+      "minimum_original_weight_coverage": 0.5,
+      "strict_minimum_regions_observed": 3,
+      "strict_minimum_original_weight_coverage": 1.0,
+      "minimum_grade_margin": 0.0,
+      "rejected_override_threshold": null,
+      "maximum_grade_stddev": null
+    },
+    "calibration": {
+      "size": false,
+      "crack": false,
+      "color": false,
+      "texture": false
+    },
+    "splits": {
+      "learning_train": {
+        "grade_counts": {
+          "Rejected": 4,
+          "Class B": 6
+        },
+        "capture_groups": 3,
+        "before_fusion": {
+          "count": 10,
+          "correct": 0,
+          "ungraded": 6,
+          "false_rejection": 1,
+          "false_acceptance": 0
+        },
+        "after_fusion": {
+          "count": 10,
+          "correct": 2,
+          "ungraded": 6,
+          "false_rejection": 1,
+          "false_acceptance": 0
+        },
+        "fixed_complete_pair": {
+          "count": 4,
+          "correct": 0,
+          "ungraded": 0,
+          "false_rejection": 1,
+          "false_acceptance": 0
+        },
+        "reliability_weighted_complete_pair": {
+          "count": 4,
+          "correct": 0,
+          "ungraded": 0,
+          "false_rejection": 1,
+          "false_acceptance": 0
+        },
+        "review_only": 0
+      }
+    }
+  }
+}

@@ -87,6 +87,6 @@ console.log(JSON.stringify(results));
         assert counts == case["expected"]
         assert sum(counts[1:]) == counts[0] == len(case["rows"])
         assert actual["hidden"] is not bool(case["rows"])
-        assert actual["primaryCards"][0][:2] == ["Fish detected", len(case["rows"])]
+        assert actual["primaryCards"][0][:2] == ["Completed fish", len(case["rows"])]
         assert all(card[0] not in {"Graded fish", "Unexpected grade"} for card in actual["primaryCards"])
 

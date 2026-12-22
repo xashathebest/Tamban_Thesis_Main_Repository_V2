@@ -1,0 +1,826 @@
+{
+  "schema_version": "whole_fish_calibration_report_v1",
+  "normalization_protocol": "whole_fish_128px_relative_exposure_v1",
+  "validation_weighting_protocol": "equal_class_equal_source_within_class_v1",
+  "reference_cohort": {
+    "reference": {
+      "Rejected": 4,
+      "Class B": 6
+    },
+    "validation": {},
+    "test": {}
+  },
+  "reference_source_groups": {
+    "reference": 3,
+    "validation": 0,
+    "test": 0
+  },
+  "excluded": {},
+  "test_used_for_selection": false,
+  "physical_specimen_independence_known": false,
+  "neural_training_independence": "Official test split is unseen to feature fitting; train-phone acquisition validation may have been seen by the frozen neural models",
+  "features": {
+    "size": {
+      "candidates": [],
+      "accepted": false,
+      "distribution": {
+        "Class A": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "anatomical_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "anatomical_height_to_width_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "median_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "perpendicular_width_profile_cv": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "silhouette_area_to_length_squared": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class B": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "anatomical_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "anatomical_height_to_width_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "median_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "perpendicular_width_profile_cv": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "silhouette_area_to_length_squared": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class C": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "anatomical_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "anatomical_height_to_width_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "median_width_to_length_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "perpendicular_width_profile_cv": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "silhouette_area_to_length_squared": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Rejected": {
+          "records": 3,
+          "capture_groups": 2,
+          "metrics": {
+            "anatomical_width_to_length_ratio": {
+              "available": true,
+              "records": 3,
+              "capture_groups": 2,
+              "minimum": 0.20726234674322258,
+              "maximum": 0.24334601408037781,
+              "mean": 0.2273172721239401,
+              "standard_deviation": 0.01627960826276357,
+              "q05": 0.20726234674322258,
+              "q25": 0.21128853016750235,
+              "median": 0.224658480421314,
+              "q75": 0.24334601408037781,
+              "q95": 0.24334601408037781
+            },
+            "anatomical_height_to_width_ratio": {
+              "available": true,
+              "records": 3,
+              "capture_groups": 2,
+              "minimum": 4.109374890643154,
+              "maximum": 4.824803036891696,
+              "mean": 4.421979315456587,
+              "standard_deviation": 0.31904746849707566,
+              "q05": 4.109374890643154,
+              "q25": 4.109374890643154,
+              "median": 4.466034592646615,
+              "q75": 4.73458374027002,
+              "q95": 4.824803036891696
+            },
+            "median_width_to_length_ratio": {
+              "available": true,
+              "records": 3,
+              "capture_groups": 2,
+              "minimum": 0.1316067248686425,
+              "maximum": 0.17006741511012602,
+              "mean": 0.15887097054790678,
+              "standard_deviation": 0.015951410194816808,
+              "q05": 0.1316067248686425,
+              "q25": 0.1476745259856875,
+              "median": 0.16585068977186368,
+              "q75": 0.17006741511012602,
+              "q95": 0.17006741511012602
+            },
+            "perpendicular_width_profile_cv": {
+              "available": true,
+              "records": 3,
+              "capture_groups": 2,
+              "minimum": 0.34230378316537047,
+              "maximum": 0.38412029111891877,
+              "mean": 0.35552525301242743,
+              "standard_deviation": 0.01711667506936965,
+              "q05": 0.34230378316537047,
+              "q25": 0.34230378316537047,
+              "median": 0.34968336412182344,
+              "q75": 0.36874672285948434,
+              "q95": 0.38412029111891877
+            },
+            "silhouette_area_to_length_squared": {
+              "available": true,
+              "records": 3,
+              "capture_groups": 2,
+              "minimum": 0.12967644415662177,
+              "maximum": 0.15487374674052043,
+              "mean": 0.1449216148685668,
+              "standard_deviation": 0.010632641199513125,
+              "q05": 0.12967644415662177,
+              "q25": 0.1349694829966132,
+              "median": 0.1451329301379099,
+              "q75": 0.15487374674052043,
+              "q95": 0.15487374674052043
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        }
+      },
+      "validation_failure_reasons": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "crack": {
+      "candidates": [],
+      "accepted": false,
+      "distribution": {
+        "Class A": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_crack_area_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_length_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_count_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class B": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_crack_area_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_length_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_count_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class C": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_crack_area_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_length_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_count_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Rejected": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_crack_area_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_length_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_crack_count_density": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        }
+      },
+      "validation_failure_reasons": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "color": {
+      "candidates": [],
+      "accepted": false,
+      "distribution": {
+        "Class A": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "chromatic_red_green_log_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "chromatic_blue_green_log_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "hue_sin": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "hue_cos": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "mean_saturation": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "relative_dark_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "relative_value_iqr": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class B": {
+          "records": 5,
+          "capture_groups": 2,
+          "metrics": {
+            "chromatic_red_green_log_ratio": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": -0.015798116876591176,
+              "maximum": 0.06576991765418361,
+              "mean": 0.021976094749941714,
+              "standard_deviation": 0.028351965870140394,
+              "q05": -0.015798116876591176,
+              "q25": 0.0,
+              "median": 0.015681422799025773,
+              "q75": 0.04892612132004438,
+              "q95": 0.06576991765418361
+            },
+            "chromatic_blue_green_log_ratio": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": -0.21635729162985085,
+              "maximum": -0.03367699550619876,
+              "mean": -0.1167122981186062,
+              "standard_deviation": 0.05387172226755701,
+              "q05": -0.21635729162985085,
+              "q25": -0.14186224950653065,
+              "median": -0.11575447754540621,
+              "q75": -0.09399525522301574,
+              "q95": -0.03367699550619876
+            },
+            "hue_sin": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.14656569517468612,
+              "maximum": 0.5477830453327448,
+              "mean": 0.3950217116784115,
+              "standard_deviation": 0.13569275092977937,
+              "q05": 0.14656569517468612,
+              "q25": 0.29502491551009324,
+              "median": 0.4404595467291107,
+              "q75": 0.5015095623602459,
+              "q95": 0.5477830453327448
+            },
+            "hue_cos": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": -0.04295663592218044,
+              "maximum": 0.6170419712027324,
+              "mean": 0.34535896533136345,
+              "standard_deviation": 0.22846068714686965,
+              "q05": -0.04295663592218044,
+              "q25": 0.2265568394964651,
+              "median": 0.3378832840342341,
+              "q75": 0.5630978835648774,
+              "q95": 0.6170419712027324
+            },
+            "mean_saturation": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.21079924512568224,
+              "maximum": 0.3620608469228076,
+              "mean": 0.25018815246924675,
+              "standard_deviation": 0.05254186141737815,
+              "q05": 0.21079924512568224,
+              "q25": 0.21681084070616927,
+              "median": 0.22637538983945799,
+              "q75": 0.26040373732194055,
+              "q95": 0.3620608469228076
+            },
+            "relative_dark_fraction": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.1133858389194443,
+              "maximum": 0.26426749026453605,
+              "mean": 0.2009748491567814,
+              "standard_deviation": 0.05580679884436256,
+              "q05": 0.1133858389194443,
+              "q25": 0.15365937547970848,
+              "median": 0.22079698468237346,
+              "q75": 0.24189711179305293,
+              "q95": 0.26426749026453605
+            },
+            "relative_value_iqr": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.22935779816513757,
+              "maximum": 0.4553571428571429,
+              "mean": 0.38701871793396214,
+              "standard_deviation": 0.09214532276147004,
+              "q05": 0.22935779816513757,
+              "q25": 0.3230122324159021,
+              "median": 0.43399339933993397,
+              "q75": 0.45217391304347815,
+              "q95": 0.4553571428571429
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class C": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "chromatic_red_green_log_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "chromatic_blue_green_log_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "hue_sin": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "hue_cos": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "mean_saturation": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "relative_dark_fraction": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "relative_value_iqr": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Rejected": {
+          "records": 4,
+          "capture_groups": 2,
+          "metrics": {
+            "chromatic_red_green_log_ratio": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": -0.010271248885894438,
+              "maximum": 0.2055265471887215,
+              "mean": 0.05160700164572521,
+              "standard_deviation": 0.07156396249494977,
+              "q05": -0.010271248885894438,
+              "q25": 0.0,
+              "median": 0.028596677892881055,
+              "q75": 0.12182772552294815,
+              "q95": 0.2055265471887215
+            },
+            "chromatic_blue_green_log_ratio": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": -0.4289628226100528,
+              "maximum": 0.0,
+              "mean": -0.1748983738787015,
+              "standard_deviation": 0.13057385562932391,
+              "q05": -0.4289628226100528,
+              "q25": -0.3028285373744244,
+              "median": -0.15510685516553904,
+              "q75": -0.09034466424576792,
+              "q95": 0.0
+            },
+            "hue_sin": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": -0.11966365820575453,
+              "maximum": 0.5982202675883519,
+              "mean": 0.40672169303684635,
+              "standard_deviation": 0.2552984786130047,
+              "q05": -0.11966365820575453,
+              "q25": 0.3451836777133417,
+              "median": 0.4646670688584144,
+              "q75": 0.5982202675883519,
+              "q95": 0.5982202675883519
+            },
+            "hue_cos": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": -0.22459420928247217,
+              "maximum": 0.5534887453614871,
+              "mean": 0.3739164438971724,
+              "standard_deviation": 0.28764293218901976,
+              "q05": -0.22459420928247217,
+              "q25": 0.262942000940784,
+              "median": 0.5468856630705677,
+              "q75": 0.5534887453614871,
+              "q95": 0.5534887453614871
+            },
+            "mean_saturation": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.16144499106207708,
+              "maximum": 0.589315735514125,
+              "mean": 0.31709558880548183,
+              "standard_deviation": 0.13872611453833808,
+              "q05": 0.16144499106207708,
+              "q25": 0.186433829000433,
+              "median": 0.2879532015641723,
+              "q75": 0.45555436396643856,
+              "q95": 0.589315735514125
+            },
+            "relative_dark_fraction": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.12145604733851441,
+              "maximum": 0.345141838592233,
+              "mean": 0.19031046248350414,
+              "standard_deviation": 0.07285859045672757,
+              "q05": 0.12145604733851441,
+              "q25": 0.13772904337540295,
+              "median": 0.16881622224256934,
+              "q75": 0.2621602268952623,
+              "q95": 0.345141838592233
+            },
+            "relative_value_iqr": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.28455284552845517,
+              "maximum": 0.5057471264367817,
+              "mean": 0.35430003496603635,
+              "standard_deviation": 0.07168675231955451,
+              "q05": 0.28455284552845517,
+              "q25": 0.30188679245283023,
+              "median": 0.33387505945774537,
+              "q75": 0.4251424707814161,
+              "q95": 0.5057471264367817
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        }
+      },
+      "validation_failure_reasons": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "texture": {
+      "candidates": [],
+      "accepted": false,
+      "distribution": {
+        "Class A": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_glcm_contrast": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_glcm_homogeneity": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_glcm_entropy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_lbp_nonuniform_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_gradient_std_proxy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_edge_density_proxy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class B": {
+          "records": 5,
+          "capture_groups": 2,
+          "metrics": {
+            "normalized_glcm_contrast": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 2.5289936823104693,
+              "maximum": 4.144624644708243,
+              "mean": 3.2735755558881308,
+              "standard_deviation": 0.7420977019379954,
+              "q05": 2.5289936823104693,
+              "q25": 2.5463710822385477,
+              "median": 2.951661254059456,
+              "q75": 4.1306950030136935,
+              "q95": 4.144624644708243
+            },
+            "normalized_glcm_homogeneity": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.5106569218097905,
+              "maximum": 0.6292527961967929,
+              "mean": 0.5702709848579314,
+              "standard_deviation": 0.043489111379157924,
+              "q05": 0.5106569218097905,
+              "q25": 0.5324774733972221,
+              "median": 0.5599211491319596,
+              "q75": 0.6118629546604344,
+              "q95": 0.6292527961967929
+            },
+            "normalized_glcm_entropy": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 5.226983072225923,
+              "maximum": 6.464472730681883,
+              "mean": 5.983998793517565,
+              "standard_deviation": 0.4524626379413262,
+              "q05": 5.226983072225923,
+              "q25": 5.739603660774582,
+              "median": 6.155862989730349,
+              "q75": 6.255958116460827,
+              "q95": 6.464472730681883
+            },
+            "normalized_lbp_nonuniform_ratio": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.19066147859922178,
+              "maximum": 0.250332005312085,
+              "mean": 0.2256462800938165,
+              "standard_deviation": 0.01831545508397173,
+              "q05": 0.19066147859922178,
+              "q25": 0.21586589412938711,
+              "median": 0.22677142274557782,
+              "q75": 0.23809523809523808,
+              "q95": 0.250332005312085
+            },
+            "normalized_gradient_std_proxy": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.05444875047679323,
+              "maximum": 0.07448186296484643,
+              "mean": 0.06302517923444292,
+              "standard_deviation": 0.007203012811784451,
+              "q05": 0.05444875047679323,
+              "q25": 0.0579319785123603,
+              "median": 0.060803425689139,
+              "q75": 0.06823222883691342,
+              "q95": 0.07448186296484643
+            },
+            "normalized_edge_density_proxy": {
+              "available": true,
+              "records": 5,
+              "capture_groups": 2,
+              "minimum": 0.1317097415506958,
+              "maximum": 0.2729083665338645,
+              "mean": 0.20086068501404236,
+              "standard_deviation": 0.05152143829747052,
+              "q05": 0.1317097415506958,
+              "q25": 0.1514790773431699,
+              "median": 0.2123401889938855,
+              "q75": 0.2453509040760037,
+              "q95": 0.2729083665338645
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Class C": {
+          "records": 0,
+          "capture_groups": 0,
+          "metrics": {
+            "normalized_glcm_contrast": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_glcm_homogeneity": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_glcm_entropy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_lbp_nonuniform_ratio": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_gradient_std_proxy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            },
+            "normalized_edge_density_proxy": {
+              "available": false,
+              "reason": "no_verified_usable_class_measurements"
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        },
+        "Rejected": {
+          "records": 4,
+          "capture_groups": 2,
+          "metrics": {
+            "normalized_glcm_contrast": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 2.2998529411764705,
+              "maximum": 4.79928361263912,
+              "mean": 2.7926665877211714,
+              "standard_deviation": 0.8995955959272876,
+              "q05": 2.2998529411764705,
+              "q25": 2.3403534678334146,
+              "median": 2.4142157431278597,
+              "q75": 2.514300989040365,
+              "q95": 4.79928361263912
+            },
+            "normalized_glcm_homogeneity": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.4603257591782478,
+              "maximum": 0.6443101955720972,
+              "mean": 0.6065503811757015,
+              "standard_deviation": 0.06649041800762415,
+              "q05": 0.4603257591782478,
+              "q25": 0.6102928706279835,
+              "median": 0.6378923517917887,
+              "q75": 0.6443101955720972,
+              "q95": 0.6443101955720972
+            },
+            "normalized_glcm_entropy": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 5.443060802929186,
+              "maximum": 6.752365342756127,
+              "mean": 5.6950807501196845,
+              "standard_deviation": 0.4750019545624009,
+              "q05": 5.443060802929186,
+              "q25": 5.443060802929186,
+              "median": 5.518953428305525,
+              "q75": 5.544685779076782,
+              "q95": 6.752365342756127
+            },
+            "normalized_lbp_nonuniform_ratio": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.19787516600265603,
+              "maximum": 0.28164196123147095,
+              "mean": 0.24965062057851845,
+              "standard_deviation": 0.02538509733315046,
+              "q05": 0.19787516600265603,
+              "q25": 0.22507740063050735,
+              "median": 0.2545966490592459,
+              "q75": 0.2615476904619076,
+              "q95": 0.28164196123147095
+            },
+            "normalized_gradient_std_proxy": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.05463424051980344,
+              "maximum": 0.06597616120227864,
+              "mean": 0.05732184045076827,
+              "standard_deviation": 0.0038949031961804026,
+              "q05": 0.05463424051980344,
+              "q25": 0.055806841007282164,
+              "median": 0.05583016024563188,
+              "q75": 0.060907047263680215,
+              "q95": 0.06597616120227864
+            },
+            "normalized_edge_density_proxy": {
+              "available": true,
+              "records": 4,
+              "capture_groups": 2,
+              "minimum": 0.1160081053698075,
+              "maximum": 0.3164196123147092,
+              "mean": 0.1588867360124681,
+              "standard_deviation": 0.07163261402371084,
+              "q05": 0.1160081053698075,
+              "q25": 0.1160081053698075,
+              "median": 0.13408170761735227,
+              "q75": 0.14877024595080995,
+              "q95": 0.3164196123147092
+            }
+          },
+          "interpretation": "Observed whole-fish grade distribution, not proof of crack cause or physical anatomy"
+        }
+      },
+      "validation_failure_reasons": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    }
+  }
+}

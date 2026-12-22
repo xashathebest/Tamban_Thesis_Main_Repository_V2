@@ -1,0 +1,161 @@
+﻿........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+...................................................................s.... [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+...............F........................................................ [ 20%]
+.....................................................................FF. [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+.....................................ss................................. [ 28%]
+....................................................................s... [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+..................FF.................................................... [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+..................................................s.... [ 48%]
+........................................................................ [ 50%]
+............................ss...................................... [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+................................................................... [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+.......................s................................................ [ 75%]
+.................................................................... [ 76%]
+........................................................................ [ 78%]
+.................................................... [ 79%]
+........................................................................ [ 81%]
+....................................s................................... [ 82%]
+............................................................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+............................................................ [ 92%]
+..................................................................................................... [ 95%]
+........................................................................ [ 96%]
+...........................................s............................ [ 98%]
+........................................................................ [ 99%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+____________ test_scaffold_evaluates_validation_and_reserves_test _____________
+tests\test_bc_color_experiment.py:38: in test_scaffold_evaluates_validation_and_reserves_test
+    run(manifest, config, tmp_path / "result")
+src\evaluation\bc_color_experiment.py:117: in run
+    from sklearn.linear_model import LogisticRegression
+.venv\Lib\site-packages\sklearn\linear_model\__init__.py:12: in <module>
+    from sklearn.linear_model._coordinate_descent import (
+.venv\Lib\site-packages\sklearn\linear_model\_coordinate_descent.py:22: in <module>
+    from sklearn.model_selection import check_cv
+.venv\Lib\site-packages\sklearn\model_selection\__init__.py:8: in <module>
+    from sklearn.model_selection._classification_threshold import (
+.venv\Lib\site-packages\sklearn\model_selection\_classification_threshold.py:17: in <module>
+    from sklearn.metrics import check_scoring, get_scorer_names
+.venv\Lib\site-packages\sklearn\metrics\__init__.py:6: in <module>
+    from sklearn.metrics import cluster
+.venv\Lib\site-packages\sklearn\metrics\cluster\__init__.py:27: in <module>
+    from sklearn.metrics.cluster._unsupervised import (
+.venv\Lib\site-packages\sklearn\metrics\cluster\_unsupervised.py:13: in <module>
+    from sklearn.metrics.pairwise import (
+.venv\Lib\site-packages\sklearn\metrics\pairwise.py:19: in <module>
+    from sklearn.metrics._pairwise_distances_reduction import ArgKmin
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\__init__.py:94: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._dispatcher import (
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\_dispatcher.py:13: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._argkmin_classmode import (
+E   ImportError: DLL load failed while importing _argkmin_classmode: An Application Control policy has blocked this file.
+_______________ test_duplicate_groups_exclude_cross_role_copies _______________
+tests\test_body_shape_dark.py:93: in test_duplicate_groups_exclude_cross_role_copies
+    from src.evaluation.body_shape_dark_study import group_sources
+src\evaluation\body_shape_dark_study.py:19: in <module>
+    import pandas as pd
+E   ModuleNotFoundError: No module named 'pandas'
+____________ test_same_role_duplicates_are_kept_in_one_fold_group _____________
+tests\test_body_shape_dark.py:108: in test_same_role_duplicates_are_kept_in_one_fold_group
+    from src.evaluation.body_shape_dark_study import group_sources
+src\evaluation\body_shape_dark_study.py:19: in <module>
+    import pandas as pd
+E   ModuleNotFoundError: No module named 'pandas'
+________ FeatureEvaluationTests.test_group_bootstrap_returns_intervals ________
+tests\test_evaluate_feature_model.py:22: in test_group_bootstrap_returns_intervals
+    intervals = _group_bootstrap(actual, predicted, groups, seed=7, repetitions=10)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\evaluation\evaluate_feature_model.py:51: in _group_bootstrap
+    values = _metric_values(y_true[selected_indices], y_pred[selected_indices])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\evaluation\evaluate_feature_model.py:27: in _metric_values
+    from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, recall_score
+.venv\Lib\site-packages\sklearn\metrics\__init__.py:6: in <module>
+    from sklearn.metrics import cluster
+.venv\Lib\site-packages\sklearn\metrics\cluster\__init__.py:27: in <module>
+    from sklearn.metrics.cluster._unsupervised import (
+.venv\Lib\site-packages\sklearn\metrics\cluster\_unsupervised.py:13: in <module>
+    from sklearn.metrics.pairwise import (
+.venv\Lib\site-packages\sklearn\metrics\pairwise.py:19: in <module>
+    from sklearn.metrics._pairwise_distances_reduction import ArgKmin
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\__init__.py:94: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._dispatcher import (
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\_dispatcher.py:13: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._argkmin_classmode import (
+E   ImportError: DLL load failed while importing _argkmin_classmode: An Application Control policy has blocked this file.
+__ FeatureEvaluationTests.test_rejected_false_accept_is_complement_of_recall __
+tests\test_evaluate_feature_model.py:14: in test_rejected_false_accept_is_complement_of_recall
+    metrics = _metric_values(actual, predicted)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\evaluation\evaluate_feature_model.py:27: in _metric_values
+    from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, recall_score
+.venv\Lib\site-packages\sklearn\metrics\__init__.py:6: in <module>
+    from sklearn.metrics import cluster
+.venv\Lib\site-packages\sklearn\metrics\cluster\__init__.py:27: in <module>
+    from sklearn.metrics.cluster._unsupervised import (
+.venv\Lib\site-packages\sklearn\metrics\cluster\_unsupervised.py:13: in <module>
+    from sklearn.metrics.pairwise import (
+.venv\Lib\site-packages\sklearn\metrics\pairwise.py:19: in <module>
+    from sklearn.metrics._pairwise_distances_reduction import ArgKmin
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\__init__.py:94: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._dispatcher import (
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\_dispatcher.py:13: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._argkmin_classmode import (
+E   ImportError: DLL load failed while importing _argkmin_classmode: An Application Control policy has blocked this file.
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_annotation_store.py:296: could not import 'pycocotools.mask': No module named 'pycocotools'
+SKIPPED [1] tests\test_checkpoint_smoke.py:42: Set RUN_CHECKPOINT_SMOKE=1 and provide registered checkpoints to run real inference.
+SKIPPED [1] tests\test_checkpoint_smoke.py:58: Set RUN_CHECKPOINT_SMOKE=1 and provide registered checkpoints to run real inference.
+SKIPPED [1] tests\test_complete_anatomy_resolution.py:105: external archive optional
+SKIPPED [1] tests\test_fish_detector.py:192: Set FISH_DETECTOR_SMOKE_IMAGE to run the real local smoke test.
+SKIPPED [1] tests\test_fish_segmenter.py:237: Set FISH_SEGMENTER_SMOKE_IMAGE to run the real Model 2 smoke test.
+SKIPPED [1] tests\test_fish_segmenter.py:254: Set both smoke image variables to run the local two-model smoke test.
+SKIPPED [1] tests\test_model_comparison.py:77: Canonical comparison dataset is not included in this checkout.
+SKIPPED [1] tests\test_real_model2_reference.py:24: Set RUN_REAL_MODEL_TESTS=1 to run checkpoint-backed regression tests.
+SKIPPED [1] tests\test_visible_inspection.py:237: CUDA unavailable; CPU result verified
+FAILED tests/test_bc_color_experiment.py::test_scaffold_evaluates_validation_and_reserves_test
+FAILED tests/test_body_shape_dark.py::test_duplicate_groups_exclude_cross_role_copies
+FAILED tests/test_body_shape_dark.py::test_same_role_duplicates_are_kept_in_one_fold_group
+FAILED tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_group_bootstrap_returns_intervals
+FAILED tests/test_evaluate_feature_model.py::FeatureEvaluationTests::test_rejected_false_accept_is_complement_of_recall
+5 failed, 4528 passed, 10 skipped, 10 warnings, 141 subtests passed in 259.31s (0:04:19)

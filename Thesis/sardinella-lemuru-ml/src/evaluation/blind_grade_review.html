@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tamban | Independent whole-fish review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#1b3036;font:16px/1.4 system-ui}
+header,main{margin:auto;max-width:1550px;padding:18px 3%}header{display:flex;justify-content:space-between;align-items:center}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,365px);gap:24px;padding-top:0}
+section,aside{background:white;border-radius:12px;padding:18px;align-self:start}canvas{width:100%;background:#132829}
+button,select,input{font:inherit;border:1px solid #91a6a9;border-radius:6px;padding:8px;background:white;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button.primary{background:#00655f;color:white}
+label{display:block;margin:.65rem 0;font-weight:600}label select,label input:not([type=checkbox]){display:block;width:100%;font-weight:400}
+h1,h2{font-size:1.1rem;margin:0}p,small{color:#456266}nav{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#message{color:#963900}hr{border:0;border-top:1px solid #d5dfe0;margin:1.1rem 0}
+@media(max-width:850px){main{display:block}aside{margin-top:15px}}
+</style>
+<header><h1>Tamban ? Whole-fish review</h1><strong id="progress"></strong></header>
+<main><section>
+<canvas id="view" aria-label="Original capture and highlighted fish"></canvas>
+<nav><button id="prev">Previous</button><button id="next">Next</button><button id="zoom">Full frame</button>
+<button id="overlay">Show sampled pixels</button></nav>
+<p>Grade the fish inside the turquoise box using the inspection rubric. Check the full frame for overlapping fish. You can withhold a grade whenever identification or condition is unclear.</p>
+<small>Use the same physical specimen ID across captures. Check the sampled pixels separately for ownership. A visible mark alone does not establish damage.</small>
+</section><aside>
+<h2 id="item"></h2>
+<label>Whole-fish grade<select id="grade"><option value="">Choose a grade or withhold</option><option>Class A</option><option>Class B</option><option>Class C</option><option>Rejected</option><option>Unsure</option><option>Not a fish</option><option>Ambiguous instance</option></select></label>
+<label>Physical specimen ID<input id="physical_specimen_id"></label>
+<label>Structural integrity<select id="integrity"><option>unsure</option><option>intact</option><option>missing head</option><option>severe damage</option><option>other defect</option></select></label>
+<label>Genuine crack on this fish<select id="crack"><option>unsure</option><option>present</option><option>absent</option></select></label>
+<label>Sample mask ownership<select id="mask"><option>unchecked</option><option>unusable</option><option>verified</option></select></label>
+<label>Notes<input id="notes"></label><hr>
+<label>Reviewer<input id="reviewer"></label>
+<label>Annotation or log reference<input id="reference"></label>
+<label><input id="independent" type="checkbox"> I assessed each fish independently without consulting model grades.</label>
+<button class="primary" id="save">Download completed review</button><p id="message" role="status"></p>
+<small>Answers stay in this tab until downloaded. Keep the tab open until you save.</small>
+</aside></main>
+<script>
+"use strict";
+const cards=__CARDS__, key="__PACKET__", el=id=>document.getElementById(id);
+const fields=["physical_specimen_id","grade","mask","integrity","crack","notes"];
+const answers=cards.map(c=>({id:c.id,physical_specimen_id:"",grade:"",mask:"unchecked",integrity:"unsure",crack:"unsure",notes:""}));
+const canvas=el("view"), ctx=canvas.getContext("2d");
+let i=0, crop=true, show=false, photo;
+function draw(){
+ if(!photo || !photo.naturalWidth)return;
+ const c=cards[i], [x,y,r,b]=c.bbox, pad=Math.max(r-x,b-y)*.16;
+ const l=crop?Math.max(0,Math.floor(x-pad)):0, t=crop?Math.max(0,Math.floor(y-pad)):0;
+ canvas.width=(crop?Math.min(photo.width,Math.ceil(r+pad)):photo.width)-l;
+ canvas.height=(crop?Math.min(photo.height,Math.ceil(b+pad)):photo.height)-t;
+ ctx.drawImage(photo,-l,-t);
+ if(show){ctx.fillStyle="rgba(255,190,0,.42)";for(const [yy,left,right] of c.runs)ctx.fillRect(left-l,yy-t,right-left,1)}
+ ctx.lineWidth=Math.max(2,canvas.width/300);ctx.strokeStyle="#00ffcf";ctx.strokeRect(x-l,y-t,r-x,b-y);
+ el("zoom").textContent=crop?"Full frame":"Zoom to fish";
+ el("overlay").textContent=show?"Hide sampled pixels":"Show sampled pixels";
+}
+function progress(){el("progress").textContent=answers.filter(a=>a.grade).length+" of "+cards.length+" reviewed"}
+function select(index){
+ i=index;show=false;crop=true;el("item").textContent="Fish "+(i+1)+" of "+cards.length;
+ for(const f of fields)el(f).value=answers[i][f];
+ el("prev").disabled=!i;el("next").disabled=i===cards.length-1;
+ el("overlay").disabled=!cards[i].runs.length;el("mask").options[2].disabled=answers[i].mask!=="verified";
+ canvas.width=1;photo=new Image();photo.onload=draw;photo.onerror=()=>el("message").textContent="Missing capture file";
+ photo.src=cards[i].image;progress();
+}
+for(const f of fields)el(f).oninput=()=>{answers[i][f]=el(f).value.trim();progress()};
+el("prev").onclick=()=>select(i-1);el("next").onclick=()=>select(i+1);
+el("zoom").onclick=()=>{crop=!crop;draw()};
+el("overlay").onclick=()=>{show=!show;draw();el("mask").options[2].disabled=false};
+el("save").onclick=()=>{
+ const missing=answers.findIndex(a=>!a.grade||(["Class A","Class B","Class C","Rejected"].includes(a.grade)&&!a.physical_specimen_id));
+ if(missing>=0){select(missing);el("message").textContent="Complete the grade and specimen ID or withhold this fish.";return}
+ const reviewer=el("reviewer").value.trim(),annotation_reference=el("reference").value.trim(),independent=el("independent").checked;
+ if(!reviewer||!annotation_reference||!independent){el("message").textContent="Enter the reviewer, reference and independent assessment confirmation.";return}
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({packet_sha256:key,reviewer,annotation_reference,independent,fish:answers},null,2)],{type:"application/json"}));
+ link.download="review-"+key.slice(0,12)+".json";link.click();el("message").textContent="Review prepared for download.";
+};
+select(0);
+</script></html>

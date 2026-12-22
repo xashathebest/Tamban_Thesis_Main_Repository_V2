@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tamban | Live inspection evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f7fa;color:#153349;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:22px}header{background:#073951;color:white;border-radius:18px;padding:25px 28px}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1px;margin:5px 0}
+h2{font-size:22px;margin:28px 0 10px}h3{margin:0 0 12px;font-size:16px}p{margin:8px 0;color:#42647b}header p{color:#d7edf4;max-width:820px}
+small{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#81e6db;font-weight:650}
+select,button,input{font:inherit;padding:8px 10px;border:1px solid #afc7d5;background:white;color:#123955;border-radius:9px;max-width:100%}
+nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 0}nav a{color:#13557c;text-decoration:underline;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+section,.tile{border:1px solid #d3e1e9;background:white;border-radius:14px;padding:18px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:12px}.tile strong{display:block;font-size:30px;color:#065c71}
+.tile span,.note{font-size:13px;color:#527183}.row{display:grid;grid-template-columns:minmax(96px,35%) minmax(20px,1fr) minmax(48px,auto);align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.row b{text-align:right;font-weight:630}i{display:block;width:100%;background:#e9f0f5;border-radius:4px;height:11px;overflow:hidden}i span{display:block;height:100%;border-radius:4px}
+.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;text-align:right;border-bottom:1px solid #dce6ec;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{background:#eef5f8;position:sticky;top:0;z-index:1}
+svg{display:block;width:100%;height:182px;margin:8px 0;touch-action:pan-y}output{font-size:13px;color:#265a73;min-height:24px;display:block}.key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px}.key b:before{content:"";display:inline-block;background:var(--c);width:9px;height:9px;border-radius:50%;margin-right:5px}summary{cursor:pointer;font-weight:650}
+@media(max-width:540px){main{padding:10px}section,.tile,header{padding:14px}.tiles{grid-template-columns:1fr 1fr}.tile strong{font-size:24px}nav{gap:9px}.row{font-size:12px}}
+</style></head><body><main>
+<header><small>Tamban &nbsp; / &nbsp; Live inspection &nbsp; / &nbsp; Phase 2</small><h1>Counting and grading evidence</h1>
+<p>Each crossing earns one session number. Unconfirmed tracks have no number. The repeated video has no independent specimen or final-grade labels. Coverage describes recorded decisions.</p></header>
+<nav><label for="run">Detail window</label><select id="run"></select><a href="#evidence">Evidence</a><a href="#performance">Performance</a><a href="#models">Models</a><a href="#records">Events</a></nav>
+<div id="tiles" class="tiles"></div><h2>Replay comparison</h2><div class="grid" id="compare"></div>
+<h2 id="evidence">Why decisions were held</h2><div class="grid" id="quality"></div>
+<h2>Supporting features</h2><div class="grid" id="features"></div>
+<h2 id="performance">Latency and memory</h2><div class="grid" id="perf"></div>
+<h2 id="models">Models and reference labels</h2><div class="grid" id="model"></div>
+<h2 id="records">Inspect individual records</h2><section><label>Filter by fish number, grade or reason <input id="filter" type="search"></label><p id="found"></p><div id="recordsTable" class="scroll"></div></section>
+<p>Source tables accompany this offline report. Empty cells indicate unrecorded evidence. Per-track numbers remain local to each run.</p></main>
+<script>
+const D=/*ROWS*/;
+const $=x=>document.getElementById(x), name={original:"Original 30 min",baseline:"Fresh baseline 30 min",soak60_30:"Phase 2 first 30 min",soak60:"Phase 2 full 60 min"};
+const colors=["#557596","#236494","#00877f","#0e6276","#b37015","#ad4a51"];
+const num=(v,k=1)=>v==null||v===""?"--":Number(v).toFixed(k);
+const pct=(a,b)=>b?num(a/b*100)+"%":"--";
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
+function card(group,title,note){const n=el("section");n.append(el("h3",title));$(group).append(n);if(note)n.append(el("p",note));return n}
+function bars(node,rows,unit="",max=0,digits=0){
+ const top=max||Math.max(1,...rows.map(r=>+r[1]));
+ for(const [key,v,color] of rows){const row=el("div");row.className="row";const rail=el("i"),bar=el("span");bar.style.width=100*(+v)/top+"%";bar.style.background=color||colors[2];rail.append(bar);row.append(el("span",key),rail,el("b",num(v,digits)+(v==null?"":unit)));node.append(row)}
+}
+function table(node,headers,rows,heat=false){
+ const s=el("div"), t=el("table"),h=el("tr");s.className="scroll";headers.forEach(x=>h.append(el("th",x)));t.append(h);
+ for(const row of rows){const tr=el("tr");row.forEach((v,i)=>{const cell=el("td",v===""||v==null?"--":v);
+ if(heat&&i)cell.style.background="rgba(14,143,153,"+(.04+.45*(+v)/Math.max(1,...row.slice(1)))+")";tr.append(cell)});t.append(tr)}
+ s.append(t);node.append(s)
+}
+function lines(title,rows,keys,labels,unit){
+ const n=card("perf",title),legend=el("div"),out=el("output");legend.className="key";
+ keys.forEach((k,i)=>{const b=el("b",labels[i]);b.style.setProperty("--c",colors[1+i]);legend.append(b)});n.append(legend);
+ const top=Math.max(...rows.flatMap(r=>keys.map(k=>+r[k])),1)*1.05,end=+rows.at(-1).seconds;
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 480 182");svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("tabindex","0");svg.setAttribute("role","img");svg.setAttribute("aria-label",title+". Use left and right arrows for values.");
+ const x=v=>48+420*v/end,y=v=>152-136*v/top;
+ for(const f of [0,.5,1])svg.innerHTML+='<path d="M48 '+y(f*top)+'H468" stroke="#dfe9ef"/><text x="43" y="'+(y(f*top)+4)+'" fill="#466478" text-anchor="end" font-size="12">'+num(f*top,0)+'</text>';
+ for(const f of [0,.25,.5,.75,1])svg.innerHTML+='<text x="'+x(f*end)+'" y="174" text-anchor="middle" fill="#466478" font-size="12">'+Math.round(f*end/60)+'m</text>';
+ keys.forEach((k,i)=>{svg.innerHTML+='<polyline fill="none" stroke="'+colors[1+i]+'" stroke-width="1.8" points="'+rows.map(r=>x(r.seconds)+','+y(+r[k])).join(" ")+'"/>'});
+ svg.innerHTML+='<line y1="12" y2="154" stroke="#915b26" stroke-dasharray="3 3"/>';const mark=svg.lastElementChild;let ix=0;
+ function show(i){ix=Math.max(0,Math.min(rows.length-1,i));const r=rows[ix];for(const a of ["x1","x2"])mark.setAttribute(a,x(r.seconds));out.textContent=num(r.seconds/60,2)+" min | "+keys.map((k,i)=>labels[i]+" "+num(r[k])+" "+unit).join(" | ")}
+ svg.onpointermove=e=>show(Math.round((e.offsetX/svg.clientWidth*480-48)/420*(rows.length-1)));svg.onkeydown=e=>{if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(ix+(e.key==="ArrowLeft"?-1:1))}};show(rows.length-1);n.append(svg,out)
+}
+function events(){
+ const filter=$("filter").value.trim().toLowerCase(),rows=D.events[$("run").value].filter(x=>[x.number,x.grade,x.primary].join(" ").toLowerCase().includes(filter));
+ $("recordsTable").replaceChildren();$("found").textContent=rows.length+" recorded crossings. Provisional support is separate from final confidence.";
+ table($("recordsTable"),["Fish","Result","Reason","Usable","Model 2 attempts","Parts","Provisional","Support","Positive weight","Internal key"],rows.map(x=>["#"+x.number,x.grade,x.primary,x.usable,x.attempts,JSON.parse(x.regions||"[]").join(", "),x.provisional,x.support?pct(x.support,1):"",x.any_positive,x.physical_track]))
+}
+function draw(){
+ for(const g of ["tiles","compare","quality","features","perf","model"])$(g).replaceChildren();
+ const run=$("run").value,selected=D.summary.find(x=>x.run===run),rows=D.events[run],filter=x=>x.run===run;
+ for(const [k,v] of [["Counted / saved",selected.counted+" / "+selected.saved],["Graded",num(selected.coverage_pct,2)+"%"],["Ungraded",num(selected.ungraded_pct,2)+"%"],["Processing",num(selected.processing_fps,2)+" fps"],["Raw preview",num(selected.preview_fps,2)+" fps"]]){const n=el("div");n.className="tile";n.append(el("span",k),el("strong",v));$("tiles").append(n)}
+ bars(card("compare","Automatic grading coverage","All completed events in each window. The one-hour run includes the first 30 minutes."),D.summary.map((x,i)=>[name[x.run],x.coverage_pct,colors[i]]),"%",100,2);
+ const s=card("compare","Counting checks","Only controlled tests have known trajectories. No physical accuracy estimate is available for the video.");table(s,["Input","Expected","Count","Saved"],[["Transient stress",30,30,30],["Real tracker, synthetic",100,D.synthetic.reduce((n,r)=>n+Number(r.counted),0),100],...D.summary.map(x=>[name[x.run],"",x.counted,x.saved])]);
+ bars(card("quality","Final class distribution"),["Class A","Class B","Class C","Rejected","Ungraded"].map((k,i)=>[k,selected[k],[colors[2],colors[1],colors[0],colors[5],colors[4]][i]]));
+ bars(card("quality","Primary Ungraded reasons"),D.reasons.filter(filter).map(x=>[x.reason.slice(3).replaceAll("_"," ").toLowerCase(),x.count,colors[4]]));
+ const counts={};rows.forEach(x=>{counts[x.usable||"Unknown"]=(counts[x.usable||"Unknown"]||0)+1});bars(card("quality","Usable Model 2 observations","Number of completed events in each evidence bucket."),Object.entries(counts).map(([k,v])=>[k+" observations",v]));
+ bars(card("quality","Observed anatomical regions","Decision audit presence. A recorded region can still fail a reliability check."),["Head","Body","Tail"].map(k=>[k,rows.filter(x=>JSON.parse(x.regions||"[]").includes(k)).length]));
+ const paired=D.matches.filter(x=>x.previous==="Ungraded"),matched=paired.filter(x=>x.after_grade);
+ bars(card("quality","Fresh baseline holds and follow-up","Two equal 30-minute windows. Geometry links are provisional. The original 30 holds lack frame boxes."),[["Later graded",matched.filter(x=>x.after_grade!=="Ungraded").length],["Still held",matched.filter(x=>x.after_grade==="Ungraded").length,colors[4]],["No unique match",paired.length-matched.length,colors[0]]]);
+ bars(card("quality","Positive supporting weights","One fish can receive more than one component."),D.summary.map((x,i)=>[name[x.run],x.any_positive_weight,colors[i]]));
+ const feats=D.features.filter(filter);table(card("features","Measurement availability","Recorded columns count events with known measurement status."),["Feature","Recorded","Measured","Reliable","Eligible","Weighted"],feats.map(x=>[x.feature,x.recorded_measurement_status,x.measured,x.reliable,x.eligible,x.positive]));
+ bars(card("features","Mean applied weight","Average over recorded weights including zeros."),feats.map(x=>[x.feature,+x.mean_applied*100]),"%",0,2);
+ table(card("features","Influence on decisions","Per-feature counterfactuals only where recorded. The crack rule acts separately."),["Feature","Compared","Score changed","Grade changed"],feats.map(x=>[x.feature,x.counterfactual_recorded,+x.counterfactual_recorded?x.nonzero_support_delta:null,+x.counterfactual_recorded?x.class_changed:null]));
+ table(card("features","Controlled ablation","Synthetic input under the 60/40 policy. Delta is the change in support for the decision class."),["Removed","With","Without","Delta"],D.ablations.filter(x=>x.profile==="60_40").map(x=>[x.feature,x.with_grade,x.without_grade,num(x.decision_class_support_delta,4)]));
+ const data=D.series.filter(filter);
+ if(data.length){
+ lines("Processing and preview rates",data,["processed_fps","preview_fps"],["Processed","Raw preview"],"fps");
+ lines("Most recent frame age at each sample",data,["last_frame_age_ms"],["Age"],"ms");
+ lines("GPU memory in replay process",data,["gpu_mib","reserved_mib"],["Allocated","Reserved"],"MiB");
+ lines("Process memory",data,["rss_mib","private_mib"],["Resident","Private"],"MiB");
+ bars(card("perf","Mean processing by detection density","Grouped by parent boxes before identity confirmation."),D.density.filter(filter).filter(x=>/^[0-9]/.test(x.scope)).sort((a,b)=>a.scope.localeCompare(b.scope)).map(x=>[x.scope+" boxes",x.mean])," ms",0,1);
+ table(card("perf","Latency by stage, ms","Asynchronous stages overlap. Percentiles cannot be added."),["Stage","Mean","p50","p95","p99","Max"],D.stage.filter(filter).filter(x=>!x.stage.startsWith("age_minute_")).map(x=>[x.stage,...["mean","p50","p95","p99","max"].map(k=>num(x[k]))]));
+ }else card("perf","Time series unavailable","The archived report retained rolling latency statistics. Select a fresh run for process and memory traces.");
+ const m=D.models.filter(x=>x.split==="val"),modelName=x=>x.model.replace("_maskrcnn_v3","").replace("_v3_seg","")+" / "+x.size;
+ bars(card("model","Model 2 inference","Validation, native network timing. Includes internal torchvision transforms where inseparable."),m.map(x=>[modelName(x),x.native_inference_ms])," ms",0,1);
+ bars(card("model","Complete synchronous processing","Identical replay samples. Excludes preview delivery, DB and export."),m.map(x=>[modelName(x),x.inline_processing_mean_ms])," ms",0,1);
+ if(D.confusion.length){const c=card("model","Part-grade confusion matrix","Mask IoU at least 0.5 with one-to-one regional matching. Rows are references. Columns are predictions. These are part labels.");const sel=el("select"),grid=el("div");sel.setAttribute("aria-label","Evaluation set");
+ D.models.forEach((x,i)=>sel.add(new Option(modelName(x)+" / "+x.split,i)));c.append(sel,grid);sel.onchange=()=>{const z=D.models[+sel.value],classes=["Class A","Class B","Class C","Rejected"];const cells=D.confusion.filter(x=>x.model===z.model&&x.size===z.size&&x.split===z.split&&+x.threshold===.25);
+ grid.replaceChildren();table(grid,["Reference","A","B","C","Reject","Missed"],[...classes,"unmatched prediction"].map(r=>[r,...[...classes,"missed region"].map(k=>cells.reduce((a,x)=>a+(x.reference===r&&x.predicted===k?+x.count:0),0))]),true)};sel.onchange()}
+ events()
+}
+for(const r of D.summary)$("run").add(new Option(name[r.run],r.run));$("run").value=D.summary.at(-1).run;$("run").onchange=draw;$("filter").oninput=events;draw();
+</script></body></html>

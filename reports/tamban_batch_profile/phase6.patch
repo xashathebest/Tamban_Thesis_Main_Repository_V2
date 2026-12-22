@@ -1,0 +1,228 @@
+--- a/src/api/app.py
++++ b/src/api/app.py
+@@ -27,6 +27,7 @@
+ 
+ from src.api.camera import CameraInspectionService
+ from src.api.live_audit import LiveAudit, WriteReceipts, compact_status, live_record
++from src.inference import batch_options
+ from starlette.concurrency import run_in_threadpool
+ from src.api import lan_security, operator_camera, operator_api
+ from src.api.camera_controls import CAMERA_PROPERTIES, CameraControlError
+@@ -448,6 +449,7 @@
+             "camera_index": getattr(service, "camera_index", CAMERA_INDEX),
+             "sampling": "adaptive_full_frame" if getattr(service, "quality_inference_mode", "") == "full_frame" else "crop",
+             "live_evidence_policy": vars(service._sampling_policy) if hasattr(service, "_sampling_policy") else None,
++            "experimental_batch_options": sorted(batch_options.ENABLED),
+             "trace_clock": "monotonic seconds within this process. Shared stages use generation and frame ID.",
+             "tracker_warning": getattr(model, "tracker_warning", None),
+             "feature_policy": _feature_settings_snapshot(),
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -33,6 +33,7 @@
+ from src.api.raw_preview import RawPreview
+ from src.api.live_frame_status import LiveFrameStatus
+ from src.inference.association import ParentAnchor
++from src.inference import batch_options
+ from src.inference.candidate_verification import candidate_evidence
+ from src.inference.body_width import boxes_overlap
+ from src.inference.frame_diagnostics import parent_damage, draw_damage, draw_geometry, rejection_foreground
+@@ -1864,7 +1865,7 @@
+             # Admit optional work only after mandatory inference. A busy
+             # diagnostic worker must never move a whole batch of surface
+             # measurements onto the grading thread.
+-            run_surface = batch.defer_surface and len(self._surface_jobs) < 2
++            run_surface = batch.defer_surface and (not batch_options.SURFACE or len(self._surface_jobs) < 2)
+             if batch.defer_surface and not run_surface:
+                 analysis["surface_damage"] = {"status": "unavailable", "frame_id": batch.index,
+                     "reason": "supplementary_queue_full", "used_for_grading": False}
+@@ -1911,8 +1912,9 @@
+         self._selected_frames.offer(batch, self.session_id, selected_frames, self._runtime_metrics)
+         if surfaces:
+             if self._surface_pool is None:
+-                self._surface_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-surface",
+-                    initializer=configure_surface_worker, initargs=(self._runtime_metrics,))
++                priority = (dict(initializer=configure_surface_worker, initargs=(self._runtime_metrics,))
++                            if batch_options.SURFACE else {})
++                self._surface_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-surface", **priority)
+             future = self._surface_pool.submit(batch.supplementary, surfaces, self._runtime_metrics)
+             self._surface_jobs.append((batch, future))
+             future.add_done_callback(lambda _: self._latest_frames.wake())
+@@ -2217,6 +2219,9 @@
+                         if hasattr(self._frame_mask_context, "adaptive_segmentation"):
+                             context.adaptive_segmentation = self._frame_mask_context.adaptive_segmentation
+                         background = self.performance_profile == "realtime" and context._experimental is not None
++                        if background and not batch_options.SURFACE and len(self._surface_jobs) >= 2:
++                            background = False
++                            self._runtime_metrics.increment("surface_inline_fallback")
+                         batch = QualityBatch(self._quality_generation, self._frame_index, frame_timestamp,
+                             pixels, context, tuple(parents), tuple(eligible), live_source,
+                             self._frame_damage_flags, self.model.last_inference_seconds, defer_surface=background)
+--- /dev/null
++++ b/src/inference/batch_options.py
+@@ -0,0 +1,12 @@
++"""Opt-in quality batch experiments. Read once so a session cannot change modes."""
++import os
++
++_SUPPORTED = {"transects", "sam_input", "nvml", "surface"}
++ENABLED = frozenset(
++    item.strip() for item in os.environ.get("FISH_EXPERIMENTAL_BATCH_OPTIONS", "").split(",")
++) & _SUPPORTED
++
++TRANSECTS = "transects" in ENABLED
++SAM_INPUT = "sam_input" in ENABLED
++NVML = "nvml" in ENABLED
++SURFACE = "surface" in ENABLED
+--- a/src/inference/body_size_geometry.py
++++ b/src/inference/body_size_geometry.py
+@@ -8,6 +8,7 @@
+ import numpy as np
+ 
+ from src.inference.native_transects import first_exit_radii
++from src.inference import batch_options
+ 
+ 
+ def native_body_geometry(binary, profile, fitted_centers, visualization=None):
+@@ -49,13 +50,26 @@
+     tangents = np.gradient(path, axis=0)
+     length = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum()+1.)
+     selected = np.unique(np.linspace(0, len(path)-1, min(101, len(path))).astype(int))
+-    norms = np.asarray([np.linalg.norm(tangents[index]) for index in selected])
+-    valid = (norms > 1e-12) & inside(path[selected])
+-    centers = path[selected[valid]]
+-    normals = tangents[selected[valid], ::-1] * [-1., 1.] / norms[valid, None]
+-    spans = first_exit_radii(binary, centers, normals, radii)
+-    widths = (spans[:, 0] + spans[:, 1] + 1.).tolist()
+-    axes = list(zip(centers - normals * spans[:, :1], centers + normals * spans[:, 1:]))
++    if batch_options.TRANSECTS:
++        norms = np.asarray([np.linalg.norm(tangents[index]) for index in selected])
++        valid = (norms > 1e-12) & inside(path[selected])
++        centers = path[selected[valid]]
++        normals = tangents[selected[valid], ::-1] * [-1., 1.] / norms[valid, None]
++        spans = first_exit_radii(binary, centers, normals, radii)
++        widths = (spans[:, 0] + spans[:, 1] + 1.).tolist()
++        axes = list(zip(centers - normals * spans[:, :1], centers + normals * spans[:, 1:]))
++    else:
++        widths, axes = [], []
++        for index in selected:
++            norm = np.linalg.norm(tangents[index])
++            if norm <= 1e-12 or not inside(path[index:index+1])[0]: continue
++            normal = np.array([-tangents[index, 1], tangents[index, 0]])/norm
++            spans = []
++            for sign in (-1, 1):
++                exits = np.flatnonzero(~inside(path[index]+radii[:, None]*normal*sign))
++                spans.append(float(radii[max(0, int(exits[0])-1)]) if len(exits) else float(radii[-1]))
++            widths.append(sum(spans)+1.)
++            axes.append([path[index]-normal*spans[0], path[index]+normal*spans[1]])
+     coverage = len(widths)/max(1, len(selected))
+     maximum = max(widths) if widths else None
+     raw.update(body_region_length_px=length, body_region_max_width_px=maximum,
+--- a/src/inference/mathematical_head_geometry.py
++++ b/src/inference/mathematical_head_geometry.py
+@@ -16,6 +16,7 @@
+ from src.inference.anatomical_measurements import _binary, _region_pixels, _selected
+ from src.inference.fish_geometry import FishGeometryConfig
+ from src.inference.native_transects import first_exit_radii
++from src.inference import batch_options
+ 
+ 
+ METHOD = "skeleton_native_terminal_plane_v1"
+@@ -224,12 +225,19 @@
+     tangents = np.gradient(path, axis=0)
+     tangents /= np.maximum(np.linalg.norm(tangents, axis=1)[:, None], 1e-9)
+     normals = np.column_stack((-tangents[:, 1], tangents[:, 0]))
+-    radii = np.arange(0, max(native.shape) * 1.5, cfg.native_ray_step_px)
+-    spans = first_exit_radii(native, path, normals, radii)
+-    starts = path - spans[:, :1] * normals
+-    ends = path + spans[:, 1:] * normals
+-    # Retain scalar norms for bitwise agreement with the terminal-plane inputs.
+-    widths = np.asarray([float(np.linalg.norm(delta) + 1.) for delta in ends - starts])
++    if batch_options.TRANSECTS:
++        radii = np.arange(0, max(native.shape) * 1.5, cfg.native_ray_step_px)
++        spans = first_exit_radii(native, path, normals, radii)
++        starts = path - spans[:, :1] * normals
++        ends = path + spans[:, 1:] * normals
++        # Retain scalar norms for bitwise agreement with the terminal-plane inputs.
++        widths = np.asarray([float(np.linalg.norm(delta) + 1.) for delta in ends - starts])
++    else:
++        widths = []
++        for point, normal in zip(path, normals):
++            ends = [_extend(native, point, sign * normal, cfg.native_ray_step_px) for sign in (-1, 1)]
++            widths.append(float(np.linalg.norm(ends[1] - ends[0]) + 1.))
++        widths = np.asarray(widths)
+     body_width = float(np.median(widths[30:71]))
+     result.update(status="measured", centerline_px=np.round(path, 4).tolist(), body_width_px=round(body_width, 4),
+         profile_direction="anterior_to_posterior" if result["orientation_reliable"] else "polarity_unresolved",
+--- a/src/inference/mobilesam_backend.py
++++ b/src/inference/mobilesam_backend.py
+@@ -21,6 +21,8 @@
+ from typing import Callable
+ 
+ import numpy as np
++
++from src.inference import batch_options
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ OFFICIAL_CHECKPOINT_SHA256 = "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+@@ -119,7 +121,7 @@
+             self.encoder_forward_calls += 1
+             # The embedding and the prompt decoder must use the same normalized
+             # source. The predictor clears this reference in reset_image().
+-            if inputs:
++            if batch_options.SAM_INPUT and inputs:
+                 self.predictor.im = inputs[0]
+         self._encoder_hook = self.predictor.model.image_encoder.register_forward_pre_hook(count_encoder)
+ 
+@@ -127,9 +129,10 @@
+         return self.torch.inference_mode()
+ 
+     def set_image(self, image):
+-        self.predictor.reset_image()
++        if batch_options.SAM_INPUT:
++            self.predictor.reset_image()
+         self.predictor.set_image(image)
+-        if self.predictor.im is None:
++        if not batch_options.SAM_INPUT or self.predictor.im is None:
+             # Compatibility with encoders invoked exclusively through kwargs.
+             self.predictor.im = self.predictor.preprocess([image])
+ 
+@@ -152,6 +155,8 @@
+             # MobileSamFrame.predict takes the single owned copy after checking
+             # shape and dtype. This temporary view holds its CPU tensor alive.
+             mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy()
++            if not batch_options.SAM_INPUT:
++                mask = mask.copy()
+             score = float(results[0].boxes.conf[0].detach().cpu())
+             return mask, score
+         finally:
+@@ -191,8 +196,9 @@
+     def __init__(self, settings=None, *, predictor_factory: Callable | None = None, memory_probe=None):
+         self.settings = settings or MobileSamSettings.from_environment()
+         self._factory = predictor_factory or _UltralyticsEngine
+-        self._memory_probe = memory_probe or partial(_gpu_free_memory, budget_mb=max(
+-            self.settings.minimum_free_gpu_mb, self.settings.gpu_budget_mb))
++        self._memory_probe = memory_probe or (
++            partial(_gpu_free_memory, budget_mb=max(self.settings.minimum_free_gpu_mb, self.settings.gpu_budget_mb))
++            if batch_options.NVML else _cli_gpu_free_memory)
+         self._custom_factory = predictor_factory is not None
+         self._lock = RLock()
+         self._engine = None
+--- a/tests/test_live_batch_performance.py
++++ b/tests/test_live_batch_performance.py
+@@ -58,7 +58,8 @@
+     assert cli == [2, 2] and handles == [2]*4 and len(closed) == 4
+ 
+ 
+-def test_encoder_input_never_survives_an_image_change():
++def test_encoder_input_never_survives_an_image_change(monkeypatch):
++    monkeypatch.setattr(mobile.batch_options, "SAM_INPUT", True)
+     class Predictor:
+         def reset_image(self):
+             self.im = None
+@@ -87,6 +88,7 @@
+     from time import monotonic
+ 
+     camera, sessions, _, pending, release, samples = live
++    monkeypatch.setattr(mobile.batch_options, "SURFACE", True)
+     sid = camera.session_id = sessions.start({})
+     frame = np.zeros((144, 192, 3), np.uint8)
+     frame[0, 0, 0] = 76

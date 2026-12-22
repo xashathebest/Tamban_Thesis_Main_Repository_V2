@@ -13,6 +13,7 @@
     const analysis = row?.analysis || row?.quality_analysis || {};
     const lock = analysis.grade_lock;
     if (lock?.locked === true && GRADES.slice(0,4).includes(lock.grade)) return lock.grade;
+    if (analysis.final_verdict?.schema === "inspection_verdict_v1" && GRADES.includes(analysis.final_verdict.grade)) return analysis.final_verdict.grade;
     const fusion = analysis.feature_fusion;
     const grade = fusion?.schema_version === "feature_fusion_v1" ? fusion.final_grade
       : [row?.ai_final_grade, analysis.ai_final_grade, row?.final_grade, analysis.final_grade, row?.quality, analysis.quality, row?.final_class, row?.grade].find(value => value !== null && value !== undefined && value !== "");
@@ -107,7 +108,7 @@
           </aside>
           <section class="sw-record-panel surface" aria-labelledby="sh-record-title">
             <div class="sw-panel-head"><div><p class="eyebrow">ORIGINAL AI RESULTS</p><h3 id="sh-record-title">All saved fish</h3><p class="sw-session-id" id="sh-selected-id"></p></div><div class="sw-export-actions"><button class="button quiet" id="sh-csv" type="button" disabled>Session CSV</button><button class="button quiet" id="sh-pdf" type="button" disabled>Session PDF</button></div></div>
-            <form class="sw-record-filters" id="sh-record-filters"><label>Fish ID<input id="sh-fish" type="search" placeholder="e.g. Fish #4"></label><label>Final grade<select id="sh-grade"><option value="">All grades</option>${GRADES.map(grade => `<option>${grade}</option>`).join("")}</select></label><label>Verdict<select id="sh-verdict"><option value="">All verdicts</option><option value="AUTO_GRADED">Automatically graded</option><option value="NEEDS_REVIEW">Needs review</option></select></label><button class="button quiet" type="submit">Filter fish</button><button class="sw-clear" id="sh-clear" type="button">Clear filters</button></form>
+            <form class="sw-record-filters" id="sh-record-filters"><label>Fish number<input id="sh-fish" type="search" placeholder="e.g. Fish #4"></label><label>Final grade<select id="sh-grade"><option value="">All grades</option>${GRADES.map(grade => `<option>${grade}</option>`).join("")}</select></label><label>Verdict<select id="sh-verdict"><option value="">All verdicts</option><option value="AUTO_GRADED">Automatically graded</option><option value="NEEDS_REVIEW">Needs review</option></select></label><button class="button quiet" type="submit">Filter fish</button><button class="sw-clear" id="sh-clear" type="button">Clear filters</button></form>
             <p class="sw-status" id="sh-record-status" role="status" aria-live="polite"></p><p class="sw-drilldown hidden" id="sh-drilldown"></p><div id="sh-records" class="sw-record-groups"></div>
             <nav class="sw-pagination" aria-label="Fish record pages"><button class="button quiet" id="sh-prev" type="button">Previous</button><span id="sh-page">Page 1</span><button class="button quiet" id="sh-next" type="button">Next</button></nav>
           </section>
@@ -211,13 +212,13 @@
     const card = el("article", "sw-fish-card");
     card.style.setProperty("--sw-grade", COLORS[grade]);
     const head = el("div", "sw-fish-head");
-    const title = button(`${row.fish_label || `Fish #${row.track_id}`} · ${grade}`, () => openEvidence(row), "sw-fish-title");
+    const title = button(`${row.fish_label || "Inspection"} · ${grade}`, () => openEvidence(row), "sw-fish-title");
     const time = el("span", "sw-fish-time", timestamp(row.timestamp));
     head.append(title, time);
     const evidence = el("p", "sw-fish-anatomy", partSummary(row));
     const status = el("p", "sw-fish-reason", [verdict(row).replaceAll("_", " "), reason(row)].filter(Boolean).join(" · "));
     const actions = el("div", "sw-fish-actions");
-    actions.append(button("View evidence", () => openEvidence(row)), button("CSV", () => void exportCsv(row.session_id, row.track_id)), button("PDF", () => printRows([row], `Fish #${row.track_id}`, row.session_id)));
+    actions.append(button("View evidence", () => openEvidence(row)), button("CSV", () => void exportCsv(row.session_id, row.track_id)), button("PDF", () => printRows([row], row.fish_label || "Inspection", row.session_id)));
     card.append(head);
     globalThis.TambanProvisional?.badge(card,globalThis.TambanProvisional.read(row,grade));
     card.append(evidence, status, el("p", "sw-session-id", `Session ${row.session_id || "Not recorded"}`));
@@ -298,10 +299,13 @@
     } catch (error) { note($("sh-record-status"), error.message || "CSV export failed.", true); }
   }
   function reportHtml(rows, title, sessionId) {
-    const columns = ["Fish ID", "Saved session", "Timestamp", "Original AI final grade", "Provisional grade and support", "Additional blocking reasons", "Operator review", "Verdict status", "Anatomical evidence", "Reason", "Processing (ms)"];
-    const records = rows.map(row => `<tr>${[row.fish_label || `Fish #${row.track_id}`, row.session_id || sessionId, timestamp(row.timestamp), gradeOf(row), globalThis.TambanProvisional?.read(row,gradeOf(row))?.label || "",
+    const columns = ["Fish ID", "Saved session", "Timestamp", "Original AI final grade", "Grading method", "Review recommendation reason", "Provisional grade and support", "Additional blocking reasons", "Operator review", "Verdict status", "Anatomical evidence", "Reason", "Processing (ms)"];
+    const records = rows.map(row => `<tr>${[row.fish_label || "Inspection", row.session_id || sessionId, timestamp(row.timestamp), gradeOf(row),
+        globalThis.TambanProvisional?.auditFor?.(row,gradeOf(row))?.decision_method || "",
+        globalThis.TambanProvisional?.read(row,gradeOf(row))?.review?.reason || "",
+        globalThis.TambanProvisional?.read(row,gradeOf(row))?.label || "",
         globalThis.TambanProvisional?.read(row,gradeOf(row))?.additional.join(", ") || "", row.manual_final_grade || row.manual_grade || "None recorded", verdict(row), partSummary(row), reason(row), format(row.processing_time_ms)].map(value => `<td>${escape(value)}</td>`).join("")}</tr>`).join("");
-    const detailed = rows.map(row => `<article><h2>${escape(row.fish_label || `Fish #${row.track_id}`)} · ${escape(gradeOf(row))}</h2><p>Saved session: ${escape(row.session_id || sessionId)} · ${escape(timestamp(row.timestamp))}</p><p>${escape(partSummary(row))}</p><p>${escape(reason(row))}</p><h3>Recorded analysis and evidence</h3><pre>${escape(JSON.stringify(row.analysis || {status: "Analysis not recorded"}, null, 2))}</pre></article>`).join("");
+    const detailed = rows.map(row => `<article><h2>${escape(row.fish_label || "Inspection")} · ${escape(gradeOf(row))}</h2><p>Saved session: ${escape(row.session_id || sessionId)} · ${escape(timestamp(row.timestamp))}</p><p>${escape(partSummary(row))}</p><p>${escape(reason(row))}</p><h3>Recorded analysis and evidence</h3><pre>${escape(JSON.stringify(row.analysis || {status: "Analysis not recorded"}, null, 2))}</pre></article>`).join("");
     const session = state.sessions.find(item => item.session_id === sessionId) || state.analyticsSessions.find(item => item.session_id === sessionId);
     const metadata = session ? `<p>Started: ${escape(timestamp(session.started_at))} · Ended: ${escape(timestamp(session.ended_at))} · Duration: ${escape(duration(session.duration_seconds))} · Active inspection: ${escape(duration(session.accumulated_active_seconds ?? session.active_seconds))} · Status: ${escape(sessionStatus(session))}</p>` : "";
     return `<!doctype html><html><head><meta charset="utf-8"><title>${escape(title)} · Tamban</title><style>@page{size:A4 landscape;margin:14mm}body{font:11px/1.5 Arial,sans-serif;color:#173047}h1{font-size:24px}h2{font-size:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #ccd7df;padding:6px;text-align:left;overflow-wrap:anywhere}th{background:#edf4f8}thead{display:table-header-group}tr{break-inside:avoid}article{break-before:page}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:9px;border:1px solid #dbe4eb;padding:10px}p{overflow-wrap:anywhere}</style></head><body><h1>${escape(title)}</h1><p>Saved session: ${escape(sessionId || "Multiple saved sessions")} · ${rows.length} fish · Generated ${escape(new Date().toLocaleString())}</p>${metadata}<p>Grades are original AI verdicts. Mask reliability, operator reviews, and uncertain or unavailable evidence remain separate. Use your browser's Print dialog to save this report as PDF.</p><table><thead><tr>${columns.map(column => `<th>${column}</th>`).join("")}</tr></thead><tbody>${records}</tbody></table>${detailed}</body></html>`;

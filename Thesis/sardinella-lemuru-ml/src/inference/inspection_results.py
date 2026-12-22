@@ -185,6 +185,17 @@ def normalize_inspection_result(
     result = dict(event)
     analysis = _mapping(result.get("analysis"))
     result["analysis"] = analysis
+    verdict = _mapping(analysis.get("final_verdict"))
+    if verdict.get("schema") == "inspection_verdict_v1":
+        from src.api.grade_sources import original_ai_grade
+        from src.inference.final_verdict import project, publish
+        grade = original_ai_grade(result)
+        if grade == verdict.get("grade") and verdict.get("status"):
+            project(analysis, verdict)
+        else:
+            # A locked grade can supersede an earlier observation.
+            publish(analysis, grade, verdict.get("support") if grade == verdict.get("grade") else None)
+        result.update(quality=grade, ai_final_grade=grade, quality_confidence=analysis["final_support"])
     from src.inference.inspection_evidence import sync_inspection_evidence
     sync_inspection_evidence(analysis)
     timestamp = resolve_inspection_timestamp(result, source_metadata)
@@ -301,7 +312,7 @@ def normalize_inspection_result(
         # decision. Geometry already accepted before locking stays authoritative.
         grade_locked = _mapping(analysis.get("grade_lock")).get("locked") is True
         anatomical_decision = confirmed_head_absence(analysis) or analysis.get("verdict_reason_code") == "UG_ANATOMICAL_REJECTION_PENDING"
-        replay_config = replace(config, scoring_enabled=False) if grade_locked or anatomical_decision else config
+        replay_config = replace(config, scoring_enabled=False) if grade_locked or anatomical_decision or analysis.get("final_verdict") else config
         final, width, geometry = integrate_geometric_support(decision, width, replay_config, _policy(analysis), part_scores=_scores(analysis))
         if grade_locked and not geometry.get("contribution_applied"):
             geometry["contribution_reason"] = width["contribution_reason"] = "grade_locked"

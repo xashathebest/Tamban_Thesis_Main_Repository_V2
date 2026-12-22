@@ -102,10 +102,29 @@ def measure_owned_color(frame, mask, metadata, reference=None):
     regions = np.digitize(longitudinal, np.quantile(longitudinal, [.25, .50, .75]))
     region_fractions = [float(yellow[region].mean()) for i in range(4)
                         if (region := selected & (regions == i)).sum() >= 32]
+    # Preserve the descriptive whole-mask fractions for historical comparison.
+    # Only interior, adequately exposed, diffuse pixels enter the chromatic vote.
+    interior_mask = cv2.erode(mask.view(np.uint8), np.ones((3, 3), np.uint8),
+                              borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    interior = selected & (interior_mask[y, x] != 0)
+    reference_v = float(np.quantile(value[interior], .9)) if interior.any() else 0.
+    usable = interior & (value >= max(.08, .28 * reference_v)) & (value < .995)
+    diffuse_n = int(usable.sum())
+    diffuse = dict(protocol="exclusive_interior_diffuse_v2", sample_pixels=diffuse_n,
+                   shadow_fraction=float((interior & (value < .28 * reference_v)).sum()/max(1, interior.sum())),
+                   clipped_fraction=float((value >= .995).mean()),
+                   exposure_v90=reference_v, reliable=bool(diffuse_n >= 128 and reference_v >= .12
+                                                         and specular.mean() <= .30 and diffuse_n >= .5*len(x)),
+                   color_cast_corrected=bool(reference), discoloration_cause_verified=False)
+    if diffuse_n:
+        diffuse.update(brightness_median=float(np.median(value[usable])),
+                       relative_brightness_median=float(np.median(value[usable])/reference_v),
+                       yellow_fraction=float(yellow[usable].mean()),
+                       brown_fraction=float(brown[usable].mean()))
     hue_counts = np.histogram(hue[hsv_mask], bins=np.linspace(0., 360., 13))[0]
     return {
         'method': 'exclusive_relative_exposure_hue_profile_v1', 'white_balance_reference': reference['reference_id'] if reference else None,
-        'native_sample_pixel_count': len(x), 'exposure_reference_v90': exposure,
+        'diffuse_interior': diffuse, 'native_sample_pixel_count': len(x), 'exposure_reference_v90': exposure,
         'specular_ratio_proxy': float(specular.mean()), 'yellow_nonspecular_fraction': float(yellow[selected].mean()),
         'brown_nonspecular_fraction': float(brown[selected].mean()),
         'dark_nonspecular_fraction': float((value[selected]/exposure < .45).mean()),

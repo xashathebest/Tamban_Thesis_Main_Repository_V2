@@ -15,7 +15,15 @@ def original_ai_grade(fish):
     lock = analysis.get('grade_lock') or {}
     if isinstance(lock, Mapping) and lock.get('locked') is True and lock.get('grade') in GRADES[:4]:
         return lock['grade']
+    verdict = analysis.get("final_verdict")
+    if isinstance(verdict, Mapping) and verdict.get("schema") == "inspection_verdict_v1" and verdict.get("grade") in GRADES:
+        return verdict["grade"]
     fusion = analysis.get('feature_fusion') or {}
+    inspection = analysis.get("inspection_evidence") or {}
+    if (isinstance(inspection, Mapping) and inspection.get("schema_version") == "inspection_evidence_v1"
+            and inspection.get("final_grade") in GRADES
+            and not (isinstance(fusion, Mapping) and fusion.get("schema_version") == "feature_fusion_v1")):
+        return inspection["final_grade"]
     original = (fusion.get('final_grade') if isinstance(fusion, Mapping) and fusion.get('schema_version') == 'feature_fusion_v1' else
         next((v for v in (fish.get('ai_final_grade'), analysis.get('ai_final_grade'), fish.get('final_grade'),
             analysis.get('final_grade'), fish.get('quality'), analysis.get('quality'), fish.get('grade')) if v), None))

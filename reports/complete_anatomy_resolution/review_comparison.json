@@ -1,0 +1,133 @@
+{
+  "scope": "Paired comparison to pre-fusion grades. Independence from training is not established.",
+  "model2": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+  "policy": {
+    "part_weights": {
+      "Head": 0.25,
+      "Body": 0.5,
+      "Tail": 0.25
+    },
+    "require_body": true,
+    "minimum_part_confidence": 0.25,
+    "final_verdict_threshold": 0.5,
+    "grading_mode": "tail_optional_v1",
+    "minimum_regions_observed": 2,
+    "minimum_original_weight_coverage": 0.5,
+    "strict_minimum_regions_observed": 3,
+    "strict_minimum_original_weight_coverage": 1.0,
+    "minimum_grade_margin": 0.0,
+    "rejected_override_threshold": null,
+    "maximum_grade_stddev": null
+  },
+  "calibration": {
+    "size": false,
+    "crack": false,
+    "color": false,
+    "texture": false
+  },
+  "splits": {
+    "learning_train": {
+      "grade_counts": {
+        "Rejected": 4,
+        "Class B": 6
+      },
+      "capture_groups": 3,
+      "before_fusion": {
+        "count": 10,
+        "correct": 0,
+        "ungraded": 6,
+        "false_rejection": 1,
+        "false_acceptance": 0
+      },
+      "after_fusion": {
+        "count": 10,
+        "correct": 2,
+        "ungraded": 6,
+        "false_rejection": 1,
+        "false_acceptance": 0
+      },
+      "fixed_complete_pair": {
+        "count": 4,
+        "correct": 0,
+        "ungraded": 0,
+        "false_rejection": 1,
+        "false_acceptance": 0
+      },
+      "reliability_weighted_complete_pair": {
+        "count": 4,
+        "correct": 0,
+        "ungraded": 0,
+        "false_rejection": 1,
+        "false_acceptance": 0
+      },
+      "review_only": 0
+    }
+  },
+  "collection": {
+    "accepted": 10,
+    "withheld": {
+      "instance_match_unresolved": 2
+    },
+    "read_only_database": true
+  },
+  "current_implementation": "b543527d251ec329197fa2df3e4ac12f4cf5fa405b87797a91da7c0bd3013626",
+  "measurements": {
+    "size": {
+      "eligible_training_measurements": 3,
+      "method": "whole_fish_normalized_size_v3",
+      "prior_artifact_failures": [
+        "no_validation_improvement_over_class_prior",
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "current_fit_exclusions": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "crack": {
+      "eligible_training_measurements": 9,
+      "method": "whole_fish_normalized_crack_v2",
+      "prior_artifact_failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "current_fit_exclusions": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "color": {
+      "eligible_training_measurements": 9,
+      "method": "whole_fish_normalized_color_v2",
+      "prior_artifact_failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "current_fit_exclusions": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    },
+    "texture": {
+      "eligible_training_measurements": 9,
+      "method": "whole_fish_normalized_texture_v2",
+      "prior_artifact_failures": [
+        "validation_improvement_not_statistically_demonstrated",
+        "measurement_implementation_changed_remeasurement_required",
+        "independent_part_labels_not_whole_fish_truth"
+      ],
+      "current_fit_exclusions": [
+        "missing_verified_reference_quality_classes",
+        "insufficient_independent_reference_groups",
+        "no_eligible_validation_measurements"
+      ]
+    }
+  }
+}

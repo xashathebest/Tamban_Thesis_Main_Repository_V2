@@ -1,0 +1,4 @@
+run,seconds,captured,replaced,processed,raw_seen,annotated_seen,processed_fps,raw_seen_fps,annotated_seen_fps,quality_batches,saved,errors
+paced,65.002,1910,1087,821,1881,819,12.63,28.938,12.6,34,1,0
+paced_with_parallel_suite,60.001,1633,1069,561,1492,560,9.35,24.866,9.333,10,0,0
+gpu_soak,1800.003,52017,27035,24980,50715,24968,13.878,28.175,13.871,1127,59,0

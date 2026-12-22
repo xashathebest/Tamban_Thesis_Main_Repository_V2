@@ -1,0 +1,12 @@
+{
+  "session_id": null,
+  "active": false,
+  "database_ready": true,
+  "event_persistence_drained": true,
+  "event_persistence_failed": false,
+  "active_seconds": 0.0,
+  "auto_save_eligible": false,
+  "auto_save_threshold_seconds": 60,
+  "checkpoint_interval_seconds": 5,
+  "active_capture_observed": false
+}

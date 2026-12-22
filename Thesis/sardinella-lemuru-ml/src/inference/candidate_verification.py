@@ -75,6 +75,11 @@ class _Candidate:
     evidence_times: deque = field(default_factory=deque)
     reason: str | None = None
     crossing: bool = False
+    armed: bool = False
+    direction_samples: int = 0
+    strong_samples: int = 0
+    recovery_reason: str | None = None
+    published: bool = False
     downstream_exit: bool = False
     lifetime_observations: int = 0
     reject_votes: deque = field(default_factory=deque)
@@ -107,8 +112,11 @@ class CandidateFishIdentities:
 
     def reset(self):
         self._states = {}
+        self._pending_evidence = {}
         self._next_id = 1
         self._now = 0.
+        self._continuous_capture = False
+        self._changes = []
         self._current = set()
         self._frame = 0
         self._reject_threshold = self.config.reject_confidence
@@ -116,8 +124,25 @@ class CandidateFishIdentities:
         self._terminal = deque(maxlen=100)
         self._counts = Counter()
 
+    def capture_continuity(self, continuous):
+        # Only the acquisition worker can attest that intervening frames
+        # actually arrived during a long inference. Replay timestamps alone
+        # cannot distinguish GPU stalls from camera outages.
+        self._continuous_capture = continuous
+
     def retained_ids(self):
         return set(self._states)
+
+    def begin_quality_batch(self, identities):
+        # Preserve only the single worker's source identities. An expired
+        # identity must not participate in association with a subsequent fish.
+        self._pending_evidence = {key: self._states[key] for key in identities if key in self._states}
+
+    def end_quality_batch(self):
+        pending, self._pending_evidence = self._pending_evidence, {}
+        for key, state in pending.items():
+            if key not in self._states:
+                self._terminal_record(key, state)
 
     def priority_sample(self, identity):
         return identity in self._priority
@@ -167,6 +192,8 @@ class CandidateFishIdentities:
         }
 
     def _terminal_record(self, identity, state):
+        if identity in self._pending_evidence:
+            return
         lifetime = state.last_seen - state.first_seen
         if state.reason:
             lifecycle, reason = ((FishLifecycle.EXITED, "observed_downstream_exit") if state.downstream_exit
@@ -189,6 +216,7 @@ class CandidateFishIdentities:
                   "observed_lifetime_seconds": round(lifetime, 3),
                   "observed_line_crossing": state.crossing}
         self._terminal.append(record)
+        self._changes.append(record)
         if lifecycle == FishLifecycle.DISCARDED:
             LOGGER.info("Discarded fish candidate: %s", record)
 
@@ -214,13 +242,20 @@ class CandidateFishIdentities:
 
     def observe(self, detections, frame_size, *, minimum_confidence, timestamp=None):
         """Accept current tracker observations and conservatively recover lost IDs."""
-        self._now = monotonic() if timestamp is None else timestamp
+        now = monotonic() if timestamp is None else timestamp
+        if not isfinite(now) or (self._frame and now <= self._now):
+            self._counts["stale_frames"] += 1
+            return []
+        previous_time = self._now
+        self._now = now
+        self._changes = []
         self._reject_threshold = self.config.rejection_threshold(minimum_confidence)
         self._frame += 1
         self._current.clear()
         self._priority.clear()
         for identity, state in list(self._states.items()):
-            if self._now - state.last_seen > self.config.recovery_seconds:
+            if (self._now - state.last_seen > self.config.recovery_seconds
+                    and not (self._continuous_capture and state.last_seen == previous_time)):
                 self._terminal_record(identity, self._states.pop(identity))
 
         width, height = frame_size
@@ -257,7 +292,18 @@ class CandidateFishIdentities:
                 box = state.latest.bbox
                 scale = _area(item.bbox) / _area(box)
                 near = dx <= 1.75 * (box[2] - box[0]) and dy <= 1.75 * (box[3] - box[1])
-                if .4 <= scale <= 2.5 and (score >= .15 or near):
+                # Across a long compute stall, require actual spatial support.
+                stale = self._now - state.last_seen > self.config.recovery_seconds
+                axis, side = self.axis, 1-self.axis
+                length = box[axis+2] - box[axis]
+                advance = (item.center[axis] - state.latest.center[axis]) * (1 if self.forward else -1)
+                lateral = abs(item.center[side] - state.latest.center[side])
+                # Continuously acquired frames and an established trajectory
+                # distinguish a slow GPU from a physical camera interruption.
+                continuous_motion = (stale and self._continuous_capture and state.direction_samples > 0
+                    and .75 <= scale <= 1.33 and 0 < advance <= .65*length
+                    and lateral <= .12*(box[side+2] - box[side]))
+                if .4 <= scale <= 2.5 and (score >= (.6 if stale else .15) or (near and not stale) or continuous_motion):
                     possible.append(key)
             if len(possible) == 1:
                 matches[index] = possible[0]
@@ -271,8 +317,22 @@ class CandidateFishIdentities:
             for key, prediction in predictions.items():
                 if key not in claimed:
                     score = max(_iou(item.bbox, prediction), _iou(item.bbox, self._states[key].latest.bbox))
-                    if score >= .55:
-                        choices.append((score, key))
+                    state = self._states[key]
+                    old = state.latest.bbox
+                    axis, side = self.axis, 1 - self.axis
+                    advance = (item.center[axis] - state.latest.center[axis]) * (1 if self.forward else -1)
+                    lateral = abs(item.center[side] - state.latest.center[side])
+                    length = old[axis + 2] - old[axis]
+                    similar = all(.68 <= (item.bbox[i+2]-item.bbox[i])/(old[i+2]-old[i]) <= 1.47 for i in (0, 1))
+                    # Fast, unambiguous displacement in the belt direction can
+                    # have zero IoU. Never associate two competing trajectories.
+                    fast = (state.last_seen == previous_time and similar and .1*length < advance <= 1.85*length
+                            and lateral < .18*(old[side+2]-old[side]) and not state.downstream_exit
+                            and (state.previous is None or state.direction_samples > 0))
+                    if self._now - state.last_seen > self.config.recovery_seconds:
+                        fast = False
+                    if score >= .55 or fast:
+                        choices.append((max(score, .54 if fast else 0.), key))
             if choices:
                 options[index] = sorted(choices, reverse=True)
         contenders = Counter(key for choices in options.values() for _, key in choices)
@@ -280,6 +340,10 @@ class CandidateFishIdentities:
             score, key = choices[0]
             if contenders[key] == 1 and (len(choices) == 1 or score - choices[1][0] >= .15):
                 matches[index] = key
+
+        for key, state in list(self._states.items()):
+            if key not in matches.values() and self._now - state.last_seen > self.config.recovery_seconds:
+                self._terminal_record(key, self._states.pop(key))
 
         output = []
         for index, item in enumerate(candidates):
@@ -303,23 +367,38 @@ class CandidateFishIdentities:
                 key = self._next_id
                 self._next_id += 1
                 state = self._states[key] = _Candidate(item, item, self._now, self._now, item.track_id)
+                self._changes.append({"candidate_id": key, "reason": "new_observation"})
             else:
-                crossed = self.conveyor.crossed(state.latest.center, item.center, frame_size)
-                state.crossing |= crossed and item.confidence >= self.conveyor.counting_confidence_threshold
+                if item.track_id != state.native_id or state.last_seen != previous_time:
+                    state.recovery_reason = ("spatial_reassociation" if item.track_id != state.native_id else "short_gap")
+                    self._counts["recoveries"] += 1
+                    self._changes.append({"candidate_id": key, "reason": state.recovery_reason})
+                distance = self.conveyor.distance(item.center, frame_size)
+                previous = self.conveyor.distance(state.latest.center, frame_size)
+                band = self.conveyor.line_hysteresis
+                state.armed |= previous <= -band if band else previous < 0
+                crossed = state.armed and distance >= band
+                state.crossing = crossed and item.confidence >= self.conveyor.counting_confidence_threshold
+                if distance - previous > .001:
+                    state.direction_samples += 1
+                elif distance - previous < -max(.005, band):
+                    state.direction_samples = 0
                 reaches_edge = exiting or self._reaches_downstream_edge(state.latest, item, roi)
                 state.downstream_exit |= reaches_edge
-                if state.reason is None and (crossed or reaches_edge):
+                if (crossed and previous < band) or (state.reason is None and reaches_edge):
                     self._priority.add(key)
                 state.previous, state.previous_seen = state.latest, state.last_seen
                 state.latest, state.last_seen = item, self._now
                 if item.track_id is not None:
                     state.native_id = item.track_id
+            if item.model1_label == "Fish" and item.confidence >= max(minimum_confidence, self.conveyor.counting_confidence_threshold):
+                state.strong_samples += 1
             state.lifetime_observations += 1
             state.observation_times.append(self._now)
             self._trim(state)
             self._current.add(key)
             output.append(replace(item, track_id=key, lifecycle=FishLifecycle.CANDIDATE
-                                  if state.reason is None else FishLifecycle.CONFIRMED))
+                                  if not state.published else FishLifecycle.CONFIRMED))
         self._observe_rejected_labels(output)
         return output
 
@@ -349,19 +428,40 @@ class CandidateFishIdentities:
             while times and times[0] < cutoff:
                 times.popleft()
 
-    def corroborate(self, identity, *, anatomical_regions=0, owned_mask=False, reviewed_mask=False, verdict=False):
-        if identity not in self._current:
+    def corroborate(self, identity, *, anatomical_regions=0, owned_mask=False, reviewed_mask=False, verdict=False,
+                    captured_at=None):
+        state = self._states.get(identity)
+        if captured_at is not None and state is None:
+            state = self._pending_evidence.get(identity)
+        if state is None or (captured_at is None and identity not in self._current):
             return
-        state = self._states[identity]
         if state.reason is not None:
             return
+        observed_at = self._now if captured_at is None else captured_at
+        if not state.first_seen <= observed_at <= state.last_seen:
+            return
         if (anatomical_regions or owned_mask or reviewed_mask) and (
-                not state.evidence_times or state.evidence_times[-1] != self._now):
-            state.evidence_times.append(self._now)
+                not state.evidence_times or state.evidence_times[-1] < observed_at):
+            state.evidence_times.append(observed_at)
         if verdict:
             state.reason = "reliable_grade"
         elif reviewed_mask or anatomical_regions >= 2 or (owned_mask and anatomical_regions):
             state.reason = "reliable_segmentation_or_anatomy"
+
+    def publish_ready(self, identity):
+        """Release a newly corroborated candidate even if acquisition has paused."""
+        state = self._states.get(identity) or self._pending_evidence.get(identity)
+        if state is None or state.published or state.reason is None:
+            return None
+        latest = replace(state.latest, track_id=identity)
+        return self._confirm(latest, state), state.last_seen, identity in self._current
+
+    def _confirm(self, item, state):
+        state.published = True
+        self._counts["confirmed_fish"] += 1
+        return replace(item, lifecycle=FishLifecycle.CONFIRMED, confirmation=DetectionConfirmation(
+            state.first.bbox, state.first.confidence, state.first_seen, state.reason, state.crossing,
+        ))
 
     def publish(self, detections):
         output = []
@@ -378,20 +478,35 @@ class CandidateFishIdentities:
                         and times[-1] - times[0] >= self.config.minimum_duration_seconds
                         and len(state.evidence_times) >= self.config.evidence_frames):
                     state.reason = "consistent_observations_with_fish_evidence"
+                elif (state.crossing and len(times) >= 2 and state.strong_samples >= 2
+                      and state.first.track_id is not None and state.first.track_id == state.latest.track_id
+                      and min(state.first.confidence, state.latest.confidence) >= .85
+                      and state.direction_samples >= 1
+                      and abs(state.latest.center[self.axis] - state.first.center[self.axis])
+                          >= .6 * (state.first.bbox[self.axis+2] - state.first.bbox[self.axis])):
+                    state.reason = "fast_crossing_with_continuous_tracker"
+                elif (state.crossing and state.direction_samples >= 2
+                      and state.strong_samples >= self.config.minimum_observations
+                      and state.last_seen - state.first_seen >= self.config.minimum_duration_seconds
+                      and abs(state.latest.center[self.axis] - state.first.center[self.axis])
+                          >= .25 * (state.first.bbox[self.axis+2] - state.first.bbox[self.axis])):
+                    # Strong, repeated whole-fish observations and directed
+                    # movement suffice for counting even with no usable parts.
+                    state.reason = "confirmed_directional_trajectory"
                 elif state.downstream_exit and len(times) >= 2 and state.evidence_times:
                     state.reason = "observed_downstream_exit_with_fish_evidence"
             if state.reason is None:
                 output.append(item)
                 continue
-            self._counts["confirmed_fish"] += 1
-            output.append(replace(item, lifecycle=FishLifecycle.CONFIRMED, confirmation=DetectionConfirmation(
-                state.first.bbox, state.first.confidence, state.first_seen, state.reason, state.crossing,
-            )))
+            output.append(self._confirm(item, state))
         return output
 
     def diagnostics(self):
         states = list(self._states.items())
         return {
+            "recoveries": self._counts["recoveries"],
+            "stale_frames": self._counts["stale_frames"],
+            "last_changes": list(self._changes),
             "current_candidates": sum(key in self._current and not item.reason for key, item in states),
             "temporarily_lost": sum(key not in self._current for key, _ in states),
             "confirmed_fish": self._counts["confirmed_fish"],

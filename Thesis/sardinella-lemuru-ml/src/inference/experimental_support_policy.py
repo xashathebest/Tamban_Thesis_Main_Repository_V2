@@ -1,7 +1,7 @@
 """Directional, provisional support for the approved A/B/C criteria."""
 
 from dataclasses import replace
-from math import isfinite, sqrt
+from math import atan2, degrees, hypot, isfinite, sqrt
 
 from src.inference.grading_policy import GRADE_NAMES, GR_CONFIDENT, GR_LARGE_CRACK, LARGE_CRACK_RULE
 from src.inference.scoped_body_geometry import ANATOMICAL_BODY_METHOD, VISIBLE_TORSO_METHOD
@@ -107,6 +107,32 @@ def width_signal(component, references=None):
     return signal(raw.get(reference['metric']), reference['q25'], reference['q75'])
 
 
+def _axis(row):
+    pair = row.get("endpoints")
+    if not isinstance(pair, (list, tuple)) or len(pair) != 2 or not all(
+            isinstance(p, (list, tuple)) and len(p) == 2 and all(_finite(n) for n in p) for p in pair):
+        return None
+    (x, y), (u, v) = pair
+    span = hypot(u-x, v-y)
+    if span > 0:
+        return (x, y, (u-x)/span, (v-y)/span, span)
+
+
+def _same_line(axis, other):
+    # Require nearly parallel, coincident support, not just overlapping boxes.
+    x, y, dx, dy, length = axis
+    u, v, du, dv, span = other
+    dot = dx*du + dy*dv
+    if abs(dot) < .99:
+        return False
+    start = (u-x)*dx + (v-y)*dy
+    end = start + dot*span
+    overlap = min(length, max(start, end)) - max(0., min(start, end))
+    distance = (u-x)*dy - (v-y)*dx
+    return (overlap >= .9*min(length, span) and abs(distance) <= 1.
+            and abs(distance + span*(du*dy-dv*dx)) <= 1.)
+
+
 def _surface_locations(analysis, scope):
     group = ('body_feature_measurements' if scope == 'assigned_body_observation_window'
              else 'whole_fish_feature_measurements')
@@ -116,12 +142,16 @@ def _surface_locations(analysis, scope):
     locations = evidence.get('locations')
     if not isinstance(locations, (list, tuple)):
         return []
-    retained, seen = [], set()
+    meta = (analysis.get(group) or {}).get("mask_metadata") or {}
+    retained, seen, axes = [], set(), []
     for row in locations:
         # Preserve source numbering for diagnostics even when a candidate is excluded.
         if (not isinstance(row, dict) or row.get("ownership_validated") is False
                 or any(row.get(k) for k in ("ownership_ambiguous", "background", "touches_mask_edge",
-                       "specular_highlight", "anatomical_boundary", "shadow", "clipped"))
+                       "specular_highlight", "anatomical_boundary", "shadow", "clipped",
+                       "scale_pattern", "fin_boundary", "skeletal_structure", "wrinkle"))
+                or any(row.get(k) is not None and row[k] != meta.get(k)
+                       for k in ("frame_id", "frame_pixels_sha256"))
                 or (row.get("parent_track_id") is not None and row["parent_track_id"] != analysis.get("fish_id"))):
             retained.append(None)
             continue
@@ -136,6 +166,12 @@ def _surface_locations(analysis, scope):
                 retained.append(None)
                 continue
             seen.add(key)
+        axis = _axis(row)
+        if axis is not None:
+            if any(_same_line(axis, prev) for prev in axes):
+                retained.append(None)
+                continue
+            axes.append(axis)
         retained.append(row)
     return retained
 
@@ -204,7 +240,13 @@ def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=Non
         extent = min(length, skeleton)
         if extent > longest:
             longest, longest_index = extent, index
-            largest = dict(location={k: row[k] for k in ("x","y","width","height") if k in row},
+            axis = _axis(row)
+            largest = dict(orientation_deg=degrees(atan2(axis[3], axis[2])) % 180 if axis else None,
+                           branch_pixel_count=row.get("branch_pixel_count"),
+                           skeleton_to_span=skeleton/length,
+                           line_geometry_consistent=.75 <= skeleton/length <= 1.65,
+                           median_width_px=row.get("median_width_px"),
+                           location={k: row[k] for k in ("x","y","width","height") if k in row},
                            estimated_line_width_px=area/skeleton,
                            relative_line_width=area/skeleton/width if width else None,
                            local_area_fraction=area/measured_area,
@@ -252,7 +294,7 @@ def apply_large_crack_limit(observation, analysis, policy, source):
     explanation = (f"Experimental crack rule changed Class A to Class B. Candidate #{h['largest_candidate_number']} "
                    f"spans {h['largest_span_px']:.2f} px, or {h['span_width_fraction']:.2%} of the "
                    f"{h['reference_width_px']:.2f} px width. The cutoff is {h['class_b_width_fraction']:.2%} "
-                   f"({h['class_b_cutoff_px']:.2f} px).")
+                   f"({h['class_b_cutoff_px']:.2f} px). Damage cause is unverified. Review the candidate.")
     analysis.update(final_grade='Class B', ai_final_grade='Class B', final_support=None, final_score=None,
                     verdict_status='AUTO_GRADED', verdict_reason_code=GR_LARGE_CRACK, reason_codes=[GR_LARGE_CRACK],
                     verdict_source='Experimental crack size rule', verdict_reason_text=explanation,
@@ -290,6 +332,13 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
     if exposure is not None:
         raw_color['exposure_reference_v90'] = exposure
     yellow = yellow_signal(raw_color, limits['yellow_fraction']) if color['measurement_reliable'] else None
+    diffuse = profile.get("diffuse_interior") or {}
+    if diffuse and extended_appearance:
+        # V2 is a provisional proxy only. A shadow cannot demonstrate spoilage.
+        yellow = signal(diffuse.get("yellow_fraction"), *limits["yellow_fraction"]) if diffuse.get("reliable") else None
+        raw_color["brown_ratio_proxy"] = diffuse.get("brown_fraction") if diffuse.get("reliable") else None
+        raw_color.pop("dark_patch_ratio_proxy", None)
+        raw_color.pop("discoloration_coverage_proxy", None)
     wide = width_signal(measured['size'], size_references)
     width_threshold = sum(limits['size_support']) / 2
     complete_size = measured['size']['measurement_method'] != VISIBLE_TORSO_METHOD
@@ -380,7 +429,12 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
     texture_vector = None
     contrast = texture.get('normalized_glcm_contrast', texture.get('glcm_contrast'))
     energy = texture.get('glcm_energy')
-    if roughness is not None and homogeneous is not None and (not crack_vector or hypothesis):
+    latest = (analysis.get("frame_quality") or {}).get("latest") or {}
+    texture_blocked = (latest.get("usable") is False or any(latest.get(k) is True for k in (
+        "blurred", "out_of_focus", "severe_compression", "insufficient_resolution", "overexposed"))
+        or bool(set(latest.get("reasons") or ()) & {"low_sharpness", "insufficient_sharpness", "motion_blur"})
+        or (diffuse and not diffuse.get("reliable")))
+    if not texture_blocked and roughness is not None and homogeneous is not None and (not crack_vector or hypothesis):
         entropy = signal(texture.get('normalized_glcm_entropy', texture.get('glcm_entropy')), *limits['texture_entropy'])
         gradient = signal(texture.get('normalized_gradient_std_proxy', texture.get('gradient_std_proxy')), *limits['texture_gradient'])
         indicators = [value for value in (roughness, 1.-homogeneous, entropy, gradient) if value is not None]
@@ -396,6 +450,7 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
         surface = sum(indicators)/len(indicators)
         texture_vector = (.72-.30*surface, .48+.26*surface, .48+.18*surface)
     record('texture', texture_vector, .45, {'edge_roughness': roughness, 'homogeneity': homogeneous},
+           'texture_capture_quality_unreliable' if texture_blocked else
            'surface_signal_already_attributed_to_crack' if crack_vector and not hypothesis else
            'canonical_texture_supplement' if texture_vector else 'normalized_texture_metrics_unavailable')
     if extended_appearance:

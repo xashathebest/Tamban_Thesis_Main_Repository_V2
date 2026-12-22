@@ -121,7 +121,7 @@ function include(name) {
   vm.runInThisContext(source.slice(start, next < 0 ? source.length : start + 1 + next));
 }
 for (const name of ["analysisFor", "eventValue", "observedRegions", "titleCase", "readableVerdictStatus", "verdictStatus",
-                    "surfaceDamageEvidence", "bodyWidthRows", "inspectionPerformanceRows", "textureEvidenceRows", "flattenResultData", "resultExportRecord", "resultReportHtml", "exportResultsCsv"]) include(name);
+                    "surfaceDamageEvidence", "bodyWidthRows", "inspectionPerformanceRows", "textureEvidenceRows", "fishZoomId", "operatorFishLabel", "flattenResultData", "resultExportRecord", "resultReportHtml", "exportResultsCsv"]) include(name);
 global.resultsSource = "upload"; global.resultsFilter = "All";
 global.resultDatasets = {upload: {scope: "qualitycheck", metadata: {source_name: "CPU contract fixture", performance: {fps: 30}}}};
 global.sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"];

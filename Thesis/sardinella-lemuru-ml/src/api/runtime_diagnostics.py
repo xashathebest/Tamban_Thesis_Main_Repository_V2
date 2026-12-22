@@ -15,10 +15,9 @@ from time import monotonic
 from typing import Any
 
 
-def _percentile(values: list[float], percentile: float) -> float | None:
-    if not values:
+def _percentile(ordered: list[float], percentile: float) -> float | None:
+    if not ordered:
         return None
-    ordered = sorted(values)
     index = (len(ordered) - 1) * percentile
     lower, upper = int(index), min(int(index) + 1, len(ordered) - 1)
     fraction = index - lower
@@ -40,6 +39,7 @@ class LatestFrameQueue:
     def __init__(self) -> None:
         self._condition = Condition(Lock())
         self._latest: FramePacket | None = None
+        self._wake_requested = False
         self._sequence = 0
         self._captured = 0
         self._replaced = 0
@@ -56,14 +56,27 @@ class LatestFrameQueue:
             self._condition.notify()
             return packet
 
+    def wake(self) -> None:
+        """Notify the owner of completed work without inventing a camera frame."""
+        with self._condition:
+            self._wake_requested = True
+            self._condition.notify()
+
     def take(self, *, timeout: float = 0.1) -> FramePacket | None:
         with self._condition:
-            if self._latest is None:
+            if self._latest is None and not self._wake_requested:
                 self._condition.wait(timeout=max(0.0, timeout))
+            self._wake_requested = False
             packet, self._latest = self._latest, None
             if packet is not None:
                 self._taken += 1
             return packet
+
+    def reset(self) -> None:
+        with self._condition:
+            self._latest = None
+            self._wake_requested = False
+            self._captured = self._replaced = self._taken = 0
 
     def clear(self) -> None:
         with self._condition:
@@ -95,6 +108,17 @@ class RuntimeDiagnostics:
         self._calls: dict[str, deque[float]] = {}
         self._counts: Counter[str] = Counter()
         self._confidence: dict[str, deque[float]] = {}
+        self._worker_first = None
+        self._worker_seconds = 0.
+        self._batches = 0
+
+    def quality_execution(self, started, finished):
+        if self.enabled:
+            with self._lock:
+                if self._worker_first is None:
+                    self._worker_first = started
+                self._worker_seconds += max(0., finished - started)
+                self._batches += 1
 
     def record_latency(self, name: str, seconds: float | None) -> None:
         if not self.enabled or seconds is None or not isfinite(seconds) or seconds < 0:
@@ -123,6 +147,7 @@ class RuntimeDiagnostics:
 
     @staticmethod
     def _summary(values: list[float], *, unit: str = "ms") -> dict[str, float | int | None]:
+        values = sorted(values)
         return {
             "count": len(values),
             "min": round(min(values), 3) if values else None,
@@ -130,7 +155,9 @@ class RuntimeDiagnostics:
             "p50": round(_percentile(values, .50) or 0.0, 3) if values else None,
             "mean": round(sum(values) / len(values), 3) if values else None,
             "p75": round(_percentile(values, .75) or 0.0, 3) if values else None,
+            "p90": round(_percentile(values, .90) or 0.0, 3) if values else None,
             "p95": round(_percentile(values, .95) or 0.0, 3) if values else None,
+            "p99": round(_percentile(values, .99) or 0.0, 3) if values else None,
             "max": round(max(values), 3) if values else None,
             "unit": unit,
         }
@@ -142,9 +169,14 @@ class RuntimeDiagnostics:
             confidence_samples = {name: list(samples) for name, samples in self._confidence.items()}
             call_samples = {name: list(samples) for name, samples in self._calls.items()}
             counters = dict(self._counts)
+            duration = now - self._worker_first if self._worker_first is not None else 0.
+            worker = {"completed_batches": self._batches, "busy_seconds": round(self._worker_seconds, 4),
+                      "utilization": round(self._worker_seconds / duration, 4) if duration > 0 else None,
+                      "batches_per_second": round(self._batches / duration, 4) if duration > 0 else None}
         # Percentile sorting must not hold the recorder lock used by capture.
         return {
             "recording_enabled": self.enabled,
+            "quality_worker": worker,
             "timings": {name: self._summary(samples) for name, samples in latency_samples.items()},
             "confidence_distributions": {
                 region: self._summary([value * 100.0 for value in samples], unit="percent")

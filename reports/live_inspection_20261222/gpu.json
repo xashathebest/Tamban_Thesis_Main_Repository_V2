@@ -1,0 +1,174 @@
+{
+  "device": "NVIDIA GeForce RTX 2050",
+  "memory_bytes": 4294443008,
+  "torch": "2.11.0+cu128",
+  "input_sha256": "21b48d9bfdcbbf82fd563a864a1d11a2d041ec11a5b61252cb248500a0cf67ee",
+  "model1": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+  "model2": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+  "native_max_size": 1024,
+  "results": {
+    "model1_fp32": {
+      "first_ms": 189.23620000714436,
+      "wall_ms": {
+        "p50": 17.339399957563728,
+        "p90": 18.424500012770295,
+        "p95": 18.953000006149523,
+        "max": 19.295299949590117
+      },
+      "peak_allocated": 254461440,
+      "peak_reserved": 975175680,
+      "reference_count": 91,
+      "count": 91,
+      "matched_at_iou_50": 91,
+      "same_label": 91,
+      "unchanged_label_sets_and_count": 16,
+      "frames": 16,
+      "confidence_absolute_error": {
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "iou": {
+        "p50": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      }
+    },
+    "model1_fp16": {
+      "first_ms": 2965.9463000134565,
+      "wall_ms": {
+        "p50": 18.40095000807196,
+        "p90": 19.006250018719584,
+        "p95": 19.142850025673397,
+        "max": 19.52460000757128
+      },
+      "peak_allocated": 249049088,
+      "peak_reserved": 981467136,
+      "reference_count": 91,
+      "count": 91,
+      "matched_at_iou_50": 91,
+      "same_label": 91,
+      "unchanged_label_sets_and_count": 16,
+      "frames": 16,
+      "confidence_absolute_error": {
+        "p50": 0.00020498037338256836,
+        "p90": 0.0005484223365783691,
+        "p95": 0.0012018084526062012,
+        "max": 0.004026055335998535
+      },
+      "iou": {
+        "p50": 0.9976797538977723,
+        "p90": 0.9988783075861177,
+        "p95": 0.9991672809643249,
+        "max": 0.9996139847336742
+      }
+    },
+    "model2_1024_fp32": {
+      "first_ms": 213.26839999528602,
+      "wall_ms": {
+        "p50": 222.69869997398928,
+        "p90": 229.02055000304244,
+        "p95": 231.018025035155,
+        "max": 236.6145999985747
+      },
+      "peak_allocated": 512251392,
+      "peak_reserved": 996147200,
+      "reference_count": 289,
+      "count": 289,
+      "matched_at_iou_50": 289,
+      "same_label": 289,
+      "unchanged_label_sets_and_count": 16,
+      "frames": 16,
+      "confidence_absolute_error": {
+        "p50": 0.0,
+        "p90": 0.0,
+        "p95": 0.0,
+        "max": 0.0
+      },
+      "iou": {
+        "p50": 1.0,
+        "p90": 1.0,
+        "p95": 1.0,
+        "max": 1.0
+      },
+      "profile_ms": {
+        "mask_projection": 9.976700006518513,
+        "preprocess": 1.9275000086054206,
+        "inference": 196.40915002673864,
+        "postprocess": 0.7975499611347914
+      }
+    },
+    "model2_1024_amp": {
+      "first_ms": 1701.9152999855578,
+      "wall_ms": {
+        "p50": 139.69630002975464,
+        "p90": 143.62220000475645,
+        "p95": 184.34285002877004,
+        "max": 304.86229999223724
+      },
+      "peak_allocated": 442869760,
+      "peak_reserved": 996147200,
+      "reference_count": 289,
+      "count": 291,
+      "matched_at_iou_50": 288,
+      "same_label": 288,
+      "unchanged_label_sets_and_count": 13,
+      "frames": 16,
+      "confidence_absolute_error": {
+        "p50": 0.0007771104574203491,
+        "p90": 0.004721695184707642,
+        "p95": 0.007387848198413842,
+        "max": 0.27275359630584717
+      },
+      "iou": {
+        "p50": 0.996595962741168,
+        "p90": 0.9986576598679016,
+        "p95": 0.9989472968338984,
+        "max": 0.9995378714971163
+      },
+      "profile_ms": {
+        "mask_projection": 9.073050023289397,
+        "preprocess": 2.038799982983619,
+        "inference": 115.45575002674013,
+        "postprocess": 0.7095999899320304
+      }
+    },
+    "model2_832_fp32": {
+      "first_ms": 216.13399998750538,
+      "wall_ms": {
+        "p50": 187.3617999954149,
+        "p90": 200.60534996446222,
+        "p95": 203.27839997480623,
+        "max": 204.12320003379136
+      },
+      "peak_allocated": 472565248,
+      "peak_reserved": 996147200,
+      "reference_count": 289,
+      "count": 274,
+      "matched_at_iou_50": 215,
+      "same_label": 136,
+      "unchanged_label_sets_and_count": 0,
+      "frames": 16,
+      "confidence_absolute_error": {
+        "p50": 0.08119606971740723,
+        "p90": 0.5045979559421538,
+        "p95": 0.6227521896362304,
+        "max": 0.7112997770309448
+      },
+      "iou": {
+        "p50": 0.9305208959480842,
+        "p90": 0.9589851142258083,
+        "p95": 0.9655700593338057,
+        "max": 0.9873605282960949
+      },
+      "profile_ms": {
+        "mask_projection": 9.071550011867657,
+        "preprocess": 1.8535999988671392,
+        "inference": 165.90810002526268,
+        "postprocess": 0.8464499842375517
+      }
+    }
+  }
+}

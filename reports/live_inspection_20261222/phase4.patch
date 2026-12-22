@@ -1,0 +1,259 @@
+--- a/configs/live_evidence.yaml
++++ b/configs/live_evidence.yaml
+@@ -13,4 +13,6 @@
+ conveyor_speed_mm_s: null
+ # Optional local ring of selected native evidence. Zero disables all image writes.
+ retained_frame_slots: 0
++# Report conservative crack eligibility alongside the unchanged baseline rule.
++crack_shadow: false
+ 
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -223,6 +223,14 @@
+         for item in eligible:
+             track_id = int(item.track_id)
+             previous = self._track_grades.get(track_id)
++            trail = self._trails.get(track_id)
++            if trail and trail.ambiguity_streak >= 2:
++                # One fresh native ownership check per unresolved episode. Never
++                # relax assignment margins or present a crop as a missing head.
++                if (not trail.recovery_attempted and not self._frame_damage_flags.get(track_id, {}).get("clipped")
++                        and item.lifecycle == FishLifecycle.CONFIRMED):
++                    pending.add(track_id)
++                continue
+             if previous is None or track_id in self._decision_samples:
+                 continue
+             analysis = previous.analysis
+@@ -1442,6 +1450,16 @@
+                 trace["gates_satisfied"] = received
+             analysis["quality_trace"] = trace
+             trail.record(source_index, analysis, result.parts, received_at=received)
++            if self._sampling_policy.crack_shadow and not trail.ambiguity_streak:
++                from src.inference.crack_shadow import assess
++                try:
++                    shadow = assess(analysis, detection.track_id, source_index, trail.previous_crack)
++                    if shadow:
++                        analysis["crack_shadow"] = shadow
++                    trail.previous_crack = shadow
++                except (TypeError, ValueError, KeyError, IndexError):
++                    trail.previous_crack = None
++                    self._runtime_metrics.increment("crack_shadow_unavailable")
+             analysis["live_evidence"] = trail.snapshot()
+         crop_height, crop_width = crop_shape[:2]
+         analysis["model1_detection"] = {
+@@ -2113,7 +2131,12 @@
+                         chosen_backend = self._sam_schedule.choose(
+                             parents, self._frame_index, decision_refresh=bool(pending))
+                         if chosen_backend == "mobilesam_experimental":
+-                            self._decision_samples.update(pending)
++                            for key in pending:
++                                if self._trails[key].ambiguity_streak >= 2:
++                                    self._trails[key].recovery_attempted = True
++                                    self._runtime_metrics.increment("ambiguity_native_refresh")
++                                else:
++                                    self._decision_samples.add(key)
+                         self._frame_mask_context = RuntimeMaskContext(frame, frame_id=self._frame_index, backend=chosen_backend)
+                         self._frame_mask_context.adaptive_segmentation = {
+                             **self._sam_schedule.diagnostics(), "backend": chosen_backend,
+--- a/src/api/live_evidence.py
++++ b/src/api/live_evidence.py
+@@ -18,6 +18,7 @@
+     inspection_distance_mm: float | None = None
+     conveyor_speed_mm_s: float | None = None
+     retained_frame_slots: int = 0
++    crack_shadow: bool = False
+ 
+     @property
+     def transit_seconds(self):
+@@ -32,6 +33,8 @@
+     def read(cls):
+         path = Path(__file__).resolve().parents[2] / "configs/live_evidence.yaml"
+         policy = cls(**yaml.safe_load(path.read_text(encoding="utf8")))
++        if type(policy.crack_shadow) is not bool:
++            raise ValueError("crack_shadow must be a boolean")
+         if type(policy.retained_frame_slots) is not int or not 0 <= policy.retained_frame_slots <= 256:
+             raise ValueError("Use 0 to 256 retained frame slots")
+         _ = policy.transit_seconds
+@@ -73,6 +76,9 @@
+     coalesced: int = 0
+     terminal_reason: str | None = None
+     deadline: float | None = None
++    ambiguity_streak: int = 0
++    recovery_attempted: bool = False
++    previous_crack: dict | None = None
+     history: deque = field(default_factory=lambda: deque(maxlen=32))
+ 
+     def defer(self, when):
+@@ -128,6 +134,14 @@
+         if analysis.get("final_grade") in {"Class A", "Class B", "Class C", "Rejected"}:
+             self.decision_observed = received_at
+         assoc = (analysis.get("quality_inference") or {}).get("association") or {}
++        self.history[-1].update(association=assoc.get("status"), association_reasons=assoc.get("reasons"),
++                                required_ambiguous=assoc.get("required_regions_ambiguous"))
++        if assoc.get("required_regions_ambiguous", assoc.get("ambiguous")):
++            self.ambiguity_streak += 1
++            self.previous_crack = None
++        else:
++            self.ambiguity_streak = 0
++            self.recovery_attempted = False
+         crop = assoc.get("crop_recovery") or {}
+         if crop:
+             self.crop_status[crop.get("reason") or crop.get("status") or "unknown"] += 1
+--- /dev/null
++++ b/src/inference/crack_shadow.py
+@@ -0,0 +1,77 @@
++"""Offline/shadow eligibility experiment. Nothing in the grading policy consumes this report."""
++from math import hypot, isfinite
++from src.inference.experimental_support_policy import _surface_locations
++
++
++def continuity(points):
++    # Largest connected fraction of the original 8-neighbour skeleton.
++    remaining = {tuple(p) for p in points}
++    total, largest = len(remaining), 0
++    if total >= 512:  # the detector may have subsampled the graph
++        return None
++    while remaining:
++        todo = [remaining.pop()]
++        size = 0
++        while todo:
++            x, y = todo.pop()
++            size += 1
++            for i in range(x-1, x+2):
++                for j in range(y-1, y+2):
++                    if (i, j) in remaining:
++                        remaining.remove((i, j))
++                        todo.append((i, j))
++        largest = max(largest, size)
++    return largest / total if total else None
++
++
++def assess(analysis, identity, frame_id, previous=None, annotation=None):
++    """A manual label must bind the exact pixels, owner and candidate. No grade writes."""
++    fusion = analysis.get("supporting_feature_fusion") or {}
++    crack = (fusion.get("components") or {}).get("crack") or {}
++    h = crack.get("crack_hypothesis") or {}
++    if not h:
++        return None
++    scope = h.get("location_scope")
++    group = analysis.get("whole_fish_feature_measurements") or {}
++    meta = group.get("mask_metadata") or {}
++    digest = meta.get("frame_pixels_sha256")
++    number = h.get("largest_candidate_number") or 0
++    locations = _surface_locations(analysis, scope)
++    row = locations[number-1] if 0 < number <= len(locations) else None
++    connected = continuity((row or {}).get("skeleton_points") or [])
++    width, span = h.get("relative_line_width"), h.get("span_width_fraction")
++    key = dict(identity=identity, frame_id=frame_id, pixels=digest, candidate=number)
++    blockers = []
++    if (scope != "whole_fish_exclusive_native_mask" or not row or not digest
++            or frame_id != fusion.get("feature_observation_frame_id") or frame_id != meta.get("frame_id")
++            or identity != meta.get("parent_track_id") or not meta.get("feature_pixels_reliable")
++            or not meta.get("parent_isolation_reliable") or meta.get("clipped")
++            or not crack.get("measurement_reliable") or not crack.get("eligible")):
++        blockers.append("unreliable_or_different_source")
++    if h.get("line_geometry_consistent") is not True:
++        blockers.append("inconsistent_geometry")
++    if connected is None or connected < .75:
++        blockers.append("fragmented_or_unavailable_skeleton")
++    if not (isinstance(width, (float, int)) and isfinite(width) and 0 < width <= .10
++            and h.get("meets_class_b_size") is True):
++        blockers.append("relative_width_or_span")
++    center = None
++    bounds = meta.get("full_frame_foreground_bbox")
++    if row and bounds:
++        x, y, right, bottom = bounds
++        dx, dy = group.get("offset_to_frame") or (0, 0)
++        center = [(dx + row["x"] + row["width"]/2 - x) / max(1, right-x),
++                  (dy + row["y"] + row["height"]/2 - y) / max(1, bottom-y)]
++    corroborated = bool(previous and previous.get("screen_passed") and center and previous.get("center")
++        and previous["identity"] == identity and previous["frame_id"] < frame_id
++        and previous["pixels"] != digest and hypot(*(a-b for a,b in zip(center, previous["center"]))) <= .10)
++    verified = bool(annotation and annotation.get("reviewer") and annotation.get("verified") is True
++                    and all(annotation.get(k) == v for k, v in key.items()))
++    if verified and annotation.get("cause") != "crack":
++        blockers.append("reviewed_non_crack")
++    screen = not blockers
++    if not corroborated and not verified:
++        blockers.append("needs_distinct_corroboration_or_review")
++    return dict(**key, center=center, continuity=connected, relative_width=width, relative_span=span,
++                corroborated=corroborated, manually_verified=verified, screen_passed=screen,
++                blockers=blockers, eligible_in_experiment=not blockers, used_for_grading=False)
+--- /dev/null
++++ b/tests/test_live_association_shadow.py
+@@ -0,0 +1,75 @@
++"""Shadow screening cannot override grading or infer a cause from a missing label."""
++from copy import deepcopy
++from types import SimpleNamespace
++
++import pytest
++from src.api.camera import CameraInspectionService
++from src.api.domain import FishLifecycle
++from src.api.live_evidence import EvidenceTrail
++from src.inference.crack_shadow import assess
++
++
++def sample(index, digest):
++    row = dict(skeleton_points=[[x, 7] for x in range(10)], x=10, y=7, width=10, height=2)
++    hypothesis = dict(location_scope="whole_fish_exclusive_native_mask", largest_candidate_number=1,
++        relative_line_width=.03, span_width_fraction=.4, line_geometry_consistent=True,
++        meets_class_b_size=True)
++    crack = dict(crack_hypothesis=hypothesis, eligible=True, measurement_reliable=True)
++    return dict(fish_id=8, final_grade="Class B", supporting_feature_fusion=dict(
++        components={"crack": crack}, feature_observation_frame_id=index),
++        whole_fish_feature_measurements=dict(surface_evidence=dict(locations=[row]),
++        mask_metadata=dict(frame_pixels_sha256=digest, frame_id=index, parent_track_id=8,
++             feature_pixels_reliable=True, parent_isolation_reliable=True, full_frame_foreground_bbox=[0,0,100,50])))
++
++
++def test_corroboration_and_review_bind_owner_candidate_and_pixels():
++    raw = sample(2, "second")
++    before = deepcopy(raw)
++    first = assess(sample(1, "first"), 8, 1)
++    assert not first["eligible_in_experiment"]
++    assert not assess(sample(2, "first"), 8, 2, first)["eligible_in_experiment"]
++    assert not assess(raw, 9, 2, first)["eligible_in_experiment"]
++    assert assess(raw, 8, 2, first)["eligible_in_experiment"]
++    label = dict(identity=8, frame_id=2, pixels="second", candidate=1, verified=True, reviewer="fixture", cause="crack")
++    assert assess(raw, 8, 2, annotation=label)["eligible_in_experiment"]
++    assert not assess(raw, 8, 2, annotation=dict(label, pixels="wrong"))["eligible_in_experiment"]
++    rejected = assess(raw, 8, 2, first, dict(label, cause="shadow"))
++    assert not rejected["eligible_in_experiment"] and not rejected["screen_passed"]
++    assert not rejected["used_for_grading"] and raw == before
++
++
++@pytest.mark.parametrize("flag", ["shadow", "scale_pattern", "anatomical_boundary", "ownership_ambiguous", "clipped"])
++def test_confounders_fail_closed(flag):
++    raw = sample(2, "second")
++    raw["whole_fish_feature_measurements"]["surface_evidence"]["locations"][0][flag] = True
++    assert not assess(raw, 8, 2, assess(sample(1, "first"), 8, 1))["eligible_in_experiment"]
++
++
++def test_inconsistent_geometry_stays_out_of_shadow_even_if_corroborated():
++    raw = sample(2, "second")
++    raw["supporting_feature_fusion"]["components"]["crack"]["crack_hypothesis"].update(
++        line_geometry_consistent=False, relative_line_width=.3)
++    raw["whole_fish_feature_measurements"]["surface_evidence"]["locations"][0]["skeleton_points"] = [[0,0],[8,8]]
++    report = assess(raw, 8, 2, assess(sample(1, "first"), 8, 1))
++    assert set(report["blockers"]) == {"inconsistent_geometry","relative_width_or_span","fragmented_or_unavailable_skeleton"}
++
++
++def test_only_one_native_retry_for_persistent_required_ambiguity():
++    trail = EvidenceTrail(0.)
++    service = SimpleNamespace(_trails={7:trail}, _track_grades={}, _decision_samples={7},
++        _frame_damage_flags={7:{"clipped":True}},
++        quality_model=SimpleNamespace(_grading_engine=SimpleNamespace(supporting_fusion_config=None)))
++    item = SimpleNamespace(track_id=7, lifecycle=FishLifecycle.CONFIRMED)
++    def pending():
++        return CameraInspectionService._pending_native_decisions(service, [item])
++    uncertain = {"quality_inference":{"association":{"required_regions_ambiguous":True}}}
++    trail.record(1, uncertain, [])
++    trail.record(2, uncertain, [])
++    assert not pending()
++    service._frame_damage_flags[7]["clipped"] = False
++    assert pending() == {7}
++    trail.recovery_attempted = True
++    trail.record(3, uncertain, [])
++    assert not pending() and not trail.regions
++    trail.record(4, {"quality_inference":{"association":{"ambiguous":True, "required_regions_ambiguous":False}}}, [])
++    assert not trail.ambiguity_streak and not trail.recovery_attempted and not pending()

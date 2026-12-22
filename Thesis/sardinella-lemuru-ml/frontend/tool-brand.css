@@ -1,0 +1,13 @@
+/* Small shared brand treatment for the standalone research tools. */
+.navigation .brand-mark, .dc-standalone .dc-brand > span {
+  display:grid;place-items:center;background:transparent;color:inherit;
+}
+.navigation .brand-mark img,.dc-brand img {display:block;width:36px;height:auto}
+.app-layout .navigation {background:#102630;color:#e2f3ef}
+.navigation .brand,.dc-brand strong {letter-spacing:-.025em;font-weight:700}
+.app-layout .navigation .nav-item.active {background:#1a4548;color:#c4f7e5;box-shadow:inset 3px 0 #67dfbd}
+#annotation-root .an-topbar::before {
+  content:"";width:32px;height:30px;flex:none;margin-right:4px;
+  background:url("/assets/tamban-light.svg") center/contain no-repeat;
+}
+@media (max-width:950px) {#annotation-root .an-topbar::before {display:none}}

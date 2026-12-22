@@ -38,6 +38,7 @@ def supersede_supporting_decision(analysis, authority):
     fusion = analysis.get("supporting_feature_fusion")
     if not fusion:
         return
+    fusion = {key: value for key, value in fusion.items() if key != "review_recommendation"}
     components = {name: {**entry, "used_in_final_decision": False, "applied_weight": 0., "decision_rule": None,
                          "actual_influence": {"used": False, "reason": authority},
                          "actual_weighted_contribution": dict.fromkeys(GRADES, 0.)}

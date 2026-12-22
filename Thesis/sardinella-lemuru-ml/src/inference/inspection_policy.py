@@ -248,16 +248,16 @@ def apply_model1_rejection(analysis, *, confidence, source_class="Rejected"):
     result=deepcopy(analysis)
     evidence={"source":"Model 1 trained Rejected label", "source_class":source_class,
               "confidence":confidence,"confidence_kind":"detector_evidence_not_final_grade_probability"}
-    result.update(final_grade="Rejected",final_score=None,final_support=None,verdict_status="AUTO_GRADED",
+    result.update(model1_direct_rejection=evidence,
+        final_grade="Rejected",final_score=None,final_support=None,verdict_status="AUTO_GRADED",
         verdict_reason_code="RJ_MODEL1_TRAINED_EVIDENCE",reason_codes=["RJ_MODEL1_TRAINED_EVIDENCE"],
         verdict_reason_text="Explicit trained Model 1 rejection preserved independently of optional Tail evidence.",
         override=evidence,physical_rejection_assessment=evidence)
-    fusion = result.setdefault("feature_fusion", {})
-    if isinstance(fusion, dict):
-        fusion.update(final_grade="Rejected",final_support=None)
-        if isinstance(fusion.get("decision_fusion"),dict):
-            fusion["decision_fusion"].update(final_fused_prediction="Rejected",decision_confidence=None,
-                final_decision_authority="model1_trained_rejection",review_required=False)
+    from src.inference.final_verdict import publish
+    from src.inference.inspection_evidence import supersede_supporting_decision
+    result.setdefault("feature_fusion", {})
+    supersede_supporting_decision(result, "model1_direct_rejection")
+    publish(result, "Rejected", None)
     if isinstance(result.get("supporting_feature_fusion"),dict):
         result["supporting_feature_fusion"].update(final_grade="Rejected",final_support=None,independent_rejection=evidence)
         for c in result["supporting_feature_fusion"].get("components",{}).values():

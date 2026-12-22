@@ -1,0 +1,111 @@
+--- a/src/inference/body_size_geometry.py
++++ b/src/inference/body_size_geometry.py
+@@ -6,6 +6,8 @@
+ """
+ import cv2
+ import numpy as np
++
++from src.inference.native_transects import first_exit_radii
+ 
+ 
+ def native_body_geometry(binary, profile, fitted_centers, visualization=None):
+@@ -37,9 +39,9 @@
+     # Extend along the smooth local tangent to the native boundary, rather
+     # than snapping the axis into skewed ROI corners or segmentation notches.
+     tangents = np.gradient(path, axis=0)
++    radii = np.arange(0, np.hypot(height, width)+1, .5)
+     for end, sign in ((0, -1), (-1, 1)):
+         direction = tangents[end]/max(np.linalg.norm(tangents[end]), 1e-12)*sign
+-        radii = np.arange(0, np.hypot(height, width)+1, .5)
+         points = path[end]+radii[:, None]*direction
+         exits = np.flatnonzero(~inside(points))
+         last = max(0, int(exits[0])-1) if len(exits) else len(points)-1
+@@ -47,18 +49,13 @@
+     tangents = np.gradient(path, axis=0)
+     length = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum()+1.)
+     selected = np.unique(np.linspace(0, len(path)-1, min(101, len(path))).astype(int))
+-    widths, axes = [], []
+-    radii = np.arange(0, np.hypot(height, width)+1, .5)
+-    for index in selected:
+-        norm = np.linalg.norm(tangents[index])
+-        if norm <= 1e-12 or not inside(path[index:index+1])[0]: continue
+-        normal = np.array([-tangents[index, 1], tangents[index, 0]])/norm
+-        spans = []
+-        for sign in (-1, 1):
+-            exits = np.flatnonzero(~inside(path[index]+radii[:, None]*normal*sign))
+-            spans.append(float(radii[max(0, int(exits[0])-1)]) if len(exits) else float(radii[-1]))
+-        widths.append(sum(spans)+1.)
+-        axes.append([path[index]-normal*spans[0], path[index]+normal*spans[1]])
++    norms = np.asarray([np.linalg.norm(tangents[index]) for index in selected])
++    valid = (norms > 1e-12) & inside(path[selected])
++    centers = path[selected[valid]]
++    normals = tangents[selected[valid], ::-1] * [-1., 1.] / norms[valid, None]
++    spans = first_exit_radii(binary, centers, normals, radii)
++    widths = (spans[:, 0] + spans[:, 1] + 1.).tolist()
++    axes = list(zip(centers - normals * spans[:, :1], centers + normals * spans[:, 1:]))
+     coverage = len(widths)/max(1, len(selected))
+     maximum = max(widths) if widths else None
+     raw.update(body_region_length_px=length, body_region_max_width_px=maximum,
+--- a/src/inference/mathematical_head_geometry.py
++++ b/src/inference/mathematical_head_geometry.py
+@@ -15,6 +15,7 @@
+ from src.features.morphology import zhang_suen_skeleton
+ from src.inference.anatomical_measurements import _binary, _region_pixels, _selected
+ from src.inference.fish_geometry import FishGeometryConfig
++from src.inference.native_transects import first_exit_radii
+ 
+ 
+ METHOD = "skeleton_native_terminal_plane_v1"
+@@ -223,11 +224,12 @@
+     tangents = np.gradient(path, axis=0)
+     tangents /= np.maximum(np.linalg.norm(tangents, axis=1)[:, None], 1e-9)
+     normals = np.column_stack((-tangents[:, 1], tangents[:, 0]))
+-    widths = []
+-    for point, normal in zip(path, normals):
+-        ends = [_extend(native, point, sign * normal, cfg.native_ray_step_px) for sign in (-1, 1)]
+-        widths.append(float(np.linalg.norm(ends[1] - ends[0]) + 1.))
+-    widths = np.asarray(widths)
++    radii = np.arange(0, max(native.shape) * 1.5, cfg.native_ray_step_px)
++    spans = first_exit_radii(native, path, normals, radii)
++    starts = path - spans[:, :1] * normals
++    ends = path + spans[:, 1:] * normals
++    # Retain scalar norms for bitwise agreement with the terminal-plane inputs.
++    widths = np.asarray([float(np.linalg.norm(delta) + 1.) for delta in ends - starts])
+     body_width = float(np.median(widths[30:71]))
+     result.update(status="measured", centerline_px=np.round(path, 4).tolist(), body_width_px=round(body_width, 4),
+         profile_direction="anterior_to_posterior" if result["orientation_reliable"] else "polarity_unresolved",
+--- /dev/null
++++ b/src/inference/native_transects.py
+@@ -0,0 +1,32 @@
++"""Exact native-pixel first-exit sampling shared by Body and Head transects."""
++import numpy as np
++
++
++def first_exit_radii(mask, origins, normals, radii):
++    """Return last supported radii in both directions, stopping at the first hole.
++
++    Preserve the existing radius grid and nearest-even rounding. March in small
++    blocks to bound temporary memory and avoid walking past resolved edges.
++    """
++    count = len(origins)
++    result = np.full(2 * count, radii[-1], dtype=np.float64)
++    centers = np.repeat(origins, 2, axis=0)
++    directions = np.stack((-normals, normals), axis=1).reshape(-1, 2)
++    active = np.arange(2 * count)
++    height, width = mask.shape
++    for base in range(0, len(radii), 64):
++        if not active.size:
++            break
++        offsets = radii[None, base:base+64]
++        points = centers[active]
++        vectors = directions[active]
++        x = np.rint(points[:, 0:1] + offsets * vectors[:, 0:1]).astype(np.intp)
++        y = np.rint(points[:, 1:2] + offsets * vectors[:, 1:2]).astype(np.intp)
++        inside = (x >= 0) & (x < width) & (y >= 0) & (y < height)
++        inside[inside] = mask[y[inside], x[inside]] > 0
++        outside = ~inside
++        ended = outside.any(axis=1)
++        indices = base + outside.argmax(axis=1)[ended]
++        result[active[ended]] = radii[np.maximum(0, indices-1)]
++        active = active[~ended]
++    return result.reshape(count, 2)

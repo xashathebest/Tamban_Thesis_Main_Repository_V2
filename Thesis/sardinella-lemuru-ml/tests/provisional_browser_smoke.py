@@ -17,6 +17,30 @@ EXERCISE = r"""
 window.addEventListener("load",async () => {
   const checks = {};
   try {
+    const picker = document.getElementById("live-snapshot-fish");
+    const pending = {track_id:1487, fish_label:"Fish #1487", fish_number:null, grade_state:"pending",
+      live_track:true, counted:false, bbox:[45,100,150,310], analysis:{}};
+    ViewerUI.syncLiveTracks([pending]);
+    renderLatest({current_detection:pending});
+    checks.noPrematureNumber = picker.options[0].textContent==="Analyzing" && !elements.resultFish.innerText.includes("1487");
+    const completed = {...pending, grade_state:"finalized", counted:true, quality:"Ungraded", fish_number:1};
+    ViewerUI.syncLiveTracks([completed]);
+    renderLatest({latest_event:completed});
+    checks.countInPlace = picker.value==="1487" && picker.options[0].textContent==="Fish #1" &&
+      elements.resultFish.textContent==="Fish #1" && fishZoomDetailRows(completed)[0][1]==="Fish #1";
+    const series = [];
+    for (let n=1; n<=30; n++) {
+      const item = {...completed,track_id:1486+n*27, fish_number:n};
+      ViewerUI.syncLiveTracks([item]);
+      series.push(item);
+      if (picker.options[0].textContent!=="Fish #"+n || picker.value!==String(item.track_id)) throw Error("Number drift at "+n);
+    }
+    renderResultsDashboard(series,{source:"live",complete:true,scope:"numbering"});
+    const names = [...elements.resultsGroups.querySelectorAll("tr[data-inspection-fish-id]")].map(row=>row.innerText);
+    checks.thirty = names.length===30 && names.every(name=>!name.includes("1487")) &&
+      names.some(name=>name.includes("Fish #30"));
+    ViewerUI.syncLiveTracks([]);
+    checks.noStaleSelection = picker.disabled && picker.textContent==="No fish detected";
     const grades = ["Class A","Class B","Class C","Rejected",null];
     checks.requestedWidth = window.innerWidth===Number(document.body.dataset.testWidth);
     const fish = grades.map((grade,i) => ({id:i+1,track_id:i+1,quality:"Ungraded",
@@ -116,7 +140,8 @@ def main():
         (folder / "app.js").write_text(app.replace(BOOT, ""), encoding="utf-8")
         page = page.replace('/assets/app.js?', './app.js?').replace('/assets/', ROOT.as_uri()+'/')
         for width in (1366, 412):
-            fixture = page.replace("<body>", f'<body data-test-width="{width}">')
+            fixture, count = re.subn(r"<body(?=[\s>])", f'<body data-test-width="{width}"', page, count=1)
+            assert count == 1, "Missing application body"
             fixture = fixture.replace("</body>", "<script>"+EXERCISE+"</script></body>")
             # Chrome may round outer window sizes or enforce a minimum width.
             # A same-origin frame gives the application the exact CSS viewport.

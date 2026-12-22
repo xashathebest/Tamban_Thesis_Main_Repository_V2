@@ -448,7 +448,12 @@ def test_existing_learning_schema_opens_during_competing_sqlite_write(system, tm
     assert completed_while_locked and not errors
 
 
-def test_maintenance_retries_initialization_after_competing_writer(monkeypatch):
+@pytest.mark.parametrize("paused", [False, True])
+def test_maintenance_retries_initialization_after_competing_writer(monkeypatch, paused):
+    if paused:
+        monkeypatch.setenv("FISH_PAUSE_ANNOTATION_AUTOTRAIN", "1")
+    else:
+        monkeypatch.delenv("FISH_PAUSE_ANNOTATION_AUTOTRAIN", raising=False)
     import sqlite3
     from src.api import annotation_review
     service = Mock()
@@ -465,11 +470,17 @@ def test_maintenance_retries_initialization_after_competing_writer(monkeypatch):
     annotation_review.start_learning_maintenance()
     thread_factory.call_args.kwargs["target"]()
     assert getter.call_count == 2
-    service.prepare_references.assert_called_once()
-    service.maybe_schedule.assert_called_once()
+    if paused:
+        service.prepare_references.assert_not_called()
+        service.maybe_schedule.assert_not_called()
+    else:
+        service.prepare_references.assert_called_once()
+        service.maybe_schedule.assert_called_once()
 
 
-def test_committed_review_acknowledged_when_learning_and_response_enrichment_fail(system, monkeypatch):
+@pytest.mark.parametrize("paused", [False, True])
+def test_committed_review_acknowledged_when_learning_and_response_enrichment_fail(system, monkeypatch, paused):
+    monkeypatch.setenv("FISH_PAUSE_ANNOTATION_AUTOTRAIN", "1" if paused else "0")
     from src.api import annotation_review
     store, _, learning, client = system
     document = predicted(store)
@@ -480,7 +491,8 @@ def test_committed_review_acknowledged_when_learning_and_response_enrichment_fai
     receipt = response.json()
     assert receipt["saved"] is True and receipt["image_id"] == document["id"]
     assert receipt["revision"] == document["revision"] + 1 and receipt["status"] == "approved"
-    assert len(receipt["warnings"]) == 2
+    assert len(receipt["warnings"]) == (1 if paused else 2)
+    assert learning.maybe_schedule.call_count == (0 if paused else 1)
     reopened = CanonicalStore(store.root, store.manual_source)
     exported = json.loads(reopened.export(verified_only=True, package=False).read_bytes())
     assert exported["images"][0]["revision"] == receipt["revision"]

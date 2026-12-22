@@ -214,13 +214,25 @@ console.log(JSON.stringify({rows:anatomicalAssociationRows(fish),unchanged:befor
 ''', fish)
     assert len(actual["rows"]) == 4 and actual["unchanged"]
     head = actual["rows"][0]
-    assert head[1] == "0.8" and head[3] == "[1,2]" and head[4] == "Fish #1: 0.55"
+    assert head[1] == "0.8" and head[3] == "[1,2]" and head[4] == "Track 1: 0.55"
     assert json.loads(head[5])["longitudinal_position"] == .2
     assert json.loads(head[6])["center_support"] == .9
     assert json.loads(head[7])["parent_box_frame_contact"] is False
     assert json.loads(head[8])["minimum_score"] == .25
     assert actual["rows"][1][10] == "part_not_contained"
     assert "candidate only here" in actual["rows"][3][9]
+
+
+def test_source_assignment_displays_the_session_number_and_keeps_the_source_track():
+    fish = {"track_id": 705, "fish_number": 3, "source_parent_id": 12,
+            "analysis": {"quality_inference": {"association": {"parts": [
+                {"status": "ASSIGNED", "track_id": 12, "part": {"region": "Head"}}
+            ]}}}}
+    rows = node(INCLUDE + r'''
+for(const name of ["fishZoomId","operatorFishLabel","anatomicalAssociationEvidence","anatomicalAssociationRows"])include(name);
+console.log(JSON.stringify(anatomicalAssociationRows(JSON.parse(fs.readFileSync(0,"utf8")))));
+''', fish)
+    assert rows[0][9] == "ASSIGNED to source track 12 (display Fish #3)"
 
 
 def test_legacy_table_reports_missing_diagnostics_without_fabricating_decisions():

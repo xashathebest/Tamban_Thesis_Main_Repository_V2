@@ -34,7 +34,7 @@
     const reviewObservationId = item.review_observation_id || item.observation_id;
     const dialog = el("dialog", "", "teach-dialog"); dialog.setAttribute("aria-label", "Review & Teach fish grade");
     const close = el("button", "Close", "button quiet"); close.type = "button"; close.addEventListener("click", () => dialog.close());
-    dialog.append(close, el("h2", `Review & Teach · Fish #${fish.track_id ?? fish.id ?? ""}`),
+    dialog.append(close, el("h2", `Review & Teach · ${operatorFishLabel(fish)}`),
       el("p", "Save a Human-Verified Grade. Your review is retained on rerun alongside the Original AI Grade."));
     const feedback = el("p", "Loading saved evidence…", "teach-feedback"); feedback.setAttribute("role", "status"); dialog.append(feedback);
     document.body.append(dialog); dialog.addEventListener("close", () => dialog.remove(), {once: true}); dialog.showModal();

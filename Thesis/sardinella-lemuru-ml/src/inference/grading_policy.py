@@ -54,6 +54,21 @@ def _unit_interval(value: object, *, field: str) -> float:
     return number
 
 
+def recoverable_score_hold(decision: "FishPolicyVerdict", policy: "GradingPolicy") -> bool:
+    """A reviewed quality rule may transfer support only on a score-only hold."""
+    if (decision.final_grade is not None or decision.override or not decision.reason_codes
+            or set(decision.reason_codes) - {UG_LOW_GRADE_SUPPORT, UG_LOW_MARGIN}
+            or not {"Head", "Body"}.issubset(decision.observed_regions)):
+        return False
+    for region in ("Head", "Body"):
+        weight = decision.effective_weights.get(region, 0.)
+        scores = decision.contributions.get(region) or {}
+        if (weight <= 0 or not scores or max(scores.values()) <= 0
+                or scores.get("Rejected", 0.) >= weight * policy.final_verdict_threshold):
+            return False
+    return True
+
+
 def grade_margin_passes(margin: float | None, minimum: float) -> bool:
     """Require a unique winner, then apply the configured margin.
 
@@ -336,7 +351,10 @@ def grade_fish(input_value: FishGradingInput, policy: GradingPolicy) -> FishPoli
     if threshold is not None and set(unique_reasons).issubset(acceptance_only_holds):
         candidates = [
             region for region in observed
-            if all_scores[region]["Rejected"] >= threshold
+            # Optional Tail still contributes all of its weighted evidence.
+            # It cannot independently trigger a mandatory rejection override.
+            if not (region == "Tail" and policy.grading_mode == "tail_optional_v1")
+            and all_scores[region]["Rejected"] >= threshold
             and (not unique_reasons or (
                 region != "Tail" and all_scores[region]["Rejected"] > max(
                     all_scores[region][grade] for grade in GRADE_NAMES if grade != "Rejected")

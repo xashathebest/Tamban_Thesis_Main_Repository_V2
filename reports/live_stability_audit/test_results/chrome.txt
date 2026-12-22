@@ -1,0 +1,75 @@
+Reset confirmed. Cancel, saved prior session and stale response checks passed.
+Layout {'width': 1440, 'page': 1440, 'full': False, 'controls': [[542, 98, 115, 36], [665, 98, 114, 36], [787, 98, 99, 36]], 'preview': 638}
+Layout {'width': 1440, 'page': 1440, 'full': True, 'controls': [[881, 14, 115, 36], [1003, 14, 114, 36], [1125, 14, 99, 36]], 'preview': 683}
+Layout {'width': 390, 'page': 390, 'full': False, 'controls': [[25, 188, 166, 42], [199, 188, 166, 42], [25, 238, 166, 42]], 'preview': 253}
+Layout {'width': 390, 'page': 390, 'full': True, 'controls': [[13, 59, 178, 42], [199, 59, 178, 42], [13, 109, 178, 42]], 'preview': 437}
+Layout {'width': 360, 'page': 360, 'full': False, 'controls': [[25, 188, 151, 42], [184, 188, 151, 42], [25, 238, 151, 42]], 'preview': 231}
+Layout {'width': 360, 'page': 360, 'full': True, 'controls': [[13, 59, 163, 42], [184, 59, 163, 42], [13, 109, 163, 42]], 'preview': 333}
+{
+  "history_page_one": {
+    "rows": 25,
+    "page": "Page 1 of 2",
+    "next": true,
+    "requests": 2
+  },
+  "history_page_two": {
+    "rows": 2,
+    "page": "Page 2 of 2"
+  },
+  "rapid_views": {
+    "view": "review",
+    "rows": 25,
+    "aborted": true
+  },
+  "review": "Manual final grade currently recorded as Class B.",
+  "hidden_polls": [
+    21,
+    21
+  ],
+  "resumed_polls": 24
+}
+{
+  "initial": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 0,
+    "manualReviewed": 0,
+    "live": 6,
+    "analyticsRequests": 1
+  },
+  "queue_diagnostic": {
+    "label": "Event write queue (pending / capacity)",
+    "value": "0 / 256"
+  },
+  "preview_diagnostic": {
+    "label": "This browser's MJPEG image-load FPS",
+    "value": "10.0 FPS (recent load events)",
+    "eventRecorded": true,
+    "reset": true
+  },
+  "device_badges": {
+    "0": true,
+    "cuda:0": true,
+    "cpu": true,
+    "unresolved": false
+  },
+  "after_insert": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 1,
+    "manualReviewed": 0,
+    "live": 9,
+    "analyticsRequests": 2
+  },
+  "after_review": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 1,
+    "manualReviewed": 1,
+    "live": 12,
+    "analyticsRequests": 3
+  }
+}

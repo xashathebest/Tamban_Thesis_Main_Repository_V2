@@ -1,0 +1,129 @@
+{
+  "enabled": true,
+  "mode": "assisted",
+  "policy_id": "weighted_support_60_40_v1",
+  "weights": {
+    "model2": 0.6,
+    "size": 0.04,
+    "crack": 0.06,
+    "color": 0.18,
+    "texture": 0.12
+  },
+  "weight_profile": "60_40",
+  "available_profiles": {
+    "100_0": {
+      "model2": 1.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+    },
+    "70_30": {
+      "model2": 0.7,
+      "size": 0.15,
+      "crack": 0.05,
+      "color": 0.05,
+      "texture": 0.05
+    },
+    "60_40": {
+      "model2": 0.6,
+      "size": 0.04,
+      "crack": 0.06,
+      "color": 0.18,
+      "texture": 0.12
+    },
+    "50_50": {
+      "model2": 0.5,
+      "size": 0.05,
+      "crack": 0.075,
+      "color": 0.225,
+      "texture": 0.15
+    }
+  },
+  "accuracy_improvement_validated": false,
+  "calibration_sha256": "86065dd6796d1537a3999faeb325ba316aafe31e7dc6e9fb5a454f23031d0f98",
+  "measurement_profile": "realtime",
+  "provisional_crack_method": "native_crack_hypothesis_v1",
+  "crack_class_b_width_fraction": 0.25,
+  "provisional_thresholds": {
+    "size_support": [
+      0.0,
+      1.0
+    ],
+    "yellow_fraction": [
+      0.07,
+      0.26
+    ],
+    "shine_fraction": [
+      0.04,
+      0.1
+    ],
+    "body_highlight_contrast": [
+      0.216,
+      0.29
+    ],
+    "body_highlight_yellow_fraction": [
+      0.34,
+      0.51
+    ],
+    "body_highlight_exposure_v90": [
+      0.3,
+      0.6
+    ],
+    "brown_fraction": [
+      0.12,
+      0.55
+    ],
+    "dark_fraction": [
+      0.12,
+      0.5
+    ],
+    "crack_density": [
+      0.12,
+      0.85
+    ],
+    "texture_edge_density": [
+      0.06,
+      0.23
+    ],
+    "texture_homogeneity": [
+      0.45,
+      0.91
+    ],
+    "texture_entropy": [
+      1.5,
+      6.0
+    ],
+    "texture_gradient": [
+      0.02,
+      0.22
+    ]
+  },
+  "class_c_appearance": {
+    "enabled": true,
+    "minimum_brightness_contrast": 0.26,
+    "minimum_yellow_fraction": 0.38,
+    "minimum_diffuse_warmth": 0.06
+  },
+  "scoring_families": [
+    "color",
+    "crack",
+    "size",
+    "texture"
+  ],
+  "experimental_policy": "corroborated_tamban_attributes_v1",
+  "calibration_approved": {
+    "size": false,
+    "crack": false,
+    "color": false,
+    "texture": false
+  },
+  "size_reference_id": "verified_training_acquisitions_scoped_v1",
+  "environment_overrides": {},
+  "live": {
+    "source_id": "camera:1",
+    "measurement_profile": "realtime",
+    "segmentation_backend": "mobilesam_experimental",
+    "source_matched_calibrations": []
+  }
+}

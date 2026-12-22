@@ -1,0 +1,376 @@
+model,size,split,threshold,region,reference,predicted,count
+yolo26_v3_seg,1024,val,0.2,Body,Class A,Class A,265
+yolo26_v3_seg,1024,val,0.2,Body,Class A,Class B,23
+yolo26_v3_seg,1024,val,0.2,Body,Class A,Class C,24
+yolo26_v3_seg,1024,val,0.2,Body,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Body,Class A,missed region,17
+yolo26_v3_seg,1024,val,0.2,Body,Class B,Class A,41
+yolo26_v3_seg,1024,val,0.2,Body,Class B,Class B,276
+yolo26_v3_seg,1024,val,0.2,Body,Class B,Class C,30
+yolo26_v3_seg,1024,val,0.2,Body,Class B,Rejected,3
+yolo26_v3_seg,1024,val,0.2,Body,Class B,missed region,32
+yolo26_v3_seg,1024,val,0.2,Body,Class C,Class A,13
+yolo26_v3_seg,1024,val,0.2,Body,Class C,Class B,9
+yolo26_v3_seg,1024,val,0.2,Body,Class C,Class C,121
+yolo26_v3_seg,1024,val,0.2,Body,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Body,Class C,missed region,7
+yolo26_v3_seg,1024,val,0.2,Body,Rejected,Class A,2
+yolo26_v3_seg,1024,val,0.2,Body,Rejected,Class B,5
+yolo26_v3_seg,1024,val,0.2,Body,Rejected,Class C,17
+yolo26_v3_seg,1024,val,0.2,Body,Rejected,Rejected,44
+yolo26_v3_seg,1024,val,0.2,Body,Rejected,missed region,15
+yolo26_v3_seg,1024,val,0.2,Body,unmatched prediction,Class A,45
+yolo26_v3_seg,1024,val,0.2,Body,unmatched prediction,Class B,29
+yolo26_v3_seg,1024,val,0.2,Body,unmatched prediction,Class C,30
+yolo26_v3_seg,1024,val,0.2,Body,unmatched prediction,Rejected,11
+yolo26_v3_seg,1024,val,0.2,Body,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.2,Head,Class A,Class A,208
+yolo26_v3_seg,1024,val,0.2,Head,Class A,Class B,16
+yolo26_v3_seg,1024,val,0.2,Head,Class A,Class C,2
+yolo26_v3_seg,1024,val,0.2,Head,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Head,Class A,missed region,3
+yolo26_v3_seg,1024,val,0.2,Head,Class B,Class A,24
+yolo26_v3_seg,1024,val,0.2,Head,Class B,Class B,274
+yolo26_v3_seg,1024,val,0.2,Head,Class B,Class C,18
+yolo26_v3_seg,1024,val,0.2,Head,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Head,Class B,missed region,5
+yolo26_v3_seg,1024,val,0.2,Head,Class C,Class A,8
+yolo26_v3_seg,1024,val,0.2,Head,Class C,Class B,15
+yolo26_v3_seg,1024,val,0.2,Head,Class C,Class C,107
+yolo26_v3_seg,1024,val,0.2,Head,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Head,Class C,missed region,5
+yolo26_v3_seg,1024,val,0.2,Head,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.2,Head,Rejected,Class B,5
+yolo26_v3_seg,1024,val,0.2,Head,Rejected,Class C,4
+yolo26_v3_seg,1024,val,0.2,Head,Rejected,Rejected,12
+yolo26_v3_seg,1024,val,0.2,Head,Rejected,missed region,8
+yolo26_v3_seg,1024,val,0.2,Head,unmatched prediction,Class A,25
+yolo26_v3_seg,1024,val,0.2,Head,unmatched prediction,Class B,35
+yolo26_v3_seg,1024,val,0.2,Head,unmatched prediction,Class C,15
+yolo26_v3_seg,1024,val,0.2,Head,unmatched prediction,Rejected,5
+yolo26_v3_seg,1024,val,0.2,Head,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.2,Tail,Class A,Class A,169
+yolo26_v3_seg,1024,val,0.2,Tail,Class A,Class B,33
+yolo26_v3_seg,1024,val,0.2,Tail,Class A,Class C,1
+yolo26_v3_seg,1024,val,0.2,Tail,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.2,Tail,Class A,missed region,17
+yolo26_v3_seg,1024,val,0.2,Tail,Class B,Class A,11
+yolo26_v3_seg,1024,val,0.2,Tail,Class B,Class B,278
+yolo26_v3_seg,1024,val,0.2,Tail,Class B,Class C,14
+yolo26_v3_seg,1024,val,0.2,Tail,Class B,Rejected,1
+yolo26_v3_seg,1024,val,0.2,Tail,Class B,missed region,26
+yolo26_v3_seg,1024,val,0.2,Tail,Class C,Class A,0
+yolo26_v3_seg,1024,val,0.2,Tail,Class C,Class B,9
+yolo26_v3_seg,1024,val,0.2,Tail,Class C,Class C,92
+yolo26_v3_seg,1024,val,0.2,Tail,Class C,Rejected,3
+yolo26_v3_seg,1024,val,0.2,Tail,Class C,missed region,3
+yolo26_v3_seg,1024,val,0.2,Tail,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.2,Tail,Rejected,Class B,3
+yolo26_v3_seg,1024,val,0.2,Tail,Rejected,Class C,3
+yolo26_v3_seg,1024,val,0.2,Tail,Rejected,Rejected,38
+yolo26_v3_seg,1024,val,0.2,Tail,Rejected,missed region,5
+yolo26_v3_seg,1024,val,0.2,Tail,unmatched prediction,Class A,18
+yolo26_v3_seg,1024,val,0.2,Tail,unmatched prediction,Class B,61
+yolo26_v3_seg,1024,val,0.2,Tail,unmatched prediction,Class C,23
+yolo26_v3_seg,1024,val,0.2,Tail,unmatched prediction,Rejected,21
+yolo26_v3_seg,1024,val,0.2,Tail,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.25,Body,Class A,Class A,264
+yolo26_v3_seg,1024,val,0.25,Body,Class A,Class B,21
+yolo26_v3_seg,1024,val,0.25,Body,Class A,Class C,23
+yolo26_v3_seg,1024,val,0.25,Body,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Body,Class A,missed region,21
+yolo26_v3_seg,1024,val,0.25,Body,Class B,Class A,38
+yolo26_v3_seg,1024,val,0.25,Body,Class B,Class B,275
+yolo26_v3_seg,1024,val,0.25,Body,Class B,Class C,28
+yolo26_v3_seg,1024,val,0.25,Body,Class B,Rejected,3
+yolo26_v3_seg,1024,val,0.25,Body,Class B,missed region,38
+yolo26_v3_seg,1024,val,0.25,Body,Class C,Class A,13
+yolo26_v3_seg,1024,val,0.25,Body,Class C,Class B,9
+yolo26_v3_seg,1024,val,0.25,Body,Class C,Class C,121
+yolo26_v3_seg,1024,val,0.25,Body,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Body,Class C,missed region,7
+yolo26_v3_seg,1024,val,0.25,Body,Rejected,Class A,2
+yolo26_v3_seg,1024,val,0.25,Body,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.25,Body,Rejected,Class C,17
+yolo26_v3_seg,1024,val,0.25,Body,Rejected,Rejected,44
+yolo26_v3_seg,1024,val,0.25,Body,Rejected,missed region,16
+yolo26_v3_seg,1024,val,0.25,Body,unmatched prediction,Class A,36
+yolo26_v3_seg,1024,val,0.25,Body,unmatched prediction,Class B,23
+yolo26_v3_seg,1024,val,0.25,Body,unmatched prediction,Class C,24
+yolo26_v3_seg,1024,val,0.25,Body,unmatched prediction,Rejected,9
+yolo26_v3_seg,1024,val,0.25,Body,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.25,Head,Class A,Class A,208
+yolo26_v3_seg,1024,val,0.25,Head,Class A,Class B,15
+yolo26_v3_seg,1024,val,0.25,Head,Class A,Class C,2
+yolo26_v3_seg,1024,val,0.25,Head,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Head,Class A,missed region,4
+yolo26_v3_seg,1024,val,0.25,Head,Class B,Class A,23
+yolo26_v3_seg,1024,val,0.25,Head,Class B,Class B,274
+yolo26_v3_seg,1024,val,0.25,Head,Class B,Class C,18
+yolo26_v3_seg,1024,val,0.25,Head,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Head,Class B,missed region,6
+yolo26_v3_seg,1024,val,0.25,Head,Class C,Class A,8
+yolo26_v3_seg,1024,val,0.25,Head,Class C,Class B,16
+yolo26_v3_seg,1024,val,0.25,Head,Class C,Class C,106
+yolo26_v3_seg,1024,val,0.25,Head,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Head,Class C,missed region,5
+yolo26_v3_seg,1024,val,0.25,Head,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.25,Head,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.25,Head,Rejected,Class C,4
+yolo26_v3_seg,1024,val,0.25,Head,Rejected,Rejected,12
+yolo26_v3_seg,1024,val,0.25,Head,Rejected,missed region,9
+yolo26_v3_seg,1024,val,0.25,Head,unmatched prediction,Class A,21
+yolo26_v3_seg,1024,val,0.25,Head,unmatched prediction,Class B,31
+yolo26_v3_seg,1024,val,0.25,Head,unmatched prediction,Class C,13
+yolo26_v3_seg,1024,val,0.25,Head,unmatched prediction,Rejected,3
+yolo26_v3_seg,1024,val,0.25,Head,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.25,Tail,Class A,Class A,171
+yolo26_v3_seg,1024,val,0.25,Tail,Class A,Class B,31
+yolo26_v3_seg,1024,val,0.25,Tail,Class A,Class C,1
+yolo26_v3_seg,1024,val,0.25,Tail,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.25,Tail,Class A,missed region,17
+yolo26_v3_seg,1024,val,0.25,Tail,Class B,Class A,10
+yolo26_v3_seg,1024,val,0.25,Tail,Class B,Class B,276
+yolo26_v3_seg,1024,val,0.25,Tail,Class B,Class C,14
+yolo26_v3_seg,1024,val,0.25,Tail,Class B,Rejected,1
+yolo26_v3_seg,1024,val,0.25,Tail,Class B,missed region,29
+yolo26_v3_seg,1024,val,0.25,Tail,Class C,Class A,0
+yolo26_v3_seg,1024,val,0.25,Tail,Class C,Class B,9
+yolo26_v3_seg,1024,val,0.25,Tail,Class C,Class C,92
+yolo26_v3_seg,1024,val,0.25,Tail,Class C,Rejected,2
+yolo26_v3_seg,1024,val,0.25,Tail,Class C,missed region,4
+yolo26_v3_seg,1024,val,0.25,Tail,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.25,Tail,Rejected,Class B,2
+yolo26_v3_seg,1024,val,0.25,Tail,Rejected,Class C,3
+yolo26_v3_seg,1024,val,0.25,Tail,Rejected,Rejected,36
+yolo26_v3_seg,1024,val,0.25,Tail,Rejected,missed region,8
+yolo26_v3_seg,1024,val,0.25,Tail,unmatched prediction,Class A,9
+yolo26_v3_seg,1024,val,0.25,Tail,unmatched prediction,Class B,50
+yolo26_v3_seg,1024,val,0.25,Tail,unmatched prediction,Class C,20
+yolo26_v3_seg,1024,val,0.25,Tail,unmatched prediction,Rejected,15
+yolo26_v3_seg,1024,val,0.25,Tail,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.3,Body,Class A,Class A,263
+yolo26_v3_seg,1024,val,0.3,Body,Class A,Class B,21
+yolo26_v3_seg,1024,val,0.3,Body,Class A,Class C,20
+yolo26_v3_seg,1024,val,0.3,Body,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Body,Class A,missed region,25
+yolo26_v3_seg,1024,val,0.3,Body,Class B,Class A,37
+yolo26_v3_seg,1024,val,0.3,Body,Class B,Class B,269
+yolo26_v3_seg,1024,val,0.3,Body,Class B,Class C,28
+yolo26_v3_seg,1024,val,0.3,Body,Class B,Rejected,3
+yolo26_v3_seg,1024,val,0.3,Body,Class B,missed region,45
+yolo26_v3_seg,1024,val,0.3,Body,Class C,Class A,13
+yolo26_v3_seg,1024,val,0.3,Body,Class C,Class B,8
+yolo26_v3_seg,1024,val,0.3,Body,Class C,Class C,120
+yolo26_v3_seg,1024,val,0.3,Body,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Body,Class C,missed region,9
+yolo26_v3_seg,1024,val,0.3,Body,Rejected,Class A,2
+yolo26_v3_seg,1024,val,0.3,Body,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.3,Body,Rejected,Class C,16
+yolo26_v3_seg,1024,val,0.3,Body,Rejected,Rejected,44
+yolo26_v3_seg,1024,val,0.3,Body,Rejected,missed region,17
+yolo26_v3_seg,1024,val,0.3,Body,unmatched prediction,Class A,33
+yolo26_v3_seg,1024,val,0.3,Body,unmatched prediction,Class B,19
+yolo26_v3_seg,1024,val,0.3,Body,unmatched prediction,Class C,22
+yolo26_v3_seg,1024,val,0.3,Body,unmatched prediction,Rejected,7
+yolo26_v3_seg,1024,val,0.3,Body,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.3,Head,Class A,Class A,208
+yolo26_v3_seg,1024,val,0.3,Head,Class A,Class B,15
+yolo26_v3_seg,1024,val,0.3,Head,Class A,Class C,2
+yolo26_v3_seg,1024,val,0.3,Head,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Head,Class A,missed region,4
+yolo26_v3_seg,1024,val,0.3,Head,Class B,Class A,22
+yolo26_v3_seg,1024,val,0.3,Head,Class B,Class B,275
+yolo26_v3_seg,1024,val,0.3,Head,Class B,Class C,18
+yolo26_v3_seg,1024,val,0.3,Head,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Head,Class B,missed region,6
+yolo26_v3_seg,1024,val,0.3,Head,Class C,Class A,8
+yolo26_v3_seg,1024,val,0.3,Head,Class C,Class B,16
+yolo26_v3_seg,1024,val,0.3,Head,Class C,Class C,106
+yolo26_v3_seg,1024,val,0.3,Head,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Head,Class C,missed region,5
+yolo26_v3_seg,1024,val,0.3,Head,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.3,Head,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.3,Head,Rejected,Class C,4
+yolo26_v3_seg,1024,val,0.3,Head,Rejected,Rejected,12
+yolo26_v3_seg,1024,val,0.3,Head,Rejected,missed region,9
+yolo26_v3_seg,1024,val,0.3,Head,unmatched prediction,Class A,17
+yolo26_v3_seg,1024,val,0.3,Head,unmatched prediction,Class B,26
+yolo26_v3_seg,1024,val,0.3,Head,unmatched prediction,Class C,10
+yolo26_v3_seg,1024,val,0.3,Head,unmatched prediction,Rejected,2
+yolo26_v3_seg,1024,val,0.3,Head,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.3,Tail,Class A,Class A,168
+yolo26_v3_seg,1024,val,0.3,Tail,Class A,Class B,32
+yolo26_v3_seg,1024,val,0.3,Tail,Class A,Class C,1
+yolo26_v3_seg,1024,val,0.3,Tail,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Tail,Class A,missed region,19
+yolo26_v3_seg,1024,val,0.3,Tail,Class B,Class A,11
+yolo26_v3_seg,1024,val,0.3,Tail,Class B,Class B,273
+yolo26_v3_seg,1024,val,0.3,Tail,Class B,Class C,15
+yolo26_v3_seg,1024,val,0.3,Tail,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.3,Tail,Class B,missed region,31
+yolo26_v3_seg,1024,val,0.3,Tail,Class C,Class A,0
+yolo26_v3_seg,1024,val,0.3,Tail,Class C,Class B,9
+yolo26_v3_seg,1024,val,0.3,Tail,Class C,Class C,92
+yolo26_v3_seg,1024,val,0.3,Tail,Class C,Rejected,2
+yolo26_v3_seg,1024,val,0.3,Tail,Class C,missed region,4
+yolo26_v3_seg,1024,val,0.3,Tail,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.3,Tail,Rejected,Class B,2
+yolo26_v3_seg,1024,val,0.3,Tail,Rejected,Class C,3
+yolo26_v3_seg,1024,val,0.3,Tail,Rejected,Rejected,34
+yolo26_v3_seg,1024,val,0.3,Tail,Rejected,missed region,10
+yolo26_v3_seg,1024,val,0.3,Tail,unmatched prediction,Class A,5
+yolo26_v3_seg,1024,val,0.3,Tail,unmatched prediction,Class B,42
+yolo26_v3_seg,1024,val,0.3,Tail,unmatched prediction,Class C,17
+yolo26_v3_seg,1024,val,0.3,Tail,unmatched prediction,Rejected,13
+yolo26_v3_seg,1024,val,0.3,Tail,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.4,Body,Class A,Class A,262
+yolo26_v3_seg,1024,val,0.4,Body,Class A,Class B,18
+yolo26_v3_seg,1024,val,0.4,Body,Class A,Class C,18
+yolo26_v3_seg,1024,val,0.4,Body,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Body,Class A,missed region,31
+yolo26_v3_seg,1024,val,0.4,Body,Class B,Class A,36
+yolo26_v3_seg,1024,val,0.4,Body,Class B,Class B,264
+yolo26_v3_seg,1024,val,0.4,Body,Class B,Class C,26
+yolo26_v3_seg,1024,val,0.4,Body,Class B,Rejected,3
+yolo26_v3_seg,1024,val,0.4,Body,Class B,missed region,53
+yolo26_v3_seg,1024,val,0.4,Body,Class C,Class A,14
+yolo26_v3_seg,1024,val,0.4,Body,Class C,Class B,4
+yolo26_v3_seg,1024,val,0.4,Body,Class C,Class C,120
+yolo26_v3_seg,1024,val,0.4,Body,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Body,Class C,missed region,12
+yolo26_v3_seg,1024,val,0.4,Body,Rejected,Class A,2
+yolo26_v3_seg,1024,val,0.4,Body,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.4,Body,Rejected,Class C,14
+yolo26_v3_seg,1024,val,0.4,Body,Rejected,Rejected,45
+yolo26_v3_seg,1024,val,0.4,Body,Rejected,missed region,18
+yolo26_v3_seg,1024,val,0.4,Body,unmatched prediction,Class A,27
+yolo26_v3_seg,1024,val,0.4,Body,unmatched prediction,Class B,12
+yolo26_v3_seg,1024,val,0.4,Body,unmatched prediction,Class C,12
+yolo26_v3_seg,1024,val,0.4,Body,unmatched prediction,Rejected,5
+yolo26_v3_seg,1024,val,0.4,Body,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.4,Head,Class A,Class A,206
+yolo26_v3_seg,1024,val,0.4,Head,Class A,Class B,14
+yolo26_v3_seg,1024,val,0.4,Head,Class A,Class C,2
+yolo26_v3_seg,1024,val,0.4,Head,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Head,Class A,missed region,7
+yolo26_v3_seg,1024,val,0.4,Head,Class B,Class A,20
+yolo26_v3_seg,1024,val,0.4,Head,Class B,Class B,273
+yolo26_v3_seg,1024,val,0.4,Head,Class B,Class C,20
+yolo26_v3_seg,1024,val,0.4,Head,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Head,Class B,missed region,8
+yolo26_v3_seg,1024,val,0.4,Head,Class C,Class A,7
+yolo26_v3_seg,1024,val,0.4,Head,Class C,Class B,13
+yolo26_v3_seg,1024,val,0.4,Head,Class C,Class C,106
+yolo26_v3_seg,1024,val,0.4,Head,Class C,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Head,Class C,missed region,9
+yolo26_v3_seg,1024,val,0.4,Head,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.4,Head,Rejected,Class B,4
+yolo26_v3_seg,1024,val,0.4,Head,Rejected,Class C,4
+yolo26_v3_seg,1024,val,0.4,Head,Rejected,Rejected,12
+yolo26_v3_seg,1024,val,0.4,Head,Rejected,missed region,9
+yolo26_v3_seg,1024,val,0.4,Head,unmatched prediction,Class A,8
+yolo26_v3_seg,1024,val,0.4,Head,unmatched prediction,Class B,21
+yolo26_v3_seg,1024,val,0.4,Head,unmatched prediction,Class C,5
+yolo26_v3_seg,1024,val,0.4,Head,unmatched prediction,Rejected,1
+yolo26_v3_seg,1024,val,0.4,Head,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,val,0.4,Tail,Class A,Class A,163
+yolo26_v3_seg,1024,val,0.4,Tail,Class A,Class B,32
+yolo26_v3_seg,1024,val,0.4,Tail,Class A,Class C,2
+yolo26_v3_seg,1024,val,0.4,Tail,Class A,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Tail,Class A,missed region,23
+yolo26_v3_seg,1024,val,0.4,Tail,Class B,Class A,8
+yolo26_v3_seg,1024,val,0.4,Tail,Class B,Class B,273
+yolo26_v3_seg,1024,val,0.4,Tail,Class B,Class C,15
+yolo26_v3_seg,1024,val,0.4,Tail,Class B,Rejected,0
+yolo26_v3_seg,1024,val,0.4,Tail,Class B,missed region,34
+yolo26_v3_seg,1024,val,0.4,Tail,Class C,Class A,0
+yolo26_v3_seg,1024,val,0.4,Tail,Class C,Class B,10
+yolo26_v3_seg,1024,val,0.4,Tail,Class C,Class C,89
+yolo26_v3_seg,1024,val,0.4,Tail,Class C,Rejected,2
+yolo26_v3_seg,1024,val,0.4,Tail,Class C,missed region,6
+yolo26_v3_seg,1024,val,0.4,Tail,Rejected,Class A,0
+yolo26_v3_seg,1024,val,0.4,Tail,Rejected,Class B,3
+yolo26_v3_seg,1024,val,0.4,Tail,Rejected,Class C,3
+yolo26_v3_seg,1024,val,0.4,Tail,Rejected,Rejected,31
+yolo26_v3_seg,1024,val,0.4,Tail,Rejected,missed region,12
+yolo26_v3_seg,1024,val,0.4,Tail,unmatched prediction,Class A,4
+yolo26_v3_seg,1024,val,0.4,Tail,unmatched prediction,Class B,29
+yolo26_v3_seg,1024,val,0.4,Tail,unmatched prediction,Class C,13
+yolo26_v3_seg,1024,val,0.4,Tail,unmatched prediction,Rejected,11
+yolo26_v3_seg,1024,val,0.4,Tail,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,test,0.25,Body,Class A,Class A,278
+yolo26_v3_seg,1024,test,0.25,Body,Class A,Class B,7
+yolo26_v3_seg,1024,test,0.25,Body,Class A,Class C,15
+yolo26_v3_seg,1024,test,0.25,Body,Class A,Rejected,2
+yolo26_v3_seg,1024,test,0.25,Body,Class A,missed region,8
+yolo26_v3_seg,1024,test,0.25,Body,Class B,Class A,18
+yolo26_v3_seg,1024,test,0.25,Body,Class B,Class B,174
+yolo26_v3_seg,1024,test,0.25,Body,Class B,Class C,27
+yolo26_v3_seg,1024,test,0.25,Body,Class B,Rejected,5
+yolo26_v3_seg,1024,test,0.25,Body,Class B,missed region,20
+yolo26_v3_seg,1024,test,0.25,Body,Class C,Class A,16
+yolo26_v3_seg,1024,test,0.25,Body,Class C,Class B,7
+yolo26_v3_seg,1024,test,0.25,Body,Class C,Class C,99
+yolo26_v3_seg,1024,test,0.25,Body,Class C,Rejected,6
+yolo26_v3_seg,1024,test,0.25,Body,Class C,missed region,8
+yolo26_v3_seg,1024,test,0.25,Body,Rejected,Class A,1
+yolo26_v3_seg,1024,test,0.25,Body,Rejected,Class B,6
+yolo26_v3_seg,1024,test,0.25,Body,Rejected,Class C,19
+yolo26_v3_seg,1024,test,0.25,Body,Rejected,Rejected,47
+yolo26_v3_seg,1024,test,0.25,Body,Rejected,missed region,16
+yolo26_v3_seg,1024,test,0.25,Body,unmatched prediction,Class A,19
+yolo26_v3_seg,1024,test,0.25,Body,unmatched prediction,Class B,5
+yolo26_v3_seg,1024,test,0.25,Body,unmatched prediction,Class C,21
+yolo26_v3_seg,1024,test,0.25,Body,unmatched prediction,Rejected,4
+yolo26_v3_seg,1024,test,0.25,Body,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,test,0.25,Head,Class A,Class A,217
+yolo26_v3_seg,1024,test,0.25,Head,Class A,Class B,6
+yolo26_v3_seg,1024,test,0.25,Head,Class A,Class C,1
+yolo26_v3_seg,1024,test,0.25,Head,Class A,Rejected,3
+yolo26_v3_seg,1024,test,0.25,Head,Class A,missed region,3
+yolo26_v3_seg,1024,test,0.25,Head,Class B,Class A,21
+yolo26_v3_seg,1024,test,0.25,Head,Class B,Class B,190
+yolo26_v3_seg,1024,test,0.25,Head,Class B,Class C,13
+yolo26_v3_seg,1024,test,0.25,Head,Class B,Rejected,0
+yolo26_v3_seg,1024,test,0.25,Head,Class B,missed region,12
+yolo26_v3_seg,1024,test,0.25,Head,Class C,Class A,7
+yolo26_v3_seg,1024,test,0.25,Head,Class C,Class B,11
+yolo26_v3_seg,1024,test,0.25,Head,Class C,Class C,111
+yolo26_v3_seg,1024,test,0.25,Head,Class C,Rejected,5
+yolo26_v3_seg,1024,test,0.25,Head,Class C,missed region,3
+yolo26_v3_seg,1024,test,0.25,Head,Rejected,Class A,0
+yolo26_v3_seg,1024,test,0.25,Head,Rejected,Class B,9
+yolo26_v3_seg,1024,test,0.25,Head,Rejected,Class C,8
+yolo26_v3_seg,1024,test,0.25,Head,Rejected,Rejected,6
+yolo26_v3_seg,1024,test,0.25,Head,Rejected,missed region,4
+yolo26_v3_seg,1024,test,0.25,Head,unmatched prediction,Class A,15
+yolo26_v3_seg,1024,test,0.25,Head,unmatched prediction,Class B,26
+yolo26_v3_seg,1024,test,0.25,Head,unmatched prediction,Class C,9
+yolo26_v3_seg,1024,test,0.25,Head,unmatched prediction,Rejected,7
+yolo26_v3_seg,1024,test,0.25,Head,unmatched prediction,missed region,0
+yolo26_v3_seg,1024,test,0.25,Tail,Class A,Class A,170
+yolo26_v3_seg,1024,test,0.25,Tail,Class A,Class B,16
+yolo26_v3_seg,1024,test,0.25,Tail,Class A,Class C,5
+yolo26_v3_seg,1024,test,0.25,Tail,Class A,Rejected,0
+yolo26_v3_seg,1024,test,0.25,Tail,Class A,missed region,19
+yolo26_v3_seg,1024,test,0.25,Tail,Class B,Class A,11
+yolo26_v3_seg,1024,test,0.25,Tail,Class B,Class B,205
+yolo26_v3_seg,1024,test,0.25,Tail,Class B,Class C,16
+yolo26_v3_seg,1024,test,0.25,Tail,Class B,Rejected,5
+yolo26_v3_seg,1024,test,0.25,Tail,Class B,missed region,14
+yolo26_v3_seg,1024,test,0.25,Tail,Class C,Class A,3
+yolo26_v3_seg,1024,test,0.25,Tail,Class C,Class B,22
+yolo26_v3_seg,1024,test,0.25,Tail,Class C,Class C,56
+yolo26_v3_seg,1024,test,0.25,Tail,Class C,Rejected,15
+yolo26_v3_seg,1024,test,0.25,Tail,Class C,missed region,13
+yolo26_v3_seg,1024,test,0.25,Tail,Rejected,Class A,0
+yolo26_v3_seg,1024,test,0.25,Tail,Rejected,Class B,9
+yolo26_v3_seg,1024,test,0.25,Tail,Rejected,Class C,6
+yolo26_v3_seg,1024,test,0.25,Tail,Rejected,Rejected,32
+yolo26_v3_seg,1024,test,0.25,Tail,Rejected,missed region,13
+yolo26_v3_seg,1024,test,0.25,Tail,unmatched prediction,Class A,25
+yolo26_v3_seg,1024,test,0.25,Tail,unmatched prediction,Class B,58
+yolo26_v3_seg,1024,test,0.25,Tail,unmatched prediction,Class C,19
+yolo26_v3_seg,1024,test,0.25,Tail,unmatched prediction,Rejected,17
+yolo26_v3_seg,1024,test,0.25,Tail,unmatched prediction,missed region,0

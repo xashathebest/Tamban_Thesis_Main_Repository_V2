@@ -1,0 +1,714 @@
+{
+  "summary": {
+    "absolute_changes": {
+      "gain_075": {
+        "yellow": {
+          "n": 10,
+          "median_absolute_change": 0.0012882553348997905,
+          "maximum_absolute_change": 0.0035774122775163453
+        },
+        "brightness": {
+          "n": 10,
+          "median_absolute_change": 0.09411764705882353,
+          "maximum_absolute_change": 0.10196078431372552
+        },
+        "relative_brightness": {
+          "n": 10,
+          "median_absolute_change": 0.0074129441599321555,
+          "maximum_absolute_change": 0.011792452830188593
+        },
+        "shine": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "width_length": {
+          "n": 4,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "native_lines": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 2
+        },
+        "canonical_edges": {
+          "n": 10,
+          "median_absolute_change": 0.00048542144130379276,
+          "maximum_absolute_change": 0.0026402640264026334
+        },
+        "canonical_contrast": {
+          "n": 10,
+          "median_absolute_change": 0.020474773906282273,
+          "maximum_absolute_change": 0.040588235294118036
+        }
+      },
+      "blur_sigma_2": {
+        "yellow": {
+          "n": 10,
+          "median_absolute_change": 0.0033746284872653853,
+          "maximum_absolute_change": 0.009797304565443976
+        },
+        "brightness": {
+          "n": 10,
+          "median_absolute_change": 0.0039215686274509665,
+          "maximum_absolute_change": 0.003921568627451022
+        },
+        "relative_brightness": {
+          "n": 10,
+          "median_absolute_change": 0.0014967007130547993,
+          "maximum_absolute_change": 0.009433962264151052
+        },
+        "shine": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "width_length": {
+          "n": 4,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "native_lines": {
+          "n": 10,
+          "median_absolute_change": 0.5,
+          "maximum_absolute_change": 2
+        },
+        "canonical_edges": {
+          "n": 10,
+          "median_absolute_change": 0.01937772123852876,
+          "maximum_absolute_change": 0.02772277227722772
+        },
+        "canonical_contrast": {
+          "n": 10,
+          "median_absolute_change": 0.47585817781584083,
+          "maximum_absolute_change": 0.8464622641509436
+        }
+      },
+      "jpeg_60": {
+        "yellow": {
+          "n": 10,
+          "median_absolute_change": 0.003384064977562856,
+          "maximum_absolute_change": 0.018697816959156954
+        },
+        "brightness": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0039215686274509665
+        },
+        "relative_brightness": {
+          "n": 10,
+          "median_absolute_change": 0.007551894536811321,
+          "maximum_absolute_change": 0.010101010101010055
+        },
+        "shine": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "width_length": {
+          "n": 4,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "native_lines": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 1
+        },
+        "canonical_edges": {
+          "n": 10,
+          "median_absolute_change": 0.0017538337572079801,
+          "maximum_absolute_change": 0.0042016806722689065
+        },
+        "canonical_contrast": {
+          "n": 10,
+          "median_absolute_change": 0.023177274087218702,
+          "maximum_absolute_change": 0.05381059618347739
+        }
+      },
+      "half_resolution": {
+        "yellow": {
+          "n": 10,
+          "median_absolute_change": 0.00274289678314818,
+          "maximum_absolute_change": 0.007087428925669881
+        },
+        "brightness": {
+          "n": 10,
+          "median_absolute_change": 0.0039215686274509665,
+          "maximum_absolute_change": 0.003921568627451022
+        },
+        "relative_brightness": {
+          "n": 10,
+          "median_absolute_change": 0.004666734239340498,
+          "maximum_absolute_change": 0.010101010101010055
+        },
+        "shine": {
+          "n": 10,
+          "median_absolute_change": 0.0,
+          "maximum_absolute_change": 0.0
+        },
+        "width_length": {
+          "n": 4,
+          "median_absolute_change": 0.002491204164324426,
+          "maximum_absolute_change": 0.011271119801488677
+        },
+        "native_lines": {
+          "n": 10,
+          "median_absolute_change": 0.5,
+          "maximum_absolute_change": 1
+        },
+        "canonical_edges": {
+          "n": 10,
+          "median_absolute_change": 0.004713970332346287,
+          "maximum_absolute_change": 0.017098601675829217
+        },
+        "canonical_contrast": {
+          "n": 10,
+          "median_absolute_change": 0.19566052342167184,
+          "maximum_absolute_change": 0.31495604333619376
+        }
+      }
+    },
+    "within_image_correlations": {
+      "brightness_shine": {
+        "n": 10,
+        "pearson": null
+      },
+      "brightness_yellow": {
+        "n": 10,
+        "pearson": -0.6271807150284928
+      },
+      "shine_yellow": {
+        "n": 10,
+        "pearson": null
+      },
+      "canonical_edges_native_lines": {
+        "n": 10,
+        "pearson": 0.06544046388137055
+      }
+    }
+  },
+  "samples": {
+    "b9c7ba34-6d7e-5e30-8113-49284b55e6bc": {
+      "original": {
+        "yellow": 0.4754349918073292,
+        "brightness": 0.3333333333333333,
+        "relative_brightness": 0.8333333333333333,
+        "shine": 0.0,
+        "width_length": 0.1576423912767046,
+        "native_lines": 1,
+        "canonical_edges": 0.1605657237936772,
+        "canonical_contrast": 2.901833872707659
+      },
+      "gain_075": {
+        "yellow": 0.4764493224791282,
+        "brightness": 0.25098039215686274,
+        "relative_brightness": 0.8421052631578947,
+        "shine": 0.0,
+        "width_length": 0.1576423912767046,
+        "native_lines": 1,
+        "canonical_edges": 0.16139767054908485,
+        "canonical_contrast": 2.927544048903272
+      },
+      "blur_sigma_2": {
+        "yellow": 0.4738724367715543,
+        "brightness": 0.32941176470588235,
+        "relative_brightness": 0.8316831683168318,
+        "shine": 0.0,
+        "width_length": 0.1576423912767046,
+        "native_lines": 0,
+        "canonical_edges": 0.14143094841930118,
+        "canonical_contrast": 2.45433297375045
+      },
+      "jpeg_60": {
+        "yellow": 0.47077179113792383,
+        "brightness": 0.3333333333333333,
+        "relative_brightness": 0.8333333333333333,
+        "shine": 0.0,
+        "width_length": 0.1576423912767046,
+        "native_lines": 0,
+        "canonical_edges": 0.15806988352745424,
+        "canonical_contrast": 2.907766990291263
+      },
+      "half_resolution": {
+        "yellow": 0.48252242073299906,
+        "brightness": 0.3333333333333333,
+        "relative_brightness": 0.8333333333333333,
+        "shine": 0.0,
+        "width_length": 0.15879000550665578,
+        "native_lines": 0,
+        "canonical_edges": 0.14346712211784798,
+        "canonical_contrast": 2.6989898989898995
+      }
+    },
+    "bf8c0c22-5b64-5362-bb64-734e81f2caad": {
+      "original": {
+        "yellow": 0.3212790022315288,
+        "brightness": 0.3686274509803922,
+        "relative_brightness": 0.8867924528301887,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.13211249182472204,
+        "canonical_contrast": 1.9392530155500656
+      },
+      "gain_075": {
+        "yellow": 0.3248564145090451,
+        "brightness": 0.27450980392156865,
+        "relative_brightness": 0.8750000000000001,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.12949640287769784,
+        "canonical_contrast": 1.901322482197355
+      },
+      "blur_sigma_2": {
+        "yellow": 0.3206594476213651,
+        "brightness": 0.36470588235294116,
+        "relative_brightness": 0.8773584905660377,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.11249182472204054,
+        "canonical_contrast": 1.5349513152158116
+      },
+      "jpeg_60": {
+        "yellow": 0.3223569661239576,
+        "brightness": 0.3686274509803922,
+        "relative_brightness": 0.8785046728971962,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.131458469587966,
+        "canonical_contrast": 1.9144019764569102
+      },
+      "half_resolution": {
+        "yellow": 0.31731069355140773,
+        "brightness": 0.3686274509803922,
+        "relative_brightness": 0.8785046728971962,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.12775616083009078,
+        "canonical_contrast": 1.7733947595738553
+      }
+    },
+    "a4de6c0b-abd0-5b46-8576-1bae7df43ce0": {
+      "original": {
+        "yellow": 0.30534304980194127,
+        "brightness": 0.4,
+        "relative_brightness": 0.864406779661017,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.125,
+        "canonical_contrast": 1.9501007467109162
+      },
+      "gain_075": {
+        "yellow": 0.30536973422527575,
+        "brightness": 0.2980392156862745,
+        "relative_brightness": 0.8636363636363636,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.12447478991596639,
+        "canonical_contrast": 1.9335071707953064
+      },
+      "blur_sigma_2": {
+        "yellow": 0.3146477535758799,
+        "brightness": 0.396078431372549,
+        "relative_brightness": 0.8632478632478633,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.09821428571428571,
+        "canonical_contrast": 1.3786891075026668
+      },
+      "jpeg_60": {
+        "yellow": 0.3240408667610982,
+        "brightness": 0.4,
+        "relative_brightness": 0.8571428571428572,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.1207983193277311,
+        "canonical_contrast": 1.8962901505274388
+      },
+      "half_resolution": {
+        "yellow": 0.31006033739687233,
+        "brightness": 0.403921568627451,
+        "relative_brightness": 0.8728813559322034,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.1206990715456035,
+        "canonical_contrast": 1.7613901510499816
+      }
+    },
+    "c46db81a-91bc-5ecb-8c3d-1325e430105b": {
+      "original": {
+        "yellow": 0.38143987971520804,
+        "brightness": 0.40784313725490196,
+        "relative_brightness": 0.8524590163934426,
+        "shine": 0.0,
+        "width_length": 0.1841132481544527,
+        "native_lines": 2,
+        "canonical_edges": 0.13311258278145696,
+        "canonical_contrast": 2.0681350954478708
+      },
+      "gain_075": {
+        "yellow": 0.3825546270368002,
+        "brightness": 0.3058823529411765,
+        "relative_brightness": 0.8478260869565218,
+        "shine": 0.0,
+        "width_length": 0.1841132481544527,
+        "native_lines": 3,
+        "canonical_edges": 0.13311258278145696,
+        "canonical_contrast": 2.0806167400881055
+      },
+      "blur_sigma_2": {
+        "yellow": 0.3860561001820295,
+        "brightness": 0.403921568627451,
+        "relative_brightness": 0.8512396694214877,
+        "shine": 0.0,
+        "width_length": 0.1841132481544527,
+        "native_lines": 1,
+        "canonical_edges": 0.12781456953642384,
+        "canonical_contrast": 1.813509544787078
+      },
+      "jpeg_60": {
+        "yellow": 0.384143109540636,
+        "brightness": 0.40784313725490196,
+        "relative_brightness": 0.8524590163934426,
+        "shine": 0.0,
+        "width_length": 0.1841132481544527,
+        "native_lines": 2,
+        "canonical_edges": 0.13112582781456952,
+        "canonical_contrast": 2.0906020558002942
+      },
+      "half_resolution": {
+        "yellow": 0.3807528894435036,
+        "brightness": 0.40784313725490196,
+        "relative_brightness": 0.8524590163934426,
+        "shine": 0.0,
+        "width_length": 0.18563624632491182,
+        "native_lines": 2,
+        "canonical_edges": 0.12804097311139565,
+        "canonical_contrast": 1.9207906712172924
+      }
+    },
+    "2d14967c-c7af-512b-be0f-7cb8f0763273": {
+      "original": {
+        "yellow": 0.1505078766498388,
+        "brightness": 0.3843137254901961,
+        "relative_brightness": 0.882882882882883,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.17780026990553308,
+        "canonical_contrast": 2.7147798742138365
+      },
+      "gain_075": {
+        "yellow": 0.15345781886746548,
+        "brightness": 0.2901960784313726,
+        "relative_brightness": 0.8915662650602411,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.1794871794871795,
+        "canonical_contrast": 2.7309748427672953
+      },
+      "blur_sigma_2": {
+        "yellow": 0.15634218289085547,
+        "brightness": 0.3843137254901961,
+        "relative_brightness": 0.882882882882883,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.1545209176788124,
+        "canonical_contrast": 1.8683176100628929
+      },
+      "jpeg_60": {
+        "yellow": 0.1503071215714894,
+        "brightness": 0.3843137254901961,
+        "relative_brightness": 0.8750000000000001,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.17543859649122806,
+        "canonical_contrast": 2.6834905660377357
+      },
+      "half_resolution": {
+        "yellow": 0.14707520891364903,
+        "brightness": 0.38823529411764707,
+        "relative_brightness": 0.8839285714285715,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.16798623063683304,
+        "canonical_contrast": 2.3998238308776427
+      }
+    },
+    "318a7ff6-ae81-543e-bb2f-b2a58713721a": {
+      "original": {
+        "yellow": 0.40754288597376387,
+        "brightness": 0.3686274509803922,
+        "relative_brightness": 0.8623853211009175,
+        "shine": 0.0,
+        "width_length": 0.22879259783980407,
+        "native_lines": 0,
+        "canonical_edges": 0.11063140852671344,
+        "canonical_contrast": 2.1792040766804175
+      },
+      "gain_075": {
+        "yellow": 0.40901446350487725,
+        "brightness": 0.27450980392156865,
+        "relative_brightness": 0.8536585365853658,
+        "shine": 0.0,
+        "width_length": 0.22879259783980407,
+        "native_lines": 0,
+        "canonical_edges": 0.11063140852671344,
+        "canonical_contrast": 2.151298228585295
+      },
+      "blur_sigma_2": {
+        "yellow": 0.4042372354319119,
+        "brightness": 0.36470588235294116,
+        "relative_brightness": 0.861111111111111,
+        "shine": 0.0,
+        "width_length": 0.22879259783980407,
+        "native_lines": 0,
+        "canonical_edges": 0.08742579600647599,
+        "canonical_contrast": 1.6577287066246058
+      },
+      "jpeg_60": {
+        "yellow": 0.39785285096012435,
+        "brightness": 0.3686274509803922,
+        "relative_brightness": 0.8545454545454546,
+        "shine": 0.0,
+        "width_length": 0.22879259783980407,
+        "native_lines": 0,
+        "canonical_edges": 0.10955207771181867,
+        "canonical_contrast": 2.14680902693521
+      },
+      "half_resolution": {
+        "yellow": 0.4054897601436573,
+        "brightness": 0.37254901960784315,
+        "relative_brightness": 0.871559633027523,
+        "shine": 0.0,
+        "width_length": 0.24006371764129275,
+        "native_lines": 0,
+        "canonical_edges": 0.10643015521064302,
+        "canonical_contrast": 1.9765936254980083
+      }
+    },
+    "8beef58a-380a-5bd7-b830-13a6c0b8f9a6": {
+      "original": {
+        "yellow": 0.5923767010487995,
+        "brightness": 0.3215686274509804,
+        "relative_brightness": 0.8282828282828283,
+        "shine": 0.0,
+        "width_length": 0.19235943175555326,
+        "native_lines": 2,
+        "canonical_edges": 0.1834983498349835,
+        "canonical_contrast": 2.755147058823529
+      },
+      "gain_075": {
+        "yellow": 0.5941752621998787,
+        "brightness": 0.24313725490196078,
+        "relative_brightness": 0.8378378378378377,
+        "shine": 0.0,
+        "width_length": 0.19235943175555326,
+        "native_lines": 0,
+        "canonical_edges": 0.18613861386138614,
+        "canonical_contrast": 2.795735294117647
+      },
+      "blur_sigma_2": {
+        "yellow": 0.5958203074814783,
+        "brightness": 0.3176470588235294,
+        "relative_brightness": 0.8265306122448979,
+        "shine": 0.0,
+        "width_length": 0.19235943175555326,
+        "native_lines": 0,
+        "canonical_edges": 0.15577557755775578,
+        "canonical_contrast": 2.1708823529411765
+      },
+      "jpeg_60": {
+        "yellow": 0.5883118009191017,
+        "brightness": 0.3254901960784314,
+        "relative_brightness": 0.8383838383838383,
+        "shine": 0.0,
+        "width_length": 0.19235943175555326,
+        "native_lines": 1,
+        "canonical_edges": 0.1867986798679868,
+        "canonical_contrast": 2.751029411764706
+      },
+      "half_resolution": {
+        "yellow": 0.593752753546568,
+        "brightness": 0.3254901960784314,
+        "relative_brightness": 0.8383838383838383,
+        "shine": 0.0,
+        "width_length": 0.195818841913743,
+        "native_lines": 1,
+        "canonical_edges": 0.16802721088435374,
+        "canonical_contrast": 2.4761401389308366
+      }
+    },
+    "e2571dd1-4d9a-5425-86da-9701f846a093": {
+      "original": {
+        "yellow": 0.36641951068282225,
+        "brightness": 0.3176470588235294,
+        "relative_brightness": 0.8181818181818181,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.1574279379157428,
+        "canonical_contrast": 2.8782201405152223
+      },
+      "gain_075": {
+        "yellow": 0.3657477975559976,
+        "brightness": 0.23921568627450981,
+        "relative_brightness": 0.8243243243243243,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.1574279379157428,
+        "canonical_contrast": 2.8538641686182675
+      },
+      "blur_sigma_2": {
+        "yellow": 0.36598635980484817,
+        "brightness": 0.3137254901960784,
+        "relative_brightness": 0.8163265306122448,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.1419068736141907,
+        "canonical_contrast": 2.3740046838407496
+      },
+      "jpeg_60": {
+        "yellow": 0.36507034981283076,
+        "brightness": 0.3176470588235294,
+        "relative_brightness": 0.8181818181818181,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.15631929046563192,
+        "canonical_contrast": 2.8543325526932084
+      },
+      "half_resolution": {
+        "yellow": 0.3621505150304814,
+        "brightness": 0.3176470588235294,
+        "relative_brightness": 0.8181818181818181,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.14857142857142858,
+        "canonical_contrast": 2.825030084235861
+      }
+    },
+    "cbb8a833-7517-5558-aa17-032e1544f904": {
+      "original": {
+        "yellow": 0.0,
+        "brightness": 0.396078431372549,
+        "relative_brightness": 0.8938053097345132,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.013368983957219251,
+        "canonical_contrast": 0.5625883303048658
+      },
+      "gain_075": {
+        "yellow": 0.0,
+        "brightness": 0.2980392156862745,
+        "relative_brightness": 0.8941176470588236,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.012923351158645277,
+        "canonical_contrast": 0.5667272360185746
+      },
+      "blur_sigma_2": {
+        "yellow": 0.0,
+        "brightness": 0.39215686274509803,
+        "relative_brightness": 0.8849557522123894,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.00267379679144385,
+        "canonical_contrast": 0.39632545931758534
+      },
+      "jpeg_60": {
+        "yellow": 0.0,
+        "brightness": 0.396078431372549,
+        "relative_brightness": 0.8859649122807016,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.012477718360071301,
+        "canonical_contrast": 0.5736927114879871
+      },
+      "half_resolution": {
+        "yellow": 0.0,
+        "brightness": 0.4,
+        "relative_brightness": 0.8947368421052632,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.00960658737419945,
+        "canonical_contrast": 0.49037864680322774
+      }
+    },
+    "114594fa-6975-5203-9394-5f0f258b808e": {
+      "original": {
+        "yellow": 0.26584859209109096,
+        "brightness": 0.3764705882352941,
+        "relative_brightness": 0.8495575221238938,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.0714828897338403,
+        "canonical_contrast": 1.2980385638297873
+      },
+      "gain_075": {
+        "yellow": 0.2673103554392984,
+        "brightness": 0.2823529411764706,
+        "relative_brightness": 0.8470588235294118,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.0714828897338403,
+        "canonical_contrast": 1.289561170212766
+      },
+      "blur_sigma_2": {
+        "yellow": 0.27564589665653494,
+        "brightness": 0.37254901960784315,
+        "relative_brightness": 0.8482142857142857,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.06311787072243347,
+        "canonical_contrast": 0.9325132978723404
+      },
+      "jpeg_60": {
+        "yellow": 0.27583691646191644,
+        "brightness": 0.3803921568627451,
+        "relative_brightness": 0.850877192982456,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 1,
+        "canonical_edges": 0.07300380228136882,
+        "canonical_contrast": 1.3023603723404253
+      },
+      "half_resolution": {
+        "yellow": 0.26524486571879935,
+        "brightness": 0.3803921568627451,
+        "relative_brightness": 0.8584070796460177,
+        "shine": 0.0,
+        "width_length": null,
+        "native_lines": 0,
+        "canonical_edges": 0.06766325727773406,
+        "canonical_contrast": 1.0257334019557385
+      }
+    }
+  }
+}

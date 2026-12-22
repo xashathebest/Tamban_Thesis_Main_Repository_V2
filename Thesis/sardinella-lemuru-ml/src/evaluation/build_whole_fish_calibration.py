@@ -1,7 +1,7 @@
 """Fit transparent whole-fish reference histograms and evaluate frozen holdouts.
 
-Model/feature selection uses grouped reference CV only. Phone-gallery sources
-are an acquisition holdout; official test images are never used for fitting,
+Model/feature selection uses grouped reference CV only. Source roles are fixed
+before label collection. Test images are never used for fitting,
 bin selection or approval. Rejected distributions are reported separately:
 supporting quality descriptors cannot establish anatomical headless rejection.
 """
@@ -12,6 +12,9 @@ import json
 from pathlib import Path
 
 import numpy as np
+
+from src.inference.reference_scope import part_only_reference
+from src.evaluation.cohort_identity import check_partition, ROLES
 
 from src.evaluation.build_body_calibration import predict,select_candidate
 from src.inference.grading_policy import GRADE_NAMES
@@ -86,23 +89,46 @@ def validate_model(model,rows,bootstrap=500):
 
 def split_records(records):
     """Keep derivatives and HITL sources in their declared source group."""
-    cohorts={'reference':[],'validation':[],'test':[]};excluded=Counter();group_split={};hash_split={}
+    cohorts={'reference':[],'validation':[],'test':[]};excluded=Counter()
+    records=list(records)
+    check_partition(records, require_grouping=True)
+    identities=set()
     for row in records:
+        if (part_only_reference(row)
+                or row.get('ai_generated') or row.get('provisional_label')
+                or str(row.get('label_source', '')).strip().lower() in ('ai', 'model', 'provisional', 'ai_provisional', 'automated')
+                or (row.get('split_guard') or {}).get('quarantined')):
+            excluded['ineligible_or_part_only_label'] += 1
+            continue
         if row.get('measurement_implementation_sha256')!=NORMALIZED_IMPLEMENTATION_SHA256:
             excluded['stale_measurement_protocol']+=1;continue
         if row.get('label_scope')!='annotator_verified_whole_fish_grade':
             excluded['whole_fish_label_provenance_missing']+=1;continue
         split=row.get('source_split')
-        if split not in {'train','valid','test','learning_train','validation','held_out_test'}:
+        if split not in ROLES:
             raise ValueError('Unknown declared reference/validation/test split')
-        cohort=('test' if split in {'test','held_out_test'} else 'validation' if split in {'valid','validation'}
-            or row.get('acquisition_family')=='phone_gallery' else 'reference')
-        # Official validation/test retain their assigned role. In particular,
-        # missing classes never justify moving test labels into calibration.
-        group=row['capture_group'];digest=row['image_sha256']
-        if group_split.get(group,cohort)!=cohort or hash_split.get(digest,cohort)!=cohort:
-            raise ValueError('Source group or source image crosses calibration/holdout splits')
-        group_split[group]=cohort;hash_split[digest]=cohort
+        cohort=ROLES[split]
+        group=row.get('capture_group')
+        digest=row.get('image_sha256')
+        specimen = row.get('physical_specimen_id') or row.get('specimen_id')
+        if not specimen or not row.get('specimen_id') or not group or not digest:
+            excluded['missing_reference_identity'] += 1
+            continue
+        if row.get('grade') not in GRADE_NAMES:
+            excluded['unverified_grade_or_abstention'] += 1
+            continue
+        if row.get('source_kind') == 'verified_learning_review' and cohort != 'reference':
+            excluded['learning_history_not_blind_validation'] += 1
+            continue
+        if row.get('source_kind') == 'blind_whole_fish_review':
+            if (not row.get('physical_specimen_id') or not row.get('packet_sha256')
+                    or not row.get('acquisition_reference') or row.get('label_source') != 'human'
+                    or (cohort != 'reference' and row.get('training_exposure') != 'unseen')):
+                raise ValueError('Blind review lacks source or exposure provenance')
+        for identity in {('specimen', str(specimen).casefold()), ('annotation', row.get('specimen_id'))}:
+            if identity in identities:
+                raise ValueError('Duplicate specimen or observation in calibration data')
+            identities.add(identity)
         cohorts[cohort].append(row)
     return cohorts,dict(excluded)
 
@@ -112,7 +138,16 @@ def feature_rows(rows,name,metric=None):
     for row in rows:
         feature=(row.get('features') or {}).get(name) or {}
         raw=feature.get('raw_measurements') or {};metadata=row.get('mask_metadata') or {}
-        if (not feature.get('measurement_reliable') or metadata.get('feature_mask_blockers')
+        if (row.get('source_kind') == 'blind_whole_fish_review' and (row.get('mask_manually_verified') is not True
+                or row.get('pixel_sha256') != metadata.get('frame_pixels_sha256'))):
+            continue
+        if (not row.get('reviewer') or not row.get('annotation_reference')
+                or not (row.get('annotation_verified') is True or row.get('verification_status') == 'verified')
+                or feature.get('measurement_method') != CALIBRATION_METHODS[name]
+                or (row.get('normalization') or {}).get('protocol') != NORMALIZATION_ID
+                or feature.get('measurement_reliable') is not True or metadata.get('feature_mask_blockers')
+                or metadata.get('stale_source_frame') or metadata.get('native_pixels_modified') is not False
+                or metadata.get('context_reliability_reasons')
                 or metadata.get('feature_pixels_reliable') is not True):continue
         if metric and (not isinstance(raw.get(metric),(int,float)) or not np.isfinite(raw[metric])):continue
         output.append({**row,'metrics':raw})
@@ -143,7 +178,7 @@ def distributions(rows,name):
 
 def reference_record(row):
     return {**{key:row[key] for key in ('specimen_id','image_sha256','capture_group','grade','annotation_reference','metrics')},
-        'reviewer':row.get('reviewer') or 'Dataset annotators; whole-fish class provenance confirmed by dataset owner',
+        'reviewer':row['reviewer'],
         'annotation_verified':True,'measurement_validated':True,'ownership_validated':True,
         'mask_manually_verified':row.get('mask_manually_verified',False),
         'ownership_validation_basis':'source-bound annotated instance; native mask engineering checks and exclusive pixels; not expert mask approval',
@@ -158,9 +193,18 @@ def build(records,output,*,bootstrap=500):
         'reference_cohort':{key:dict(Counter(r['grade'] for r in rows)) for key,rows in cohorts.items()},
         'reference_source_groups':{key:len({r['capture_group'] for r in rows}) for key,rows in cohorts.items()},
         'excluded':excluded,'test_used_for_selection':False,'physical_specimen_independence_known':False,
-        'neural_training_independence':'Official test split is unseen to feature fitting; train-phone acquisition validation may have been seen by the frozen neural models',
+        'neural_training_independence':'Source partitions do not prove neural training independence. Check the acquisition provenance separately.',
         'features':{}}
     artifact={'schema_version':'supporting_feature_calibration_v1','description':'Source-bound normalized whole-fish reference histograms; native readouts remain separate','features':{}}
+    # Bind proposal IDs to the implementation and the fitting/validation
+    # observations only. Changing held-out labels must not change the fitted ID.
+    identity = hashlib.sha256(NORMALIZED_IMPLEMENTATION_SHA256.encode())
+    for key in ('reference', 'validation'):
+        identity.update(key.encode())
+        for row in sorted(cohorts[key], key=lambda item: item['specimen_id']):
+            identity.update(json.dumps({k:row.get(k) for k in ('specimen_id', 'capture_group', 'image_sha256',
+                'grade', 'features', 'normalization', 'annotation_reference', 'verification_status', 'annotation_verified')},
+                sort_keys=True, allow_nan=False).encode())
     for name,metrics in CALIBRATION_METRICS.items():
         candidates=[]
         for metric in metrics:
@@ -195,13 +239,13 @@ def build(records,output,*,bootstrap=500):
                     if len(losses)==5:candidates.append({'kind':DENSITY_SCHEMA,'metric':density_features[0],
                         'features':density_features,'pooling':pooling,'temperature':temperature,'bins':1,
                         'cv_brier':float(np.mean(losses)),'cv_prior_brier':float(np.mean(baselines))})
-        cfg={'enabled':False,'calibration_validated':False,'calibration_id':f'whole_fish_normalized_{name}_20261117',
+        cfg={'enabled':False,'calibration_validated':False,'calibration_id':f'whole_fish_normalized_{name}_{identity.hexdigest()[:16]}',
             'source_id':'uploaded_photo','measurement_method':CALIBRATION_METHODS[name],
             'measurement_implementation_sha256':NORMALIZED_IMPLEMENTATION_SHA256,'normalization_protocol':NORMALIZATION_ID,
             'label_scope':'annotator_verified_whole_fish_grade','class_reference_ranges':distributions(cohorts['reference'],name),
             'validation_failure_reasons':[],'supported_visibility_scopes':[],
-            'review_provenance':{'reviewer':'Dataset annotators; class-label provenance confirmed by dataset owner',
-                'review_reference':'Dried Fish Quality Grading.v7i.coco-segmentation + verified HITL source reviews',
+            'review_provenance':{'reviewer':'See individual verified whole-fish review records',
+                'review_reference':'Per-record human whole-fish annotation references',
                 'validation_report':str((output/'whole_fish_calibration_report.json').resolve())}}
         entry={'candidates':candidates,'accepted':False,'distribution':cfg['class_reference_ranges']}
         if candidates:
@@ -215,6 +259,10 @@ def build(records,output,*,bootstrap=500):
             model=fit_density(reference,best['features'],best['pooling'],best['temperature']) if density else fit(reference,metric,best['bins'])
             checked=validate_model(model,held,bootstrap=bootstrap) if held else None
             failures=[]
+            if not all(r.get('physical_specimen_id') and r.get('training_exposure') == 'unseen'
+                       and r.get('acquisition_reference') and r.get('pixel_sha256') and r.get('fingerprints')
+                       for r in held):
+                failures.append('independent_validation_provenance_missing')
             if not checked or set(checked['class_counts'])!=set(QUALITY):failures.append('missing_quality_classes_in_acquisition_validation')
             if checked and checked['brier_improvement']<=0:failures.append('no_validation_improvement_over_class_prior')
             if checked and checked['source_group_bootstrap_improvement_90_interval'][0]<=0:failures.append('validation_improvement_not_statistically_demonstrated')
@@ -242,7 +290,17 @@ def build(records,output,*,bootstrap=500):
             test=[r for r in feature_rows(cohorts['test'],name,metric) if r['grade'] in QUALITY]
             entry['locked_test']=validate_model(model,test,bootstrap=bootstrap) if test else None
         else:
-            cfg['validation_failure_reasons']=['no_predictive_verified_whole_fish_reference_variation']
+            available = feature_rows(cohorts['reference'], name)
+            failures = cfg['validation_failure_reasons']
+            if not set(QUALITY).issubset(r['grade'] for r in available):
+                failures.append('missing_verified_reference_quality_classes')
+            if len({r['capture_group'] for r in available if r['grade'] in QUALITY}) < 15:
+                failures.append('insufficient_independent_reference_groups')
+            if not feature_rows(cohorts['validation'], name):
+                failures.append('no_eligible_validation_measurements')
+            if not failures:
+                failures.append('no_predictive_verified_whole_fish_reference_variation')
+        entry['validation_failure_reasons'] = list(cfg['validation_failure_reasons'])
         cfg['additional_evidence_needed']=None if cfg['enabled'] else 'See validation failures; collect additional disjoint source groups with verified whole-fish grades and reliable normalized measurements across A/B/C and visibility scopes. Statistical approval requires a positive source-bootstrap lower bound.'
         artifact['features'][name]=cfg;report['features'][name]=entry
         print(json.dumps({'feature':name,'accepted':cfg['enabled'],'failure_reasons':cfg['validation_failure_reasons'],'selected':entry.get('selected'),'validation':entry.get('validation')}),flush=True)

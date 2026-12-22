@@ -15,6 +15,8 @@ import numpy as np
 from src.features.morphology import zhang_suen_skeleton
 from src.inference.anatomical_measurements import _binary, _region_pixels, _selected
 from src.inference.fish_geometry import FishGeometryConfig
+from src.inference.native_transects import first_exit_radii
+from src.inference import batch_options
 
 
 METHOD = "skeleton_native_terminal_plane_v1"
@@ -223,11 +225,19 @@ def measure_mathematical_head_geometry(mask, parts=(), *, anatomy=None, config=N
     tangents = np.gradient(path, axis=0)
     tangents /= np.maximum(np.linalg.norm(tangents, axis=1)[:, None], 1e-9)
     normals = np.column_stack((-tangents[:, 1], tangents[:, 0]))
-    widths = []
-    for point, normal in zip(path, normals):
-        ends = [_extend(native, point, sign * normal, cfg.native_ray_step_px) for sign in (-1, 1)]
-        widths.append(float(np.linalg.norm(ends[1] - ends[0]) + 1.))
-    widths = np.asarray(widths)
+    if batch_options.TRANSECTS:
+        radii = np.arange(0, max(native.shape) * 1.5, cfg.native_ray_step_px)
+        spans = first_exit_radii(native, path, normals, radii)
+        starts = path - spans[:, :1] * normals
+        ends = path + spans[:, 1:] * normals
+        # Retain scalar norms for bitwise agreement with the terminal-plane inputs.
+        widths = np.asarray([float(np.linalg.norm(delta) + 1.) for delta in ends - starts])
+    else:
+        widths = []
+        for point, normal in zip(path, normals):
+            ends = [_extend(native, point, sign * normal, cfg.native_ray_step_px) for sign in (-1, 1)]
+            widths.append(float(np.linalg.norm(ends[1] - ends[0]) + 1.))
+        widths = np.asarray(widths)
     body_width = float(np.median(widths[30:71]))
     result.update(status="measured", centerline_px=np.round(path, 4).tolist(), body_width_px=round(body_width, 4),
         profile_direction="anterior_to_posterior" if result["orientation_reliable"] else "polarity_unresolved",

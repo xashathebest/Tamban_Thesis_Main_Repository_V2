@@ -169,7 +169,7 @@ def test_camera_secondary_label_and_grade_toggle(drawing,monkeypatch):
         return write(image,text,*args,**kwargs)
     monkeypatch.setattr(cv2,"putText",capture)
     service._annotate(frame,detections[:1],cv2)
-    assert any("Ungraded" in s and "Fish #1" in s for s in texts)
+    assert any("Ungraded" in s and "Analyzing" in s for s in texts)
     assert any("Provisional: Class B" in s and "61.90%" in s for s in texts)
     texts.clear()
     event["analysis"]["fish_id"]=2

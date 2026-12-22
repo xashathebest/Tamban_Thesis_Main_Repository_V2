@@ -237,7 +237,7 @@ class Model2RuntimeTraceTests(unittest.TestCase):
         self.assertEqual(new_id, 7)  # Session reset permits the first ID again.
         self.assertEqual(new_tracks[new_id].candidate_frame_count, 1)
 
-    def test_model2_failure_at_count_line_preserves_previously_locked_grade(self) -> None:
+    def test_locked_grade_skips_model2_at_count_line(self) -> None:
         fish = _FishModel()
         before = Detection(0, "Fish", .9, (10, 10, 50, 35), 7)
         after = Detection(0, "Fish", .9, (30, 10, 70, 35), 7)
@@ -247,12 +247,14 @@ class Model2RuntimeTraceTests(unittest.TestCase):
         with patch.object(fish, "predict", side_effect=[[before], [after]]):
             service.process_frame(frame, cv2)
             self.assertEqual(service._track_grades[7].quality, "Class A")
-            with patch.object(self.backend, "predict", side_effect=RuntimeError("synthetic inference failure")):
+            self.assertEqual(service.state.tracking.counters()["total"], 1)
+            with patch.object(self.backend, "predict", side_effect=RuntimeError("synthetic inference failure")) as predict:
                 service.process_frame(frame, cv2)
+                predict.assert_not_called()
         event = service.state.tracking.archive_history()[0]
         self.assertEqual(event["quality"], "Class A")
         self.assertTrue(event["analysis"]["grade_lock"]["locked"])
-        self.assertIn("UG_MODEL2_UNAVAILABLE", service._track_grades[7].analysis["reason_codes"])
+        self.assertEqual(service._track_grades[7].quality, "Class A")
         self.assertFalse(service._latest_part_overlays.get(7))
 
     def test_partial_crop_failure_backoff_and_recovery(self) -> None:
@@ -272,10 +274,11 @@ class Model2RuntimeTraceTests(unittest.TestCase):
             with patch("src.api.camera.monotonic", return_value=10.1):
                 service.process_frame(frame, cv2)
             self.assertEqual(predict.call_count, 2)
-            self.assertTrue(all(service._track_grades[id].quality is None for id in (7, 8)))
+            self.assertEqual(service._track_grades[7].quality, "Class A")
+            self.assertIsNone(service._track_grades[8].quality)
             with patch("src.api.camera.monotonic", return_value=10.3):
                 service.process_frame(frame, cv2)
-            self.assertEqual(predict.call_count, 4)
+            self.assertEqual(predict.call_count, 3)
             self.assertEqual(service._track_grades[8].quality, "Class A")
             self.assertEqual(service._model2_failure_count, 0)
             self.assertEqual(service.state.segmenter_status, "ready")
@@ -397,8 +400,10 @@ class Model2RuntimeTraceTests(unittest.TestCase):
                         service = CameraInspectionService(InspectionState(), StationaryFish(occupancy),
                                                           quality_model=self.quality, quality_interval=interval,
                                                           quality_inference_mode=mode)
-                        for _ in range(8):
-                            service.process_frame(frame, cv2)
+                        # The stride is frame-based. A slow CI host must not simulate
+                        # a lost identity by exceeding the track timeout between calls.
+                        for index in range(8):
+                            service.process_frame(frame, cv2, captured_at=index / 30.)
                         due_frames = (7 // interval) + 1
                         expected_calls = (0 if not occupancy else due_frames * (occupancy if mode == "crop" else 1))
                         self.assertEqual(self.backend.calls, expected_calls)

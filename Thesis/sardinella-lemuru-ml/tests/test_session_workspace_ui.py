@@ -44,7 +44,7 @@ console.log(JSON.stringify(Object.fromEntries(sessions.historyQuery({start_date:
 
 def test_pdf_report_retains_two_same_fish_ids_from_different_sessions_and_does_not_invent_parts():
     actual = node(MODULE + r'''
-const rows=[{track_id:7,session_id:"session-a",quality:"Class A",analysis:{final_grade:"Class A",part_results:{Body:{present:true},Head:{present:true}}}},{track_id:7,session_id:"session-b",quality:"Ungraded",analysis:{verdict_reason_code:"HEAD_UNASSIGNED"}}];
+const rows=[{fish_label:"Fish #7",track_id:7,session_id:"session-a",quality:"Class A",analysis:{final_grade:"Class A",part_results:{Body:{present:true},Head:{present:true}}}},{fish_label:"Fish #7",track_id:7,session_id:"session-b",quality:"Ungraded",analysis:{verdict_reason_code:"HEAD_UNASSIGNED"}}];
 const html=sessions.reportHtml(rows,"Saved inspection",null);
 console.log(JSON.stringify({both:html.includes("session-a")&&html.includes("session-b"),grade:html.includes("Fish #7 · Class A")&&html.includes("Fish #7 · Ungraded"),tailMissing:html.includes("Tail: not recorded"),reason:html.includes("HEAD_UNASSIGNED")}));
 ''')

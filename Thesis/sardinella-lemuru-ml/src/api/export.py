@@ -145,6 +145,10 @@ EXPORT_FIELDS = {
     "tail_class_a_evidence": "Tail Class A Evidence (%)", "tail_class_b_evidence": "Tail Class B Evidence (%)",
     "tail_class_c_evidence": "Tail Class C Evidence (%)", "tail_rejected_evidence": "Tail Rejected Evidence (%)",
     "model2_available": "Model 2 Available", "session_id": "Session ID",
+    "physical_id": "Persistent Track ID", "fish_number": "Operator Fish Number",
+    "model1_sha256": "Model 1 SHA-256", "model2_sha256": "Model 2 SHA-256",
+    "execution_identity": "Recorded Models, Tracker and Policy",
+    "policy_hash": "Recorded Policy SHA-256", "inspection_audit": "Decision Audit JSON",
     "weighting_method": "Weighting Method", "tail_evaluation_status": "Tail Evaluation Status",
     "whole_fish_bbox_width_px": "Whole-fish Bounding-box Width (px)",
     "whole_fish_bbox_height_px": "Whole-fish Bounding-box Height (px)",
@@ -308,6 +312,9 @@ EXPORT_FIELDS.update({
     "development_feature_reason": "Provisional Feature Contribution Reason",
     "development_feature_evidence": "Provisional Feature Contributions (JSON)",
     "overall_support_policy": "Overall Evidence Policy",
+    "decision_method": "Grading method",
+    "recommended_grade": "Low-confidence recommendation (review only)",
+    "recommendation_reason": "Reason for recommendation",
     "decision_audit": "Recorded decision evidence and diagnostic normalization (JSON)",
     "grading_trace": "Model 2, assisted and final decisions (JSON)",
     "overall_configured_weights": "Overall Configured Weights (JSON)",
@@ -660,8 +667,17 @@ def inspection_row(
     damage_suspected = damage.get("status") == "suspected" and bool(damage_locations)
     conveyor_timing = analysis.get("conveyor_timing") if isinstance(analysis.get("conveyor_timing"), dict) else {}
     row: dict[str, object] = {
-        "fish_id": event.get("fish_label", f"Fish #{event.get('track_id', event.get('id', ''))}"),
+        "fish_id": (f"Fish #{event['fish_number']}" if event.get("fish_number") else
+                    event.get("fish_label") or ("Inspection" if event.get("session_id") else
+                                                f"Fish #{event.get('id', event.get('track_id', ''))}")),
         "session_id": event.get("session_id", ""),
+        "physical_id": event.get("track_id", ""), "fish_number": event.get("fish_number", ""),
+        "model1_sha256": (event.get("executed_session") or {}).get("model1_sha256", ""),
+        "model2_sha256": (event.get("executed_session") or {}).get("model2_sha256", ""),
+        "policy_hash": (event.get("executed_session") or {}).get("grading_config_hash", ""),
+        "inspection_audit": json.dumps(analysis.get("inspection_audit") or {}, default=str),
+        "execution_identity": json.dumps({key: (event.get("executed_session") or {}).get(key) for key in
+                ("model1_path", "model2_path", "tracker_backend", "grading_config_hash")}, default=str),
         "timestamp": event.get("timestamp", ""),
         "grade": final_grade,
         # Provisional evidence has its own column and must not be reported as
@@ -904,6 +920,10 @@ def inspection_row(
     development = fusion.get("development_support") or {}
     overall = analysis.get("supporting_feature_fusion") or {}
     from src.inference.inspection_evidence import grade_trace
+    audit = analysis.get("decision_audit") or {}
+    advice = audit.get("review_recommendation") or {}
+    row.update(decision_method=audit.get("decision_method", ""), recommended_grade=advice.get("grade", ""),
+               recommendation_reason=advice.get("reason", ""))
     row["decision_audit"] = _json(analysis.get("decision_audit") or {})
     row["grading_trace"] = _json(grade_trace(analysis))
     overall_applied = overall.get('contribution_applied') is True
@@ -1294,6 +1314,8 @@ def make_xlsx(
         raise RuntimeError("Excel export requires openpyxl. Install the project requirements.") from exc
     selected, event_rows = tuple(fields), _export_events(events, source_metadata=source_metadata)
     workbook = Workbook()
+    workbook.properties.title = "Tamban Quality Inspection"
+    workbook.properties.subject = "Sardinella lemuru inspection records"
     extended_rows = []
 
     def append(sheet, values, *, field_keys=(), fish_id=""):
@@ -1543,5 +1565,10 @@ def make_xlsx(
                 if cell.data_type == "f":
                     cell.data_type = "s"
     output = BytesIO()
+    for sheet in workbook.worksheets:
+        sheet.oddHeader.left.text = "Tamban  |  Quality inspection"
+        sheet.oddHeader.left.color = "087664"
+        sheet.oddHeader.right.text = "&A"
+        sheet.oddFooter.right.text = "Page &P of &N"
     workbook.save(output)
     return output.getvalue()

@@ -1,0 +1,8428 @@
+{
+ "baseline": false,
+ "detail": false,
+ "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+ "torch": "2.11.0+cu128",
+ "options": "transects,sam_input,nvml,surface",
+ "opencv": "5.0.0",
+ "cv_threads": 1,
+ "gpu": "NVIDIA GeForce RTX 2050",
+ "checkpoints": [
+  "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+  "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc"
+ ],
+ "warmups": [
+  3.3576611999887973,
+  2.8719540999736637
+ ],
+ "runs": [
+  {
+   "mode": "fixed",
+   "batch": [
+    {
+     "frame": 1,
+     "begin": 0.02204040001379326,
+     "end": 1.4661782999755815,
+     "cpu": 1.453125,
+     "stages": {
+      "model2_predict": [
+       3,
+       766.1921,
+       766.1921
+      ],
+      "full_call": [
+       1,
+       289.3967,
+       0.0253
+      ],
+      "anatomical_association": [
+       2,
+       2.7496,
+       2.7496
+      ],
+      "memory_preflight": [
+       1,
+       0.0797,
+       0.0797
+      ],
+      "sam_encoder": [
+       1,
+       54.5918,
+       54.5918
+      ],
+      "sam_decode": [
+       4,
+       125.3938,
+       125.3938
+      ],
+      "mask_ownership_validation": [
+       2,
+       8.6793,
+       8.6793
+      ],
+      "mask_refinement_plan": [
+       1,
+       23.0149,
+       23.0149
+      ],
+      "segmentation_and_ownership": [
+       1,
+       218.8737,
+       7.1142
+      ],
+      "instance_association": [
+       1,
+       7.1363,
+       5.6644
+      ],
+      "exclusive_pixels": [
+       12,
+       5.3612,
+       5.3612
+      ],
+      "retry_call": [
+       2,
+       476.8462,
+       0.0255
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       486.045,
+       6.8959
+      ],
+      "association_summary": [
+       4,
+       1.1392,
+       1.1392
+      ],
+      "fish_geometry": [
+       4,
+       3.6721,
+       3.6721
+      ],
+      "geometry_extraction": [
+       4,
+       3.7006,
+       0.0285
+      ],
+      "policy_inputs": [
+       4,
+       0.2285,
+       0.2285
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       6.2204,
+       5.9919
+      ],
+      "body_measurements": [
+       4,
+       42.9269,
+       11.1893
+      ],
+      "color": [
+       6,
+       27.7926,
+       27.7926
+      ],
+      "native_color": [
+       4,
+       20.2441,
+       0.074
+      ],
+      "native_crack": [
+       4,
+       9.8857,
+       9.8857
+      ],
+      "texture": [
+       6,
+       5.4459,
+       5.4459
+      ],
+      "normalization": [
+       4,
+       24.9882,
+       21.4905
+      ],
+      "feature_normalization": [
+       4,
+       25.0129,
+       0.0247
+      ],
+      "whole_measurements": [
+       4,
+       70.888,
+       8.3403
+      ],
+      "native_measurements_and_normalization": [
+       4,
+       70.9121,
+       0.0241
+      ],
+      "owned_color_profile": [
+       6,
+       31.8357,
+       31.8357
+      ],
+      "scoped_transects": [
+       4,
+       41.9855,
+       41.9855
+      ],
+      "mask_report": [
+       4,
+       5.9198,
+       5.9198
+      ],
+      "head_geometry": [
+       4,
+       57.4152,
+       57.4152
+      ],
+      "head_absence_assessment": [
+       4,
+       132.9738,
+       75.5586
+      ],
+      "final_head_integrity": [
+       4,
+       168.1246,
+       35.1508
+      ],
+      "feature_fusion": [
+       4,
+       10.498,
+       10.498
+      ],
+      "physical_rejection": [
+       3,
+       0.1301,
+       0.1301
+      ],
+      "brightness": [
+       4,
+       0.0432,
+       0.0432
+      ],
+      "grade_observation": [
+       4,
+       438.3138,
+       42.4154
+      ],
+      "body_geometry": [
+       4,
+       54.8522,
+       30.9863
+      ],
+      "body_highlights": [
+       2,
+       3.4689,
+       3.4689
+      ],
+      "silhouette_geometry": [
+       1,
+       5.6599,
+       5.6599
+      ],
+      "model2_pipeline": [
+       1,
+       1444.0259,
+       1.8435
+      ],
+      "batch": [
+       1,
+       1444.1194,
+       0.0935
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4,
+     "adapter": {
+      "mask_projection": 10.224000026937574
+     }
+    },
+    {
+     "frame": 3,
+     "begin": 1.5186379000078887,
+     "end": 2.4636397999711335,
+     "cpu": 0.625,
+     "stages": {
+      "model2_predict": [
+       1,
+       327.2305,
+       327.2305
+      ],
+      "full_call": [
+       1,
+       327.2428,
+       0.0123
+      ],
+      "anatomical_association": [
+       2,
+       5.7742,
+       5.7742
+      ],
+      "memory_preflight": [
+       1,
+       0.1151,
+       0.1151
+      ],
+      "sam_encoder": [
+       1,
+       68.1587,
+       68.1587
+      ],
+      "sam_decode": [
+       4,
+       179.8616,
+       179.8616
+      ],
+      "mask_ownership_validation": [
+       2,
+       12.7264,
+       12.7264
+      ],
+      "mask_refinement_plan": [
+       1,
+       32.1186,
+       32.1186
+      ],
+      "segmentation_and_ownership": [
+       1,
+       301.2479,
+       8.2675
+      ],
+      "instance_association": [
+       1,
+       15.8933,
+       11.9165
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       0.0147,
+       0.0147
+      ],
+      "association_summary": [
+       1,
+       0.2586,
+       0.2586
+      ],
+      "exclusive_pixels": [
+       3,
+       1.6093,
+       1.6093
+      ],
+      "fish_geometry": [
+       1,
+       0.0462,
+       0.0462
+      ],
+      "geometry_extraction": [
+       1,
+       0.0525,
+       0.0063
+      ],
+      "policy_inputs": [
+       1,
+       0.0482,
+       0.0482
+      ],
+      "grading_policy_and_inputs": [
+       1,
+       1.5764,
+       1.5282
+      ],
+      "body_geometry": [
+       2,
+       119.5512,
+       103.3027
+      ],
+      "color": [
+       2,
+       14.7007,
+       14.7007
+      ],
+      "texture": [
+       2,
+       2.2544,
+       2.2544
+      ],
+      "body_measurements": [
+       1,
+       120.2175,
+       14.9061
+      ],
+      "body_highlights": [
+       1,
+       4.5718,
+       4.5718
+      ],
+      "scoped_transects": [
+       1,
+       16.2485,
+       16.2485
+      ],
+      "native_color": [
+       1,
+       7.8465,
+       0.0213
+      ],
+      "native_crack": [
+       1,
+       3.175,
+       3.175
+      ],
+      "normalization": [
+       1,
+       9.8644,
+       8.8946
+      ],
+      "feature_normalization": [
+       1,
+       9.872,
+       0.0076
+      ],
+      "whole_measurements": [
+       1,
+       26.1774,
+       3.9818
+      ],
+      "native_measurements_and_normalization": [
+       1,
+       26.1845,
+       0.0071
+      ],
+      "owned_color_profile": [
+       2,
+       14.3007,
+       14.3007
+      ],
+      "mask_report": [
+       1,
+       1.9251,
+       1.9251
+      ],
+      "head_geometry": [
+       1,
+       17.139,
+       17.139
+      ],
+      "head_absence_assessment": [
+       1,
+       39.5103,
+       22.3713
+      ],
+      "final_head_integrity": [
+       1,
+       39.8498,
+       0.3395
+      ],
+      "feature_fusion": [
+       1,
+       2.1169,
+       2.1169
+      ],
+      "physical_rejection": [
+       1,
+       0.0419,
+       0.0419
+      ],
+      "brightness": [
+       1,
+       0.01,
+       0.01
+      ],
+      "grade_observation": [
+       1,
+       297.4922,
+       63.938
+      ],
+      "model2_pipeline": [
+       1,
+       944.9084,
+       0.9615
+      ],
+      "batch": [
+       1,
+       944.9876,
+       0.0792
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 1,
+     "adapter": {
+      "mask_projection": 17.620099999476224
+     }
+    },
+    {
+     "frame": 5,
+     "begin": 2.4990942999720573,
+     "end": 3.3996447999961674,
+     "cpu": 0.765625,
+     "stages": {
+      "model2_predict": [
+       1,
+       321.5799,
+       321.5799
+      ],
+      "full_call": [
+       1,
+       321.5921,
+       0.0122
+      ],
+      "anatomical_association": [
+       2,
+       3.9977,
+       3.9977
+      ],
+      "memory_preflight": [
+       1,
+       0.0899,
+       0.0899
+      ],
+      "sam_encoder": [
+       1,
+       29.5765,
+       29.5765
+      ],
+      "sam_decode": [
+       4,
+       135.0203,
+       135.0203
+      ],
+      "mask_ownership_validation": [
+       2,
+       7.5274,
+       7.5274
+      ],
+      "mask_refinement_plan": [
+       1,
+       22.0121,
+       22.0121
+      ],
+      "segmentation_and_ownership": [
+       1,
+       204.6973,
+       10.4711
+      ],
+      "instance_association": [
+       1,
+       9.4793,
+       6.9035
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       0.0252,
+       0.0252
+      ],
+      "association_summary": [
+       3,
+       1.2664,
+       1.2664
+      ],
+      "exclusive_pixels": [
+       9,
+       4.9223,
+       4.9223
+      ],
+      "fish_geometry": [
+       3,
+       3.2634,
+       3.2634
+      ],
+      "geometry_extraction": [
+       3,
+       3.2876,
+       0.0242
+      ],
+      "policy_inputs": [
+       3,
+       0.1955,
+       0.1955
+      ],
+      "grading_policy_and_inputs": [
+       3,
+       6.1418,
+       5.9463
+      ],
+      "body_measurements": [
+       3,
+       30.6565,
+       7.7482
+      ],
+      "color": [
+       4,
+       21.7667,
+       21.7667
+      ],
+      "native_color": [
+       3,
+       17.527,
+       0.0698
+      ],
+      "native_crack": [
+       3,
+       8.3213,
+       8.3213
+      ],
+      "texture": [
+       4,
+       4.8944,
+       4.8944
+      ],
+      "normalization": [
+       3,
+       22.2038,
+       18.4964
+      ],
+      "feature_normalization": [
+       3,
+       22.2256,
+       0.0218
+      ],
+      "whole_measurements": [
+       3,
+       59.1462,
+       7.5871
+      ],
+      "native_measurements_and_normalization": [
+       3,
+       59.1653,
+       0.0191
+      ],
+      "owned_color_profile": [
+       4,
+       23.2765,
+       23.2765
+      ],
+      "scoped_transects": [
+       3,
+       40.0304,
+       40.0304
+      ],
+      "mask_report": [
+       3,
+       4.4787,
+       4.4787
+      ],
+      "head_geometry": [
+       3,
+       44.4457,
+       44.4457
+      ],
+      "head_absence_assessment": [
+       3,
+       107.1476,
+       62.7019
+      ],
+      "final_head_integrity": [
+       3,
+       144.0611,
+       36.9135
+      ],
+      "feature_fusion": [
+       3,
+       7.2369,
+       7.2369
+      ],
+      "physical_rejection": [
+       3,
+       0.145,
+       0.145
+      ],
+      "brightness": [
+       3,
+       0.0329,
+       0.0329
+      ],
+      "grade_observation": [
+       3,
+       360.54,
+       34.9412
+      ],
+      "body_geometry": [
+       2,
+       39.2928,
+       22.697
+      ],
+      "body_highlights": [
+       1,
+       0.3638,
+       0.3638
+      ],
+      "model2_pipeline": [
+       1,
+       900.4522,
+       1.43
+      ],
+      "batch": [
+       1,
+       900.5375,
+       0.0853
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3,
+     "adapter": {
+      "mask_projection": 11.253700009547174
+     }
+    },
+    {
+     "frame": 7,
+     "begin": 3.568953500012867,
+     "end": 3.9562910000095144,
+     "cpu": 0.265625,
+     "stages": {
+      "model2_predict": [
+       1,
+       349.6867,
+       349.6867
+      ],
+      "full_call": [
+       1,
+       349.6977,
+       0.011
+      ],
+      "anatomical_association": [
+       1,
+       2.539,
+       2.539
+      ],
+      "association_summary": [
+       4,
+       3.2551,
+       3.2551
+      ],
+      "fish_geometry": [
+       4,
+       0.2005,
+       0.2005
+      ],
+      "geometry_extraction": [
+       4,
+       0.2343,
+       0.0338
+      ],
+      "policy_inputs": [
+       4,
+       0.2404,
+       0.2404
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       7.2242,
+       6.9838
+      ],
+      "head_absence_assessment": [
+       4,
+       4.3449,
+       4.3449
+      ],
+      "final_head_integrity": [
+       4,
+       6.0223,
+       1.6774
+      ],
+      "feature_fusion": [
+       4,
+       5.3554,
+       5.3554
+      ],
+      "physical_rejection": [
+       4,
+       0.1784,
+       0.1784
+      ],
+      "grade_observation": [
+       4,
+       28.5155,
+       9.5009
+      ],
+      "model2_pipeline": [
+       1,
+       385.5103,
+       1.503
+      ],
+      "surface_brightness": [
+       4,
+       0.0909,
+       0.0909
+      ],
+      "supplementary_surface": [
+       4,
+       1.511,
+       1.4201
+      ],
+      "batch": [
+       1,
+       387.3193,
+       0.298
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      4,
+      5,
+      6,
+      7
+     ],
+     "backend": "geometry_only",
+     "deferred": false,
+     "overlapping": 4,
+     "adapter": {
+      "mask_projection": 32.31809998396784
+     }
+    },
+    {
+     "frame": 9,
+     "begin": 4.031830199994147,
+     "end": 4.925580799987074,
+     "cpu": 0.796875,
+     "stages": {
+      "model2_predict": [
+       1,
+       306.874,
+       306.874
+      ],
+      "full_call": [
+       1,
+       306.8876,
+       0.0136
+      ],
+      "anatomical_association": [
+       2,
+       6.0109,
+       6.0109
+      ],
+      "memory_preflight": [
+       1,
+       0.0743,
+       0.0743
+      ],
+      "sam_encoder": [
+       1,
+       24.4643,
+       24.4643
+      ],
+      "sam_decode": [
+       6,
+       150.2294,
+       150.2294
+      ],
+      "mask_ownership_validation": [
+       4,
+       18.3645,
+       18.3645
+      ],
+      "mask_refinement_plan": [
+       1,
+       20.1469,
+       20.1469
+      ],
+      "segmentation_and_ownership": [
+       2,
+       220.4416,
+       11.5531
+      ],
+      "instance_association": [
+       1,
+       15.4022,
+       7.7263
+      ],
+      "exclusive_pixels": [
+       12,
+       7.4191,
+       7.4191
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       1.7732,
+       1.6394
+      ],
+      "association_summary": [
+       4,
+       2.8061,
+       2.8061
+      ],
+      "fish_geometry": [
+       4,
+       5.4292,
+       5.4292
+      ],
+      "geometry_extraction": [
+       4,
+       5.4586,
+       0.0294
+      ],
+      "policy_inputs": [
+       4,
+       0.2184,
+       0.2184
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       6.2348,
+       6.0164
+      ],
+      "body_measurements": [
+       4,
+       32.6537,
+       10.7129
+      ],
+      "color": [
+       5,
+       16.3031,
+       16.3031
+      ],
+      "native_color": [
+       3,
+       10.3242,
+       0.0537
+      ],
+      "native_crack": [
+       3,
+       4.1103,
+       4.1103
+      ],
+      "texture": [
+       5,
+       5.8972,
+       5.8972
+      ],
+      "normalization": [
+       3,
+       14.8606,
+       11.6436
+      ],
+      "feature_normalization": [
+       3,
+       14.8783,
+       0.0177
+      ],
+      "whole_measurements": [
+       4,
+       45.6922,
+       7.8628
+      ],
+      "native_measurements_and_normalization": [
+       4,
+       45.7186,
+       0.0264
+      ],
+      "owned_color_profile": [
+       6,
+       18.7542,
+       18.7542
+      ],
+      "scoped_transects": [
+       4,
+       36.5223,
+       36.5223
+      ],
+      "mask_report": [
+       4,
+       6.0606,
+       6.0606
+      ],
+      "head_geometry": [
+       4,
+       39.2751,
+       39.2751
+      ],
+      "head_absence_assessment": [
+       4,
+       95.0664,
+       55.7913
+      ],
+      "final_head_integrity": [
+       4,
+       100.4809,
+       5.4145
+      ],
+      "feature_fusion": [
+       4,
+       6.6967,
+       6.6967
+      ],
+      "physical_rejection": [
+       4,
+       0.1983,
+       0.1983
+      ],
+      "brightness": [
+       4,
+       0.038,
+       0.038
+      ],
+      "grade_observation": [
+       4,
+       341.9219,
+       72.6646
+      ],
+      "body_geometry": [
+       4,
+       31.4825,
+       18.2554
+      ],
+      "body_highlights": [
+       2,
+       2.8895,
+       2.8895
+      ],
+      "silhouette_geometry": [
+       1,
+       3.755,
+       3.755
+      ],
+      "model2_pipeline": [
+       1,
+       893.6354,
+       1.6769
+      ],
+      "batch": [
+       1,
+       893.7196,
+       0.0842
+      ]
+     },
+     "parents": 6,
+     "selected": [
+      3,
+      2,
+      8,
+      9
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3,
+     "adapter": {
+      "mask_projection": 13.368799991440028
+     }
+    },
+    {
+     "frame": 11,
+     "begin": 5.087425299978349,
+     "end": 5.439658200019039,
+     "cpu": 0.21875,
+     "stages": {
+      "model2_predict": [
+       1,
+       327.9021,
+       327.9021
+      ],
+      "full_call": [
+       1,
+       327.915,
+       0.0129
+      ],
+      "anatomical_association": [
+       1,
+       3.6711,
+       3.6711
+      ],
+      "association_summary": [
+       2,
+       2.0829,
+       2.0829
+      ],
+      "fish_geometry": [
+       2,
+       0.1057,
+       0.1057
+      ],
+      "geometry_extraction": [
+       2,
+       0.1206,
+       0.0149
+      ],
+      "policy_inputs": [
+       2,
+       0.1069,
+       0.1069
+      ],
+      "grading_policy_and_inputs": [
+       2,
+       4.5388,
+       4.4319
+      ],
+      "head_absence_assessment": [
+       2,
+       1.6019,
+       1.6019
+      ],
+      "final_head_integrity": [
+       2,
+       3.0089,
+       1.407
+      ],
+      "feature_fusion": [
+       2,
+       3.4573,
+       3.4573
+      ],
+      "physical_rejection": [
+       2,
+       0.0826,
+       0.0826
+      ],
+      "grade_observation": [
+       2,
+       15.8217,
+       4.6135
+      ],
+      "model2_pipeline": [
+       1,
+       351.0284,
+       1.5377
+      ],
+      "surface_brightness": [
+       2,
+       0.0608,
+       0.0608
+      ],
+      "supplementary_surface": [
+       2,
+       0.9838,
+       0.923
+      ],
+      "batch": [
+       1,
+       352.2162,
+       0.204
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      10,
+      4
+     ],
+     "backend": "geometry_only",
+     "deferred": false,
+     "overlapping": 2,
+     "adapter": {
+      "mask_projection": 17.700299969874322
+     }
+    },
+    {
+     "frame": 13,
+     "begin": 5.473344900005031,
+     "end": 7.111492099997122,
+     "cpu": 1.609375,
+     "stages": {
+      "model2_predict": [
+       3,
+       669.9992,
+       669.9992
+      ],
+      "full_call": [
+       1,
+       248.511,
+       0.0162
+      ],
+      "anatomical_association": [
+       2,
+       8.1831,
+       8.1831
+      ],
+      "memory_preflight": [
+       1,
+       0.0792,
+       0.0792
+      ],
+      "sam_encoder": [
+       1,
+       25.7681,
+       25.7681
+      ],
+      "sam_decode": [
+       7,
+       166.5607,
+       166.5607
+      ],
+      "mask_ownership_validation": [
+       4,
+       21.9827,
+       21.9827
+      ],
+      "mask_refinement_plan": [
+       1,
+       16.4428,
+       16.4428
+      ],
+      "segmentation_and_ownership": [
+       2,
+       240.0984,
+       14.9018
+      ],
+      "instance_association": [
+       1,
+       192.5058,
+       182.2589
+      ],
+      "exclusive_pixels": [
+       12,
+       9.6755,
+       9.6755
+      ],
+      "retry_call": [
+       2,
+       421.5318,
+       0.0274
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       432.3275,
+       7.5942
+      ],
+      "association_summary": [
+       4,
+       3.7633,
+       3.7633
+      ],
+      "fish_geometry": [
+       4,
+       7.1293,
+       7.1293
+      ],
+      "geometry_extraction": [
+       4,
+       7.1673,
+       0.038
+      ],
+      "policy_inputs": [
+       4,
+       0.2733,
+       0.2733
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       6.9365,
+       6.6632
+      ],
+      "body_geometry": [
+       6,
+       94.1798,
+       55.5377
+      ],
+      "color": [
+       7,
+       35.4433,
+       35.4433
+      ],
+      "texture": [
+       7,
+       7.4586,
+       7.4586
+      ],
+      "body_measurements": [
+       4,
+       81.724,
+       21.5221
+      ],
+      "body_highlights": [
+       3,
+       6.6919,
+       6.6919
+      ],
+      "scoped_transects": [
+       4,
+       50.5391,
+       50.5391
+      ],
+      "native_color": [
+       4,
+       21.466,
+       0.0825
+      ],
+      "native_crack": [
+       4,
+       12.2759,
+       12.2759
+      ],
+      "normalization": [
+       4,
+       27.2454,
+       23.0883
+      ],
+      "feature_normalization": [
+       4,
+       27.2704,
+       0.025
+      ],
+      "whole_measurements": [
+       4,
+       81.5337,
+       8.7792
+      ],
+      "native_measurements_and_normalization": [
+       4,
+       81.5587,
+       0.025
+      ],
+      "owned_color_profile": [
+       7,
+       36.1131,
+       36.1131
+      ],
+      "mask_report": [
+       4,
+       10.3085,
+       10.3085
+      ],
+      "head_geometry": [
+       4,
+       58.0396,
+       58.0396
+      ],
+      "head_absence_assessment": [
+       4,
+       129.741,
+       71.7014
+      ],
+      "final_head_integrity": [
+       4,
+       132.5232,
+       2.7822
+      ],
+      "feature_fusion": [
+       4,
+       8.5508,
+       8.5508
+      ],
+      "physical_rejection": [
+       2,
+       0.1026,
+       0.1026
+      ],
+      "brightness": [
+       4,
+       0.0481,
+       0.0481
+      ],
+      "grade_observation": [
+       4,
+       515.0832,
+       77.2536
+      ],
+      "silhouette_geometry": [
+       2,
+       8.1369,
+       8.1369
+      ],
+      "model2_pipeline": [
+       1,
+       1638.0217,
+       2.1594
+      ],
+      "batch": [
+       1,
+       1638.1224,
+       0.1007
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      9,
+      8,
+      3,
+      2
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4,
+     "adapter": {
+      "mask_projection": 18.728600000031292
+     }
+    },
+    {
+     "frame": 15,
+     "begin": 7.163578999985475,
+     "end": 8.450624399993103,
+     "cpu": 1.0,
+     "stages": {
+      "model2_predict": [
+       1,
+       365.2318,
+       365.2318
+      ],
+      "full_call": [
+       1,
+       365.2418,
+       0.01
+      ],
+      "anatomical_association": [
+       2,
+       13.8885,
+       13.8885
+      ],
+      "memory_preflight": [
+       1,
+       0.0939,
+       0.0939
+      ],
+      "sam_encoder": [
+       1,
+       70.4507,
+       70.4507
+      ],
+      "sam_decode": [
+       8,
+       201.2244,
+       201.2244
+      ],
+      "mask_ownership_validation": [
+       7,
+       54.2384,
+       54.2384
+      ],
+      "mask_refinement_plan": [
+       1,
+       27.6136,
+       27.6136
+      ],
+      "refinement_selection": [
+       1,
+       22.9712,
+       0.3798
+      ],
+      "segmentation_and_ownership": [
+       2,
+       361.3289,
+       15.3052
+      ],
+      "instance_association": [
+       1,
+       27.2189,
+       12.5789
+      ],
+      "exclusive_pixels": [
+       9,
+       8.916,
+       8.916
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       3.0572,
+       2.8648
+      ],
+      "association_summary": [
+       3,
+       2.9385,
+       2.9385
+      ],
+      "fish_geometry": [
+       3,
+       9.0396,
+       9.0396
+      ],
+      "geometry_extraction": [
+       3,
+       9.0816,
+       0.042
+      ],
+      "policy_inputs": [
+       3,
+       0.7222,
+       0.7222
+      ],
+      "grading_policy_and_inputs": [
+       3,
+       9.5048,
+       8.7826
+      ],
+      "body_geometry": [
+       4,
+       81.0004,
+       46.1893
+      ],
+      "color": [
+       4,
+       24.4403,
+       24.4403
+      ],
+      "texture": [
+       4,
+       5.0375,
+       5.0375
+      ],
+      "body_measurements": [
+       3,
+       65.7729,
+       15.54
+      ],
+      "body_highlights": [
+       2,
+       4.2696,
+       4.2696
+      ],
+      "scoped_transects": [
+       2,
+       34.8111,
+       34.8111
+      ],
+      "silhouette_geometry": [
+       2,
+       13.5813,
+       13.5813
+      ],
+      "native_color": [
+       2,
+       13.3414,
+       0.0418
+      ],
+      "native_crack": [
+       2,
+       5.4671,
+       5.4671
+      ],
+      "normalization": [
+       2,
+       16.2855,
+       13.8926
+      ],
+      "feature_normalization": [
+       2,
+       16.2998,
+       0.0143
+      ],
+      "whole_measurements": [
+       3,
+       59.1169,
+       6.4868
+      ],
+      "native_measurements_and_normalization": [
+       3,
+       59.1426,
+       0.0257
+      ],
+      "owned_color_profile": [
+       5,
+       26.9281,
+       26.9281
+      ],
+      "mask_report": [
+       3,
+       5.6678,
+       5.6678
+      ],
+      "head_geometry": [
+       3,
+       59.5182,
+       59.5182
+      ],
+      "head_absence_assessment": [
+       3,
+       127.5994,
+       68.0812
+      ],
+      "final_head_integrity": [
+       3,
+       129.7496,
+       2.1502
+      ],
+      "feature_fusion": [
+       3,
+       8.4753,
+       8.4753
+      ],
+      "physical_rejection": [
+       3,
+       0.1897,
+       0.1897
+      ],
+      "brightness": [
+       3,
+       0.035,
+       0.035
+      ],
+      "grade_observation": [
+       3,
+       517.7389,
+       149.586
+      ],
+      "model2_pipeline": [
+       1,
+       1286.8951,
+       2.1453
+      ],
+      "batch": [
+       1,
+       1287.022,
+       0.1269
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      10,
+      4,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3,
+     "adapter": {
+      "mask_projection": 56.83969997335225
+     }
+    }
+   ],
+   "supplement": [
+    {
+     "frame": 1,
+     "begin": 1.4690779999946244,
+     "end": 2.343510899983812,
+     "cpu": 0.71875,
+     "stages": {
+      "surface_brightness": [
+       4,
+       11.8693,
+       11.8693
+      ],
+      "oiliness": [
+       4,
+       15.6096,
+       15.6096
+      ],
+      "diagnostic_geometry": [
+       553,
+       234.2737,
+       234.2737
+      ],
+      "diagnostic_contrast": [
+       487,
+       129.2685,
+       129.2685
+      ],
+      "diagnostic_damage": [
+       4,
+       825.1773,
+       461.6351
+      ],
+      "supplementary_surface": [
+       4,
+       874.0573,
+       21.4011
+      ],
+      "supplement": [
+       1,
+       874.4174,
+       0.3601
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4
+    },
+    {
+     "frame": 3,
+     "begin": 2.4668537999968976,
+     "end": 2.787303899996914,
+     "cpu": 0.265625,
+     "stages": {
+      "surface_brightness": [
+       1,
+       2.9079,
+       2.9079
+      ],
+      "oiliness": [
+       1,
+       3.6138,
+       3.6138
+      ],
+      "diagnostic_geometry": [
+       195,
+       86.991,
+       86.991
+      ],
+      "diagnostic_contrast": [
+       170,
+       51.1025,
+       51.1025
+      ],
+      "diagnostic_damage": [
+       1,
+       307.8631,
+       169.7696
+      ],
+      "supplementary_surface": [
+       1,
+       320.3263,
+       5.9415
+      ],
+      "supplement": [
+       1,
+       320.4327,
+       0.1064
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 1
+    },
+    {
+     "frame": 5,
+     "begin": 3.439967499987688,
+     "end": 4.173799099982716,
+     "cpu": 0.5,
+     "stages": {
+      "surface_brightness": [
+       3,
+       8.5681,
+       8.5681
+      ],
+      "oiliness": [
+       3,
+       11.2925,
+       11.2925
+      ],
+      "diagnostic_geometry": [
+       342,
+       186.3648,
+       186.3648
+      ],
+      "diagnostic_contrast": [
+       302,
+       126.8296,
+       126.8296
+      ],
+      "diagnostic_damage": [
+       3,
+       699.1519,
+       385.9575
+      ],
+      "supplementary_surface": [
+       3,
+       733.5247,
+       14.5122
+      ],
+      "supplement": [
+       1,
+       733.8135,
+       0.2888
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3
+    },
+    {
+     "frame": 9,
+     "begin": 4.931781899998896,
+     "end": 5.367550599970855,
+     "cpu": 0.265625,
+     "stages": {
+      "surface_brightness": [
+       4,
+       5.3159,
+       5.3159
+      ],
+      "oiliness": [
+       4,
+       4.1175,
+       4.1175
+      ],
+      "diagnostic_geometry": [
+       186,
+       85.6875,
+       85.6875
+      ],
+      "diagnostic_contrast": [
+       163,
+       49.2138,
+       49.2138
+      ],
+      "diagnostic_damage": [
+       4,
+       365.1009,
+       230.1996
+      ],
+      "supplementary_surface": [
+       4,
+       435.3844,
+       60.8501
+      ],
+      "supplement": [
+       1,
+       435.749,
+       0.3646
+      ]
+     },
+     "parents": 6,
+     "selected": [
+      3,
+      2,
+      8,
+      9
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3
+    },
+    {
+     "frame": 13,
+     "begin": 7.11598329996923,
+     "end": 7.736905099998694,
+     "cpu": 0.59375,
+     "stages": {
+      "surface_brightness": [
+       4,
+       9.5203,
+       9.5203
+      ],
+      "oiliness": [
+       4,
+       6.8015,
+       6.8015
+      ],
+      "diagnostic_geometry": [
+       363,
+       169.0251,
+       169.0251
+      ],
+      "diagnostic_contrast": [
+       320,
+       86.9099,
+       86.9099
+      ],
+      "diagnostic_damage": [
+       4,
+       589.3093,
+       333.3743
+      ],
+      "supplementary_surface": [
+       4,
+       620.5242,
+       14.8931
+      ],
+      "supplement": [
+       1,
+       620.9025,
+       0.3783
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      9,
+      8,
+      3,
+      2
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4
+    },
+    {
+     "frame": 15,
+     "begin": 8.485232000006363,
+     "end": 8.860354900010861,
+     "cpu": 0.203125,
+     "stages": {
+      "surface_brightness": [
+       3,
+       46.5874,
+       46.5874
+      ],
+      "oiliness": [
+       3,
+       3.3989,
+       3.3989
+      ],
+      "diagnostic_geometry": [
+       184,
+       68.0047,
+       68.0047
+      ],
+      "diagnostic_contrast": [
+       166,
+       82.0856,
+       82.0856
+      ],
+      "diagnostic_damage": [
+       3,
+       278.0699,
+       127.9796
+      ],
+      "supplementary_surface": [
+       3,
+       374.8143,
+       46.7581
+      ],
+      "supplement": [
+       1,
+       375.0934,
+       0.2791
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      10,
+      4,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 3
+    }
+   ],
+   "db": [
+    [
+     "created",
+     1,
+     3.439474600018002,
+     3.4919656999991275
+    ],
+    [
+     "updated",
+     1,
+     3.5020721000037156,
+     3.5665674000047147
+    ],
+    [
+     "updated",
+     1,
+     4.984453600016423,
+     5.097094499971718
+    ],
+    [
+     "created",
+     8,
+     8.525629899988417,
+     8.589736900001299
+    ],
+    [
+     "updated",
+     8,
+     8.607032399973832,
+     8.703758599993307
+    ],
+    [
+     "updated",
+     8,
+     8.91018740000436,
+     9.076163100020494
+    ],
+    [
+     "updated",
+     1,
+     9.107442000007723,
+     9.210671100008767
+    ],
+    [
+     "updated",
+     8,
+     9.238347799982876,
+     9.356047499983106
+    ]
+   ],
+   "creates": [
+    1,
+    8
+   ],
+   "latency": {
+    "1": 3.41104,
+    "8": 8.1294
+   },
+   "active": "904b36c3c65df8cda8557d35a0fe883ff01340a3081f2d6522f1af8d941f5c4c",
+   "native": "876c25b48c6902a7f8ff288ccae86b2dbe51ad20034ba65e8ea90bb7724f0e72",
+   "model_calls": [
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 10.224000026937574
+     }
+    ],
+    [
+     "retry",
+     [
+      351,
+      420,
+      3
+     ],
+     {
+      "mask_projection": 1.927000004798174
+     }
+    ],
+    [
+     "retry",
+     [
+      285,
+      426,
+      3
+     ],
+     {
+      "mask_projection": 1.1314000003039837
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 17.620099999476224
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 11.253700009547174
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 32.31809998396784
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 13.368799991440028
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 17.700299969874322
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 18.728600000031292
+     }
+    ],
+    [
+     "retry",
+     [
+      245,
+      441,
+      3
+     ],
+     {
+      "mask_projection": 1.8705999827943742
+     }
+    ],
+    [
+     "retry",
+     [
+      285,
+      425,
+      3
+     ],
+     {
+      "mask_projection": 2.7196999872103333
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 56.83969997335225
+     }
+    ]
+   ],
+   "frames": 16,
+   "input_sha256": "21b48d9bfdcbbf82fd563a864a1d11a2d041ec11a5b61252cb248500a0cf67ee",
+   "input_end": 8.515081899997313,
+   "quality_end": 8.527097599988338,
+   "surface_end": 8.911148499988485,
+   "retire_end": 8.969373299973086,
+   "total": 9.357961700006854,
+   "cpu": 35.046875,
+   "peak": 641640960,
+   "stats": {
+    "recording_enabled": true,
+    "quality_worker": {
+     "completed_batches": 8,
+     "busy_seconds": 7.848,
+     "utilization": 0.8406,
+     "batches_per_second": 0.8569
+    },
+    "timings": {
+     "model1_inference": {
+      "count": 16,
+      "min": 18.501,
+      "p25": 36.618,
+      "p50": 71.168,
+      "mean": 64.263,
+      "p75": 80.205,
+      "p90": 107.367,
+      "p95": 111.452,
+      "p99": 114.924,
+      "max": 115.793,
+      "unit": "ms"
+     },
+     "tracker": {
+      "count": 16,
+      "min": 0.599,
+      "p25": 1.274,
+      "p50": 1.475,
+      "mean": 1.462,
+      "p75": 1.675,
+      "p90": 1.815,
+      "p95": 1.957,
+      "p99": 2.22,
+      "max": 2.286,
+      "unit": "ms"
+     },
+     "quality_queue_wait": {
+      "count": 8,
+      "min": 0.571,
+      "p25": 0.891,
+      "p50": 1.259,
+      "mean": 1.542,
+      "p75": 1.821,
+      "p90": 2.64,
+      "p95": 3.206,
+      "p99": 3.658,
+      "max": 3.771,
+      "unit": "ms"
+     },
+     "capture_to_submission": {
+      "count": 8,
+      "min": 21.418,
+      "p25": 2077.619,
+      "p50": 3449.428,
+      "mean": 3319.087,
+      "p75": 4657.349,
+      "p90": 5348.593,
+      "p95": 5905.017,
+      "p99": 6350.156,
+      "max": 6461.441,
+      "unit": "ms"
+     },
+     "event_tracking": {
+      "count": 16,
+      "min": 0.017,
+      "p25": 0.086,
+      "p50": 0.099,
+      "mean": 0.458,
+      "p75": 0.293,
+      "p90": 1.298,
+      "p95": 1.886,
+      "p99": 2.744,
+      "max": 2.958,
+      "unit": "ms"
+     },
+     "overlay_rendering": {
+      "count": 16,
+      "min": 0.601,
+      "p25": 1.849,
+      "p50": 3.058,
+      "mean": 3.982,
+      "p75": 4.512,
+      "p90": 8.039,
+      "p95": 9.489,
+      "p99": 12.468,
+      "max": 13.213,
+      "unit": "ms"
+     },
+     "total_processing": {
+      "count": 16,
+      "min": 23.116,
+      "p25": 49.544,
+      "p50": 81.329,
+      "mean": 79.915,
+      "p75": 97.297,
+      "p90": 132.046,
+      "p95": 152.983,
+      "p99": 168.342,
+      "max": 172.182,
+      "unit": "ms"
+     },
+     "model2_native_mask_projection": {
+      "count": 8,
+      "min": 10.224,
+      "p25": 12.84,
+      "p50": 17.66,
+      "mean": 22.257,
+      "p75": 22.126,
+      "p90": 39.675,
+      "p95": 48.257,
+      "p99": 55.123,
+      "max": 56.84,
+      "unit": "ms"
+     },
+     "model2_inference": {
+      "count": 8,
+      "min": 226.195,
+      "p25": 287.021,
+      "p50": 306.319,
+      "mean": 291.725,
+      "p75": 307.309,
+      "p90": 309.557,
+      "p95": 311.575,
+      "p99": 313.189,
+      "max": 313.593,
+      "unit": "ms"
+     },
+     "association": {
+      "count": 8,
+      "min": 2.582,
+      "p25": 7.274,
+      "p50": 14.342,
+      "mean": 36.529,
+      "p75": 22.256,
+      "p90": 82.986,
+      "p95": 139.561,
+      "p99": 184.82,
+      "max": 196.135,
+      "unit": "ms"
+     },
+     "roi_extraction": {
+      "count": 8,
+      "min": 0.089,
+      "p25": 0.254,
+      "p50": 0.287,
+      "mean": 0.259,
+      "p75": 0.312,
+      "p90": 0.323,
+      "p95": 0.33,
+      "p99": 0.334,
+      "max": 0.336,
+      "unit": "ms"
+     },
+     "part_assignment": {
+      "count": 8,
+      "min": 0.429,
+      "p25": 1.732,
+      "p50": 3.029,
+      "mean": 2.728,
+      "p75": 3.646,
+      "p90": 3.946,
+      "p95": 4.262,
+      "p99": 4.514,
+      "max": 4.577,
+      "unit": "ms"
+     },
+     "segmentation": {
+      "count": 8,
+      "min": 0.0,
+      "p25": 146.267,
+      "p50": 208.048,
+      "mean": 182.029,
+      "p75": 236.823,
+      "p90": 304.358,
+      "p95": 319.821,
+      "p99": 332.191,
+      "max": 335.284,
+      "unit": "ms"
+     },
+     "sam_embedding": {
+      "count": 6,
+      "min": 24.516,
+      "p25": 26.777,
+      "p50": 42.145,
+      "mean": 45.557,
+      "p75": 64.822,
+      "p90": 69.356,
+      "p95": 69.928,
+      "p99": 70.386,
+      "max": 70.5,
+      "unit": "ms"
+     },
+     "sam_prompt": {
+      "count": 6,
+      "min": 125.589,
+      "p25": 139.044,
+      "p50": 158.674,
+      "mean": 159.962,
+      "p75": 176.73,
+      "p90": 190.805,
+      "p95": 196.196,
+      "p99": 200.509,
+      "max": 201.587,
+      "unit": "ms"
+     },
+     "sam_ownership": {
+      "count": 6,
+      "min": 3.641,
+      "p25": 4.944,
+      "p50": 8.062,
+      "mean": 9.577,
+      "p75": 12.91,
+      "p90": 16.647,
+      "p95": 17.957,
+      "p99": 19.006,
+      "max": 19.268,
+      "unit": "ms"
+     },
+     "sam_refinement": {
+      "count": 6,
+      "min": 22.117,
+      "p25": 26.233,
+      "p50": 27.009,
+      "mean": 36.715,
+      "p75": 35.945,
+      "p90": 58.98,
+      "p95": 69.12,
+      "p99": 77.231,
+      "max": 79.259,
+      "unit": "ms"
+     },
+     "quality_batch": {
+      "count": 8,
+      "min": 352.203,
+      "p25": 767.111,
+      "p50": 922.756,
+      "mean": 980.996,
+      "p75": 1326.288,
+      "p90": 1502.312,
+      "p95": 1570.213,
+      "p99": 1624.534,
+      "max": 1638.114,
+      "unit": "ms"
+     },
+     "grading_engine": {
+      "count": 25,
+      "min": 1.321,
+      "p25": 1.538,
+      "p50": 1.799,
+      "mean": 2.016,
+      "p75": 2.235,
+      "p90": 2.677,
+      "p95": 3.437,
+      "p99": 3.941,
+      "max": 4.04,
+      "unit": "ms"
+     },
+     "hsv": {
+      "count": 25,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "color": {
+      "count": 25,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 4.57,
+      "mean": 3.638,
+      "p75": 5.567,
+      "p90": 7.407,
+      "p95": 7.897,
+      "p99": 8.239,
+      "max": 8.344,
+      "unit": "ms"
+     },
+     "texture": {
+      "count": 25,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "supporting_measurement": {
+      "count": 19,
+      "min": 2.021,
+      "p25": 40.538,
+      "p50": 67.875,
+      "mean": 79.528,
+      "p75": 86.546,
+      "p90": 159.872,
+      "p95": 242.429,
+      "p99": 244.857,
+      "max": 245.464,
+      "unit": "ms"
+     },
+     "native_crack": {
+      "count": 17,
+      "min": 1.304,
+      "p25": 1.684,
+      "p50": 2.449,
+      "mean": 2.558,
+      "p75": 2.907,
+      "p90": 4.257,
+      "p95": 4.681,
+      "p99": 5.227,
+      "max": 5.364,
+      "unit": "ms"
+     },
+     "mask_processing": {
+      "count": 25,
+      "min": 0.224,
+      "p25": 0.843,
+      "p50": 1.039,
+      "mean": 1.259,
+      "p75": 1.411,
+      "p90": 1.944,
+      "p95": 2.63,
+      "p99": 4.862,
+      "max": 5.516,
+      "unit": "ms"
+     },
+     "grading_policy": {
+      "count": 25,
+      "min": 1.317,
+      "p25": 1.535,
+      "p50": 1.795,
+      "mean": 2.011,
+      "p75": 2.229,
+      "p90": 2.671,
+      "p95": 3.431,
+      "p99": 3.933,
+      "max": 4.032,
+      "unit": "ms"
+     },
+     "geometry": {
+      "count": 25,
+      "min": 0.072,
+      "p25": 0.649,
+      "p50": 0.839,
+      "mean": 2.142,
+      "p75": 3.53,
+      "p90": 5.135,
+      "p95": 5.684,
+      "p99": 8.77,
+      "max": 9.706,
+      "unit": "ms"
+     },
+     "feature_normalization": {
+      "count": 17,
+      "min": 4.803,
+      "p25": 5.182,
+      "p50": 6.814,
+      "mean": 6.824,
+      "p75": 7.642,
+      "p90": 9.976,
+      "p95": 10.119,
+      "p99": 10.223,
+      "max": 10.249,
+      "unit": "ms"
+     },
+     "capture_to_quality_result": {
+      "count": 8,
+      "min": 1468.634,
+      "p25": 3003.587,
+      "p50": 4093.724,
+      "mean": 4309.373,
+      "p75": 5335.668,
+      "p90": 6894.628,
+      "p95": 7337.085,
+      "p99": 7691.051,
+      "max": 7779.542,
+      "unit": "ms"
+     },
+     "sampling_wait": {
+      "count": 17,
+      "min": 50.0,
+      "p25": 50.0,
+      "p50": 50.0,
+      "mean": 50.0,
+      "p75": 50.0,
+      "p90": 50.0,
+      "p95": 50.0,
+      "p99": 50.0,
+      "max": 50.0,
+      "unit": "ms"
+     },
+     "background_surface": {
+      "count": 19,
+      "min": 0.964,
+      "p25": 96.38,
+      "p50": 155.464,
+      "mean": 176.786,
+      "p75": 271.191,
+      "p90": 322.534,
+      "p95": 334.125,
+      "p99": 354.469,
+      "max": 359.555,
+      "unit": "ms"
+     },
+     "first_detection_to_verdict": {
+      "count": 2,
+      "min": 3400.217,
+      "p25": 4576.462,
+      "p50": 5752.706,
+      "mean": 5752.706,
+      "p75": 6928.95,
+      "p90": 7634.697,
+      "p95": 7869.946,
+      "p99": 8058.145,
+      "max": 8105.195,
+      "unit": "ms"
+     },
+     "creation_to_first_commit": {
+      "count": 2,
+      "min": 90.936,
+      "p25": 101.589,
+      "p50": 112.242,
+      "mean": 112.242,
+      "p75": 122.895,
+      "p90": 129.287,
+      "p95": 131.418,
+      "p99": 133.122,
+      "max": 133.548,
+      "unit": "ms"
+     },
+     "lock_to_verdict_commit": {
+      "count": 2,
+      "min": 91.041,
+      "p25": 101.708,
+      "p50": 112.375,
+      "mean": 112.375,
+      "p75": 123.042,
+      "p90": 129.442,
+      "p95": 131.575,
+      "p99": 133.282,
+      "max": 133.708,
+      "unit": "ms"
+     },
+     "event_persistence": {
+      "count": 8,
+      "min": 52.475,
+      "p25": 64.38,
+      "p50": 99.961,
+      "mean": 97.153,
+      "p75": 113.888,
+      "p90": 132.164,
+      "p95": 149.06,
+      "p99": 162.577,
+      "max": 165.956,
+      "unit": "ms"
+     },
+     "structural_damage": {
+      "count": 6,
+      "min": 0.208,
+      "p25": 0.249,
+      "p50": 0.302,
+      "mean": 0.423,
+      "p75": 0.575,
+      "p90": 0.74,
+      "p95": 0.784,
+      "p99": 0.82,
+      "max": 0.829,
+      "unit": "ms"
+     }
+    },
+    "confidence_distributions": {
+     "Body": {
+      "count": 250,
+      "min": 27.071,
+      "p25": 49.387,
+      "p50": 90.238,
+      "mean": 75.596,
+      "p75": 99.694,
+      "p90": 99.975,
+      "p95": 99.977,
+      "p99": 99.99,
+      "max": 99.99,
+      "unit": "percent"
+     },
+     "Head": {
+      "count": 138,
+      "min": 55.235,
+      "p25": 79.444,
+      "p50": 91.625,
+      "mean": 87.787,
+      "p75": 99.357,
+      "p90": 99.923,
+      "p95": 99.941,
+      "p99": 99.972,
+      "max": 99.972,
+      "unit": "percent"
+     },
+     "Tail": {
+      "count": 72,
+      "min": 25.565,
+      "p25": 87.53,
+      "p50": 98.203,
+      "mean": 87.512,
+      "p75": 99.63,
+      "p90": 99.877,
+      "p95": 99.883,
+      "p99": 99.889,
+      "max": 99.889,
+      "unit": "percent"
+     }
+    },
+    "calls_per_second": {
+     "model1": 0,
+     "model2": 1,
+     "model2_roi": 3
+    },
+    "processing_fps": 0,
+    "counters": {
+     "model1": 16,
+     "model2_skipped_quality_worker_busy": 40,
+     "quality_deferred": 40,
+     "model2": 8,
+     "model2_roi": 25,
+     "surface_priority_lowered": 1,
+     "model2_skipped_interval_not_due": 16,
+     "superseded_surfaces": 4,
+     "model2_skipped_finalized_track": 10
+    }
+   },
+   "observations": [
+    [
+     1,
+     1,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "d4a6cd1bfd7e5530c68f954b9e8b243ca7d20dc2608c39d260b441e85b397b9a",
+     "592ddac1ae28df89bc5a5ce0e229e892a3638df084492e90da233257faa482f0"
+    ],
+    [
+     1,
+     2,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "f83dccbd9266fc26484c2783202ab9336ed28a74b43c66b648c81210142782d0",
+     "2058596d272bcec2e80d9ad00854e81cdf9225f22cdd5517ad2c08e5de0b87bf"
+    ],
+    [
+     1,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "e247a31a98ffd50cfcf2ab9d9d8669b5bcb33540cb3b5af0a1494127264be284",
+     "e2b878390bbc50ab985fe46a2718521bde6f90e8be1dea10dd771c5127ca8332"
+    ],
+    [
+     1,
+     4,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c704d44d6d85b5d280de92e2e821c03df3687495b9b8920e1a5a003ae69abc87",
+     "243f2f5f36fa7dc6afc1cff2bab4ed84e1647ebc4c91cdda96593154a231aa19"
+    ],
+    [
+     3,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "230b618dfc324d0ef375cc17e3392d7d2bd1485bbb4125280c5e1493db5669e8",
+     "5b25efac4887d7e8b0b6b9885593089e2b129f710ac4b2b9768e371308e5dcbf"
+    ],
+    [
+     5,
+     1,
+     "Class C",
+     0.6334343589542238,
+     "GR_WEIGHTED_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.7485425265650573,
+      "size": 0.036928097977209494,
+      "color": 0.14716054806687803,
+      "texture": 0.048693796011180714,
+      "crack": 0.01867503137967445
+     },
+     "6133f1b9da494a15a2f9f88a18ae6520ad1471051a1154003c2ebf51d36b5092",
+     "9981fff2a372ac3ef29078e7a6e4317c4a779014852f386cd383bc64683917ae"
+    ],
+    [
+     5,
+     2,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_overlapping",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "4586e953e6868408ad1dce5ff8f8cbbbb3836654000be604ed7a7ecfa2167f35",
+     "8e46b696f18d5276e804b73ac1b75b4da4bb4652915fcfd817e4faca9b146213"
+    ],
+    [
+     5,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "dd43ab9bc32bd58d0021932791335e19a0f1bc728ace658ea428225d4dd2fbb0",
+     "8027fc58bfccc4c874d3f7c847ea3472bd82a38bcba3105952df9b45c2ee901c"
+    ],
+    [
+     7,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "a75a9a4e260dfd385e83ce6116b259776a1f1c1c80f2d070abb4c1f0e9906f30"
+    ],
+    [
+     7,
+     5,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     7,
+     6,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     7,
+     7,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     9,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "220775052a5d343ad0de1b90c9f303946bbcebc4990cbac34b29e33771f31d29",
+     "903f4bec29b0e28a048682a50f349dd686f9566c8691088dbf009706ac47b3c2"
+    ],
+    [
+     9,
+     2,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_overlapping",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "4704314c03ac13499fe74bc71dfbb1324294f1ac42c1679ff5e8011f8f16cac5",
+     "c364e0a19f670828718c19b9792045f577e1dfdabe5d88e894a69d44d9bb56c0"
+    ],
+    [
+     9,
+     8,
+     "Ungraded",
+     null,
+     "UG_HEAD_IDENTITY_UNCERTAIN",
+     "unverified_head_identity",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "a827075035e16d95b45a5b1df75c7eb36a926ae66be45c35327a2e46211cc88d",
+     "050a1348bdb4a10833339af910c61ff983c570a1412f4d292f399d261589a8e3"
+    ],
+    [
+     9,
+     9,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "a0be18d0b48d61eb971dd19bffc655529f564bb46483deb3937ba6dfed527be4"
+    ],
+    [
+     11,
+     10,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "e052661c8c24a2c16e18298b7637efe67e80e3d61bf503bfa9b56200202bf7b8"
+    ],
+    [
+     11,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "eec172445001d843c08b11fd331237d2988805ccd1338f176ea986daf8d51bf3"
+    ],
+    [
+     13,
+     9,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "06b5d722bfb089db36bef6d338a52444590060603cabf7e83affa9a73843c0e9",
+     "971f2cc16e97cec3bd5794ff25531ddef9be65d57151e899ea9f950625704d2b"
+    ],
+    [
+     13,
+     8,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "38200364bb7571c2ecb10c10f06fd36425a22f97d2847057d439e9e74dbdd933",
+     "1a348052d500859f89fb32b8513dde813f9891e97b45752a88f03241741c0ef4"
+    ],
+    [
+     13,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "9e93789c12ac6f09ff9509a3748a8a180ddc20c32ff9bc6b59ae0caa8e5bc83c",
+     "231fd409bf0828552a5f4b505f08c434faa918278349b5d3272d210db593be42"
+    ],
+    [
+     13,
+     2,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "78c0bb5aceb133c32bcb49e2bca1dc3f3c05de323f096e540cf865940f0a8e82",
+     "f1048c1ed400ae936bc1f75c4574b20bac7ef681c94a96aefd65a8300e795542"
+    ],
+    [
+     15,
+     10,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "6106d6f927be6bdd0206408a98abc3ef01aaa5dd0dfe21f859944cce6b18c594",
+     "8637025419a819db000106dc705529f3a7d9c7c6daa4cbbcaa2d1519e2a82f60"
+    ],
+    [
+     15,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "ungraded_occluded",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "fd83c7a786c3808ecb7d4e0c64aa0086e7a08e60fbc0fe687ba873a85f86dcdd"
+    ],
+    [
+     15,
+     8,
+     "Rejected",
+     null,
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "confirmed_absent",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "02fd48d259e3aa64bedbc798fe8ab1bb6b44283409380ac907dc18be49afe060",
+     "871c342c6865210623a56dcd066c01bbbb6f0a1e5fbeddb65519c9b4c532dc7e"
+    ]
+   ],
+   "masks": [
+    [
+     1,
+     1,
+     "2644a11a0532a4fe910632382a0344d51b503088ce96659ea187c9ffca18eca4"
+    ],
+    [
+     1,
+     2,
+     "4bfdda41e56ed0fcbfbbeed7db6dc724a88a85002762c21120bf616a1c9bbc5e"
+    ],
+    [
+     1,
+     3,
+     "74a208691486d690a29a3bbb879f5c642440f1fb71668599a18586e779f0f53d"
+    ],
+    [
+     1,
+     4,
+     "7fd8ec4fb5944c63e1697fb6419b56d5868a321c369fe605f6b71c5565078fe2"
+    ],
+    [
+     3,
+     1,
+     "b3099ed4460610ab30480e7ac1e208eab31d90d0ef20db2532fedb697bbbed9a"
+    ],
+    [
+     3,
+     2,
+     "b3da568052d59e3b3290a2f1152e32970998d583d9740f8e4631155d71a3e194"
+    ],
+    [
+     3,
+     3,
+     "8f3e4604fe7535f697258ec07857a7ddc758129167ca78fa37156f3f7d5be80a"
+    ],
+    [
+     3,
+     4,
+     "48897d7c9be4f25438d23d8c61d72fc2f894f160d9360f52b1bc1ba2e87d7649"
+    ],
+    [
+     5,
+     1,
+     "de516c6411b3cabfff29df346c2b715d4def9a4f9ad2c94c74e891f9d91f7e1e"
+    ],
+    [
+     5,
+     2,
+     "86c35b004ead8bcf554a368403f3a90487aef75a7a9648d66d99d899e0a586ab"
+    ],
+    [
+     5,
+     3,
+     "19254b1b19751acc027718dbca3b855b4a6cce0e99a1ea8d1795bcbaa3949119"
+    ],
+    [
+     5,
+     4,
+     "42dcacf0598f33c9e57e8a0c1be25ff75a54d9436f0bccb4c6e610a0bdf73d7a"
+    ],
+    [
+     9,
+     1,
+     "35ba735f95ed5c9917c3321884586712e5820254569661c9c2002fc695bf69c4"
+    ],
+    [
+     9,
+     3,
+     "1751a0ad13d36a5a2cb0d09f0ed9363b419256f5aa0bc8c4a48d0098d3032ad8"
+    ],
+    [
+     9,
+     4,
+     "b093a4f96d7570dacd315cb22d6d0db1fbb77bf5c657f49162214c0be1f648c9"
+    ],
+    [
+     9,
+     2,
+     "336e5fe7e5b7f164a7e502f5c0942a74b2f9d05ce6cc29f42c5d61b239f85376"
+    ],
+    [
+     9,
+     8,
+     "351e77bb7dcae383fdcfe6a29168f1aaa557cd05f1ee3a7e19b3526ff33e7275"
+    ],
+    [
+     9,
+     9,
+     "9006b84ee59fae20514d3ff0bda5a380ebb12b5bdf89fa86af305661bc77db59"
+    ],
+    [
+     13,
+     10,
+     "c9200afd78d32437436e9a6e3195541d2b0f3304cc52a9fb429ffd06e37f33da"
+    ],
+    [
+     13,
+     1,
+     "ece30cb0a54e0dc9728bd9dd3566f2a06f9bcd71960f67f0720d71cee485f276"
+    ],
+    [
+     13,
+     9,
+     "3ba8c6d447ee4725a7484d61c8a13ee7401abcc8cd23a894948d736860f8bd82"
+    ],
+    [
+     13,
+     8,
+     "0a7991fdfb4f347f4615380fcf797f356805063f830291f344d4d6f43f20be2f"
+    ],
+    [
+     13,
+     4,
+     "61435b8550bd5f93b64dcc14d1f28d10398167d2a6974176ec9aac7cc011e458"
+    ],
+    [
+     13,
+     3,
+     "68bfcc2a9dc10b152854093903c12a45c974b1f07bc0e90c05714c05a19c4030"
+    ],
+    [
+     13,
+     2,
+     "71b1039eea07400e7a92f518ddd72f4761edf5f06164d0367db2461c1cf37838"
+    ],
+    [
+     15,
+     10,
+     "b30f33dc8dae1a143bbf8732a13cc726eaf0ce612fc466a70100b35933ead02e"
+    ],
+    [
+     15,
+     1,
+     "cc4a61f7264a5b17af717817e3fd08fe80827f38da524187f4f77792b322bedd"
+    ],
+    [
+     15,
+     9,
+     "154cadae7168cce18f562fc3043f4216e38369038bdbee3c79e30c49a80425a4"
+    ],
+    [
+     15,
+     3,
+     "fc000fb9307a097629ef3b49b27c8ed0b83f32c6ce8aaedc92e4661351a43c9a"
+    ],
+    [
+     15,
+     4,
+     "6d1543ff9d75779a29673b0d1ea04c74f463994217b7dc19ad308cf46c68b7ff"
+    ],
+    [
+     15,
+     8,
+     "8bfe40263c6061504fc2bc7797524265a66c59b8ece582620bb78523d66c2bbb"
+    ],
+    [
+     15,
+     2,
+     "565935bd27662b34098f39e3a4694154fef8f7ddb93865a9e47157677edf0edd"
+    ]
+   ],
+   "events": [
+    [
+     1,
+     "Class C",
+     "present",
+     "GR_WEIGHTED_SUPPORT",
+     "final_verdict"
+    ],
+    [
+     8,
+     "Rejected",
+     "confirmed_absent",
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "final_verdict"
+    ]
+   ],
+   "source_frames": [
+    [
+     1,
+     5
+    ],
+    [
+     8,
+     15
+    ]
+   ],
+   "hardware": [
+    [
+     0,
+     60,
+     1717,
+     1098
+    ],
+    [
+     56,
+     61,
+     1717,
+     1078
+    ],
+    [
+     94,
+     63,
+     1717,
+     927
+    ],
+    [
+     4,
+     60,
+     1717,
+     781
+    ],
+    [
+     72,
+     62,
+     1717,
+     731
+    ],
+    [
+     5,
+     60,
+     1717,
+     638
+    ],
+    [
+     66,
+     62,
+     1717,
+     798
+    ],
+    [
+     3,
+     60,
+     1717,
+     1254
+    ],
+    [
+     6,
+     61,
+     1717,
+     1120
+    ],
+    [
+     83,
+     62,
+     1717,
+     1031
+    ],
+    [
+     0,
+     61,
+     1717,
+     985
+    ],
+    [
+     26,
+     62,
+     1717,
+     946
+    ],
+    [
+     25,
+     61,
+     1717,
+     888
+    ],
+    [
+     100,
+     63,
+     1717,
+     917
+    ],
+    [
+     0,
+     61,
+     1717,
+     936
+    ],
+    [
+     69,
+     62,
+     1717,
+     897
+    ],
+    [
+     0,
+     61,
+     1717,
+     858
+    ],
+    [
+     0,
+     60,
+     1717,
+     861
+    ]
+   ]
+  },
+  {
+   "mode": "paced",
+   "batch": [
+    {
+     "frame": 1,
+     "begin": 0.022995500010438263,
+     "end": 1.6549727999954484,
+     "cpu": 1.515625,
+     "stages": {
+      "model2_predict": [
+       3,
+       885.5068,
+       885.5068
+      ],
+      "full_call": [
+       1,
+       362.7839,
+       0.0226
+      ],
+      "anatomical_association": [
+       2,
+       2.6564,
+       2.6564
+      ],
+      "memory_preflight": [
+       1,
+       0.122,
+       0.122
+      ],
+      "sam_encoder": [
+       1,
+       70.0995,
+       70.0995
+      ],
+      "sam_decode": [
+       4,
+       123.7853,
+       123.7853
+      ],
+      "mask_ownership_validation": [
+       2,
+       7.4125,
+       7.4125
+      ],
+      "mask_refinement_plan": [
+       1,
+       19.1577,
+       19.1577
+      ],
+      "segmentation_and_ownership": [
+       1,
+       227.9792,
+       7.4022
+      ],
+      "instance_association": [
+       1,
+       7.7965,
+       6.2488
+      ],
+      "exclusive_pixels": [
+       12,
+       5.5438,
+       5.5438
+      ],
+      "retry_call": [
+       2,
+       522.7723,
+       0.0268
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       532.6456,
+       7.8228
+      ],
+      "association_summary": [
+       4,
+       1.0117,
+       1.0117
+      ],
+      "fish_geometry": [
+       4,
+       7.4091,
+       7.4091
+      ],
+      "geometry_extraction": [
+       4,
+       7.4384,
+       0.0293
+      ],
+      "policy_inputs": [
+       4,
+       0.216,
+       0.216
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       6.3785,
+       6.1625
+      ],
+      "body_measurements": [
+       4,
+       58.7413,
+       11.3177
+      ],
+      "color": [
+       6,
+       32.6011,
+       32.6011
+      ],
+      "native_color": [
+       4,
+       24.2928,
+       0.0612
+      ],
+      "native_crack": [
+       4,
+       8.3212,
+       8.3212
+      ],
+      "texture": [
+       6,
+       5.2386,
+       5.2386
+      ],
+      "normalization": [
+       4,
+       22.9211,
+       19.6114
+      ],
+      "feature_normalization": [
+       4,
+       22.9426,
+       0.0215
+      ],
+      "whole_measurements": [
+       4,
+       69.1368,
+       7.3704
+      ],
+      "native_measurements_and_normalization": [
+       4,
+       69.1579,
+       0.0211
+      ],
+      "owned_color_profile": [
+       6,
+       29.3864,
+       29.3864
+      ],
+      "scoped_transects": [
+       4,
+       46.7462,
+       46.7462
+      ],
+      "mask_report": [
+       4,
+       5.9195,
+       5.9195
+      ],
+      "head_geometry": [
+       4,
+       79.4535,
+       79.4535
+      ],
+      "head_absence_assessment": [
+       4,
+       164.8936,
+       85.4401
+      ],
+      "final_head_integrity": [
+       4,
+       207.1542,
+       42.2606
+      ],
+      "feature_fusion": [
+       4,
+       10.5171,
+       10.5171
+      ],
+      "physical_rejection": [
+       3,
+       0.1218,
+       0.1218
+      ],
+      "brightness": [
+       4,
+       0.0376,
+       0.0376
+      ],
+      "grade_observation": [
+       4,
+       496.4796,
+       41.1199
+      ],
+      "body_geometry": [
+       4,
+       72.1262,
+       45.9765
+      ],
+      "body_highlights": [
+       2,
+       3.2428,
+       3.2428
+      ],
+      "silhouette_geometry": [
+       1,
+       4.3832,
+       4.3832
+      ],
+      "model2_pipeline": [
+       1,
+       1631.8812,
+       2.076
+      ],
+      "batch": [
+       1,
+       1631.9589,
+       0.0777
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4,
+     "adapter": {
+      "mask_projection": 19.263300055172294
+     }
+    },
+    {
+     "frame": 15,
+     "begin": 1.8196131000295281,
+     "end": 4.06748470000457,
+     "cpu": 1.6875,
+     "stages": {
+      "model2_predict": [
+       3,
+       921.3392,
+       921.3392
+      ],
+      "full_call": [
+       1,
+       479.6746,
+       0.0108
+      ],
+      "anatomical_association": [
+       2,
+       7.0558,
+       7.0558
+      ],
+      "memory_preflight": [
+       1,
+       0.1587,
+       0.1587
+      ],
+      "sam_encoder": [
+       1,
+       84.7112,
+       84.7112
+      ],
+      "sam_decode": [
+       8,
+       277.8589,
+       277.8589
+      ],
+      "mask_ownership_validation": [
+       7,
+       38.0828,
+       38.0828
+      ],
+      "mask_refinement_plan": [
+       1,
+       21.2429,
+       21.2429
+      ],
+      "refinement_selection": [
+       1,
+       14.5456,
+       0.3002
+      ],
+      "segmentation_and_ownership": [
+       2,
+       430.2932,
+       13.4942
+      ],
+      "instance_association": [
+       1,
+       18.7491,
+       9.277
+      ],
+      "exclusive_pixels": [
+       21,
+       14.9018,
+       14.9018
+      ],
+      "retry_call": [
+       2,
+       441.6983,
+       0.0229
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       452.8916,
+       7.8792
+      ],
+      "association_summary": [
+       7,
+       6.8452,
+       6.8452
+      ],
+      "fish_geometry": [
+       7,
+       9.6399,
+       9.6399
+      ],
+      "geometry_extraction": [
+       7,
+       9.7007,
+       0.0608
+      ],
+      "policy_inputs": [
+       7,
+       0.39,
+       0.39
+      ],
+      "grading_policy_and_inputs": [
+       7,
+       15.8692,
+       15.4792
+      ],
+      "body_geometry": [
+       10,
+       143.0517,
+       91.2826
+      ],
+      "color": [
+       11,
+       55.2086,
+       55.2086
+      ],
+      "texture": [
+       11,
+       12.1761,
+       12.1761
+      ],
+      "body_measurements": [
+       7,
+       130.5768,
+       31.0396
+      ],
+      "body_highlights": [
+       5,
+       8.8349,
+       8.8349
+      ],
+      "scoped_transects": [
+       6,
+       60.8277,
+       60.8277
+      ],
+      "silhouette_geometry": [
+       3,
+       14.5263,
+       14.5263
+      ],
+      "native_color": [
+       6,
+       32.6892,
+       0.1023
+      ],
+      "native_crack": [
+       6,
+       17.9468,
+       17.9468
+      ],
+      "normalization": [
+       6,
+       42.095,
+       34.2428
+      ],
+      "feature_normalization": [
+       6,
+       42.1298,
+       0.0348
+      ],
+      "whole_measurements": [
+       7,
+       125.8685,
+       12.5301
+      ],
+      "native_measurements_and_normalization": [
+       7,
+       125.9103,
+       0.0418
+      ],
+      "owned_color_profile": [
+       12,
+       67.9656,
+       67.9656
+      ],
+      "mask_report": [
+       7,
+       11.9157,
+       11.9157
+      ],
+      "head_geometry": [
+       7,
+       128.9192,
+       128.9192
+      ],
+      "head_absence_assessment": [
+       7,
+       273.7209,
+       144.8017
+      ],
+      "final_head_integrity": [
+       7,
+       279.9505,
+       6.2296
+      ],
+      "feature_fusion": [
+       7,
+       14.0165,
+       14.0165
+      ],
+      "physical_rejection": [
+       6,
+       0.2547,
+       0.2547
+      ],
+      "brightness": [
+       7,
+       0.0609,
+       0.0609
+      ],
+      "grade_observation": [
+       7,
+       853.1508,
+       103.0349
+      ],
+      "model2_pipeline": [
+       1,
+       2247.7492,
+       3.0053
+      ],
+      "batch": [
+       1,
+       2247.8499,
+       0.1007
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      10,
+      1,
+      9,
+      3,
+      4,
+      8,
+      2
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7,
+     "adapter": {
+      "mask_projection": 40.1856999960728
+     }
+    },
+    {
+     "frame": 34,
+     "begin": 4.315488499996718,
+     "end": 7.598396399989724,
+     "cpu": 2.3125,
+     "stages": {
+      "model2_predict": [
+       3,
+       1484.3449,
+       1484.3449
+      ],
+      "full_call": [
+       1,
+       601.8397,
+       0.0162
+      ],
+      "anatomical_association": [
+       2,
+       16.168,
+       16.168
+      ],
+      "memory_preflight": [
+       1,
+       0.3859,
+       0.3859
+      ],
+      "sam_encoder": [
+       1,
+       60.7367,
+       60.7367
+      ],
+      "sam_decode": [
+       8,
+       446.536,
+       446.536
+      ],
+      "mask_ownership_validation": [
+       4,
+       54.0973,
+       54.0973
+      ],
+      "mask_refinement_plan": [
+       1,
+       41.9844,
+       41.9844
+      ],
+      "segmentation_and_ownership": [
+       2,
+       602.9746,
+       15.4868
+      ],
+      "instance_association": [
+       1,
+       46.9414,
+       18.9686
+      ],
+      "exclusive_pixels": [
+       18,
+       18.4492,
+       18.4492
+      ],
+      "retry_call": [
+       2,
+       882.5508,
+       0.0294
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       905.0358,
+       15.3722
+      ],
+      "association_summary": [
+       6,
+       6.3545,
+       6.3545
+      ],
+      "fish_geometry": [
+       6,
+       6.657,
+       6.657
+      ],
+      "geometry_extraction": [
+       6,
+       6.7221,
+       0.0651
+      ],
+      "policy_inputs": [
+       6,
+       0.3336,
+       0.3336
+      ],
+      "grading_policy_and_inputs": [
+       6,
+       16.5355,
+       16.2019
+      ],
+      "body_geometry": [
+       10,
+       233.9401,
+       143.3453
+      ],
+      "color": [
+       10,
+       61.2592,
+       61.2592
+      ],
+      "texture": [
+       10,
+       13.3643,
+       13.3643
+      ],
+      "body_measurements": [
+       6,
+       193.7361,
+       37.7433
+      ],
+      "body_highlights": [
+       5,
+       18.748,
+       18.748
+      ],
+      "scoped_transects": [
+       5,
+       90.5948,
+       90.5948
+      ],
+      "silhouette_geometry": [
+       2,
+       19.8408,
+       19.8408
+      ],
+      "native_color": [
+       5,
+       30.4042,
+       0.0912
+      ],
+      "native_crack": [
+       5,
+       11.2617,
+       11.2617
+      ],
+      "normalization": [
+       5,
+       41.5391,
+       34.5892
+      ],
+      "feature_normalization": [
+       5,
+       41.5712,
+       0.0321
+      ],
+      "whole_measurements": [
+       6,
+       121.471,
+       11.611
+      ],
+      "native_measurements_and_normalization": [
+       6,
+       121.5102,
+       0.0392
+      ],
+      "owned_color_profile": [
+       11,
+       65.6585,
+       65.6585
+      ],
+      "mask_report": [
+       6,
+       12.8219,
+       12.8219
+      ],
+      "head_geometry": [
+       6,
+       289.6054,
+       289.6054
+      ],
+      "head_absence_assessment": [
+       6,
+       416.7652,
+       127.1598
+      ],
+      "final_head_integrity": [
+       6,
+       423.9286,
+       7.1634
+      ],
+      "feature_fusion": [
+       6,
+       13.7063,
+       13.7063
+      ],
+      "physical_rejection": [
+       6,
+       0.2535,
+       0.2535
+      ],
+      "brightness": [
+       6,
+       0.0528,
+       0.0528
+      ],
+      "grade_observation": [
+       6,
+       1111.775,
+       118.2393
+      ],
+      "model2_pipeline": [
+       1,
+       3282.791,
+       3.4223
+      ],
+      "batch": [
+       1,
+       3282.8947,
+       0.1037
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      10,
+      9,
+      8,
+      3,
+      4,
+      11
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 6,
+     "adapter": {
+      "mask_projection": 114.16029999963939
+     }
+    },
+    {
+     "frame": 62,
+     "begin": 7.828286400006618,
+     "end": 8.430644900014158,
+     "cpu": 0.34375,
+     "stages": {
+      "model2_predict": [
+       1,
+       540.7851,
+       540.7851
+      ],
+      "full_call": [
+       1,
+       540.8016,
+       0.0165
+      ],
+      "anatomical_association": [
+       1,
+       5.035,
+       5.035
+      ],
+      "association_summary": [
+       4,
+       6.3809,
+       6.3809
+      ],
+      "fish_geometry": [
+       4,
+       0.2624,
+       0.2624
+      ],
+      "geometry_extraction": [
+       4,
+       0.3098,
+       0.0474
+      ],
+      "policy_inputs": [
+       4,
+       0.3281,
+       0.3281
+      ],
+      "grading_policy_and_inputs": [
+       4,
+       15.4572,
+       15.1291
+      ],
+      "head_absence_assessment": [
+       4,
+       4.2937,
+       4.2937
+      ],
+      "final_head_integrity": [
+       4,
+       8.4356,
+       4.1419
+      ],
+      "feature_fusion": [
+       4,
+       7.2109,
+       7.2109
+      ],
+      "physical_rejection": [
+       4,
+       0.2373,
+       0.2373
+      ],
+      "grade_observation": [
+       4,
+       45.1125,
+       13.4617
+      ],
+      "model2_pipeline": [
+       1,
+       600.0371,
+       2.7071
+      ],
+      "surface_brightness": [
+       4,
+       0.115,
+       0.115
+      ],
+      "supplementary_surface": [
+       4,
+       1.8988,
+       1.7838
+      ],
+      "batch": [
+       1,
+       602.3336,
+       0.3977
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      9,
+      3,
+      4,
+      11
+     ],
+     "backend": "geometry_only",
+     "deferred": false,
+     "overlapping": 4,
+     "adapter": {
+      "mask_projection": 28.17129995673895
+     }
+    }
+   ],
+   "supplement": [
+    {
+     "frame": 1,
+     "begin": 1.6732234000228345,
+     "end": 2.610827700002119,
+     "cpu": 0.8125,
+     "stages": {
+      "surface_brightness": [
+       4,
+       9.1371,
+       9.1371
+      ],
+      "oiliness": [
+       4,
+       13.9701,
+       13.9701
+      ],
+      "diagnostic_geometry": [
+       553,
+       214.4393,
+       214.4393
+      ],
+      "diagnostic_contrast": [
+       487,
+       111.8389,
+       111.8389
+      ],
+      "diagnostic_damage": [
+       4,
+       897.0605,
+       570.7823
+      ],
+      "supplementary_surface": [
+       4,
+       937.2989,
+       17.1312
+      ],
+      "supplement": [
+       1,
+       937.5904,
+       0.2915
+      ]
+     },
+     "parents": 4,
+     "selected": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 4
+    },
+    {
+     "frame": 15,
+     "begin": 4.130679099995177,
+     "end": 5.76587170001585,
+     "cpu": 0.859375,
+     "stages": {
+      "surface_brightness": [
+       7,
+       54.1384,
+       54.1384
+      ],
+      "oiliness": [
+       7,
+       16.0375,
+       16.0375
+      ],
+      "diagnostic_geometry": [
+       567,
+       462.0591,
+       462.0591
+      ],
+      "diagnostic_contrast": [
+       511,
+       245.6041,
+       245.6041
+      ],
+      "diagnostic_damage": [
+       7,
+       1518.5538,
+       810.8906
+      ],
+      "supplementary_surface": [
+       7,
+       1634.4284,
+       45.6987
+      ],
+      "supplement": [
+       1,
+       1635.1659,
+       0.7375
+      ]
+     },
+     "parents": 7,
+     "selected": [
+      10,
+      1,
+      9,
+      3,
+      4,
+      8,
+      2
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7
+    },
+    {
+     "frame": 34,
+     "begin": 7.653258699981961,
+     "end": 8.828928500006441,
+     "cpu": 0.75,
+     "stages": {
+      "surface_brightness": [
+       6,
+       52.6944,
+       52.6944
+      ],
+      "oiliness": [
+       6,
+       13.965,
+       13.965
+      ],
+      "diagnostic_geometry": [
+       573,
+       337.542,
+       337.542
+      ],
+      "diagnostic_contrast": [
+       514,
+       149.2551,
+       149.2551
+      ],
+      "diagnostic_damage": [
+       6,
+       1049.2377,
+       562.4406
+      ],
+      "supplementary_surface": [
+       6,
+       1175.0413,
+       59.1442
+      ],
+      "supplement": [
+       1,
+       1175.6495,
+       0.6082
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      10,
+      9,
+      8,
+      3,
+      4,
+      11
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 6
+    }
+   ],
+   "db": [
+    [
+     "created",
+     1,
+     4.102087799983565,
+     4.206776999984868
+    ],
+    [
+     "created",
+     2,
+     4.225924400030635,
+     4.290490999992471
+    ],
+    [
+     "updated",
+     1,
+     4.306541200028732,
+     4.4157424999866635
+    ],
+    [
+     "updated",
+     2,
+     4.437808700022288,
+     4.563323899987154
+    ],
+    [
+     "updated",
+     1,
+     5.914577100018505,
+     6.037405500013847
+    ],
+    [
+     "updated",
+     2,
+     6.06878199998755,
+     6.199954200012144
+    ],
+    [
+     "created",
+     10,
+     7.63461940002162,
+     7.747481600032188
+    ],
+    [
+     "created",
+     8,
+     7.7689918000251055,
+     7.832585900032427
+    ],
+    [
+     "updated",
+     8,
+     7.854179700021632,
+     7.9837850999902
+    ],
+    [
+     "updated",
+     10,
+     8.007981700007804,
+     8.121339400007855
+    ],
+    [
+     "updated",
+     10,
+     8.91459970001597,
+     9.156360000022687
+    ],
+    [
+     "updated",
+     8,
+     9.380901199998334,
+     9.476116300036665
+    ],
+    [
+     "updated",
+     1,
+     9.50300209998386,
+     9.610387500026263
+    ],
+    [
+     "updated",
+     2,
+     9.632713400002103,
+     9.725899600016419
+    ],
+    [
+     "updated",
+     8,
+     9.754225399985444,
+     9.861529899993911
+    ],
+    [
+     "updated",
+     10,
+     9.889073300000746,
+     10.000930699985474
+    ]
+   ],
+   "creates": [
+    1,
+    2,
+    10,
+    8
+   ],
+   "latency": {
+    "1": 4.08113,
+    "2": 4.11453,
+    "10": 6.4728,
+    "8": 6.75407
+   },
+   "active": "7450b9547cd5d198bb51a1fdbb6088bfc130e88af22b6b76fe013a42882f9546",
+   "native": "6f3184a9b5f2b5e6a70b58086b0e699b8b9b73de2b5b2e54084b21fc0a2dfc95",
+   "model_calls": [
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 19.263300055172294
+     }
+    ],
+    [
+     "retry",
+     [
+      351,
+      420,
+      3
+     ],
+     {
+      "mask_projection": 3.0722999945282936
+     }
+    ],
+    [
+     "retry",
+     [
+      285,
+      426,
+      3
+     ],
+     {
+      "mask_projection": 1.5554000274278224
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 40.1856999960728
+     }
+    ],
+    [
+     "retry",
+     [
+      245,
+      441,
+      3
+     ],
+     {
+      "mask_projection": 1.3558999635279179
+     }
+    ],
+    [
+     "retry",
+     [
+      279,
+      412,
+      3
+     ],
+     {
+      "mask_projection": 2.2976999753154814
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 114.16029999963939
+     }
+    ],
+    [
+     "retry",
+     [
+      262,
+      415,
+      3
+     ],
+     {
+      "mask_projection": 2.3726000217720866
+     }
+    ],
+    [
+     "retry",
+     [
+      226,
+      436,
+      3
+     ],
+     {
+      "mask_projection": 1.0694999946281314
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 28.17129995673895
+     }
+    ]
+   ],
+   "frames": 64,
+   "input_sha256": "9c784ff1e037502168cfac593e28c0a0cd6c60ea50e8612525f4fc1e4c6375e0",
+   "input_end": 8.218348400027025,
+   "quality_end": 8.44317600002978,
+   "surface_end": 8.919088700029533,
+   "retire_end": 9.111131599987857,
+   "total": 10.00379270000849,
+   "cpu": 30.1875,
+   "peak": 642525696,
+   "stats": {
+    "recording_enabled": true,
+    "quality_worker": {
+     "completed_batches": 4,
+     "busy_seconds": 7.765,
+     "utilization": 0.778,
+     "batches_per_second": 0.4008
+    },
+    "timings": {
+     "model1_inference": {
+      "count": 64,
+      "min": 19.411,
+      "p25": 33.589,
+      "p50": 51.545,
+      "mean": 68.291,
+      "p75": 89.615,
+      "p90": 138.218,
+      "p95": 145.891,
+      "p99": 200.181,
+      "max": 235.35,
+      "unit": "ms"
+     },
+     "tracker": {
+      "count": 64,
+      "min": 0.57,
+      "p25": 1.289,
+      "p50": 1.517,
+      "mean": 2.589,
+      "p75": 1.943,
+      "p90": 2.18,
+      "p95": 2.488,
+      "p99": 25.643,
+      "max": 63.899,
+      "unit": "ms"
+     },
+     "quality_queue_wait": {
+      "count": 4,
+      "min": 0.723,
+      "p25": 0.855,
+      "p50": 1.952,
+      "mean": 2.084,
+      "p75": 3.181,
+      "p90": 3.499,
+      "p95": 3.604,
+      "p99": 3.689,
+      "max": 3.71,
+      "unit": "ms"
+     },
+     "capture_to_submission": {
+      "count": 4,
+      "min": 22.234,
+      "p25": 51.416,
+      "p50": 103.074,
+      "mean": 98.749,
+      "p75": 150.407,
+      "p90": 160.132,
+      "p95": 163.373,
+      "p99": 165.966,
+      "max": 166.615,
+      "unit": "ms"
+     },
+     "event_tracking": {
+      "count": 64,
+      "min": 0.017,
+      "p25": 0.063,
+      "p50": 0.093,
+      "mean": 0.161,
+      "p75": 0.108,
+      "p90": 0.138,
+      "p95": 0.168,
+      "p99": 2.431,
+      "max": 3.101,
+      "unit": "ms"
+     },
+     "overlay_rendering": {
+      "count": 64,
+      "min": 0.633,
+      "p25": 1.368,
+      "p50": 1.908,
+      "mean": 4.054,
+      "p75": 4.031,
+      "p90": 5.585,
+      "p95": 6.329,
+      "p99": 40.676,
+      "max": 64.402,
+      "unit": "ms"
+     },
+     "total_processing": {
+      "count": 64,
+      "min": 24.451,
+      "p25": 42.222,
+      "p50": 59.61,
+      "mean": 85.733,
+      "p75": 102.899,
+      "p90": 180.757,
+      "p95": 216.361,
+      "p99": 248.716,
+      "max": 249.373,
+      "unit": "ms"
+     },
+     "model2_native_mask_projection": {
+      "count": 4,
+      "min": 19.263,
+      "p25": 25.944,
+      "p50": 34.178,
+      "mean": 50.445,
+      "p75": 58.679,
+      "p90": 91.968,
+      "p95": 103.064,
+      "p99": 111.941,
+      "max": 114.16,
+      "unit": "ms"
+     },
+     "model2_inference": {
+      "count": 4,
+      "min": 339.749,
+      "p25": 404.338,
+      "p50": 431.02,
+      "mean": 428.086,
+      "p75": 454.767,
+      "p90": 488.239,
+      "p95": 499.396,
+      "p99": 508.322,
+      "max": 510.554,
+      "unit": "ms"
+     },
+     "association": {
+      "count": 4,
+      "min": 5.079,
+      "p25": 7.989,
+      "p50": 15.447,
+      "mean": 21.854,
+      "p75": 29.312,
+      "p90": 42.59,
+      "p95": 47.016,
+      "p99": 50.557,
+      "max": 51.442,
+      "unit": "ms"
+     },
+     "roi_extraction": {
+      "count": 4,
+      "min": 0.303,
+      "p25": 0.403,
+      "p50": 0.441,
+      "mean": 0.431,
+      "p75": 0.468,
+      "p90": 0.511,
+      "p95": 0.525,
+      "p99": 0.536,
+      "max": 0.539,
+      "unit": "ms"
+     },
+     "part_assignment": {
+      "count": 4,
+      "min": 1.62,
+      "p25": 5.877,
+      "p50": 7.341,
+      "mean": 6.079,
+      "p75": 7.544,
+      "p90": 7.826,
+      "p95": 7.92,
+      "p99": 7.996,
+      "max": 8.015,
+      "unit": "ms"
+     },
+     "segmentation": {
+      "count": 4,
+      "min": 0.0,
+      "p25": 165.608,
+      "p50": 315.74,
+      "mean": 299.552,
+      "p75": 449.684,
+      "p90": 519.909,
+      "p95": 543.318,
+      "p99": 562.044,
+      "max": 566.726,
+      "unit": "ms"
+     },
+     "sam_embedding": {
+      "count": 3,
+      "min": 60.779,
+      "p25": 65.466,
+      "p50": 70.152,
+      "mean": 71.895,
+      "p75": 77.453,
+      "p90": 81.833,
+      "p95": 83.293,
+      "p99": 84.461,
+      "max": 84.753,
+      "unit": "ms"
+     },
+     "sam_prompt": {
+      "count": 3,
+      "min": 124.003,
+      "p25": 201.079,
+      "p50": 278.155,
+      "mean": 283.01,
+      "p75": 362.514,
+      "p90": 413.129,
+      "p95": 430.001,
+      "p99": 443.499,
+      "max": 446.873,
+      "unit": "ms"
+     },
+     "sam_ownership": {
+      "count": 3,
+      "min": 4.48,
+      "p25": 8.928,
+      "p50": 13.376,
+      "mean": 15.792,
+      "p75": 21.448,
+      "p90": 26.291,
+      "p95": 27.906,
+      "p99": 29.197,
+      "max": 29.52,
+      "unit": "ms"
+     },
+     "sam_refinement": {
+      "count": 3,
+      "min": 22.68,
+      "p25": 37.938,
+      "p50": 53.195,
+      "mean": 44.058,
+      "p75": 54.747,
+      "p90": 55.678,
+      "p95": 55.989,
+      "p99": 56.237,
+      "max": 56.299,
+      "unit": "ms"
+     },
+     "quality_batch": {
+      "count": 4,
+      "min": 602.317,
+      "p25": 1374.544,
+      "p50": 1939.898,
+      "mean": 1941.25,
+      "p75": 2506.604,
+      "p90": 2972.374,
+      "p95": 3127.631,
+      "p99": 3251.836,
+      "max": 3282.888,
+      "unit": "ms"
+     },
+     "grading_engine": {
+      "count": 21,
+      "min": 1.35,
+      "p25": 1.651,
+      "p50": 2.204,
+      "mean": 2.654,
+      "p75": 2.605,
+      "p90": 5.404,
+      "p95": 6.854,
+      "p99": 7.368,
+      "max": 7.497,
+      "unit": "ms"
+     },
+     "hsv": {
+      "count": 21,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "color": {
+      "count": 21,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 4.534,
+      "mean": 4.168,
+      "p75": 6.753,
+      "p90": 7.256,
+      "p95": 7.877,
+      "p99": 10.28,
+      "max": 10.881,
+      "unit": "ms"
+     },
+     "texture": {
+      "count": 21,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "supporting_measurement": {
+      "count": 17,
+      "min": 2.274,
+      "p25": 44.186,
+      "p50": 75.209,
+      "mean": 78.577,
+      "p75": 97.919,
+      "p90": 140.509,
+      "p95": 156.505,
+      "p99": 165.741,
+      "max": 168.05,
+      "unit": "ms"
+     },
+     "native_crack": {
+      "count": 15,
+      "min": 1.297,
+      "p25": 1.873,
+      "p50": 2.303,
+      "mean": 2.515,
+      "p75": 3.447,
+      "p90": 3.588,
+      "p95": 3.917,
+      "p99": 4.471,
+      "max": 4.609,
+      "unit": "ms"
+     },
+     "mask_processing": {
+      "count": 21,
+      "min": 0.189,
+      "p25": 1.011,
+      "p50": 1.06,
+      "mean": 1.081,
+      "p75": 1.299,
+      "p90": 1.524,
+      "p95": 1.616,
+      "p99": 1.761,
+      "max": 1.797,
+      "unit": "ms"
+     },
+     "grading_policy": {
+      "count": 21,
+      "min": 1.347,
+      "p25": 1.648,
+      "p50": 2.199,
+      "mean": 2.65,
+      "p75": 2.602,
+      "p90": 5.4,
+      "p95": 6.851,
+      "p99": 7.364,
+      "max": 7.492,
+      "unit": "ms"
+     },
+     "geometry": {
+      "count": 21,
+      "min": 0.102,
+      "p25": 0.665,
+      "p50": 0.962,
+      "mean": 2.208,
+      "p75": 4.099,
+      "p90": 5.528,
+      "p95": 5.901,
+      "p99": 8.252,
+      "max": 8.84,
+      "unit": "ms"
+     },
+     "feature_normalization": {
+      "count": 15,
+      "min": 4.362,
+      "p25": 5.824,
+      "p50": 6.526,
+      "mean": 7.132,
+      "p75": 7.893,
+      "p90": 9.923,
+      "p95": 11.166,
+      "p99": 11.405,
+      "max": 11.465,
+      "unit": "ms"
+     },
+     "capture_to_quality_result": {
+      "count": 4,
+      "min": 757.021,
+      "p25": 1444.074,
+      "p50": 2016.505,
+      "mean": 2073.97,
+      "p75": 2646.402,
+      "p90": 3162.07,
+      "p95": 3333.959,
+      "p99": 3471.47,
+      "max": 3505.848,
+      "unit": "ms"
+     },
+     "background_surface": {
+      "count": 17,
+      "min": 1.26,
+      "p25": 137.444,
+      "p50": 191.665,
+      "mean": 220.416,
+      "p75": 306.724,
+      "p90": 431.643,
+      "p95": 548.025,
+      "p99": 559.988,
+      "max": 562.979,
+      "unit": "ms"
+     },
+     "sampling_wait": {
+      "count": 17,
+      "min": 613.151,
+      "p25": 1625.903,
+      "p50": 2267.751,
+      "mean": 2069.023,
+      "p75": 2267.751,
+      "p90": 3297.824,
+      "p95": 3297.824,
+      "p99": 3297.824,
+      "max": 3297.824,
+      "unit": "ms"
+     },
+     "first_detection_to_verdict": {
+      "count": 4,
+      "min": 4068.833,
+      "p25": 4086.279,
+      "p50": 5274.719,
+      "mean": 5334.8,
+      "p75": 6523.24,
+      "p90": 6641.854,
+      "p95": 6681.392,
+      "p99": 6713.022,
+      "max": 6720.93,
+      "unit": "ms"
+     },
+     "creation_to_first_commit": {
+      "count": 4,
+      "min": 137.113,
+      "p25": 145.0,
+      "p50": 172.717,
+      "mean": 174.59,
+      "p75": 202.306,
+      "p90": 210.41,
+      "p95": 213.111,
+      "p99": 215.272,
+      "max": 215.812,
+      "unit": "ms"
+     },
+     "lock_to_verdict_commit": {
+      "count": 4,
+      "min": 137.193,
+      "p25": 145.115,
+      "p50": 172.824,
+      "mean": 174.685,
+      "p75": 202.394,
+      "p90": 210.498,
+      "p95": 213.199,
+      "p99": 215.36,
+      "max": 215.9,
+      "unit": "ms"
+     },
+     "event_persistence": {
+      "count": 16,
+      "min": 63.582,
+      "p25": 102.307,
+      "p50": 110.508,
+      "mean": 114.613,
+      "p75": 123.481,
+      "p90": 130.368,
+      "p95": 158.797,
+      "p99": 225.152,
+      "max": 241.74,
+      "unit": "ms"
+     },
+     "structural_damage": {
+      "count": 4,
+      "min": 0.195,
+      "p25": 0.366,
+      "p50": 0.508,
+      "mean": 0.484,
+      "p75": 0.626,
+      "p90": 0.685,
+      "p95": 0.704,
+      "p99": 0.72,
+      "max": 0.724,
+      "unit": "ms"
+     }
+    },
+    "confidence_distributions": {
+     "Body": {
+      "count": 214,
+      "min": 28.991,
+      "p25": 61.04,
+      "p50": 95.755,
+      "mean": 82.0,
+      "p75": 99.884,
+      "p90": 99.969,
+      "p95": 99.976,
+      "p99": 99.988,
+      "max": 99.988,
+      "unit": "percent"
+     },
+     "Head": {
+      "count": 128,
+      "min": 27.468,
+      "p25": 77.366,
+      "p50": 96.321,
+      "mean": 84.899,
+      "p75": 99.277,
+      "p90": 99.964,
+      "p95": 99.971,
+      "p99": 99.972,
+      "max": 99.972,
+      "unit": "percent"
+     },
+     "Tail": {
+      "count": 76,
+      "min": 29.97,
+      "p25": 92.658,
+      "p50": 97.72,
+      "mean": 88.004,
+      "p75": 99.008,
+      "p90": 99.349,
+      "p95": 99.57,
+      "p99": 99.57,
+      "max": 99.57,
+      "unit": "percent"
+     }
+    },
+    "calls_per_second": {
+     "model1": 0,
+     "model2": 0,
+     "model2_roi": 0
+    },
+    "processing_fps": 0,
+    "counters": {
+     "model1": 64,
+     "model2_skipped_quality_worker_busy": 384,
+     "quality_deferred": 28,
+     "quality_coalesced": 356,
+     "model2": 4,
+     "model2_roi": 21,
+     "surface_priority_lowered": 1,
+     "model2_skipped_finalized_track": 68,
+     "superseded_surfaces": 4
+    }
+   },
+   "observations": [
+    [
+     1,
+     1,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "d4a6cd1bfd7e5530c68f954b9e8b243ca7d20dc2608c39d260b441e85b397b9a",
+     "592ddac1ae28df89bc5a5ce0e229e892a3638df084492e90da233257faa482f0"
+    ],
+    [
+     1,
+     2,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "f83dccbd9266fc26484c2783202ab9336ed28a74b43c66b648c81210142782d0",
+     "2058596d272bcec2e80d9ad00854e81cdf9225f22cdd5517ad2c08e5de0b87bf"
+    ],
+    [
+     1,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "e247a31a98ffd50cfcf2ab9d9d8669b5bcb33540cb3b5af0a1494127264be284",
+     "e2b878390bbc50ab985fe46a2718521bde6f90e8be1dea10dd771c5127ca8332"
+    ],
+    [
+     1,
+     4,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c704d44d6d85b5d280de92e2e821c03df3687495b9b8920e1a5a003ae69abc87",
+     "243f2f5f36fa7dc6afc1cff2bab4ed84e1647ebc4c91cdda96593154a231aa19"
+    ],
+    [
+     15,
+     10,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "6106d6f927be6bdd0206408a98abc3ef01aaa5dd0dfe21f859944cce6b18c594",
+     "8637025419a819db000106dc705529f3a7d9c7c6daa4cbbcaa2d1519e2a82f60"
+    ],
+    [
+     15,
+     1,
+     "Class C",
+     0.6325977288636003,
+     "GR_WEIGHTED_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.7394441563534906,
+      "size": 0.036479245046772205,
+      "color": 0.157526624527923,
+      "texture": 0.05113376262300989,
+      "crack": 0.015416211448804265
+     },
+     "a80209a3205db6cac2423eae8f63f1d840ce8acd725c3dc5e4a004ae142c35f2",
+     "fae9858844f5584c53b001168d7f9b6f3cadbfd2e13028192d6b3f535e5581be"
+    ],
+    [
+     15,
+     9,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "b44dd6b92d94ff74244594ea9ca1e2761471883fe2e4fdd63411ca5f3b288cb9",
+     "2a94728d1631600414f58eaa145829ec332cfaf2299b089704345b2defc70c9c"
+    ],
+    [
+     15,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "87b59f96bc498ba158ff1e8f72dcf92c561d157cd1cb295a4f717f1a56810fc8",
+     "45f9a2aa28f41f26ff2e053aedac12b1f6c6f865ee069b11d6f3d6d500daf66b"
+    ],
+    [
+     15,
+     4,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "ungraded_occluded",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "fd83c7a786c3808ecb7d4e0c64aa0086e7a08e60fbc0fe687ba873a85f86dcdd"
+    ],
+    [
+     15,
+     8,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "02fd48d259e3aa64bedbc798fe8ab1bb6b44283409380ac907dc18be49afe060",
+     "871c342c6865210623a56dcd066c01bbbb6f0a1e5fbeddb65519c9b4c532dc7e"
+    ],
+    [
+     15,
+     2,
+     "Rejected",
+     null,
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "confirmed_absent",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "0d732c98e048b6a521570bf486204f5c8a46abecc218253c34b87aca68f86b26",
+     "dc7c376e87f7c3d8353eed9f19866602d1f0263a998d7ff9bb8e676f2f0b9d2b"
+    ],
+    [
+     34,
+     10,
+     "Class A",
+     0.6411235443312928,
+     "GR_WEIGHTED_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.7432622732551387,
+      "size": 0.04112717912011767,
+      "color": 0.1487169430317812,
+      "texture": 0.06689360459296248,
+      "crack": 0.0
+     },
+     "35c00325fb0696577a1dc92a833ab8db782237b3a6aeaf0f0d5b3191ad6e4004",
+     "8ee2a79e9f71e478817cd236c1b436e1b2423edf9ad559352355e042d30e3084"
+    ],
+    [
+     34,
+     9,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "ebfdb770b40717f3bb8e6352b036ba252921a299c5517614fbbe82657066f5a6",
+     "672ff00506bdc7dc2e43e51c7c0047c943fa535f980da4a70ddb5c1172c6cd7e"
+    ],
+    [
+     34,
+     8,
+     "Rejected",
+     null,
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "confirmed_absent",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "7758738cc1ba0ce97fd771edbb18a720eac85341d1b286fbc3fb51d1cfafbc40",
+     "a98db7325706f707a9d960697150b978b9871aefa4c64500034ae589e3de71a0"
+    ],
+    [
+     34,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "2c7c92baf254ed319a4106a9ba1c9eb021dd2c23ef27915c4dd9c65cf1f69ac1",
+     "b397fee26ca57f33e9dbbbb8770c5ae83ea02287a763773c47c7e640fa148b83"
+    ],
+    [
+     34,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "6d6e4604f170f5f0a871df61983c78972ae04b7c949d6238981e04717f82331a",
+     "e070826d168164621c956990fb094a99013ccc1e16bcf851289bd1d94d4d6aa4"
+    ],
+    [
+     34,
+     11,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     62,
+     9,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "43c04ada4a0d2ba9bd31f11c8b15636e0370bb9ae62bca875d485c1974be77de"
+    ],
+    [
+     62,
+     3,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "abcfb158106d7a30bfa80682159301f7570e17e4069b5e22da0894fb7fbfbda9"
+    ],
+    [
+     62,
+     4,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "21a312a0256c62699ccdc63994a434c8a4a9845ff4368ea0b989e96f60965c15"
+    ],
+    [
+     62,
+     11,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ]
+   ],
+   "masks": [
+    [
+     1,
+     1,
+     "2644a11a0532a4fe910632382a0344d51b503088ce96659ea187c9ffca18eca4"
+    ],
+    [
+     1,
+     2,
+     "4bfdda41e56ed0fcbfbbeed7db6dc724a88a85002762c21120bf616a1c9bbc5e"
+    ],
+    [
+     1,
+     3,
+     "74a208691486d690a29a3bbb879f5c642440f1fb71668599a18586e779f0f53d"
+    ],
+    [
+     1,
+     4,
+     "7fd8ec4fb5944c63e1697fb6419b56d5868a321c369fe605f6b71c5565078fe2"
+    ],
+    [
+     15,
+     10,
+     "b30f33dc8dae1a143bbf8732a13cc726eaf0ce612fc466a70100b35933ead02e"
+    ],
+    [
+     15,
+     1,
+     "cc4a61f7264a5b17af717817e3fd08fe80827f38da524187f4f77792b322bedd"
+    ],
+    [
+     15,
+     9,
+     "154cadae7168cce18f562fc3043f4216e38369038bdbee3c79e30c49a80425a4"
+    ],
+    [
+     15,
+     3,
+     "fc000fb9307a097629ef3b49b27c8ed0b83f32c6ce8aaedc92e4661351a43c9a"
+    ],
+    [
+     15,
+     4,
+     "6d1543ff9d75779a29673b0d1ea04c74f463994217b7dc19ad308cf46c68b7ff"
+    ],
+    [
+     15,
+     8,
+     "8bfe40263c6061504fc2bc7797524265a66c59b8ece582620bb78523d66c2bbb"
+    ],
+    [
+     15,
+     2,
+     "565935bd27662b34098f39e3a4694154fef8f7ddb93865a9e47157677edf0edd"
+    ],
+    [
+     34,
+     1,
+     "a2628ea28ada0f4450c0fe5273c813d13a52f25739565857e87dd509dc2d31a9"
+    ],
+    [
+     34,
+     10,
+     "cf27ad5f328a49ac8cbafdda5564c048ceb04f0d54fbe848ac0115843504afcf"
+    ],
+    [
+     34,
+     9,
+     "596f0fd9b5f8d97e788ba14ef13fe859bd70032c889f6523776d757e6887c44b"
+    ],
+    [
+     34,
+     2,
+     "721fd579c461c6402e8fbd54398c77a1c33329e5ca92a425e5fbe6f9152634f8"
+    ],
+    [
+     34,
+     8,
+     "c531c7cfd77f43d15ad14664655161543e4dc5f19edad7794c4d27e295c6cbfc"
+    ],
+    [
+     34,
+     3,
+     "c98794f33e7bc6d46c499abe3d7dd5432cd4fc55e91121f940f087964e23881c"
+    ],
+    [
+     34,
+     4,
+     "1b52e6c8c81c6e03bb6b4113406a3d12fb46f67b6c333b6201c1e2efacd76bef"
+    ],
+    [
+     34,
+     11,
+     "38f7f545901f43f8de54b401c11b87abbe7d6b38a19076f92ff7708ac4319e42"
+    ]
+   ],
+   "events": [
+    [
+     1,
+     "Class C",
+     "present",
+     "GR_WEIGHTED_SUPPORT",
+     "final_verdict"
+    ],
+    [
+     2,
+     "Rejected",
+     "confirmed_absent",
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "final_verdict"
+    ],
+    [
+     8,
+     "Rejected",
+     "confirmed_absent",
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "final_verdict"
+    ],
+    [
+     10,
+     "Class A",
+     "present",
+     "GR_WEIGHTED_SUPPORT",
+     "final_verdict"
+    ]
+   ],
+   "source_frames": [
+    [
+     1,
+     15
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     8,
+     34
+    ],
+    [
+     10,
+     34
+    ]
+   ],
+   "hardware": [
+    [
+     0,
+     61,
+     1717,
+     766
+    ],
+    [
+     52,
+     61,
+     1717,
+     789
+    ],
+    [
+     79,
+     63,
+     1717,
+     672
+    ],
+    [
+     6,
+     61,
+     1717,
+     602
+    ],
+    [
+     71,
+     62,
+     1717,
+     617
+    ],
+    [
+     80,
+     62,
+     1717,
+     525
+    ],
+    [
+     95,
+     63,
+     1717,
+     435
+    ],
+    [
+     6,
+     61,
+     1717,
+     435
+    ],
+    [
+     6,
+     61,
+     1717,
+     520
+    ],
+    [
+     6,
+     62,
+     1717,
+     996
+    ],
+    [
+     25,
+     61,
+     1717,
+     1089
+    ],
+    [
+     7,
+     61,
+     1717,
+     1160
+    ],
+    [
+     94,
+     63,
+     1717,
+     1105
+    ],
+    [
+     3,
+     61,
+     1717,
+     1099
+    ],
+    [
+     6,
+     61,
+     1717,
+     1051
+    ],
+    [
+     9,
+     61,
+     1717,
+     1024
+    ],
+    [
+     10,
+     61,
+     1717,
+     920
+    ],
+    [
+     0,
+     61,
+     1717,
+     1060
+    ],
+    [
+     0,
+     61,
+     1717,
+     995
+    ]
+   ]
+  },
+  {
+   "mode": "single",
+   "batch": [
+    {
+     "frame": 1,
+     "begin": 0.020621299976482987,
+     "end": 0.6425039999885485,
+     "cpu": 0.59375,
+     "stages": {
+      "model2_predict": [
+       2,
+       470.0449,
+       470.0449
+      ],
+      "full_call": [
+       1,
+       289.3926,
+       0.0225
+      ],
+      "anatomical_association": [
+       2,
+       0.0259,
+       0.0259
+      ],
+      "memory_preflight": [
+       1,
+       0.0679,
+       0.0679
+      ],
+      "sam_encoder": [
+       1,
+       36.5482,
+       36.5482
+      ],
+      "sam_decode": [
+       1,
+       70.8003,
+       70.8003
+      ],
+      "mask_ownership_validation": [
+       2,
+       0.8022,
+       0.8022
+      ],
+      "mask_refinement_plan": [
+       1,
+       0.0246,
+       0.0246
+      ],
+      "segmentation_and_ownership": [
+       1,
+       111.3979,
+       3.1547
+      ],
+      "instance_association": [
+       1,
+       0.8905,
+       0.8845
+      ],
+      "exclusive_pixels": [
+       3,
+       0.5351,
+       0.5351
+      ],
+      "retry_call": [
+       1,
+       180.6885,
+       0.0137
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       182.7872,
+       1.7143
+      ],
+      "association_summary": [
+       1,
+       0.0134,
+       0.0134
+      ],
+      "fish_geometry": [
+       1,
+       0.3483,
+       0.3483
+      ],
+      "geometry_extraction": [
+       1,
+       0.3551,
+       0.0068
+      ],
+      "policy_inputs": [
+       1,
+       0.0644,
+       0.0644
+      ],
+      "grading_policy_and_inputs": [
+       1,
+       1.6975,
+       1.6331
+      ],
+      "body_measurements": [
+       1,
+       0.0083,
+       0.0083
+      ],
+      "color": [
+       1,
+       1.1328,
+       1.1328
+      ],
+      "native_color": [
+       1,
+       1.1484,
+       0.0156
+      ],
+      "native_crack": [
+       1,
+       0.4032,
+       0.4032
+      ],
+      "normalization": [
+       1,
+       1.2185,
+       1.2185
+      ],
+      "feature_normalization": [
+       1,
+       1.2252,
+       0.0067
+      ],
+      "whole_measurements": [
+       1,
+       4.011,
+       1.2342
+      ],
+      "native_measurements_and_normalization": [
+       1,
+       4.0173,
+       0.0063
+      ],
+      "owned_color_profile": [
+       1,
+       1.5442,
+       1.5442
+      ],
+      "scoped_transects": [
+       1,
+       5.8394,
+       5.8394
+      ],
+      "mask_report": [
+       1,
+       0.9912,
+       0.9912
+      ],
+      "head_geometry": [
+       1,
+       2.9407,
+       2.9407
+      ],
+      "head_absence_assessment": [
+       1,
+       12.3401,
+       9.3994
+      ],
+      "final_head_integrity": [
+       1,
+       12.4618,
+       0.1217
+      ],
+      "feature_fusion": [
+       1,
+       1.9646,
+       1.9646
+      ],
+      "physical_rejection": [
+       1,
+       0.0363,
+       0.0363
+      ],
+      "brightness": [
+       1,
+       0.0089,
+       0.0089
+      ],
+      "grade_observation": [
+       1,
+       36.585,
+       7.5097
+      ],
+      "model2_pipeline": [
+       1,
+       621.8001,
+       0.7136
+      ],
+      "batch": [
+       1,
+       621.8681,
+       0.068
+      ]
+     },
+     "parents": 1,
+     "selected": [
+      1
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 0,
+     "adapter": {
+      "mask_projection": 0.27789996238425374
+     }
+    },
+    {
+     "frame": 4,
+     "begin": 0.6823984999791719,
+     "end": 0.8687970999744721,
+     "cpu": 0.1875,
+     "stages": {
+      "model2_predict": [
+       1,
+       180.9982,
+       180.9982
+      ],
+      "full_call": [
+       1,
+       181.0132,
+       0.015
+      ],
+      "anatomical_association": [
+       1,
+       0.0204,
+       0.0204
+      ],
+      "association_summary": [
+       1,
+       0.0127,
+       0.0127
+      ],
+      "fish_geometry": [
+       1,
+       0.0942,
+       0.0942
+      ],
+      "geometry_extraction": [
+       1,
+       0.1009,
+       0.0067
+      ],
+      "policy_inputs": [
+       1,
+       0.0532,
+       0.0532
+      ],
+      "grading_policy_and_inputs": [
+       1,
+       1.3886,
+       1.3354
+      ],
+      "head_absence_assessment": [
+       1,
+       0.6186,
+       0.6186
+      ],
+      "final_head_integrity": [
+       1,
+       0.6586,
+       0.04
+      ],
+      "feature_fusion": [
+       1,
+       0.7075,
+       0.7075
+      ],
+      "physical_rejection": [
+       1,
+       0.0326,
+       0.0326
+      ],
+      "grade_observation": [
+       1,
+       4.1209,
+       1.2327
+      ],
+      "model2_pipeline": [
+       1,
+       186.1159,
+       0.9487
+      ],
+      "surface_brightness": [
+       1,
+       0.0174,
+       0.0174
+      ],
+      "supplementary_surface": [
+       1,
+       0.155,
+       0.1376
+      ],
+      "batch": [
+       1,
+       186.3755,
+       0.1046
+      ]
+     },
+     "parents": 1,
+     "selected": [
+      1
+     ],
+     "backend": "geometry_only",
+     "deferred": false,
+     "overlapping": 0,
+     "adapter": {
+      "mask_projection": 0.3081999602727592
+     }
+    }
+   ],
+   "supplement": [
+    {
+     "frame": 1,
+     "begin": 0.6439507000031881,
+     "end": 0.6455361999687739,
+     "cpu": 0.0,
+     "stages": {
+      "surface_brightness": [
+       1,
+       0.0471,
+       0.0471
+      ],
+      "oiliness": [
+       1,
+       0.2419,
+       0.2419
+      ],
+      "diagnostic_damage": [
+       1,
+       0.8923,
+       0.8923
+      ],
+      "supplementary_surface": [
+       1,
+       1.5148,
+       0.3335
+      ],
+      "supplement": [
+       1,
+       1.5763,
+       0.0615
+      ]
+     },
+     "parents": 1,
+     "selected": [
+      1
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 0
+    }
+   ],
+   "db": [],
+   "creates": [],
+   "latency": {},
+   "active": "2512cce3fee33a347bbb2519e16d29b883c5daadc74609224cb68215c50f3593",
+   "native": "f4bae26bc63e85ba3599e7c32f20127184003e3054cccde7bdcbd3f950e3044c",
+   "model_calls": [
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 0.27789996238425374
+     }
+    ],
+    [
+     "retry",
+     [
+      68,
+      170,
+      3
+     ],
+     {
+      "mask_projection": 0.21849997574463487
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 0.3081999602727592
+     }
+    ]
+   ],
+   "frames": 6,
+   "input_sha256": "225fe9c270b50195b2d0b09520ac755ccaa593c2545c02acce3da6b0598a9fcc",
+   "input_end": 0.910982100002002,
+   "quality_end": 0.9123382999678142,
+   "surface_end": 0.9126437000231817,
+   "retire_end": 0.9126933999941684,
+   "total": 0.9126982999732718,
+   "cpu": 3.765625,
+   "peak": 571791872,
+   "stats": {
+    "recording_enabled": true,
+    "quality_worker": {
+     "completed_batches": 2,
+     "busy_seconds": 0.8082,
+     "utilization": 0.9059,
+     "batches_per_second": 2.2416
+    },
+    "timings": {
+     "model1_inference": {
+      "count": 6,
+      "min": 16.904,
+      "p25": 17.228,
+      "p50": 17.883,
+      "mean": 20.505,
+      "p75": 19.675,
+      "p90": 26.573,
+      "p95": 29.826,
+      "p99": 32.428,
+      "max": 33.079,
+      "unit": "ms"
+     },
+     "tracker": {
+      "count": 6,
+      "min": 0.263,
+      "p25": 0.474,
+      "p50": 0.477,
+      "mean": 0.496,
+      "p75": 0.482,
+      "p90": 0.643,
+      "p95": 0.723,
+      "p99": 0.786,
+      "max": 0.802,
+      "unit": "ms"
+     },
+     "quality_queue_wait": {
+      "count": 2,
+      "min": 0.491,
+      "p25": 0.521,
+      "p50": 0.552,
+      "mean": 0.552,
+      "p75": 0.582,
+      "p90": 0.6,
+      "p95": 0.606,
+      "p99": 0.611,
+      "max": 0.612,
+      "unit": "ms"
+     },
+     "capture_to_submission": {
+      "count": 2,
+      "min": 20.022,
+      "p25": 147.999,
+      "p50": 275.976,
+      "mean": 275.976,
+      "p75": 403.953,
+      "p90": 480.739,
+      "p95": 506.334,
+      "p99": 526.811,
+      "max": 531.93,
+      "unit": "ms"
+     },
+     "event_tracking": {
+      "count": 6,
+      "min": 0.012,
+      "p25": 0.012,
+      "p50": 0.013,
+      "mean": 0.014,
+      "p75": 0.014,
+      "p90": 0.016,
+      "p95": 0.017,
+      "p99": 0.017,
+      "max": 0.017,
+      "unit": "ms"
+     },
+     "overlay_rendering": {
+      "count": 6,
+      "min": 0.2,
+      "p25": 0.208,
+      "p50": 0.231,
+      "mean": 0.258,
+      "p75": 0.241,
+      "p90": 0.344,
+      "p95": 0.394,
+      "p99": 0.434,
+      "max": 0.444,
+      "unit": "ms"
+     },
+     "total_processing": {
+      "count": 6,
+      "min": 18.971,
+      "p25": 19.183,
+      "p50": 20.384,
+      "mean": 22.783,
+      "p75": 21.748,
+      "p90": 28.936,
+      "p95": 32.454,
+      "p99": 35.268,
+      "max": 35.971,
+      "unit": "ms"
+     },
+     "model2_native_mask_projection": {
+      "count": 2,
+      "min": 0.278,
+      "p25": 0.285,
+      "p50": 0.293,
+      "mean": 0.293,
+      "p75": 0.301,
+      "p90": 0.305,
+      "p95": 0.307,
+      "p99": 0.308,
+      "max": 0.308,
+      "unit": "ms"
+     },
+     "model2_inference": {
+      "count": 2,
+      "min": 178.415,
+      "p25": 205.184,
+      "p50": 231.954,
+      "mean": 231.954,
+      "p75": 258.723,
+      "p90": 274.785,
+      "p95": 280.139,
+      "p99": 284.422,
+      "max": 285.493,
+      "unit": "ms"
+     },
+     "association": {
+      "count": 2,
+      "min": 0.05,
+      "p25": 0.275,
+      "p50": 0.5,
+      "mean": 0.5,
+      "p75": 0.725,
+      "p90": 0.859,
+      "p95": 0.904,
+      "p99": 0.94,
+      "max": 0.949,
+      "unit": "ms"
+     },
+     "roi_extraction": {
+      "count": 2,
+      "min": 0.08,
+      "p25": 0.081,
+      "p50": 0.081,
+      "mean": 0.081,
+      "p75": 0.082,
+      "p90": 0.082,
+      "p95": 0.082,
+      "p99": 0.083,
+      "max": 0.083,
+      "unit": "ms"
+     },
+     "part_assignment": {
+      "count": 2,
+      "min": 0.029,
+      "p25": 0.03,
+      "p50": 0.032,
+      "mean": 0.032,
+      "p75": 0.033,
+      "p90": 0.034,
+      "p95": 0.034,
+      "p99": 0.034,
+      "max": 0.034,
+      "unit": "ms"
+     },
+     "segmentation": {
+      "count": 2,
+      "min": 0.0,
+      "p25": 27.502,
+      "p50": 55.003,
+      "mean": 55.003,
+      "p75": 82.505,
+      "p90": 99.005,
+      "p95": 104.506,
+      "p99": 108.906,
+      "max": 110.006,
+      "unit": "ms"
+     },
+     "sam_embedding": {
+      "count": 1,
+      "min": 36.594,
+      "p25": 36.594,
+      "p50": 36.594,
+      "mean": 36.594,
+      "p75": 36.594,
+      "p90": 36.594,
+      "p95": 36.594,
+      "p99": 36.594,
+      "max": 36.594,
+      "unit": "ms"
+     },
+     "sam_prompt": {
+      "count": 1,
+      "min": 70.839,
+      "p25": 70.839,
+      "p50": 70.839,
+      "mean": 70.839,
+      "p75": 70.839,
+      "p90": 70.839,
+      "p95": 70.839,
+      "p99": 70.839,
+      "max": 70.839,
+      "unit": "ms"
+     },
+     "sam_ownership": {
+      "count": 1,
+      "min": 0.362,
+      "p25": 0.362,
+      "p50": 0.362,
+      "mean": 0.362,
+      "p75": 0.362,
+      "p90": 0.362,
+      "p95": 0.362,
+      "p99": 0.362,
+      "max": 0.362,
+      "unit": "ms"
+     },
+     "sam_refinement": {
+      "count": 1,
+      "min": 0.524,
+      "p25": 0.524,
+      "p50": 0.524,
+      "mean": 0.524,
+      "p75": 0.524,
+      "p90": 0.524,
+      "p95": 0.524,
+      "p99": 0.524,
+      "max": 0.524,
+      "unit": "ms"
+     },
+     "quality_batch": {
+      "count": 2,
+      "min": 186.366,
+      "p25": 295.24,
+      "p50": 404.114,
+      "mean": 404.114,
+      "p75": 512.988,
+      "p90": 578.313,
+      "p95": 600.087,
+      "p99": 617.507,
+      "max": 621.862,
+      "unit": "ms"
+     },
+     "grading_engine": {
+      "count": 2,
+      "min": 1.417,
+      "p25": 1.507,
+      "p50": 1.598,
+      "mean": 1.598,
+      "p75": 1.688,
+      "p90": 1.742,
+      "p95": 1.76,
+      "p99": 1.774,
+      "max": 1.778,
+      "unit": "ms"
+     },
+     "hsv": {
+      "count": 2,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "color": {
+      "count": 2,
+      "min": 0.0,
+      "p25": 0.289,
+      "p50": 0.578,
+      "mean": 0.578,
+      "p75": 0.866,
+      "p90": 1.04,
+      "p95": 1.097,
+      "p99": 1.143,
+      "max": 1.155,
+      "unit": "ms"
+     },
+     "texture": {
+      "count": 2,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "supporting_measurement": {
+      "count": 1,
+      "min": 15.786,
+      "p25": 15.786,
+      "p50": 15.786,
+      "mean": 15.786,
+      "p75": 15.786,
+      "p90": 15.786,
+      "p95": 15.786,
+      "p99": 15.786,
+      "max": 15.786,
+      "unit": "ms"
+     },
+     "native_crack": {
+      "count": 1,
+      "min": 0.413,
+      "p25": 0.413,
+      "p50": 0.413,
+      "mean": 0.413,
+      "p75": 0.413,
+      "p90": 0.413,
+      "p95": 0.413,
+      "p99": 0.413,
+      "max": 0.413,
+      "unit": "ms"
+     },
+     "mask_processing": {
+      "count": 2,
+      "min": 0.197,
+      "p25": 0.476,
+      "p50": 0.756,
+      "mean": 0.756,
+      "p75": 1.035,
+      "p90": 1.202,
+      "p95": 1.258,
+      "p99": 1.303,
+      "max": 1.314,
+      "unit": "ms"
+     },
+     "grading_policy": {
+      "count": 2,
+      "min": 1.414,
+      "p25": 1.504,
+      "p50": 1.594,
+      "mean": 1.594,
+      "p75": 1.684,
+      "p90": 1.738,
+      "p95": 1.756,
+      "p99": 1.77,
+      "max": 1.774,
+      "unit": "ms"
+     },
+     "geometry": {
+      "count": 2,
+      "min": 0.123,
+      "p25": 0.328,
+      "p50": 0.533,
+      "mean": 0.533,
+      "p75": 0.739,
+      "p90": 0.862,
+      "p95": 0.903,
+      "p99": 0.936,
+      "max": 0.944,
+      "unit": "ms"
+     },
+     "feature_normalization": {
+      "count": 1,
+      "min": 1.242,
+      "p25": 1.242,
+      "p50": 1.242,
+      "mean": 1.242,
+      "p75": 1.242,
+      "p90": 1.242,
+      "p95": 1.242,
+      "p99": 1.242,
+      "max": 1.242,
+      "unit": "ms"
+     },
+     "capture_to_quality_result": {
+      "count": 2,
+      "min": 643.537,
+      "p25": 662.432,
+      "p50": 681.327,
+      "mean": 681.327,
+      "p75": 700.222,
+      "p90": 711.559,
+      "p95": 715.338,
+      "p99": 718.361,
+      "max": 719.117,
+      "unit": "ms"
+     },
+     "background_surface": {
+      "count": 1,
+      "min": 1.521,
+      "p25": 1.521,
+      "p50": 1.521,
+      "mean": 1.521,
+      "p75": 1.521,
+      "p90": 1.521,
+      "p95": 1.521,
+      "p99": 1.521,
+      "max": 1.521,
+      "unit": "ms"
+     },
+     "structural_damage": {
+      "count": 1,
+      "min": 0.161,
+      "p25": 0.161,
+      "p50": 0.161,
+      "mean": 0.161,
+      "p75": 0.161,
+      "p90": 0.161,
+      "p95": 0.161,
+      "p99": 0.161,
+      "max": 0.161,
+      "unit": "ms"
+     }
+    },
+    "confidence_distributions": {},
+    "calls_per_second": {
+     "model1": 6,
+     "model2": 2,
+     "model2_roi": 2
+    },
+    "processing_fps": 0,
+    "counters": {
+     "model1": 6,
+     "model2_skipped_quality_worker_busy": 1,
+     "quality_deferred": 1,
+     "model2": 2,
+     "model2_roi": 2,
+     "surface_priority_lowered": 1,
+     "model2_skipped_interval_not_due": 3
+    }
+   },
+   "observations": [
+    [
+     1,
+     1,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "a43c3fb6013034de8df76c4e0a110c35723e9db2b75c8f6f4dc3b1aa0cacd741",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     4,
+     1,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "unavailable",
+     "MISSING",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "crack": 0.0,
+      "color": 0.0,
+      "texture": 0.0
+     },
+     "89459a98fa7fe04a225599cba9cb9d92ee7299343d1f78043b6eb12bb0c55a81",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ]
+   ],
+   "masks": [
+    [
+     1,
+     1,
+     "e3a2276a8736b67bdc4d4d9aff006f07fc1ea2fe590bad4b2f6769837d4ea94e"
+    ]
+   ],
+   "events": [],
+   "source_frames": [],
+   "hardware": [
+    [
+     93,
+     61,
+     1717,
+     775
+    ]
+   ]
+  },
+  {
+   "mode": "dense",
+   "batch": [
+    {
+     "frame": 1,
+     "begin": 0.024789699993561953,
+     "end": 1.9294179999851622,
+     "cpu": 1.796875,
+     "stages": {
+      "model2_predict": [
+       3,
+       735.5812,
+       735.5812
+      ],
+      "full_call": [
+       1,
+       277.3228,
+       0.0126
+      ],
+      "anatomical_association": [
+       2,
+       12.0981,
+       12.0981
+      ],
+      "memory_preflight": [
+       1,
+       0.0792,
+       0.0792
+      ],
+      "sam_encoder": [
+       1,
+       46.6391,
+       46.6391
+      ],
+      "sam_decode": [
+       8,
+       161.0966,
+       161.0966
+      ],
+      "mask_ownership_validation": [
+       3,
+       20.0858,
+       20.0858
+      ],
+      "mask_refinement_plan": [
+       1,
+       20.8784,
+       20.8784
+      ],
+      "segmentation_and_ownership": [
+       2,
+       263.1174,
+       14.3383
+      ],
+      "instance_association": [
+       1,
+       19.5607,
+       12.0034
+      ],
+      "exclusive_pixels": [
+       24,
+       13.6479,
+       13.6479
+      ],
+      "retry_call": [
+       2,
+       458.3035,
+       0.0325
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       470.3446,
+       8.2905
+      ],
+      "association_summary": [
+       8,
+       9.6721,
+       9.6721
+      ],
+      "fish_geometry": [
+       8,
+       7.7955,
+       7.7955
+      ],
+      "geometry_extraction": [
+       8,
+       7.8697,
+       0.0742
+      ],
+      "policy_inputs": [
+       8,
+       6.1,
+       6.1
+      ],
+      "grading_policy_and_inputs": [
+       8,
+       20.3402,
+       14.2402
+      ],
+      "body_geometry": [
+       10,
+       159.5545,
+       93.045
+      ],
+      "color": [
+       10,
+       52.9257,
+       52.9257
+      ],
+      "texture": [
+       10,
+       9.8354,
+       9.8354
+      ],
+      "body_measurements": [
+       8,
+       131.9698,
+       30.5306
+      ],
+      "body_highlights": [
+       5,
+       13.8678,
+       13.8678
+      ],
+      "scoped_transects": [
+       5,
+       66.5095,
+       66.5095
+      ],
+      "native_color": [
+       5,
+       28.0942,
+       0.0916
+      ],
+      "native_crack": [
+       5,
+       13.6001,
+       13.6001
+      ],
+      "normalization": [
+       5,
+       35.3422,
+       30.5988
+      ],
+      "feature_normalization": [
+       5,
+       35.3784,
+       0.0362
+      ],
+      "whole_measurements": [
+       8,
+       109.6412,
+       16.4119
+      ],
+      "native_measurements_and_normalization": [
+       8,
+       109.7044,
+       0.0632
+      ],
+      "owned_color_profile": [
+       13,
+       54.2075,
+       54.2075
+      ],
+      "mask_report": [
+       8,
+       13.1258,
+       13.1258
+      ],
+      "head_geometry": [
+       8,
+       117.5314,
+       117.5314
+      ],
+      "head_absence_assessment": [
+       8,
+       269.361,
+       151.8296
+      ],
+      "final_head_integrity": [
+       8,
+       277.7579,
+       8.3969
+      ],
+      "feature_fusion": [
+       8,
+       19.2538,
+       19.2538
+      ],
+      "physical_rejection": [
+       7,
+       0.3313,
+       0.3313
+      ],
+      "brightness": [
+       8,
+       0.0768,
+       0.0768
+      ],
+      "grade_observation": [
+       8,
+       856.1869,
+       115.6252
+      ],
+      "silhouette_geometry": [
+       2,
+       10.1856,
+       10.1856
+      ],
+      "model2_pipeline": [
+       1,
+       1904.3838,
+       3.6385
+      ],
+      "batch": [
+       1,
+       1904.5952,
+       0.2114
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7,
+     "adapter": {
+      "mask_projection": 18.05030001560226
+     }
+    },
+    {
+     "frame": 4,
+     "begin": 2.097623899986502,
+     "end": 4.265703099954408,
+     "cpu": 1.671875,
+     "stages": {
+      "model2_predict": [
+       2,
+       757.6989,
+       757.6989
+      ],
+      "full_call": [
+       1,
+       367.9687,
+       0.0126
+      ],
+      "anatomical_association": [
+       2,
+       9.8618,
+       9.8618
+      ],
+      "memory_preflight": [
+       1,
+       0.1034,
+       0.1034
+      ],
+      "sam_encoder": [
+       1,
+       70.4844,
+       70.4844
+      ],
+      "sam_decode": [
+       8,
+       359.1022,
+       359.1022
+      ],
+      "mask_ownership_validation": [
+       2,
+       26.5585,
+       26.5585
+      ],
+      "mask_refinement_plan": [
+       1,
+       36.4432,
+       36.4432
+      ],
+      "segmentation_and_ownership": [
+       1,
+       502.927,
+       10.2353
+      ],
+      "instance_association": [
+       1,
+       22.5209,
+       16.8022
+      ],
+      "exclusive_pixels": [
+       24,
+       17.046,
+       17.046
+      ],
+      "retry_call": [
+       1,
+       389.7535,
+       0.0107
+      ],
+      "crop_retry_screen_and_inference": [
+       1,
+       400.5607,
+       7.3141
+      ],
+      "association_summary": [
+       8,
+       7.3215,
+       7.3215
+      ],
+      "fish_geometry": [
+       8,
+       8.9539,
+       8.9539
+      ],
+      "geometry_extraction": [
+       8,
+       9.0235,
+       0.0696
+      ],
+      "policy_inputs": [
+       8,
+       0.4516,
+       0.4516
+      ],
+      "grading_policy_and_inputs": [
+       8,
+       13.9011,
+       13.4495
+      ],
+      "body_geometry": [
+       12,
+       179.6692,
+       108.2683
+      ],
+      "color": [
+       12,
+       57.2458,
+       57.2458
+      ],
+      "texture": [
+       12,
+       10.5693,
+       10.5693
+      ],
+      "body_measurements": [
+       8,
+       150.7859,
+       36.4289
+      ],
+      "body_highlights": [
+       6,
+       14.1852,
+       14.1852
+      ],
+      "scoped_transects": [
+       6,
+       71.4009,
+       71.4009
+      ],
+      "native_color": [
+       6,
+       32.2215,
+       0.1132
+      ],
+      "native_crack": [
+       6,
+       16.7388,
+       16.7388
+      ],
+      "normalization": [
+       6,
+       34.8686,
+       30.2072
+      ],
+      "feature_normalization": [
+       6,
+       34.9032,
+       0.0346
+      ],
+      "whole_measurements": [
+       8,
+       121.3706,
+       15.299
+      ],
+      "native_measurements_and_normalization": [
+       8,
+       121.4165,
+       0.0459
+      ],
+      "owned_color_profile": [
+       14,
+       58.8283,
+       58.8283
+      ],
+      "mask_report": [
+       8,
+       12.3307,
+       12.3307
+      ],
+      "head_geometry": [
+       8,
+       99.4726,
+       99.4726
+      ],
+      "head_absence_assessment": [
+       8,
+       242.5569,
+       143.0843
+      ],
+      "final_head_integrity": [
+       8,
+       248.4679,
+       5.911
+      ],
+      "feature_fusion": [
+       8,
+       16.0872,
+       16.0872
+      ],
+      "physical_rejection": [
+       7,
+       0.3122,
+       0.3122
+      ],
+      "brightness": [
+       8,
+       0.0692,
+       0.0692
+      ],
+      "grade_observation": [
+       8,
+       859.0078,
+       112.246
+      ],
+      "silhouette_geometry": [
+       3,
+       13.6517,
+       13.6517
+      ],
+      "model2_pipeline": [
+       1,
+       2167.9573,
+       3.5076
+      ],
+      "batch": [
+       1,
+       2168.0628,
+       0.1055
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7,
+     "adapter": {
+      "mask_projection": 51.02950002765283
+     }
+    }
+   ],
+   "supplement": [
+    {
+     "frame": 1,
+     "begin": 1.9370975999627262,
+     "end": 3.4099572999984957,
+     "cpu": 1.15625,
+     "stages": {
+      "surface_brightness": [
+       8,
+       27.1315,
+       27.1315
+      ],
+      "oiliness": [
+       8,
+       17.5328,
+       17.5328
+      ],
+      "diagnostic_geometry": [
+       813,
+       343.185,
+       343.185
+      ],
+      "diagnostic_contrast": [
+       763,
+       235.4644,
+       235.4644
+      ],
+      "diagnostic_damage": [
+       8,
+       1389.9938,
+       811.3444
+      ],
+      "supplementary_surface": [
+       8,
+       1472.0635,
+       37.4054
+      ],
+      "supplement": [
+       1,
+       1472.8394,
+       0.7759
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7
+    },
+    {
+     "frame": 4,
+     "begin": 4.564913899987005,
+     "end": 5.951391899958253,
+     "cpu": 0.9375,
+     "stages": {
+      "surface_brightness": [
+       8,
+       15.95,
+       15.95
+      ],
+      "oiliness": [
+       8,
+       13.5729,
+       13.5729
+      ],
+      "diagnostic_geometry": [
+       802,
+       408.3394,
+       408.3394
+      ],
+      "diagnostic_contrast": [
+       739,
+       147.6039,
+       147.6039
+      ],
+      "diagnostic_damage": [
+       8,
+       1232.3038,
+       676.3605
+      ],
+      "supplementary_surface": [
+       8,
+       1385.4381,
+       123.6114
+      ],
+      "supplement": [
+       1,
+       1386.4582,
+       1.0201
+      ]
+     },
+     "parents": 8,
+     "selected": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "backend": "mobilesam_experimental",
+     "deferred": true,
+     "overlapping": 7
+    }
+   ],
+   "db": [
+    [
+     "created",
+     1,
+     4.535113399964757,
+     4.6751826999825425
+    ],
+    [
+     "created",
+     2,
+     4.690976099984255,
+     4.75087769998936
+    ],
+    [
+     "created",
+     5,
+     4.769687599968165,
+     4.827448999974877
+    ],
+    [
+     "updated",
+     5,
+     4.84423109999625,
+     4.933174899953883
+    ],
+    [
+     "updated",
+     1,
+     4.949810099962633,
+     5.0375776999862865
+    ],
+    [
+     "updated",
+     2,
+     5.054289799998514,
+     5.157748099998571
+    ],
+    [
+     "updated",
+     1,
+     6.041334699955769,
+     6.2377414999646135
+    ],
+    [
+     "updated",
+     2,
+     6.26721009996254,
+     6.380566699954215
+    ],
+    [
+     "updated",
+     5,
+     6.590889899991453,
+     6.687714800005779
+    ],
+    [
+     "updated",
+     1,
+     6.717505999957211,
+     6.832437700009905
+    ],
+    [
+     "updated",
+     2,
+     6.859809299989138,
+     6.973743699956685
+    ],
+    [
+     "updated",
+     5,
+     6.99911949998932,
+     7.099002000002656
+    ]
+   ],
+   "creates": [
+    1,
+    2,
+    5
+   ],
+   "latency": {
+    "1": 4.28407,
+    "2": 4.54292,
+    "5": 4.56122
+   },
+   "active": "6ea5cef8b538408564bbe9ea30e28268602a4a097a2c6659f83a6acd2e97a3ac",
+   "native": "68d49aecb81e76882beca72c24545d50589ebddf0c38e68ce5e459ed6db6b842",
+   "model_calls": [
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 18.05030001560226
+     }
+    ],
+    [
+     "retry",
+     [
+      229,
+      436,
+      3
+     ],
+     {
+      "mask_projection": 2.286300004925579
+     }
+    ],
+    [
+     "retry",
+     [
+      262,
+      415,
+      3
+     ],
+     {
+      "mask_projection": 0.34169998252764344
+     }
+    ],
+    [
+     "full",
+     [
+      360,
+      640,
+      3
+     ],
+     {
+      "mask_projection": 51.02950002765283
+     }
+    ],
+    [
+     "retry",
+     [
+      295,
+      420,
+      3
+     ],
+     {
+      "mask_projection": 2.607200003694743
+     }
+    ]
+   ],
+   "frames": 6,
+   "input_sha256": "bc66322ecfb48d9ce731ffa82b0099d476b6fbf5a567b2c4ebdec31e1b0b6bdd",
+   "input_end": 5.133280799956992,
+   "quality_end": 5.136825199995656,
+   "surface_end": 6.0677144000073895,
+   "retire_end": 6.201953899988439,
+   "total": 7.1010411999886855,
+   "cpu": 16.421875,
+   "peak": 592681472,
+   "stats": {
+    "recording_enabled": true,
+    "quality_worker": {
+     "completed_batches": 2,
+     "busy_seconds": 4.0726,
+     "utilization": 0.5755,
+     "batches_per_second": 0.2826
+    },
+    "timings": {
+     "model1_inference": {
+      "count": 6,
+      "min": 20.055,
+      "p25": 38.069,
+      "p50": 61.615,
+      "mean": 95.971,
+      "p75": 143.82,
+      "p90": 199.264,
+      "p95": 215.181,
+      "p99": 227.915,
+      "max": 231.098,
+      "unit": "ms"
+     },
+     "tracker": {
+      "count": 6,
+      "min": 0.709,
+      "p25": 1.541,
+      "p50": 1.902,
+      "mean": 1.747,
+      "p75": 2.119,
+      "p90": 2.264,
+      "p95": 2.311,
+      "p99": 2.349,
+      "max": 2.359,
+      "unit": "ms"
+     },
+     "quality_queue_wait": {
+      "count": 2,
+      "min": 0.697,
+      "p25": 0.741,
+      "p50": 0.785,
+      "mean": 0.785,
+      "p75": 0.829,
+      "p90": 0.855,
+      "p95": 0.864,
+      "p99": 0.871,
+      "max": 0.873,
+      "unit": "ms"
+     },
+     "capture_to_submission": {
+      "count": 2,
+      "min": 23.941,
+      "p25": 504.691,
+      "p50": 985.44,
+      "mean": 985.44,
+      "p75": 1466.19,
+      "p90": 1754.64,
+      "p95": 1850.79,
+      "p99": 1927.71,
+      "max": 1946.94,
+      "unit": "ms"
+     },
+     "event_tracking": {
+      "count": 6,
+      "min": 0.024,
+      "p25": 0.04,
+      "p50": 0.089,
+      "mean": 2.022,
+      "p75": 0.957,
+      "p90": 5.951,
+      "p95": 8.304,
+      "p99": 10.187,
+      "max": 10.658,
+      "unit": "ms"
+     },
+     "overlay_rendering": {
+      "count": 6,
+      "min": 0.977,
+      "p25": 2.225,
+      "p50": 4.462,
+      "mean": 4.471,
+      "p75": 6.102,
+      "p90": 7.68,
+      "p95": 8.237,
+      "p99": 8.682,
+      "max": 8.793,
+      "unit": "ms"
+     },
+     "total_processing": {
+      "count": 6,
+      "min": 26.295,
+      "p25": 49.757,
+      "p50": 84.619,
+      "mean": 125.383,
+      "p75": 180.21,
+      "p90": 258.106,
+      "p95": 282.33,
+      "p99": 301.709,
+      "max": 306.554,
+      "unit": "ms"
+     },
+     "model2_native_mask_projection": {
+      "count": 2,
+      "min": 18.05,
+      "p25": 26.295,
+      "p50": 34.54,
+      "mean": 34.54,
+      "p75": 42.785,
+      "p90": 47.732,
+      "p95": 49.381,
+      "p99": 50.7,
+      "max": 51.03,
+      "unit": "ms"
+     },
+     "model2_inference": {
+      "count": 2,
+      "min": 255.815,
+      "p25": 270.399,
+      "p50": 284.983,
+      "mean": 284.983,
+      "p75": 299.567,
+      "p90": 308.318,
+      "p95": 311.235,
+      "p99": 313.568,
+      "max": 314.152,
+      "unit": "ms"
+     },
+     "association": {
+      "count": 2,
+      "min": 24.155,
+      "p25": 24.796,
+      "p50": 25.437,
+      "mean": 25.437,
+      "p75": 26.078,
+      "p90": 26.463,
+      "p95": 26.591,
+      "p99": 26.694,
+      "max": 26.72,
+      "unit": "ms"
+     },
+     "roi_extraction": {
+      "count": 2,
+      "min": 0.627,
+      "p25": 0.63,
+      "p50": 0.633,
+      "mean": 0.633,
+      "p75": 0.637,
+      "p90": 0.638,
+      "p95": 0.639,
+      "p99": 0.64,
+      "max": 0.64,
+      "unit": "ms"
+     },
+     "part_assignment": {
+      "count": 2,
+      "min": 8.731,
+      "p25": 9.344,
+      "p50": 9.957,
+      "mean": 9.957,
+      "p75": 10.57,
+      "p90": 10.938,
+      "p95": 11.06,
+      "p99": 11.158,
+      "max": 11.183,
+      "unit": "ms"
+     },
+     "segmentation": {
+      "count": 2,
+      "min": 239.48,
+      "p25": 299.882,
+      "p50": 360.283,
+      "mean": 360.283,
+      "p75": 420.685,
+      "p90": 456.925,
+      "p95": 469.006,
+      "p99": 478.67,
+      "max": 481.086,
+      "unit": "ms"
+     },
+     "sam_embedding": {
+      "count": 2,
+      "min": 46.694,
+      "p25": 52.657,
+      "p50": 58.619,
+      "mean": 58.619,
+      "p75": 64.582,
+      "p90": 68.159,
+      "p95": 69.352,
+      "p99": 70.305,
+      "max": 70.544,
+      "unit": "ms"
+     },
+     "sam_prompt": {
+      "count": 2,
+      "min": 161.42,
+      "p25": 210.92,
+      "p50": 260.421,
+      "mean": 260.421,
+      "p75": 309.921,
+      "p90": 339.621,
+      "p95": 349.521,
+      "p99": 357.441,
+      "max": 359.421,
+      "unit": "ms"
+     },
+     "sam_ownership": {
+      "count": 2,
+      "min": 16.537,
+      "p25": 16.816,
+      "p50": 17.095,
+      "mean": 17.095,
+      "p75": 17.374,
+      "p90": 17.541,
+      "p95": 17.597,
+      "p99": 17.642,
+      "max": 17.653,
+      "unit": "ms"
+     },
+     "sam_refinement": {
+      "count": 2,
+      "min": 27.335,
+      "p25": 32.149,
+      "p50": 36.963,
+      "mean": 36.963,
+      "p75": 41.776,
+      "p90": 44.665,
+      "p95": 45.627,
+      "p99": 46.397,
+      "max": 46.59,
+      "unit": "ms"
+     },
+     "quality_batch": {
+      "count": 2,
+      "min": 1904.581,
+      "p25": 1970.45,
+      "p50": 2036.318,
+      "mean": 2036.318,
+      "p75": 2102.187,
+      "p90": 2141.708,
+      "p95": 2154.882,
+      "p99": 2165.421,
+      "max": 2168.055,
+      "unit": "ms"
+     },
+     "grading_engine": {
+      "count": 16,
+      "min": 1.346,
+      "p25": 1.755,
+      "p50": 1.921,
+      "mean": 2.224,
+      "p75": 2.092,
+      "p90": 2.401,
+      "p95": 3.784,
+      "p99": 6.625,
+      "max": 7.335,
+      "unit": "ms"
+     },
+     "hsv": {
+      "count": 16,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "color": {
+      "count": 16,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 5.002,
+      "mean": 3.777,
+      "p75": 6.209,
+      "p90": 6.585,
+      "p95": 7.116,
+      "p99": 7.656,
+      "max": 7.791,
+      "unit": "ms"
+     },
+     "texture": {
+      "count": 16,
+      "min": 0.0,
+      "p25": 0.0,
+      "p50": 0.0,
+      "mean": 0.0,
+      "p75": 0.0,
+      "p90": 0.0,
+      "p95": 0.0,
+      "p99": 0.0,
+      "max": 0.0,
+      "unit": "ms"
+     },
+     "supporting_measurement": {
+      "count": 16,
+      "min": 2.531,
+      "p25": 5.157,
+      "p50": 71.593,
+      "mean": 61.888,
+      "p75": 87.934,
+      "p90": 113.249,
+      "p95": 135.965,
+      "p99": 142.235,
+      "max": 143.803,
+      "unit": "ms"
+     },
+     "native_crack": {
+      "count": 11,
+      "min": 1.66,
+      "p25": 1.865,
+      "p50": 1.996,
+      "mean": 2.772,
+      "p75": 3.094,
+      "p90": 4.756,
+      "p95": 5.45,
+      "p99": 6.005,
+      "max": 6.144,
+      "unit": "ms"
+     },
+     "mask_processing": {
+      "count": 16,
+      "min": 0.961,
+      "p25": 1.093,
+      "p50": 1.189,
+      "mean": 1.704,
+      "p75": 1.84,
+      "p90": 2.662,
+      "p95": 3.792,
+      "p99": 5.195,
+      "max": 5.546,
+      "unit": "ms"
+     },
+     "grading_policy": {
+      "count": 16,
+      "min": 1.341,
+      "p25": 1.752,
+      "p50": 1.917,
+      "mean": 2.219,
+      "p75": 2.088,
+      "p90": 2.396,
+      "p95": 3.779,
+      "p99": 6.619,
+      "max": 7.329,
+      "unit": "ms"
+     },
+     "geometry": {
+      "count": 16,
+      "min": 0.932,
+      "p25": 1.077,
+      "p50": 1.567,
+      "mean": 2.474,
+      "p75": 3.675,
+      "p90": 5.241,
+      "p95": 5.542,
+      "p99": 5.739,
+      "max": 5.788,
+      "unit": "ms"
+     },
+     "feature_normalization": {
+      "count": 11,
+      "min": 4.327,
+      "p25": 5.494,
+      "p50": 6.423,
+      "mean": 6.414,
+      "p75": 7.603,
+      "p90": 7.978,
+      "p95": 8.092,
+      "p99": 8.183,
+      "max": 8.206,
+      "unit": "ms"
+     },
+     "capture_to_quality_result": {
+      "count": 2,
+      "min": 1936.097,
+      "p25": 2555.437,
+      "p50": 3174.777,
+      "mean": 3174.777,
+      "p75": 3794.117,
+      "p90": 4165.721,
+      "p95": 4289.589,
+      "p99": 4388.684,
+      "max": 4413.457,
+      "unit": "ms"
+     },
+     "background_surface": {
+      "count": 16,
+      "min": 1.166,
+      "p25": 116.317,
+      "p50": 129.3,
+      "mean": 178.622,
+      "p75": 166.036,
+      "p90": 356.756,
+      "p95": 450.31,
+      "p99": 628.261,
+      "max": 672.749,
+      "unit": "ms"
+     },
+     "first_detection_to_verdict": {
+      "count": 3,
+      "min": 4266.46,
+      "p25": 4275.746,
+      "p50": 4285.033,
+      "mean": 4365.729,
+      "p75": 4415.364,
+      "p90": 4493.562,
+      "p95": 4519.628,
+      "p99": 4540.481,
+      "max": 4545.695,
+      "unit": "ms"
+     },
+     "creation_to_first_commit": {
+      "count": 3,
+      "min": 281.132,
+      "p25": 344.498,
+      "p50": 407.865,
+      "mean": 384.664,
+      "p75": 436.43,
+      "p90": 453.568,
+      "p95": 459.281,
+      "p99": 463.852,
+      "max": 464.994,
+      "unit": "ms"
+     },
+     "lock_to_verdict_commit": {
+      "count": 3,
+      "min": 281.212,
+      "p25": 344.582,
+      "p50": 407.951,
+      "mean": 384.75,
+      "p75": 436.518,
+      "p90": 453.659,
+      "p95": 459.372,
+      "p99": 463.943,
+      "max": 465.086,
+      "unit": "ms"
+     },
+     "event_persistence": {
+      "count": 12,
+      "min": 57.752,
+      "p25": 88.63,
+      "p50": 101.651,
+      "mean": 106.086,
+      "p75": 114.167,
+      "p90": 137.543,
+      "p95": 165.407,
+      "p99": 190.192,
+      "max": 196.389,
+      "unit": "ms"
+     }
+    },
+    "confidence_distributions": {
+     "Head": {
+      "count": 104,
+      "min": 26.738,
+      "p25": 93.039,
+      "p50": 98.119,
+      "mean": 84.2,
+      "p75": 99.03,
+      "p90": 99.962,
+      "p95": 99.976,
+      "p99": 99.976,
+      "max": 99.976,
+      "unit": "percent"
+     },
+     "Body": {
+      "count": 200,
+      "min": 25.375,
+      "p25": 67.475,
+      "p50": 94.844,
+      "mean": 81.492,
+      "p75": 99.875,
+      "p90": 99.948,
+      "p95": 99.961,
+      "p99": 99.961,
+      "max": 99.961,
+      "unit": "percent"
+     },
+     "Tail": {
+      "count": 64,
+      "min": 81.126,
+      "p25": 92.604,
+      "p50": 95.919,
+      "mean": 94.057,
+      "p75": 97.716,
+      "p90": 99.085,
+      "p95": 99.085,
+      "p99": 99.085,
+      "max": 99.085,
+      "unit": "percent"
+     }
+    },
+    "calls_per_second": {
+     "model1": 0,
+     "model2": 0,
+     "model2_roi": 0
+    },
+    "processing_fps": 0,
+    "counters": {
+     "model1": 6,
+     "model2_skipped_quality_worker_busy": 8,
+     "quality_deferred": 8,
+     "model2": 2,
+     "model2_roi": 16,
+     "surface_priority_lowered": 1,
+     "model2_skipped_interval_not_due": 18,
+     "superseded_surfaces": 8,
+     "model2_skipped_finalized_track": 6
+    }
+   },
+   "observations": [
+    [
+     1,
+     1,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "65217c3e0097ecc68e307285020a919363ab63c1af665b437ec6e427be87fda3",
+     "a7089794c8618bde278f840a07beac780786986651690e1a3f00f44206b99657"
+    ],
+    [
+     1,
+     2,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "1fedc217ad2424c4d231a8e28c50b47d30dab0aef5a878c68003ef810395a2d4",
+     "6891fc1f992c037fdb0522ddf4eb80040fa3ad1ce59ea570d96e35b053845463"
+    ],
+    [
+     1,
+     3,
+     null,
+     null,
+     "UG_TEMPORAL_EVIDENCE",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "f7bc6de0a15991cd802399e365a34c0c68c71d21046a5822323e70f732856dbc",
+     "e95d489cf8e941e0501a04c36f836a995ffd2204587fb3e4be2400f48aa41e09"
+    ],
+    [
+     1,
+     4,
+     null,
+     null,
+     "UG_ASSOCIATION_AMBIGUOUS",
+     "unverified_endpoint_ownership",
+     "AMBIGUOUS",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "9ee33275e95c513a67b714c460e896f6256a21a9793e9dfa5ecebb735a0e1f2d"
+    ],
+    [
+     1,
+     5,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "f828c3cf6c1a6802e18096cbcf092f765d8789b2bed7c496231486ec8b2f9cfd",
+     "160b3d20aa872dd9a3d0c27a1b26ccb38b3b85dbda010705a358bec79f21629a"
+    ],
+    [
+     1,
+     6,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "3f8d0b03a2e60aee51d17e7d533b41cfa49fb86797ec93a5fe6594067b0a2762",
+     "0678748acadbe638001143d04b1e033baf41fabf438a764a5f39de48cf6be859"
+    ],
+    [
+     1,
+     7,
+     null,
+     null,
+     "UG_ASSOCIATION_AMBIGUOUS",
+     "ungraded_out_of_frame",
+     "AMBIGUOUS",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "71c0f3147812c16dd0ae04fe57024f05891914b4972f7013305e26329816f152"
+    ],
+    [
+     1,
+     8,
+     null,
+     null,
+     "UG_ASSOCIATION_AMBIGUOUS",
+     "ungraded_out_of_frame",
+     "AMBIGUOUS",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ],
+    [
+     4,
+     1,
+     "Class C",
+     0.6333487965571946,
+     "GR_WEIGHTED_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.7412327409990876,
+      "size": 0.03656748188928832,
+      "color": 0.1554888304217062,
+      "texture": 0.050866617132154915,
+      "crack": 0.01584432955776297
+     },
+     "8122a9730e27aff0cedfdae9931c000f2e20500b70b4d3de4c5ffe1b98c931ab",
+     "5d845a7b2ce9bc27fd8d15f2d8071a4cc111527a8342db626618a74ea24d6bca"
+    ],
+    [
+     4,
+     2,
+     "Class A",
+     0.6376728782064118,
+     "GR_WEIGHTED_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.7429365075245197,
+      "size": 0.04110915341635676,
+      "color": 0.14909005338191678,
+      "texture": 0.06686428567720677,
+      "crack": 0.0
+     },
+     "32d9a6bca3a113468451475c7510a0b196cd7b12593f89d43b4f3ba695974294",
+     "919f0d277956fff7a69ce17b69c11cf936a81e197b83f8a2939f4035c22c19c6"
+    ],
+    [
+     4,
+     3,
+     null,
+     null,
+     "UG_LOW_GRADE_SUPPORT",
+     "present",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "8919353bfeb59da4094ba1537d2d4a06d01eb437a8c6eca969df0d98ec787411",
+     "d71ec4d02c32dda1fc69e0a66da19a575511569a955d5ce1ed42782ec864b92b"
+    ],
+    [
+     4,
+     4,
+     null,
+     null,
+     "UG_ANATOMICAL_REJECTION_PENDING",
+     "pending_confirmation",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "f0ca016347a1a8ccd0fc01f73f297fe7e64d441b0485a0939773b7c51b9c2865",
+     "0b941f6ba2d126b5838357485cc4ff3b52ac847e7f938376b8cbc9d1e15b3a9d"
+    ],
+    [
+     4,
+     5,
+     "Rejected",
+     null,
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "confirmed_absent",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "1ef2d1201d6d88a221dc514ddf3014d875fee18ba52c84c8ed810669e3e16849",
+     "4c3a33b34319344569395d3e29add4d42d6538330a6a5953c9c7cd41a38274e4"
+    ],
+    [
+     4,
+     6,
+     null,
+     null,
+     "UG_MISSING_PART_EVIDENCE",
+     "ungraded_out_of_frame",
+     "VALID",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "84be9cc587509ac618d16a0b77178ba2fcb7f11114b8cbe4e9ffc5779291a293",
+     "b3d5b645540f3e18a5238121a1505db765954c49c1a78f21c357d41328e64b34"
+    ],
+    [
+     4,
+     7,
+     null,
+     null,
+     "UG_ASSOCIATION_AMBIGUOUS",
+     "ungraded_out_of_frame",
+     "AMBIGUOUS",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "6ce80d379de612157fac8301bee4eefd56ca2987a14b145a3b31fd06e93318c9"
+    ],
+    [
+     4,
+     8,
+     null,
+     null,
+     "UG_ASSOCIATION_AMBIGUOUS",
+     "ungraded_out_of_frame",
+     "AMBIGUOUS",
+     {
+      "model2": 0.0,
+      "size": 0.0,
+      "color": 0.0,
+      "texture": 0.0,
+      "crack": 0.0
+     },
+     "c498b08cb064d84af3ce094564690b220661ac4689f591099b7a0fca5439466a",
+     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    ]
+   ],
+   "masks": [
+    [
+     1,
+     1,
+     "0cf461e0765d5cae60ff80568cead0b79e14489947c67676fcb544de5cf36183"
+    ],
+    [
+     1,
+     2,
+     "22c1b563bffc39a426ca7e68d3b7d1deef155edf3313c12ed3d03cc15ef09b68"
+    ],
+    [
+     1,
+     3,
+     "e8793d3e9a1b18ef19e3b40aabbfa2f01f76adb485e9b768fd9180f476f051c5"
+    ],
+    [
+     1,
+     4,
+     "5af518a0b98ec18c5f8b06a616161a5470557fdc656eddf89b8afa4b83183703"
+    ],
+    [
+     1,
+     5,
+     "475ce5c466e8d2fdc2a30302cf248f8adebabca29ef3419cbcf111a64c9c5cdf"
+    ],
+    [
+     1,
+     6,
+     "12d73089b9cef3ab53d1ad662f7fb5a787ff955d1e8da6cbdb0cc148d308b539"
+    ],
+    [
+     1,
+     7,
+     "35d58cd6297d459c6e69dc219487b8512576e7ec9f7c324182401b8de8d254ea"
+    ],
+    [
+     1,
+     8,
+     "a89cf10159bba44680661c47c52d73db50af3f4536432d514a09e9284ff2e9dc"
+    ],
+    [
+     4,
+     1,
+     "a900c12e6700c3768be5f99d55d5c88a81e0224e4fdd2e8ace71a24ae50978a8"
+    ],
+    [
+     4,
+     2,
+     "1b3feef0e45c48cfd9c86bc6e1f188d6f6037d7f9a048d481d83f10e1d3b10bd"
+    ],
+    [
+     4,
+     3,
+     "e9cd3143e65e2ca0415a0a6e5ca3fde229b2ea9e25030a568fd745f308cf7fd3"
+    ],
+    [
+     4,
+     4,
+     "11558979c01b461ba02c6540345636ecfdb4c04744347f7f2a7f6c24a3b326dd"
+    ],
+    [
+     4,
+     5,
+     "38aac83051e8c2dee36984b37bd1295520bb41482f70c854aecdc905c2d2bc34"
+    ],
+    [
+     4,
+     6,
+     "d7460ebaef36f9518254e2303f1d3906d315ec23b5c2bf9dc08cb4521dd0b0cf"
+    ],
+    [
+     4,
+     7,
+     "435e3113f63fdf1c80050ae5ec23a91293066d1381be9e0b2bb159f27246abc5"
+    ],
+    [
+     4,
+     8,
+     "6f336705bbabcbf455758489bb829c9b79143aceea1b858ff9905fb20a970f03"
+    ]
+   ],
+   "events": [
+    [
+     1,
+     "Class C",
+     "present",
+     "GR_WEIGHTED_SUPPORT",
+     "final_verdict"
+    ],
+    [
+     2,
+     "Class A",
+     "present",
+     "GR_WEIGHTED_SUPPORT",
+     "final_verdict"
+    ],
+    [
+     5,
+     "Rejected",
+     "confirmed_absent",
+     "RJ_CONFIRMED_HEAD_ABSENCE",
+     "final_verdict"
+    ]
+   ],
+   "source_frames": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     5,
+     4
+    ]
+   ],
+   "hardware": [
+    [
+     72,
+     63,
+     1717,
+     659
+    ],
+    [
+     70,
+     63,
+     1717,
+     756
+    ],
+    [
+     94,
+     63,
+     1717,
+     630
+    ],
+    [
+     0,
+     62,
+     1717,
+     593
+    ],
+    [
+     0,
+     61,
+     1717,
+     660
+    ],
+    [
+     60,
+     62,
+     1717,
+     844
+    ],
+    [
+     18,
+     62,
+     1717,
+     877
+    ],
+    [
+     59,
+     63,
+     1717,
+     853
+    ],
+    [
+     0,
+     61,
+     1717,
+     1084
+    ],
+    [
+     0,
+     61,
+     1717,
+     1111
+    ],
+    [
+     1,
+     61,
+     1717,
+     1200
+    ],
+    [
+     0,
+     60,
+     412,
+     1283
+    ],
+    [
+     0,
+     60,
+     337,
+     1624
+    ],
+    [
+     0,
+     60,
+     307,
+     1950
+    ]
+   ]
+  }
+ ]
+}

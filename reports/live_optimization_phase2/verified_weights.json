@@ -1,0 +1,136 @@
+[
+  {
+    "id": "fish_parent_detector",
+    "file": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\fish_detector\\weights\\model1_v4_best.pt",
+    "sha256": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+    "model": "DetectionModel",
+    "head": "Detect",
+    "mask_head": false,
+    "params": 2534372,
+    "yaml": {
+      "scale": "n",
+      "yaml_file": "yolo26n.yaml",
+      "nc": 2
+    },
+    "classes": {
+      "0": "Fish",
+      "1": "Rejected"
+    },
+    "train": {
+      "task": "detect",
+      "model": "yolo26n.pt",
+      "data": "C:\\Users\\User\\Downloads\\Fish_Defect_V5_COCO_Training\\model1_fresh_20261207_000137_559308\\dataset\\data.yaml",
+      "imgsz": 640,
+      "name": "training",
+      "project": "C:\\Users\\User\\Downloads\\Fish_Defect_V5_COCO_Training\\model1_fresh_20261207_000137_559308",
+      "epochs": 100,
+      "save_dir": null
+    },
+    "ckpt": {
+      "date": "2026-12-07T04:04:41.259722-05:00",
+      "epoch": -1,
+      "best_fitness": null,
+      "version": "8.4.223",
+      "best_epoch": null,
+      "best_ap": null,
+      "dataset_fingerprint": null,
+      "run_id": null
+    }
+  },
+  {
+    "id": "yolo26m_partdet",
+    "file": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\yolov26\\model2_tamban_yolo26m_partdet_r03_devbest.pt",
+    "sha256": "f74cd336b6ba9274f3bbbad845f64d03d0d4cc78e79cf1c0392d0b07d1d53222",
+    "model": "DetectionModel",
+    "head": "Detect",
+    "mask_head": false,
+    "params": 21791392,
+    "yaml": {
+      "scale": "m",
+      "yaml_file": "yolo26m.yaml",
+      "nc": 12
+    },
+    "classes": {
+      "0": "Grade_A_Body",
+      "1": "Grade_A_Head",
+      "2": "Grade_A_Tail",
+      "3": "Grade_B_Body",
+      "4": "Grade_B_Head",
+      "5": "Grade_B_Tail",
+      "6": "Grade_C_Body",
+      "7": "Grade_C_Head",
+      "8": "Grade_C_Tail",
+      "9": "Rejected_Body",
+      "10": "Rejected_Head",
+      "11": "Rejected_Tail"
+    },
+    "train": {
+      "task": "detect",
+      "model": "yolo26m.pt",
+      "data": "/content/tamban_model2_r03/model2_r03_dev.yaml",
+      "imgsz": 768,
+      "name": "model2_tamban_yolo26m_partdet_r03",
+      "project": "/content/drive/MyDrive/Dried_Fish_Models/model2_r03_three_model_comparison/yolo26m_training",
+      "epochs": 70,
+      "save_dir": null
+    },
+    "ckpt": {
+      "date": "2026-09-24T21:06:18.492119+00:00",
+      "epoch": -1,
+      "best_fitness": null,
+      "version": "8.4.162",
+      "best_epoch": null,
+      "best_ap": null,
+      "dataset_fingerprint": null,
+      "run_id": null
+    }
+  },
+  {
+    "id": "yolo26_v3_seg",
+    "file": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\model2_v3\\YOLO26_Model2_V3.pt",
+    "sha256": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+    "model": "SegmentationModel",
+    "head": "Segment26",
+    "mask_head": true,
+    "params": 11444396,
+    "yaml": {
+      "scale": "s",
+      "yaml_file": "yolo26s-seg.yaml",
+      "nc": 12
+    },
+    "classes": {
+      "0": "Grade_A_Body",
+      "1": "Grade_A_Head",
+      "2": "Grade_A_Tail",
+      "3": "Grade_B_Body",
+      "4": "Grade_B_Head",
+      "5": "Grade_B_Tail",
+      "6": "Grade_C_Body",
+      "7": "Grade_C_Head",
+      "8": "Grade_C_Tail",
+      "9": "Rejected_Body",
+      "10": "Rejected_Head",
+      "11": "Rejected_Tail"
+    },
+    "train": {
+      "task": "segment",
+      "model": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models/yolo26_seg/last_resume.pt",
+      "data": "/content/tamban_work/tamban_mask_comparison_400_v3/prepared/datasets/data.yaml",
+      "imgsz": 1024,
+      "name": "yolo_native",
+      "project": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models",
+      "epochs": 400,
+      "save_dir": "/content/drive/MyDrive/Tamban_Training/tamban_mask_comparison_400_v3/models/yolo_native"
+    },
+    "ckpt": {
+      "date": "2026-12-02T17:22:05.905477+00:00",
+      "epoch": 16,
+      "best_fitness": 1.17264,
+      "version": "8.4.223",
+      "best_epoch": null,
+      "best_ap": null,
+      "dataset_fingerprint": null,
+      "run_id": null
+    }
+  }
+]

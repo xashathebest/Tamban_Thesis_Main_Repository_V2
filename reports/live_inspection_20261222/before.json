@@ -1,0 +1,458 @@
+{
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "torch": "2.11.0+cu128",
+  "device": "cuda:0",
+  "model": "efficientnet_maskrcnn_v3",
+  "backend": "mobilesam_experimental",
+  "tracker": "ByteTrack",
+  "input_sha256": "21b48d9bfdcbbf82fd563a864a1d11a2d041ec11a5b61252cb248500a0cf67ee",
+  "prepare_seconds": 4.265518700005487,
+  "seconds": 22.327756400045473,
+  "fps": 0.7165968543067505,
+  "frames": 16,
+  "calls": [
+    [
+      1,
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    [
+      3,
+      [
+        4
+      ]
+    ],
+    [
+      5,
+      [
+        1,
+        2,
+        3
+      ]
+    ],
+    [
+      7,
+      [
+        2,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    [
+      9,
+      [
+        3,
+        8,
+        9
+      ]
+    ],
+    [
+      11,
+      [
+        2,
+        4,
+        10
+      ]
+    ],
+    [
+      13,
+      [
+        3,
+        8,
+        9
+      ]
+    ],
+    [
+      15,
+      [
+        2,
+        4,
+        8,
+        10
+      ]
+    ]
+  ],
+  "first_lock_elapsed_s": {
+    "1": 10.6977,
+    "8": 22.0495
+  },
+  "skips": {
+    "quality_worker_busy": 40,
+    "interval_not_due": 15,
+    "finalized_track": 10
+  },
+  "stats": {
+    "recording_enabled": true,
+    "timings": {
+      "model1_inference": {
+        "count": 16,
+        "min": 24.49,
+        "p25": 67.339,
+        "p50": 92.742,
+        "mean": 125.592,
+        "p75": 146.99,
+        "p95": 289.868,
+        "p99": 400.87,
+        "max": 428.62,
+        "unit": "ms"
+      },
+      "tracker": {
+        "count": 16,
+        "min": 0.666,
+        "p25": 1.734,
+        "p50": 2.177,
+        "mean": 2.518,
+        "p75": 3.265,
+        "p95": 4.493,
+        "p99": 4.846,
+        "max": 4.934,
+        "unit": "ms"
+      },
+      "event_tracking": {
+        "count": 16,
+        "min": 0.031,
+        "p25": 0.15,
+        "p50": 0.193,
+        "mean": 1.061,
+        "p75": 0.448,
+        "p95": 4.179,
+        "p99": 8.626,
+        "max": 9.738,
+        "unit": "ms"
+      },
+      "overlay_rendering": {
+        "count": 16,
+        "min": 0.849,
+        "p25": 1.676,
+        "p50": 2.293,
+        "mean": 6.738,
+        "p75": 3.39,
+        "p95": 21.48,
+        "p99": 61.13,
+        "max": 71.042,
+        "unit": "ms"
+      },
+      "total_processing": {
+        "count": 16,
+        "min": 31.943,
+        "p25": 82.607,
+        "p50": 106.32,
+        "mean": 146.127,
+        "p75": 194.124,
+        "p95": 303.391,
+        "p99": 411.198,
+        "max": 438.15,
+        "unit": "ms"
+      },
+      "model2_native_mask_projection": {
+        "count": 8,
+        "min": 17.868,
+        "p25": 25.347,
+        "p50": 29.309,
+        "mean": 30.17,
+        "p75": 34.395,
+        "p95": 43.118,
+        "p99": 46.513,
+        "max": 47.362,
+        "unit": "ms"
+      },
+      "model2_inference": {
+        "count": 8,
+        "min": 313.521,
+        "p25": 329.25,
+        "p50": 364.274,
+        "mean": 424.631,
+        "p75": 525.208,
+        "p95": 603.687,
+        "p99": 622.086,
+        "max": 626.685,
+        "unit": "ms"
+      },
+      "association": {
+        "count": 8,
+        "min": 5.063,
+        "p25": 10.303,
+        "p50": 25.625,
+        "mean": 25.408,
+        "p75": 33.403,
+        "p95": 51.766,
+        "p99": 59.64,
+        "max": 61.609,
+        "unit": "ms"
+      },
+      "roi_extraction": {
+        "count": 8,
+        "min": 0.187,
+        "p25": 0.385,
+        "p50": 0.468,
+        "mean": 0.474,
+        "p75": 0.594,
+        "p95": 0.684,
+        "p99": 0.706,
+        "max": 0.712,
+        "unit": "ms"
+      },
+      "part_assignment": {
+        "count": 8,
+        "min": 1.183,
+        "p25": 3.079,
+        "p50": 3.96,
+        "mean": 4.696,
+        "p75": 7.128,
+        "p95": 7.713,
+        "p99": 7.841,
+        "max": 7.873,
+        "unit": "ms"
+      },
+      "segmentation": {
+        "count": 8,
+        "min": 0.0,
+        "p25": 311.478,
+        "p50": 499.75,
+        "mean": 550.776,
+        "p75": 622.269,
+        "p95": 1351.132,
+        "p99": 1654.122,
+        "max": 1729.87,
+        "unit": "ms"
+      },
+      "quality_batch": {
+        "count": 8,
+        "min": 433.512,
+        "p25": 1445.747,
+        "p50": 2697.742,
+        "mean": 2610.718,
+        "p75": 3447.092,
+        "p95": 4836.096,
+        "p99": 4871.588,
+        "max": 4880.462,
+        "unit": "ms"
+      },
+      "grading_engine": {
+        "count": 26,
+        "min": 2.085,
+        "p25": 3.298,
+        "p50": 4.143,
+        "mean": 4.587,
+        "p75": 5.519,
+        "p95": 7.97,
+        "p99": 9.133,
+        "max": 9.445,
+        "unit": "ms"
+      },
+      "hsv": {
+        "count": 26,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "color": {
+        "count": 26,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 5.024,
+        "mean": 5.78,
+        "p75": 8.657,
+        "p95": 16.061,
+        "p99": 16.278,
+        "max": 16.28,
+        "unit": "ms"
+      },
+      "texture": {
+        "count": 26,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "supporting_measurement": {
+        "count": 18,
+        "min": 13.198,
+        "p25": 91.669,
+        "p50": 122.656,
+        "mean": 175.825,
+        "p75": 211.498,
+        "p95": 420.071,
+        "p99": 552.818,
+        "max": 586.005,
+        "unit": "ms"
+      },
+      "native_crack": {
+        "count": 16,
+        "min": 1.938,
+        "p25": 2.405,
+        "p50": 3.024,
+        "mean": 4.22,
+        "p75": 5.324,
+        "p95": 10.08,
+        "p99": 10.731,
+        "max": 10.894,
+        "unit": "ms"
+      },
+      "mask_processing": {
+        "count": 26,
+        "min": 0.282,
+        "p25": 1.028,
+        "p50": 5.265,
+        "mean": 4.753,
+        "p75": 6.615,
+        "p95": 9.549,
+        "p99": 10.97,
+        "max": 11.412,
+        "unit": "ms"
+      },
+      "grading_policy": {
+        "count": 26,
+        "min": 2.079,
+        "p25": 3.292,
+        "p50": 4.133,
+        "mean": 4.579,
+        "p75": 5.512,
+        "p95": 7.958,
+        "p99": 9.119,
+        "max": 9.429,
+        "unit": "ms"
+      },
+      "geometry": {
+        "count": 26,
+        "min": 0.089,
+        "p25": 0.126,
+        "p50": 10.329,
+        "mean": 11.094,
+        "p75": 14.568,
+        "p95": 30.319,
+        "p99": 31.576,
+        "max": 31.825,
+        "unit": "ms"
+      },
+      "structural_damage": {
+        "count": 26,
+        "min": 0.39,
+        "p25": 0.982,
+        "p50": 113.941,
+        "mean": 156.612,
+        "p75": 213.784,
+        "p95": 467.296,
+        "p99": 695.563,
+        "max": 764.163,
+        "unit": "ms"
+      },
+      "capture_to_quality_result": {
+        "count": 8,
+        "min": 4920.311,
+        "p25": 9612.005,
+        "p50": 12133.967,
+        "mean": 12198.978,
+        "p75": 14090.574,
+        "p95": 19392.75,
+        "p99": 20718.178,
+        "max": 21049.535,
+        "unit": "ms"
+      },
+      "event_persistence": {
+        "count": 4,
+        "min": 122.263,
+        "p25": 146.221,
+        "p50": 154.36,
+        "mean": 175.608,
+        "p75": 183.747,
+        "p95": 253.907,
+        "p99": 267.939,
+        "max": 271.447,
+        "unit": "ms"
+      }
+    },
+    "confidence_distributions": {
+      "Body": {
+        "count": 258,
+        "min": 27.071,
+        "p25": 49.387,
+        "p50": 90.638,
+        "mean": 76.185,
+        "p75": 99.699,
+        "p95": 99.979,
+        "p99": 99.99,
+        "max": 99.99,
+        "unit": "percent"
+      },
+      "Head": {
+        "count": 142,
+        "min": 55.235,
+        "p25": 79.444,
+        "p50": 91.625,
+        "mean": 87.632,
+        "p75": 99.357,
+        "p95": 99.956,
+        "p99": 99.972,
+        "max": 99.972,
+        "unit": "percent"
+      },
+      "Tail": {
+        "count": 78,
+        "min": 25.565,
+        "p25": 85.012,
+        "p50": 97.844,
+        "mean": 85.695,
+        "p75": 99.57,
+        "p95": 99.877,
+        "p99": 99.889,
+        "max": 99.889,
+        "unit": "percent"
+      }
+    },
+    "calls_per_second": {
+      "model1": 0,
+      "model2": 0,
+      "model2_roi": 4
+    },
+    "processing_fps": 0,
+    "counters": {
+      "model1": 16,
+      "model2_skipped_quality_worker_busy": 40,
+      "model2": 8,
+      "model2_roi": 26,
+      "model2_skipped_interval_not_due": 15,
+      "model2_skipped_finalized_track": 10
+    }
+  },
+  "peak_bytes": 640283136,
+  "cpu_percent": 219.96320754716982,
+  "gpu_percent": 29.99056603773585,
+  "events": [
+    {
+      "track": 8,
+      "grade": "Rejected",
+      "confidence": null,
+      "frame": 15,
+      "trigger": "final_verdict",
+      "head": "confirmed_absent",
+      "reason": "RJ_CONFIRMED_HEAD_ABSENCE"
+    },
+    {
+      "track": 1,
+      "grade": "Class C",
+      "confidence": 0.6334343589542238,
+      "frame": 5,
+      "trigger": "final_verdict",
+      "head": "present",
+      "reason": "GR_WEIGHTED_SUPPORT"
+    }
+  ]
+}

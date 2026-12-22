@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import partial
 import hashlib
 import importlib.metadata
 import importlib.util
@@ -20,6 +21,8 @@ from time import perf_counter
 from typing import Callable
 
 import numpy as np
+
+from src.inference import batch_options
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL_CHECKPOINT_SHA256 = "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
@@ -62,8 +65,30 @@ class MobileSamSettings:
                    max_prompts_per_frame=int(os.getenv("MOBILESAM_MAX_PROMPTS", "32")))
 
 
-def _gpu_free_memory(index):
-    """NVML CLI preflight does not initialize a new Torch CUDA context."""
+def _gpu_free_memory(index, *, budget_mb=1024):
+    """Check device-wide capacity on every frame without creating a CUDA context."""
+    try:
+        import pynvml
+        pynvml.nvmlInit()
+        try:
+            handle = pynvml.nvmlDeviceGetHandleByIndex(index)
+            info = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            free, total = info.free / 2**20, info.total / 2**20
+            # The CLI reports whole MiB. Keep the previous decision at the
+            # rounding boundary and on drivers without a usable NVML binding.
+            if 0 <= free <= total and abs(free - budget_mb) > 1:
+                return {"total_mb": total, "free_mb": free, "source": "NVML device-wide preflight"}
+        finally:
+            pynvml.nvmlShutdown()
+    except Exception:
+        # A missing or incompatible optional binding must not bypass the
+        # memory check. The CLI still returns None on failure (CPU fallback).
+        pass
+    return _cli_gpu_free_memory(index)
+
+
+def _cli_gpu_free_memory(index):
+    """Compatibility preflight for hosts without the optional NVML binding."""
     try:
         result = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.total,memory.free", "--format=csv,noheader,nounits"],
@@ -92,18 +117,24 @@ class _UltralyticsEngine:
         if getattr(self.predictor.model, "fp16", False):
             raise RuntimeError("MobileSAM FP16 is not approved for this experimental backend.")
         self.encoder_forward_calls = 0
-        def count_encoder(*_args):
+        def count_encoder(_module, inputs):
             self.encoder_forward_calls += 1
+            # The embedding and the prompt decoder must use the same normalized
+            # source. The predictor clears this reference in reset_image().
+            if batch_options.SAM_INPUT and inputs:
+                self.predictor.im = inputs[0]
         self._encoder_hook = self.predictor.model.image_encoder.register_forward_pre_hook(count_encoder)
 
     def inference_mode(self):
         return self.torch.inference_mode()
 
     def set_image(self, image):
+        if batch_options.SAM_INPUT:
+            self.predictor.reset_image()
         self.predictor.set_image(image)
-        # set_image computes features but does not retain the normalized input.
-        # Cache that tensor once too; all prompt calls reuse both objects.
-        self.predictor.im = self.predictor.preprocess([image])
+        if not batch_options.SAM_INPUT or self.predictor.im is None:
+            # Compatibility with encoders invoked exclusively through kwargs.
+            self.predictor.im = self.predictor.preprocess([image])
 
     def predict(self, image, box, points, labels):
         shared_features = self.predictor.features
@@ -121,7 +152,11 @@ class _UltralyticsEngine:
                 raise RuntimeError("Installed SAM predictor invalidated the shared embedding; this API version is not supported.")
             if not results or results[0].masks is None or len(results[0].masks.data) != 1:
                 return None, None
-            mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy().copy()
+            # MobileSamFrame.predict takes the single owned copy after checking
+            # shape and dtype. This temporary view holds its CPU tensor alive.
+            mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy()
+            if not batch_options.SAM_INPUT:
+                mask = mask.copy()
             score = float(results[0].boxes.conf[0].detach().cpu())
             return mask, score
         finally:
@@ -161,7 +196,9 @@ class MobileSamService:
     def __init__(self, settings=None, *, predictor_factory: Callable | None = None, memory_probe=None):
         self.settings = settings or MobileSamSettings.from_environment()
         self._factory = predictor_factory or _UltralyticsEngine
-        self._memory_probe = memory_probe or _gpu_free_memory
+        self._memory_probe = memory_probe or (
+            partial(_gpu_free_memory, budget_mb=max(self.settings.minimum_free_gpu_mb, self.settings.gpu_budget_mb))
+            if batch_options.NVML else _cli_gpu_free_memory)
         self._custom_factory = predictor_factory is not None
         self._lock = RLock()
         self._engine = None

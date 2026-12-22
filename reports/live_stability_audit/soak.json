@@ -1,0 +1,40 @@
+{
+  "seconds": 1800.2010850000079,
+  "tracker": "BYTETracker",
+  "lap": "0.5.14",
+  "expected": 100,
+  "actual": {
+    "Fish": 100,
+    "total": 100
+  },
+  "sqlite": 100,
+  "empty_belt_seconds": 300,
+  "unique_numbers": 100,
+  "queue": {
+    "capacity": 1,
+    "depth": 1,
+    "captured_frames": 48046,
+    "dropped_frames": 24485,
+    "processed_frames": 23560
+  },
+  "metrics": {
+    "recording_enabled": true,
+    "timings": {
+      "tracking_domain": {
+        "count": 23560,
+        "min": 0.204,
+        "p25": 0.374,
+        "p50": 0.737,
+        "mean": 0.937,
+        "p75": 1.06,
+        "p95": 1.472,
+        "max": 290.911,
+        "unit": "ms"
+      }
+    },
+    "confidence_distributions": {},
+    "calls_per_second": {},
+    "processing_fps": 0,
+    "counters": {}
+  }
+}

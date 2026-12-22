@@ -8,7 +8,7 @@ the inspection verifier as evidence for direct rejection.
 from __future__ import annotations
 from src.inference.inspection_timing import model_load
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib import import_module
 from importlib.util import find_spec
 import logging
@@ -619,7 +619,8 @@ class YoloFishDetector:
         if isinstance(self._fish_identities, CandidateFishIdentities):
             observed = assignments(observed_rows) if observed_rows is not None else {}
             current = [
-                as_detection(source, matched.get(index, observed.get(index)))
+                replace(as_detection(source, matched.get(index, observed.get(index))),
+                        native_track_id=matched.get(index, observed.get(index)), detection_index=index)
                 for index, source in enumerate(raw)
             ]
             with self._lock:

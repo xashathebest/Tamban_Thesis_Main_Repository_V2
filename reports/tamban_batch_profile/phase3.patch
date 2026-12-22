@@ -1,0 +1,54 @@
+--- a/src/inference/mobilesam_backend.py
++++ b/src/inference/mobilesam_backend.py
+@@ -9,6 +9,7 @@
+ from contextlib import contextmanager, nullcontext
+ from copy import deepcopy
+ from dataclasses import dataclass
++from functools import partial
+ import hashlib
+ import importlib.metadata
+ import importlib.util
+@@ -62,8 +63,31 @@
+                    max_prompts_per_frame=int(os.getenv("MOBILESAM_MAX_PROMPTS", "32")))
+ 
+ 
+-def _gpu_free_memory(index):
+-    """NVML CLI preflight does not initialize a new Torch CUDA context."""
++def _gpu_free_memory(index, *, budget_mb):
++    """Check device-wide capacity on every frame without creating a CUDA context."""
++    try:
++        import pynvml
++        pynvml.nvmlInit()
++        try:
++            handle = pynvml.nvmlDeviceGetHandleByIndex(index)
++            info = pynvml.nvmlDeviceGetMemoryInfo(handle)
++            free, total = info.free / 2**20, info.total / 2**20
++            # The CLI reports whole MiB. Keep the previous decision at the
++            # rounding boundary and on drivers without a usable NVML binding.
++            if 0 <= free <= total and abs(free - budget_mb) > 1:
++                return {"total_mb": total, "free_mb": free, "source": "NVML device-wide preflight"}
++        finally:
++            pynvml.nvmlShutdown()
++    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError):
++        pass
++    except Exception as error:
++        if not isinstance(error, pynvml.NVMLError):
++            raise
++    return _cli_gpu_free_memory(index)
++
++
++def _cli_gpu_free_memory(index):
++    """Compatibility preflight for hosts without the optional NVML binding."""
+     try:
+         result = subprocess.run(
+             ["nvidia-smi", "--query-gpu=memory.total,memory.free", "--format=csv,noheader,nounits"],
+@@ -168,7 +192,8 @@
+     def __init__(self, settings=None, *, predictor_factory: Callable | None = None, memory_probe=None):
+         self.settings = settings or MobileSamSettings.from_environment()
+         self._factory = predictor_factory or _UltralyticsEngine
+-        self._memory_probe = memory_probe or _gpu_free_memory
++        self._memory_probe = memory_probe or partial(_gpu_free_memory, budget_mb=max(
++            self.settings.minimum_free_gpu_mb, self.settings.gpu_budget_mb))
+         self._custom_factory = predictor_factory is not None
+         self._lock = RLock()
+         self._engine = None

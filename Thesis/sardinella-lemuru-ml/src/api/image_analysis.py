@@ -83,11 +83,21 @@ def complete_inspection_payload(
             payload["fish"], source_metadata=metadata, frame_shape=frame_shape,
             body_width_config=body_width_config if isinstance(body_width_config, BodyWidthConfig) else None,
         )
-        counters = dict.fromkeys(DEFAULT_QUALITY_COUNTS, 0)
-        for fish in result["fish"]:
-            grade = fish.get("quality") or "Ungraded"
-            counters[grade] = counters.get(grade, 0) + 1
-        result["quality_counters"] = counters
+    # Cached results can contain stale top-level grades or counters. Never
+    # let a preview, manual correction or provisional score supply the AI grade.
+    from src.api.grade_sources import original_ai_grade
+    counters = dict.fromkeys(DEFAULT_QUALITY_COUNTS, 0)
+    aligned = []
+    for fish in result["fish"]:
+        verdict = (fish.get("analysis") or {}).get("final_verdict") or {}
+        if verdict.get("schema") == "inspection_verdict_v1":
+            grade = original_ai_grade(fish)
+            fish = {**fish, "quality": grade, "ai_final_grade": grade,
+                    "quality_confidence": verdict.get("support") if verdict.get("grade") == grade else None}
+        grade = fish.get("quality") or "Ungraded"
+        counters[grade] = counters.get(grade, 0) + 1
+        aligned.append(fish)
+    result.update(fish=aligned, quality_counters=counters)
     result["source_metadata"] = metadata
     result["results_schema_version"] = RESULTS_SCHEMA_VERSION
     return result
@@ -816,7 +826,7 @@ class VideoUploadAnalyzer:
         completeness = audit.get("required_completeness")
         available = (float(completeness) if not graded and isinstance(completeness, (int, float))
                      and 0 <= completeness <= 1 else 0.)
-        return (independently_rejected(analysis) and graded, graded, support, available,
+        return (independently_rejected(analysis) and graded, graded, support, available, bool(audit.get("review_recommendation")),
                 TrackMeasurements.rank(analysis.get("inspection_evidence", {})),
                 float(fish.get("detector_confidence") or 0.))
 
@@ -860,11 +870,13 @@ class VideoUploadAnalyzer:
         if "segmentation" in analysis:
             analysis["segmentation"] = cls._snapshot(selected, track_id)
         if track.get("segmentation_snapshot"):
-            analysis["video_segmentation_snapshot"] = track["segmentation_snapshot"]
+            analysis["video_segmentation_snapshot"] = {**track["segmentation_snapshot"], "parent_track_id": track_id}
         analysis["video_tracking"] = {
             "first_sample_frame": track["first_seen_frame"], "last_sample_frame": track["last_seen_frame"],
             "selected_evidence_frame": evidence_frame, "matched_sample_count": track["hits"],
             "unambiguous_region_observations": dict(track.get("region_counts", {})),
+            "duplicate_pixel_samples": track.get("duplicate_pixel_samples", 0),
+            "independent_sample_count": track["hits"] - track.get("duplicate_pixel_samples", 0),
             "ambiguous_samples": track.get("ambiguous_samples", 0),
             "deferred_head_reviews": track.get("deferred_head_reviews", 0),
             "confirmation": "repeated_detection" if track["hits"] >= 2 else "single_frame_supported_verdict",
@@ -969,6 +981,7 @@ class VideoUploadAnalyzer:
                     assignments = {int(detection): active_indices[int(track)] for track, detection in zip(track_indices, detection_indices)
                                    if overlaps[track, detection] >= .3}
                 source_to_track = {}
+                digest = hashlib.sha256(memoryview(np.ascontiguousarray(frame))).digest() if fish_observations else None
                 for detection_index, fish in enumerate(fish_observations):
                     bbox = list(fish["bbox"])
                     rank = self._observation_rank(fish)
@@ -982,6 +995,11 @@ class VideoUploadAnalyzer:
                         match = tracks[track_index]
                     match["hits"] += 1
                     source_to_track[fish["id"]] = track_index + 1
+                    digests = match.setdefault("pixel_digests", set())
+                    duplicate_pixels = digest in digests
+                    if duplicate_pixels:
+                        match["duplicate_pixel_samples"] = match.get("duplicate_pixel_samples", 0) + 1
+                    digests.add(digest)
                     deferred = (result.get("segmentation_schedule") or {}).get("backend") == "geometry_only"
                     if deferred_head_review(match["fish"].get("analysis") or {}, fish.get("analysis") or {},
                                             native_deferred=deferred and detection_index in assignments):
@@ -991,7 +1009,7 @@ class VideoUploadAnalyzer:
                         continue
                     if detection_index in ambiguous:
                         match["ambiguous_samples"] = match.get("ambiguous_samples", 0) + 1
-                    else:
+                    elif not duplicate_pixels:
                         audit = (fish.get("analysis") or {}).get("decision_audit") or {}
                         counts = match.setdefault("region_counts", {})
                         for region, entry in (audit.get("regions") or {}).items():
@@ -1040,11 +1058,27 @@ class VideoUploadAnalyzer:
         if processed == 0:
             raise VideoUploadError("The uploaded video contains no readable frames.")
         confirmed = {i: track for i, track in enumerate(tracks, 1) if track["hits"] >= 2 or track["rank"][1]}
-        fish = [self._finalize_track(track, track_id) for track_id, track in confirmed.items()]
+        # Candidate indices can have gaps after one-frame detections are
+        # discarded. Project the confirmed tracks into a dense video-local
+        # namespace once, including the recorded frame and mask ownership.
+        numbers = {candidate: number for number, candidate in enumerate(confirmed, 1)}
+        fish = []
+        for candidate, track in confirmed.items():
+            number = numbers[candidate]
+            record = self._finalize_track(track, number)
+            record.update(fish_number=number, fish_label=f"Fish #{number}")
+            record["analysis"]["video_tracking"]["candidate_track_id"] = candidate
+            fish.append(record)
         if latest_mask_preview is not None:
             latest_mask_preview["fish"] = [entry for entry in latest_mask_preview.get("fish", []) if entry["id"] in confirmed]
+            for entry in latest_mask_preview["fish"]:
+                number = numbers[entry["id"]]
+                entry["id"] = number
+                entry["segmentation"]["parent_track_id"] = number
+                for part in entry.get("parts", []):
+                    part["parent_track_id"] = number
             latest_mask_preview["source"]["fish_id_mapping"] = {
-                source_id: track_id for source_id, track_id in latest_mask_preview["source"]["fish_id_mapping"].items()
+                source_id: numbers[track_id] for source_id, track_id in latest_mask_preview["source"]["fish_id_mapping"].items()
                 if track_id in confirmed
             }
         counts = {name: 0 for name in DEFAULT_QUALITY_COUNTS}
@@ -1060,7 +1094,8 @@ class VideoUploadAnalyzer:
             "quality_counters": counts,
             "fish": fish,
             "annotated_frames": annotated_frames,
-            "frame_tracks": [[item for item in frame if item["track_id"] in confirmed] for frame in frame_tracks],
+            "frame_tracks": [[{**item, "track_id": numbers[item["track_id"]]} for item in frame
+                              if item["track_id"] in confirmed] for frame in frame_tracks],
             "annotated_image": annotated_frames[-1] if annotated_frames else None,
             "frames_processed": processed,
             "frame_detection_counts": frame_detection_counts,

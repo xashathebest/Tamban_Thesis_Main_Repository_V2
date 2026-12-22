@@ -80,7 +80,7 @@
     const analysis = analysisFor(event), usage = analysis.inspection_evidence?.utilization || {};
     const grade = fishZoomGrade(event.decisionRecord || event);
     const heading = node("div", null, "media-evidence-heading");
-    heading.append(node("h3", `Fish #${fishZoomId(event)}`));
+    heading.append(node("h3", operatorFishLabel(event.decisionRecord || event)));
     const gradeLabel = node("span", grade, "evidence-flag");
     gradeLabel.dataset.grade = grade;
     gradeLabel.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
@@ -453,11 +453,12 @@
   function syncLiveTracks(detections) {
     liveTracks = detections.filter(item => fishZoomBox(item?.bbox));
     const ids = liveTracks.map(item => String(fishZoomId(item)));
-    const key = ids.join(",");
+    const labels = liveTracks.map(item => operatorFishLabel(item, "live"));
+    const key = JSON.stringify([ids, labels]);
     if (key === liveTrackKey) return;
     liveTrackKey = key;
     const selected = liveFish.value;
-    liveFish.replaceChildren(...ids.map(value => Object.assign(node("option", `Fish #${value}`), {value})));
+    liveFish.replaceChildren(...ids.map((value, index) => Object.assign(node("option", labels[index]), {value})));
     if (ids.includes(selected)) liveFish.value = selected;
     if (!ids.length) liveFish.append(node("option", "No fish detected"));
     liveSnapshot.disabled = liveFish.disabled = !ids.length;

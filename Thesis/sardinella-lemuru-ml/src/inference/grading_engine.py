@@ -60,6 +60,7 @@ from src.inference.grading_policy import (
     UG_PARENT_UNCERTAIN,
     UG_TEMPORAL_EVIDENCE,
     grade_fish,
+    recoverable_score_hold,
 )
 from src.inference.preprocessing import clamp_bbox
 from src.preprocessing.dataset_utils import project_root
@@ -1265,18 +1266,21 @@ class WeightedGradingEngine:
         else:
             model2_decision = anatomical_decision
         baseline_decision = decision
+        # Independently reviewed source-bound transfers can resolve a hold
+        # before the general mixture. Never apply both to the same evidence.
+        allow_reviewed = not use_supporting_families or recoverable_score_hold(decision, policy)
         geometric_support: dict[str, object] = {}
         if not legacy_width:
             decision, width, geometric_support = integrate_geometric_support(
                 decision, width, replace(self.body_width_config, scoring_enabled=False)
-                if use_supporting_families else self.body_width_config, policy, part_scores=raw_scores,
+                if not allow_reviewed else self.body_width_config, policy, part_scores=raw_scores,
             )
         structural_payload = latest_quality.get("structural_evidence")
         structural_source = latest_quality.get("source_context")
         from src.inference.color_support import integrate_color_support
         decision, color_support = integrate_color_support(decision, colors, self.color_config, policy,
             source_context=structural_source, adjustment_enabled=self.config.color_adjustments_enabled
-            and not use_supporting_families)
+            and allow_reviewed and not geometric_support.get("resolved_score_hold"))
         supporting["color_support"] = color_support
         supporting["used_for_final_grade"] = color_support["contribution_applied"]
         if color_support["contribution_applied"]:
@@ -1284,8 +1288,7 @@ class WeightedGradingEngine:
             colors[self.color_config.region]["grade_adjustment_reason"] = color_support["contribution_reason"]
         current_frame_id = diagnostic_frame.frame_id if diagnostic_frame is not None else None
         decision, structural_support, eligibility = integrate_structural_support(
-            decision, structural_payload, replace(self.structural_config, maximum_structural_contribution=0., severity_support={})
-            if use_supporting_families else self.structural_config, policy,
+            decision, structural_payload, self.structural_config, policy,
             fish_id=fish_id, frame_id=current_frame_id, source_context=structural_source,
         )
         latest_feature_usable = (latest_quality.get("usable", True) and diagnostic_frame is not None
@@ -1469,11 +1472,11 @@ class WeightedGradingEngine:
             decision.grade_margin, override=decision.override,
         )
         if geometric_support.get("contribution_applied") and final_grade is not None and final_score is not None:
-            reason_text = f"Combined normalized {final_grade} support {float(final_score) * 100:.2f}% satisfies the configured support and margin gates; required Model 2 evidence was accepted before geometry."
+            reason_text = f"Combined {final_grade} support {float(final_score) * 100:.2f}% satisfies the configured support and margin gates; required anatomy was available before geometry."
         if geometric_support.get("width_changed_classification"):
-            reason_text += f" Validated width support changed {baseline_decision.final_grade} to {final_grade}; the original evidence gates remain satisfied."
+            reason_text += f" Validated width support changed {baseline_decision.final_grade or 'Ungraded'} to {final_grade}; the original evidence gates remain satisfied."
         if color_support["contribution_applied"]:
-            reason_text = (f"Reviewed fish-owned color evidence transferred {color_support['score_shift']:.4f} of normalized support "
+            reason_text = (f"Reviewed fish-owned color evidence transferred {color_support['score_shift']:.4f} of support "
                            f"toward {self.color_config.target_grade}; final {color_support['final_grade']} support satisfies the configured "
                            "score and margin gates. Original anatomical weights and evidence gates are retained.")
         if structural_support.get("used_for_grading"):
@@ -1743,7 +1746,14 @@ class WeightedGradingEngine:
                 if not model2_available:
                     track.historical_uncertainty_counts["model2_unavailable"] += 1
             elif usable:
-                scored_frame = replace(frame, candidate_index=track.candidate_frame_count)
+                # The aggregate reads just these three fields on *older*
+                # samples. Retain the full diagnostic tree on the latest
+                # observation and the durable decision, never 120 copies.
+                historical = {key: quality_payload[key] for key in
+                              ("body_feature_evidence", "adaptive_segmentation", "source_context")
+                              if key in quality_payload}
+                scored_frame = replace(frame, candidate_index=track.candidate_frame_count,
+                                       frame_quality=historical)
                 if self._is_evidence_bearing(frame):
                     track.usable_frames.append(scored_frame)
                 elif not inferred_out_of_frame and any(
@@ -1761,22 +1771,22 @@ class WeightedGradingEngine:
         evidence = list(track.usable_frames)
         pooled_regions = None
         minimum_frames = self.config.minimum_track_observations
+        # Audit qualifying distinct observations even before the minimum is
+        # reached. Never treat a cached mask, a partial tail or a rejected
+        # association as a fresh complete observation.
+        pooled = sorted([*evidence, *track.partial_frames], key=lambda item: item.candidate_index)
+        by_region = {region: [item for item in pooled if item.presence_confidence[region] > 0
+                              and item.presence_confidence[region] >= self.config.minimum_part_confidence]
+                     for region in PART_NAMES}
+        counts = {region: len(items) for region, items in by_region.items()}
         if len(evidence) < minimum_frames and track.partial_frames:
-            # Match the temporal evidence minimum independently for each region.
-            # Distinct clear observations can cover different anatomical areas.
-            pooled = sorted([*evidence, *track.partial_frames], key=lambda item: item.candidate_index)
-            counts = {
-                region: sum(item.presence_confidence[region] > 0
-                            and item.presence_confidence[region] >= self.config.minimum_part_confidence
-                            for item in pooled)
-                for region in PART_NAMES
-            }
             observed = {region for region, count in counts.items() if count >= minimum_frames}
             if (set(self.config.to_policy().required_regions()).issubset(observed)
                     and (self.config.grading_mode != "two_part_v1" or bool({"Head", "Tail"} & observed))
                     and len(observed) >= self.config.active_minimum_regions()
                     and sum(self.config.weight(region) for region in observed) >= self.config.active_minimum_coverage()):
-                evidence = pooled
+                qualifying = {item.candidate_index for region in observed for item in by_region[region]}
+                evidence = [item for item in pooled if item.candidate_index in qualifying]
                 pooled_regions = observed
         result = self._aggregate(
             fish_id,
@@ -1796,6 +1806,32 @@ class WeightedGradingEngine:
             body_width=track.latest_body_width,
             diagnostic_frame=track.latest_diagnostic_frame,
             pooled_regions=pooled_regions,
+        )
+        # Report the outcome of the existing window update. A retained aggregate
+        # can stay unchanged even when a new frame replaces an expired sample.
+        if duplicate:
+            outcome = "duplicate"
+        elif track.parent_uncertain or track.association_ambiguous or not track.model2_available:
+            outcome = "window_cleared"
+        elif not usable:
+            outcome = "quality_rejected"
+        elif track.usable_frames and track.usable_frames[-1].candidate_index == track.candidate_frame_count:
+            outcome = "complete"
+        elif track.partial_frames and track.partial_frames[-1].candidate_index == track.candidate_frame_count:
+            outcome = "pooled" if evidence and evidence[-1].candidate_index == track.candidate_frame_count else "partial"
+        else:
+            outcome = "no_usable_parts"
+        result.temporal_stability.update(
+            current_observation=outcome,
+            regional_observations=counts,
+            regional_best_confidence={region: max((item.presence_confidence[region] for item in items), default=None)
+                                      for region, items in by_region.items()},
+            independent_frames_required=minimum_frames,
+            required_region_deficit={region: max(0, minimum_frames - counts[region])
+                                     for region in self.config.to_policy().required_regions()},
+            pooled_regions=sorted(pooled_regions or ()),
+            complete_observations=len(track.usable_frames),
+            partial_observations=len(track.partial_frames),
         )
         self.last_evaluation_seconds = perf_counter() - evaluation_started
         return result

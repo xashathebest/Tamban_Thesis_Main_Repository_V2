@@ -88,6 +88,12 @@ class ResearchExportJobs:
             else:
                 job.archive = archive
                 job.state.update(status="ready", stage="Archive ready")
+                try:
+                    position = archive.tell()
+                    job.state["size_bytes"] = archive.seek(0, 2)
+                    archive.seek(position)
+                except (AttributeError, OSError):
+                    pass
 
     def status(self, job_id):
         with self._lock:

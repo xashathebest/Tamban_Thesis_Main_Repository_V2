@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tamban · Inspection dashboard design review</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 "Segoe UI",sans-serif;color:#102831;background:#f0f5f4;--signal:#086853;--edge:#cadcd9}
+body,h1,h2,p,figure{margin:0}
+header{color:white;background:#102731;border-bottom:4px solid #65dbba;padding:18px clamp(16px,4vw,72px)}
+h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.04em}
+header p{color:#adf1dc;font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+main{margin:auto;padding:clamp(12px,2vw,32px) clamp(12px,4vw,72px);max-width:2050px}
+nav,.views,.extras{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}
+button,select,a{font:inherit;color:var(--signal)}
+select,button,.extras a{border-radius:8px;border:1px solid var(--edge);background:white;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none}
+select{min-width:0;flex:1;max-width:430px;width:100%;color:#102831}
+button:hover,.extras a:hover,select:hover{border-color:var(--signal)}
+button[aria-pressed=true]{color:white;background:var(--signal);border-color:var(--signal)}
+:focus-visible{outline:3px solid #1987bc;outline-offset:3px}
+#caption{margin:14px 0 16px;font-size:15px;color:#37545c}
+.comparison{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));align-items:start}
+figure{border:1px solid var(--edge);border-radius:12px;background:white;overflow:hidden;box-shadow:0 3px 10px #16303d0a}
+figcaption{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:14px;font-weight:600;border-bottom:1px solid var(--edge)}
+figure img{width:100%;height:auto;display:block}
+h2{font-size:18px;letter-spacing:-.02em;margin:24px 0 10px}
+footer{margin:20px auto 8px;font-size:13px;color:#435964}
+[hidden]{display:none!important}
+@media(max-width:680px){nav{align-items:stretch;flex-direction:column}select{max-width:none}.views button{flex:1}}
+</style>
+<header><p>Tamban · Quality inspection</p><h1>Dashboard design review</h1></header>
+<main>
+<nav aria-label="Select screenshots">
+<select id="area" aria-label="Choose a page or workflow">
+<option value="live">01 &nbsp; Live Inspection</option>
+<option value="results">02 &nbsp; Inspection results</option>
+<option value="media">03 &nbsp; Analyze Media</option>
+<option value="history">04 &nbsp; Inspection History</option>
+<option value="review">05 &nbsp; Review Queue</option>
+<option value="analytics">06 &nbsp; Analytics</option>
+<option value="model">07 &nbsp; Models</option>
+<option value="settings">08 &nbsp; Operator settings</option>
+<option value="camera">09 &nbsp; Camera calibration</option>
+<option value="export">10 &nbsp; Export</option>
+<option value="annotations">11 &nbsp; Dataset Annotation</option>
+<option value="research">12 &nbsp; Research Annotation</option>
+<option value="capture">13 &nbsp; Camera Capture</option>
+</select>
+<div class="views" role="group" aria-label="View">
+<button data-view="before" aria-pressed="false">Before</button>
+<button data-view="after" aria-pressed="false">After</button>
+<button data-view="both" aria-pressed="true">Compare</button>
+</div></nav>
+<p id="caption" aria-live="polite">The camera, Preview and Start Inspection share the first row. Session totals and the latest inspection sit beside the feed.</p>
+<div class="comparison">
+<figure id="before"><figcaption>Before <a target="_blank" rel="noopener" href="before-live.png">Full size ↗</a></figcaption><img width="1600" height="1000" src="before-live.png" alt="Live Inspection before the redesign"></figure>
+<figure id="after"><figcaption>After <a target="_blank" rel="noopener" href="after-live.png">Full size ↗</a></figcaption><img width="1600" height="1000" src="after-live.png" alt="Live Inspection after the redesign"></figure>
+</div>
+<h2>Additional views and workflow tests</h2>
+<div class="extras"><a href="after-media-results.png" target="_blank" rel="noopener">Populated results</a>
+<a href="after-image.png" target="_blank" rel="noopener">Image evidence</a>
+<a href="after-video.png" target="_blank" rel="noopener">Video test</a>
+<a href="after-summary.png" target="_blank" rel="noopener">Session summary</a>
+<a href="after-evidence.png" target="_blank" rel="noopener">Fish evidence</a>
+<a href="after-verified.png" target="_blank" rel="noopener">Human review</a>
+<a href="after-zip.png" target="_blank" rel="noopener">Research ZIP</a>
+<a href="after-setup.png" target="_blank" rel="noopener">Camera setup</a>
+<a href="after-health.png" target="_blank" rel="noopener">System health</a>
+<a href="after-features.png" target="_blank" rel="noopener">Model evidence</a>
+<a href="after-performance.png" target="_blank" rel="noopener">Performance</a>
+<a href="after-collapsed.png" target="_blank" rel="noopener">Collapsed sidebar</a>
+<a href="mobile-live.png" target="_blank" rel="noopener">Mobile inspection</a>
+<a href="mobile-navigation.png" target="_blank" rel="noopener">Mobile menu</a>
+<a href="mobile-history.png" target="_blank" rel="noopener">Mobile History</a>
+<a href="mobile-analytics.png" target="_blank" rel="noopener">Mobile Analytics</a>
+<a href="after-help.png" target="_blank" rel="noopener">Keyboard help</a>
+<a href="after-offline.png" target="_blank" rel="noopener">Server offline</a></div>
+<footer>Browser captures of the running application using a separate copy of inspection history. Test names, reviews and flags are confined to that copy. The video test was captured during implementation. <a href="README.md">Audit and test notes</a></footer>
+</main>
+<template id="pair-live"><img width="1600" height="1000" data-view="before" src="before-live.png" alt="Live Inspection before the redesign"><img width="1600" height="1000" data-view="after" src="after-live.png" alt="Live Inspection after the redesign"></template>
+<template id="pair-results"><img width="1600" height="1000" data-view="before" src="before-results.png" alt="Inspection results before the redesign"><img width="1600" height="1000" data-view="after" src="after-results.png" alt="Inspection results after the redesign"></template>
+<template id="pair-media"><img width="1600" height="1000" data-view="before" src="before-media.png" alt="Analyze Media before the redesign"><img width="1600" height="1000" data-view="after" src="after-media.png" alt="Analyze Media after the redesign"></template>
+<template id="pair-history"><img width="1600" height="1000" data-view="before" src="before-history.png" alt="Inspection History before the redesign"><img width="1600" height="1000" data-view="after" src="after-history.png" alt="Inspection History after the redesign"></template>
+<template id="pair-review"><img width="1600" height="1000" data-view="before" src="before-review.png" alt="Review Queue before the redesign"><img width="1600" height="1000" data-view="after" src="after-review.png" alt="Review Queue after the redesign"></template>
+<template id="pair-analytics"><img width="1600" height="1000" data-view="before" src="before-analytics.png" alt="Analytics before the redesign"><img width="1600" height="1000" data-view="after" src="after-analytics.png" alt="Analytics after the redesign"></template>
+<template id="pair-model"><img width="1600" height="1000" data-view="before" src="before-model.png" alt="Models before the redesign"><img width="1600" height="1000" data-view="after" src="after-model.png" alt="Models after the redesign"></template>
+<template id="pair-settings"><img width="1600" height="1000" data-view="before" src="before-settings.png" alt="Operator settings before the redesign"><img width="1600" height="1000" data-view="after" src="after-settings.png" alt="Operator settings after the redesign"></template>
+<template id="pair-camera"><img width="1600" height="1000" data-view="before" src="before-camera.png" alt="Camera calibration before the redesign"><img width="1600" height="1000" data-view="after" src="after-camera.png" alt="Camera calibration after the redesign"></template>
+<template id="pair-export"><img width="1600" height="1000" data-view="before" src="before-export.png" alt="Export before the redesign"><img width="1600" height="1000" data-view="after" src="after-export.png" alt="Export after the redesign"></template>
+<template id="pair-annotations"><img width="1600" height="1000" data-view="before" src="before-annotations.png" alt="Dataset Annotation before the redesign"><img width="1600" height="1000" data-view="after" src="after-annotations.png" alt="Dataset Annotation after the redesign"></template>
+<template id="pair-research"><img width="1600" height="1000" data-view="before" src="before-research.png" alt="Research Annotation before the redesign"><img width="1600" height="1000" data-view="after" src="after-research.png" alt="Research Annotation after the redesign"></template>
+<template id="pair-capture"><img width="1600" height="1000" data-view="before" src="before-capture.png" alt="Camera Capture before the redesign"><img width="1600" height="1000" data-view="after" src="after-capture.png" alt="Camera Capture after the redesign"></template>
+<script>
+const pages={"live":{"name":"Live Inspection","note":"The camera, Preview and Start Inspection share the first row. Session totals and the latest inspection sit beside the feed."},"results":{"name":"Inspection results","note":"The empty state fits on one line. Open the populated results example below to see the shared table with real image analysis."},"media":{"name":"Analyze Media","note":"Image and video analysis open from the sidebar. Once results exist, the workspace offers one export menu."},"history":{"name":"Inspection History","note":"Session cards, batch search and fish filters keep the selected inspection and its records together."},"review":{"name":"Review Queue","note":"Filter pending, flagged, low-confidence or Ungraded records. A verified grade has its own audit trail."},"analytics":{"name":"Analytics","note":"KPIs use finalized fish. Select a grade or supported chart category to open matching History records."},"model":{"name":"Models","note":"The model workspace keeps the detector, quality weights and availability checks together."},"settings":{"name":"Operator settings","note":"Settings are grouped by camera, display, inspection, models and system."},"camera":{"name":"Camera calibration","note":"Device selection is also available on Live Inspection. Calibration retains the existing driver controls."},"export":{"name":"Export","note":"Choose the scope once. The menu follows the selected records, current view and available formats."},"annotations":{"name":"Dataset Annotation","note":"The linked library retains its annotation workflow and now uses the Tamban identity."},"research":{"name":"Research Annotation","note":"The research editor keeps its specialized annotation tools and canvas."},"capture":{"name":"Camera Capture","note":"The standalone capture tool keeps its hardware requirements and separate workflow."}};
+const menu=document.getElementById('area');
+const buttons=[...document.querySelectorAll('[data-view]')];
+function selectPage(){
+ const id=menu.value;
+ document.getElementById('caption').textContent=pages[id].note;
+ for(const f of document.querySelectorAll('figure')){
+  const path=f.id+'-'+id+'.png',img=f.querySelector('img');
+  f.querySelector('a').href=path;
+  const pair=document.getElementById('pair-'+id).content;
+  img.replaceWith(pair.querySelector('[data-view="'+f.id+'"]').cloneNode(true));
+ }
+}
+menu.onchange=()=>{location.hash=menu.value;selectPage()};
+function restore(){
+ const id=location.hash.slice(1);
+ if(Object.hasOwn(pages,id))menu.value=id;
+ selectPage();
+}
+window.addEventListener('hashchange',restore);restore();
+for(const b of buttons)b.onclick=()=>{
+ for(const candidate of buttons)candidate.setAttribute('aria-pressed',String(candidate===b));
+ for(const f of document.querySelectorAll('figure'))f.hidden=b.dataset.view!=='both'&&b.dataset.view!==f.id;
+};
+</script>
+</html>

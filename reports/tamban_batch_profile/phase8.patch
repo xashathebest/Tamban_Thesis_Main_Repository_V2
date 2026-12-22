@@ -1,0 +1,70 @@
+--- a/src/inference/body_size_geometry.py
++++ b/src/inference/body_size_geometry.py
+@@ -6,9 +6,6 @@
+ """
+ import cv2
+ import numpy as np
+-
+-from src.inference.native_transects import first_exit_radii
+-from src.inference import batch_options
+ 
+ 
+ def native_body_geometry(binary, profile, fitted_centers, visualization=None):
+@@ -40,9 +37,9 @@
+     # Extend along the smooth local tangent to the native boundary, rather
+     # than snapping the axis into skewed ROI corners or segmentation notches.
+     tangents = np.gradient(path, axis=0)
+-    radii = np.arange(0, np.hypot(height, width)+1, .5)
+     for end, sign in ((0, -1), (-1, 1)):
+         direction = tangents[end]/max(np.linalg.norm(tangents[end]), 1e-12)*sign
++        radii = np.arange(0, np.hypot(height, width)+1, .5)
+         points = path[end]+radii[:, None]*direction
+         exits = np.flatnonzero(~inside(points))
+         last = max(0, int(exits[0])-1) if len(exits) else len(points)-1
+@@ -50,26 +47,18 @@
+     tangents = np.gradient(path, axis=0)
+     length = float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum()+1.)
+     selected = np.unique(np.linspace(0, len(path)-1, min(101, len(path))).astype(int))
+-    if batch_options.TRANSECTS:
+-        norms = np.asarray([np.linalg.norm(tangents[index]) for index in selected])
+-        valid = (norms > 1e-12) & inside(path[selected])
+-        centers = path[selected[valid]]
+-        normals = tangents[selected[valid], ::-1] * [-1., 1.] / norms[valid, None]
+-        spans = first_exit_radii(binary, centers, normals, radii)
+-        widths = (spans[:, 0] + spans[:, 1] + 1.).tolist()
+-        axes = list(zip(centers - normals * spans[:, :1], centers + normals * spans[:, 1:]))
+-    else:
+-        widths, axes = [], []
+-        for index in selected:
+-            norm = np.linalg.norm(tangents[index])
+-            if norm <= 1e-12 or not inside(path[index:index+1])[0]: continue
+-            normal = np.array([-tangents[index, 1], tangents[index, 0]])/norm
+-            spans = []
+-            for sign in (-1, 1):
+-                exits = np.flatnonzero(~inside(path[index]+radii[:, None]*normal*sign))
+-                spans.append(float(radii[max(0, int(exits[0])-1)]) if len(exits) else float(radii[-1]))
+-            widths.append(sum(spans)+1.)
+-            axes.append([path[index]-normal*spans[0], path[index]+normal*spans[1]])
++    widths, axes = [], []
++    radii = np.arange(0, np.hypot(height, width)+1, .5)
++    for index in selected:
++        norm = np.linalg.norm(tangents[index])
++        if norm <= 1e-12 or not inside(path[index:index+1])[0]: continue
++        normal = np.array([-tangents[index, 1], tangents[index, 0]])/norm
++        spans = []
++        for sign in (-1, 1):
++            exits = np.flatnonzero(~inside(path[index]+radii[:, None]*normal*sign))
++            spans.append(float(radii[max(0, int(exits[0])-1)]) if len(exits) else float(radii[-1]))
++        widths.append(sum(spans)+1.)
++        axes.append([path[index]-normal*spans[0], path[index]+normal*spans[1]])
+     coverage = len(widths)/max(1, len(selected))
+     maximum = max(widths) if widths else None
+     raw.update(body_region_length_px=length, body_region_max_width_px=maximum,
+--- a/src/inference/native_transects.py
++++ b/src/inference/native_transects.py
+@@ -1,4 +1,4 @@
+-"""Exact native-pixel first-exit sampling shared by Body and Head transects."""
++"""Exact native-pixel first-exit sampling for head transects."""
+ import numpy as np
+ 
+ 

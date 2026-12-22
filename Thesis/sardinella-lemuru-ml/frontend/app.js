@@ -16,7 +16,7 @@ const elements = {
   pageTitle: $("page-title"), pageSubtitle: $("page-subtitle"),
   cameraPill: $("camera-pill"), modelPill: $("model-pill"), devicePill: $("device-pill"),
   alert: $("alert"), alertTitle: $("alert-title"), alertCopy: $("alert-copy"), alertDetails: $("alert-details"),
-  liveBadge: $("live-badge"), inspectionState: $("inspection-state"), liveCameraSelect: $("live-camera-select"), start: $("start-button"), reset: $("reset-button"),
+  liveBadge: $("live-badge"), inspectionState: $("inspection-state"), liveCameraSelect: $("live-camera-select"), start: $("start-button"), stop: $("stop-button"), reset: $("reset-button"),
   video: $("video-feed"), placeholder: $("video-placeholder"), placeholderTitle: $("placeholder-title"), placeholderCopy: $("placeholder-copy"), liveMediaStage: $("live-media-stage"), liveFishTargets: $("live-fish-targets"),
   feedFps: $("feed-fps"), feedResolution: $("feed-resolution"), previewMode: $("preview-mode-button"), previewDescription: $("preview-mode-description"),
   resultEmpty: $("result-empty"), resultActive: $("result-active"), resultEmptyTitle: $("result-empty-title"), resultEmptyCopy: $("result-empty-copy"),
@@ -58,7 +58,7 @@ const elements = {
 
 const overlayControls = {
   part_overlays: [$("toggle-part-overlays"), $("settings-part-overlays")], damage_overlays: [$("toggle-damage-overlays")], fish_ids: [$("toggle-fish-ids"), $("settings-fish-ids")],
-  grades: [$("toggle-grades"), $("settings-grades")], confidence: [$("toggle-confidence"), $("settings-confidence")],
+  grades: [$("toggle-grades"), $("settings-grades")], confidence: [$("toggle-confidence")],
   features: [$("toggle-features"), $("settings-features")], outlines: [$("toggle-outlines"), $("settings-outlines")],
   model2_raw_boxes: [$("debug-model2-raw")], model2_associated_boxes: [$("debug-model2-associated")],
   model2_rejected_boxes: [$("debug-model2-rejected")], model2_labels: [$("debug-model2-labels")], roi_boundary: [$("debug-roi-boundary")],
@@ -68,7 +68,7 @@ const viewMeta = {
   history: ["Inspection History", "Saved inspection sessions and fish records"],
   review: ["Review Queue", "Fish awaiting an operator decision"],
   analytics: ["Analytics", "Automatic grading and inspection performance"],
-  model: ["Model", "Inference configuration and readiness"],
+  model: ["Models", "Inference configuration and readiness"],
 };
 const theme = getComputedStyle(document.documentElement);
 const gradeColors = Object.fromEntries(
@@ -86,6 +86,14 @@ let analyticsRequestInFlight = false;
 let analyticsController = null;
 let streamAttached = false;
 let streamReady = false;
+let streamRetryAt = 0;
+let streamFailures = 0;
+let heartbeatFailures = 0;
+let heartbeatRetryAt = 0;
+let exportChoices = [];
+let latestCompletedId = null;
+const retiredSessions = new Set();
+let renderedLiveResults = null;
 let rawPreview = false;
 let selectedUpload = null;
 let uploadInFlight = false;
@@ -234,8 +242,22 @@ function fishZoomBox(value) {
   return right > left && bottom > top ? [left, top, right, bottom] : null;
 }
 function fishZoomId(fish) { return fish?.track_id ?? fish?.id ?? fish?.fish_id ?? "?"; }
+// Selection and mask ownership use fishZoomId. Session numbers belong to
+// inspection events. Upload IDs are local to their image or video.
+function operatorFishLabel(fish, source = fish?._inspection_source) {
+  const number = fish?.fish_number;
+  if (Number.isSafeInteger(number) && number > 0) return `Fish #${number}`;
+  if (fish?.grade_state === "review_required") return "Needs Review";
+  if ((source === "live" || fish?.live_track || fish?._active_result || fish?.counted === false) &&
+      (fish?.grade_locked || fish?.analysis?.grade_lock?.locked)) return "Finalized";
+  if (source === "live" || fish?.live_track || fish?._active_result || fish?.counted === false ||
+      fish?.grade_state === "pending" || fish?.fish_number === null) return "Analyzing";
+  if (source === "history" || (fish?.session_id && source !== "upload")) return "Inspection";
+  return fish?.fish_label || `Fish #${fishZoomId(fish)}`;
+}
 function fishZoomGrade(fish) {
-  if (fish?.grade_state === "pending" && !globalThis.TambanProvisional?.read(fish)) return "Pending";
+  if (fish?.grade_state === "pending" && !fish.grade_locked && !fish.analysis?.grade_lock?.locked)
+    return globalThis.TambanProvisional?.read(fish)?.grade ? "Provisional" : "Pending";
   return typeof aiFinalGrade === "function" ? aiFinalGrade(fish) : fish?.quality || fish?.final_grade || fish?.final_class || fish?.grade || "Ungraded";
 }
 function fishZoomConfidence(fish) { return fish?.quality_confidence ?? fish?.final_confidence ?? fish?.detector_confidence ?? fish?.current_confidence; }
@@ -335,9 +357,9 @@ function renderFishClickTargets(kind, detections) {
     target.inspectionFish = fish;
     const grade = fishZoomGrade(fish);
     target.dataset.grade = grade;
-    target.dataset.label = `Fish #${id} · ${grade}`;
+    target.dataset.label = `${operatorFishLabel(fish, kind)} · ${grade}`;
     target.style.borderColor = gradeColors[grade] || gradeColors.Ungraded;
-    const provisional = globalThis.TambanProvisional?.read(fish,grade);
+    const provisional = globalThis.TambanProvisional?.read(fish,grade === "Provisional" ? undefined : grade);
     target.setAttribute("aria-label", ["Inspect "+target.dataset.label,provisional?.label].filter(Boolean).join(", "));
     if (kind === "upload" && globalThis.TambanProvisional) {
       target.replaceChildren();
@@ -461,7 +483,9 @@ function fishZoomDetailRows(fish) {
     : "Only assigned anatomical evidence is used.";
   const segmentation = analysis.segmentation;
   const maskRows = segmentation ? [["Candidate mask", `${segmentation.backend || "Unknown backend"}: ${String(segmentation.ownership_status || segmentation.status || "unavailable").replaceAll("_", " ")}`], ["Mask validation", "Experimental; not independently validated for fish ownership"]] : [];
-  return [["Fish ID", `#${fishZoomId(fish)}`], ["Final grade", fishZoomGrade(fish)], ...(globalThis.TambanProvisional?.rows(globalThis.TambanProvisional.read(fish,fishZoomGrade(fish))) || []), ["Confidence", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
+  const grade = fishZoomGrade(fish);
+  const pending = grade === "Pending" || grade === "Provisional";
+  return [["Fish", operatorFishLabel(fish, typeof fishZoom !== "undefined" ? fishZoom.source : undefined)], [pending ? "Inspection state" : "Final grade", grade], ...(globalThis.TambanProvisional?.rows(globalThis.TambanProvisional.read(fish,pending ? undefined : grade)) || []), ["Confidence", Number.isFinite(Number(confidence)) ? formatPercent(Number(confidence) * 100) : "—"], ["Dimensions", box ? `${Math.round(box[2] - box[0])} × ${Math.round(box[3] - box[1])} px` : "—"], ["Association", associationText], ["Ownership evidence", ownershipNote], ["Structural damage", damageText], ...maskRows];
 }
 function renderFishZoomDetails(fish) {
   if (globalThis.ViewerUI) {
@@ -604,12 +628,12 @@ function selectFishZoom(fish) {
   const displayed = segmentationSnapshotObservation(fish, fishZoom.frameId);
   fishZoom.selectedCrackId = null; fishZoom.drawTransform = null;
   fishZoom.detection = displayed; const box = fishZoomBox(displayed?.bbox);
-  if (!box) { fishZoom.crop = null; elements.fishZoomTitle.textContent = `Fish #${fishZoomId(fish)}`; elements.fishZoomSubtitle.textContent = "Matching mask-frame bounding box unavailable; overlay withheld"; renderFishZoomDetails(displayed); return; }
+  if (!box) { fishZoom.crop = null; elements.fishZoomTitle.textContent = operatorFishLabel(fish, fishZoom.source); elements.fishZoomSubtitle.textContent = "Matching mask-frame bounding box unavailable; overlay withheld"; renderFishZoomDetails(displayed); return; }
   const width = fishZoom.nativeWidth || fishZoom.image.naturalWidth, height = fishZoom.nativeHeight || fishZoom.image.naturalHeight;
   const viewport = elements.fishZoomViewport.getBoundingClientRect();
   const focus = fishFocusPlan({width, height}, box, {width: Math.max(240, viewport.width), height: Math.max(220, viewport.height)});
   fishZoom.crop = focus?.bounds || null; fishZoom.scale = 1; fishZoom.panX = 0; fishZoom.panY = 0;
-  elements.fishZoomTitle.textContent = `Fish #${fishZoomId(fish)}`; elements.fishZoomSubtitle.textContent = `${fishZoom.source === "live" ? "Live frame frozen for inspection" : "Selected inspection frame"} · pipeline continues normally`;
+  elements.fishZoomTitle.textContent = operatorFishLabel(fish, fishZoom.source); elements.fishZoomSubtitle.textContent = `${fishZoom.source === "live" ? "Live frame frozen for inspection" : "Selected inspection frame"} · pipeline continues normally`;
   renderFishZoomDetails(displayed); renderFishZoom();
 }
 function selectFishZoomCrackPoint(event) {
@@ -663,7 +687,7 @@ async function openFishZoom(kind, detections, selected, options = {}) {
     elements.fishZoomModal.classList.remove("hidden"); document.body.classList.add("panel-open"); selectFishZoom(selected);
     elements.fishZoomChoices.replaceChildren();
     if (detections.length > 1) {
-      elements.fishZoomChoices.classList.remove("hidden"); detections.forEach((fish) => { const button = document.createElement("button"); button.type = "button"; button.className = "button quiet"; button.textContent = `Fish #${fishZoomId(fish)} · ${fishZoomGrade(fish)}`; button.addEventListener("click", () => {
+      elements.fishZoomChoices.classList.remove("hidden"); detections.forEach((fish) => { const button = document.createElement("button"); button.type = "button"; button.className = "button quiet"; button.textContent = `${operatorFishLabel(fish, kind)} · ${fishZoomGrade(fish)}`; button.addEventListener("click", () => {
         if (cached) selectInspectionFish(fishZoomId(fish), {revealCard: true});
         void openFishZoom(kind, detections, fish, {...options, layers: null});
       }); elements.fishZoomChoices.append(button); });
@@ -692,7 +716,7 @@ function handleFishZoomKeydown(event) {
 }
 
 function attachStream() {
-  if (streamAttached) return;
+  if (streamAttached || performance.now() < streamRetryAt) return;
   resetBrowserPreviewImageLoads();
   elements.video.src = `/api/video-feed${rawPreview ? "/raw" : ""}?t=${Date.now()}`;
   streamAttached = true;
@@ -700,9 +724,14 @@ function attachStream() {
 elements.video.addEventListener("load", () => {
   if (!streamAttached) return;
   streamReady = true;
+  streamFailures = 0; streamRetryAt = 0;
   if (latestStatus?.inspection_status === "running") { recordBrowserPreviewImageLoad(); elements.placeholder.classList.add("hidden"); }
 });
 elements.video.addEventListener("error", () => {
+  if (!streamAttached) return;
+  console.warn("MJPEG stream interrupted", latestStatus?.durable_session?.session_id);
+  streamRetryAt = performance.now() + Math.min(8000, 350 * 2 ** Math.min(streamFailures++, 5));
+  cameraRenderKey = null;
   detachStream();
   elements.placeholder.classList.remove("hidden");
   elements.placeholderTitle.textContent = "Camera feed interrupted";
@@ -713,7 +742,7 @@ function renderAlert(data) {
   const modelIssue = data.model_status !== "ready";
   const segmenterIssue = data.runtime_mode !== "part_preview" && ["unavailable", "error"].includes(data.segmenter_status);
   const inspectionIssue = data.inspection_status === "errored";
-  const visible = modelIssue || segmenterIssue || inspectionIssue;
+  const visible = selectedView === "live" && (modelIssue || segmenterIssue || inspectionIssue);
   elements.alert.classList.toggle("hidden", !visible);
   if (!visible) return;
   if (modelIssue) {
@@ -788,10 +817,11 @@ function renderCamera(data) {
   elements.inspectionState.replaceChildren(document.createElement("i"), document.createTextNode(titleCase(inspection)));
   elements.liveBadge.className = `live-badge ${stateClass(inspection)}`;
   elements.liveBadge.textContent = presentation.badge;
-  elements.start.disabled = controlRequestInFlight || inspection === "stopping" || data.model_status !== "ready";
-  elements.start.textContent = running ? "Stop inspection" : "Start inspection";
-  elements.start.classList.toggle("danger", running);
-  elements.start.classList.toggle("primary", !running);
+  elements.start.disabled = controlRequestInFlight || running || data.model_status !== "ready";
+  elements.stop.disabled = controlRequestInFlight || !["starting", "running"].includes(inspection);
+  if (data.camera_status === "reconnecting") elements.liveBadge.textContent = "RECONNECTING";
+  else if (inspection === "running" && presentation.ai === "waiting") elements.liveBadge.textContent = "PROCESSING DELAYED";
+  else if (inspection === "errored" && /camera/i.test(data.message || "")) elements.liveBadge.textContent = "CAMERA UNAVAILABLE";
   $("live-camera-metrics").classList.toggle("hidden", !running);
   elements.reset.disabled = controlRequestInFlight || ["starting", "stopping"].includes(inspection);
   updateUploadControls();
@@ -828,7 +858,7 @@ function renderCamera(data) {
   rate.classList.toggle("hidden", inspection !== "running" || throughput == null);
   if (!rate.classList.contains("hidden")) rate.textContent = `${throughput.toLocaleString([], {maximumFractionDigits: 1})} fish/min`;
   elements.settingsResolution.textContent = elements.feedResolution.textContent;
-  elements.settingsFps.textContent = `${fps.toFixed(1)} FPS`;
+  elements.settingsFps.textContent = running ? `${fps.toFixed(1)} FPS` : "—";
 }
 
 function analysisFor(event) { return event?.analysis && typeof event.analysis === "object" ? event.analysis : {}; }
@@ -849,6 +879,10 @@ function eventValue(event, ...keys) {
 function model1Confidence(event) { const model1 = analysisFor(event).model1_detection; return model1 && typeof model1 === "object" && model1.confidence != null ? model1.confidence : eventValue(event, "model1_detection_confidence", "detection_confidence", "final_confidence", "confidence_percent"); }
 function weightedFinalSupport(event) {
   if (typeof aiFinalGrade === "function" && aiFinalGrade(event) === "Ungraded") return null;
+  const verdict = event?.analysis?.final_verdict;
+  if (verdict?.schema === "inspection_verdict_v1") {
+    return verdict.grade === aiFinalGrade(event) && Number.isFinite(verdict.support) ? verdict.support : null;
+  }
   const active = event?.analysis?.supporting_feature_fusion;
   if (active && Object.prototype.hasOwnProperty.call(active,"final_support")) return Number.isFinite(active.final_support) ? active.final_support : null;
   const fusion = event?.analysis?.feature_fusion;
@@ -864,10 +898,12 @@ function model2BestEvidence(event) {
 function aiFinalGrade(event) {
   const lock = event?.analysis?.grade_lock;
   if (lock?.locked && ["Class A","Class B","Class C","Rejected"].includes(lock.grade)) return lock.grade;
-  const active = event?.analysis?.inspection_evidence;
-  if (active?.schema_version === "inspection_evidence_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(active.final_grade)) return active.final_grade;
+  const verdict = event?.analysis?.final_verdict;
+  if (verdict?.schema === "inspection_verdict_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(verdict.grade)) return verdict.grade;
   const fusion = event?.analysis?.feature_fusion;
   if (fusion?.schema_version === "feature_fusion_v1" && ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(fusion.final_grade)) return fusion.final_grade;
+  const active = event?.analysis?.inspection_evidence;
+  if (active?.schema_version === "inspection_evidence_v1" && ["Class A","Class B","Class C","Rejected","Ungraded"].includes(active.final_grade)) return active.final_grade;
   const grade = event?.ai_final_grade ?? event?.analysis?.ai_final_grade ?? event?.analysis?.final_grade
     ?? event?.final_grade ?? event?.quality ?? event?.grade;
   return ["Class A", "Class B", "Class C", "Rejected", "Ungraded"].includes(grade) ? grade : "Ungraded";
@@ -899,7 +935,7 @@ function anatomicalVerificationRows(event) {
   const rows = [
     ["Head / Body anatomy", status],
     ["Anatomical verification result", status === "UNCERTAIN" ? "NEEDS REVIEW" : status === "MISSING" && evidence.automatic_rejection === true ? "REJECTED: independently confirmed missing anatomy" : status === "PRESENT" ? "Required anatomy verified; normal grading gates apply" : "UNAVAILABLE"],
-    ["Anatomical Fish ID", evidence.fish_id ?? "Not recorded"], ["Anatomical frame ID", evidence.frame_id ?? "Not recorded"],
+    ["Anatomical source track", evidence.fish_id ?? "Not recorded"], ["Anatomical frame ID", evidence.frame_id ?? "Not recorded"],
     ["Secondary verification", evidence.activated === true ? "Activated: Model 2 did not establish Head or Body" : evidence.activated === false && status === "PRESENT" ? "Not activated; primary Model 2 verification used" : evidence.activated === false && status === "UNAVAILABLE" ? "Not activated; primary verification unavailable" : evidence.activated === false && status === "UNCERTAIN" ? "Not activated; primary detection association requires review" : evidence.activated === false ? "Not activated" : "Not recorded"],
   ];
   for (const region of ["Head", "Body", "Tail"]) {
@@ -1224,20 +1260,53 @@ function bodyWidthRows(event) {
     ["Actual combined-score contribution", numberText(event?.analysis?.geometric_support?.applied_score_shift ?? width.applied_body_score_shift)],
   ];
 }
+function acknowledgeLiveDisplay(session, event, grade, node) {
+  if (!session || !event?.fish_number || !grade || !globalThis.requestAnimationFrame || document.hidden) return;
+  const seen = acknowledgeLiveDisplay.seen ??= new Map();
+  const key = JSON.stringify([session, event.track_id, grade]);
+  if (seen.has(key)) return;
+  if (seen.size >= 2048) seen.delete(seen.keys().next().value);
+  seen.set(key, true);
+  requestAnimationFrame(() => {
+    if (document.hidden || !node.isConnected || !node.getClientRects().length) {
+      seen.delete(key);
+      return;
+    }
+    // A render opportunity is observable. The server timestamps receipt on its own clock.
+    performance.clearMarks?.("tamban-verdict-displayed");
+    performance.mark?.("tamban-verdict-displayed", {detail: {session, track: event.track_id, grade}});
+    const query = new URLSearchParams({session_id: session, track_id: event.track_id, grade});
+    fetch(`/api/status/displayed?${query}`, {method: "POST"}).catch(() => seen.delete(key));
+  });
+}
 function renderLatest(data) {
-  const evidenceKey = JSON.stringify([data.current_detection, data.latest_event, data.runtime_mode]);
+  const evidenceKey = JSON.stringify([data.durable_session?.session_id ?? data.session_id, data.latest_event || data.current_detection, data.runtime_mode]);
   if (latestEvidenceKey === evidenceKey) return;
   latestEvidenceKey = evidenceKey;
-  const event = data.current_detection || data.latest_event; const hasEvent = Boolean(event); const liveTrack = Boolean(event?.live_track); const status = verdictStatus(event); const aiGrade = aiFinalGrade(event); const support = weightedFinalSupport(event); const evidence = model2BestEvidence(event); const reason = verdictReason(event);
+  const event = data.latest_event || data.current_detection; const hasEvent = Boolean(event); const liveTrack = Boolean(event?.live_track); const status = verdictStatus(event); const aiGrade = aiFinalGrade(event); const support = weightedFinalSupport(event); const evidence = model2BestEvidence(event); const reason = verdictReason(event);
   elements.resultEmpty.classList.toggle("hidden", hasEvent); elements.resultActive.classList.toggle("hidden", !hasEvent); elements.latestVerdictDetails.classList.toggle("hidden", !hasEvent);
-  const provisional = globalThis.TambanProvisional?.read(event,aiGrade);
-  const pending = event?.grade_state === "pending" && !provisional;
+  const reviewed = Boolean(event?.manual_override && event?.manual_grade);
+  const provisional = reviewed ? null : globalThis.TambanProvisional?.read(event,aiGrade);
+  const locked = event?.grade_locked === true || event?.analysis?.grade_lock?.locked === true;
+  const pending = !locked && (event?.grade_state === "pending" ||
+    (liveTrack && !event?.grade_state && !event?.counted && !event?.fish_number));
+  const progress = provisional?.grade ? "Provisionally Graded"
+    : event?.analysis?.observation_count > 0 ? "Collecting Evidence"
+    : event?.lifecycle === "Candidate" ? "Detecting" : "Analyzing";
+  const outcome = pending ? progress : reviewed ? "Manually Reviewed"
+    : aiGrade === "Ungraded" ? "Needs Review" : aiGrade === "Rejected" ? "Rejected" : "Automatically Graded";
   const latestBadge = globalThis.document?.getElementById?.("latest-provisional");
   latestBadge?.replaceChildren();
   if (data.runtime_mode !== "part_preview") globalThis.TambanProvisional?.badge(latestBadge,provisional);
   const verdictClass = pending ? "neutral" : aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
   elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`;
-  elements.decision.textContent = hasEvent ? (pending ? "Collecting evidence" : liveTrack ? "Live track" : "Recorded") : "Waiting";
+  const save = event?.persistence?.state;
+  const saveLabel = save === "failed" ? " · Save failed" : save === "pending" ? " · Saving" : "";
+  elements.decision.textContent = hasEvent ? outcome + saveLabel : "Waiting";
+  if (save === "failed") elements.decision.className = "decision error";
+  const session = event?.session_id ?? data.session_id ?? data.durable_session?.session_id;
+  if (!pending && data.runtime_mode !== "part_preview" && typeof acknowledgeLiveDisplay === "function")
+    acknowledgeLiveDisplay(session, event, aiGrade, elements.decision);
   const previousAudit = elements.latestFeatures.querySelector?.(".decision-audit[open]");
   const auditKey = JSON.stringify([event?.session_id ?? data.session_id,event?.track_id ?? event?.id]);
   const keepAuditOpen = previousAudit?.dataset.observation === auditKey;
@@ -1265,15 +1334,21 @@ function renderLatest(data) {
     latestAudit.dataset.observation = auditKey;
     latestAudit.open = keepAuditOpen;
   }
-  elements.resultFish.textContent = event.fish_label || `Fish #${event.track_id}`;
-  elements.resultLabel.textContent = pending ? "Pending" : aiGrade;
+  elements.resultFish.textContent = event.fish_number ? operatorFishLabel(event, "live") : (pending ? "Active fish" : "Inspection");
+  elements.resultLabel.textContent = pending ? (provisional?.grade ? "Provisional" : "Analyzing") : reviewed ? event.manual_grade : aiGrade;
   const verdictLabel = elements.resultLabel.closest(".grade-readout")?.querySelector("span");
   if (verdictLabel) verdictLabel.textContent = pending ? "Inspection state" : "Final grade";
-  const finalSupport = pending || aiGrade === "Ungraded" ? null : support;
+  const finalSupport = pending || reviewed || aiGrade === "Ungraded" ? null : support;
   elements.confidence.textContent = scoreText(finalSupport); elements.confidenceBar.style.width = `${Math.max(0, Math.min(100, (asFraction(finalSupport) || 0) * 100))}%`;
-  const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = "Weighted final support";
+  const confidenceLabel = elements.confidence.closest("div")?.querySelector("dt"); if (confidenceLabel) confidenceLabel.textContent = provisional?.grade ? "Provisional support" : "Weighted final support";
+  if (provisional?.grade) elements.confidence.textContent = provisional.percent;
+  const anatomy = globalThis.document?.getElementById?.("latest-owned-parts");
+  const usable = globalThis.document?.getElementById?.("latest-usable-count");
+  if (anatomy) anatomy.textContent = observedRegions(event).join(", ") || "None recorded";
+  const observations = event.analysis?.temporal_stability?.evidence_bearing_frame_count ?? event.analysis?.observation_count;
+  if (usable) usable.textContent = Number.isInteger(observations) ? String(observations) : "Unavailable";
   elements.resultProcessing.textContent = formatMs(event.processing_time_ms); elements.resultTime.textContent = liveTrack ? "Live track" : formatTime(event.timestamp);
-  elements.latestVerdictStatus.textContent = readableVerdictStatus(status); elements.latestVerdictReason.textContent = provisional
+  elements.latestVerdictStatus.textContent = outcome; elements.latestVerdictReason.textContent = provisional
     ? [provisional.primary, provisional.otherReasons].filter(Boolean).join(" · ")
     : reason.text || reason.label || "No decision reason recorded.";
   elements.latestDetectionConfidence.textContent = scoreText(model1Confidence(event)); elements.latestModel2Evidence.textContent = `${evidence.grade || "-"} ${scoreText(evidence.score)}`; elements.latestCoverage.textContent = `${coverageText(event)} (${observedRegions(event).join(" / ") || "no regions"})`; elements.latestEffectiveWeights.textContent = effectiveWeightText(event);
@@ -1315,11 +1390,11 @@ function reconcileCards(container, cache, cards, makeCard) {
 }
 function renderKpis(data) {
   const counters = data.counters || {}; const grades = data.quality_counters || {}; const total = Number(counters.total || 0);
-  const processingTiming = data.runtime_diagnostics?.timings?.total_processing;
+  const processingTiming = data.runtime_diagnostics?.performance?.timings?.total_processing;
   const latency = processingTiming?.mean ?? data.analytics?.average_processing_time_ms;
   const cards = [
-    ["Fish detected", total, "Since reset", true],
-    ["Processing FPS", `${Number(data.fps || 0).toFixed(1)}`, "AI-processed frames per second"],
+    ["Completed fish", total, "Current session", true],
+    ["Processing FPS", `${Number(data.live_frame_status?.processing_fps ?? data.fps ?? 0).toFixed(1)}`, "AI-processed frames per second"],
     ["Latency", latency == null ? "Not measured" : `${Number(latency).toFixed(0)} ms`, "Average frame processing time"],
     ["Detection threshold", formatPercent(Number(data.detection_confidence_threshold) * 100), "Model 1 confidence"],
   ];
@@ -1428,7 +1503,7 @@ function renderFeatureCounters() {
         className: "muted", textContent: "Recent recorded uses and the selected fish. Open any inspection result to see its full evidence.",
       }));
       appendResultTable(detailPanel, ["Fish", "Use", "Effective weight", "Contribution", "Reliability", "Calibration", "Reason"], visibleRecords.map(({event, use}) => [
-        event.fish_label || `Fish #${fishZoomId(event)}`,
+        operatorFishLabel(event, resultsSource),
         use.applied ? (mask ? "Supported applied evidence" : "Applied") : use.eligible ? (mask ? "Supported measurement" : "Eligible") : use.calculated ? "Calculated · excluded" : "Unavailable",
         mask ? "Measurement support" : Number.isFinite(use.effective_weight) ? scoreText(use.effective_weight) : "—",
         !mask && use.applied ? Object.entries(use.actual_weighted_contribution || {}).filter(([, value]) => Number.isFinite(value))
@@ -1464,7 +1539,7 @@ function fishHistoryCell(event) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "history-open";
-  button.textContent = event.fish_label || `Fish #${event.track_id}`;
+  button.textContent = operatorFishLabel(event);
   button.setAttribute("aria-label", `Open full analysis for ${button.textContent}`);
   button.addEventListener("click", () => openHistoryAnalysis(event));
   cell.append(button);
@@ -1505,6 +1580,8 @@ function resultEvidenceRows(event, grade = resultGrade(event)) {
   const parts = Array.isArray(event?.parts) ? event.parts : [];
   const geometry = analysis.geometric_support || {};
   return [
+    ["Grading method", analysis.decision_audit?.decision_method || analysis.verdict_source || "Not recorded"],
+    ...(globalThis.TambanProvisional?.rows(globalThis.TambanProvisional.read(event,grade)) || []),
     ["Model 1 detection", scoreText(detection.confidence ?? event?.final_confidence)],
     ...["Body", "Head", "Tail"].map((region) => {
       const part = analysis.part_results?.[region];
@@ -1913,11 +1990,11 @@ function anatomicalAssociationRows(fish) {
     const parentIds = row.candidate_parent_ids || row.candidates?.map(candidate => candidate.track_id) || [];
     const sourceIds = fish?.sourceIdNamespace === true || fish?.source_parent_id != null || evidence.association.source_parent_id != null || String(evidence.sourceParentId) !== String(evidence.id);
     const owned = String(row.track_id) === String(evidence.sourceParentId);
-    const status = row.status === "ASSIGNED" ? `ASSIGNED to ${sourceIds ? "source " : ""}Fish #${row.track_id}${owned ? sourceIds ? ` (display Fish #${evidence.id})` : "" : " (candidate only here)"}` : row.status || "Not recorded";
+    const status = row.status === "ASSIGNED" ? `ASSIGNED to ${sourceIds ? "source " : ""}track ${row.track_id}${owned ? sourceIds ? ` (display ${operatorFishLabel(fish)})` : "" : " (candidate only here)"}` : row.status || "Not recorded";
     for (const candidate of candidates) rows.push([
       `${part.region || "Part"}: ${part.source_class_name || part.grade || "detector candidate"}`,
       show(part.confidence), show(part.bbox), show(parentIds),
-      candidate ? `Fish #${candidate.track_id}: ${show(candidate.score)}` : "Not recorded",
+      candidate ? `Track ${candidate.track_id}: ${show(candidate.score)}` : "Not recorded",
       show(candidate?.orientation ? {...candidate.orientation, anatomical_checks: row.anatomical_checks} : candidate?.longitudinal_position == null ? null : {longitudinal_position: candidate.longitudinal_position}),
       show(candidate?.mask || (candidate?.mask_support == null ? null : {support: candidate.mask_support})),
       show(row.clipping || part.clipping || evidence.association.clipping || evidence.inference.clipping),
@@ -1953,7 +2030,7 @@ function appendResultCard(parent, event) {
   const key = resultIdentity(event, resultDatasets[resultsSource].scope); const expanded = resultDisclosureStates.get(resultsSource) || new Set();
   details.dataset.fishKey = key; details.dataset.disclosureKey = `fish:${key}`;
   details.dataset.inspectionFishId = String(event.track_id ?? event.id ?? event.fish_id ?? "");
-  const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`;
+  const summary = document.createElement("summary"); const title = document.createElement("strong"); title.textContent = operatorFishLabel(event);
   const support = document.createElement("b");
   const codes = event.analysis?.reason_codes;
   const absence = (Array.isArray(codes) ? codes : []).find(code => /^RJ_CONFIRMED_(HEAD|BODY)_ABSENCE$/.test(code));
@@ -2043,7 +2120,7 @@ function appendResultCard(parent, event) {
     }, expanded);
     lazyResultSection(body, "Anatomical Association Debug View", `${key}:association`, (section) => {
       section.append(Object.assign(document.createElement("p"), {className: "muted", textContent: "Raw detections and candidate parents are diagnostic evidence. A candidate is owned by this fish only when its recorded assignment says so. Missing historical diagnostics are shown as Not recorded."}));
-      appendResultTable(section, ["Part / detector label", "Raw confidence (0–1)", "Recorded bounding box", "Candidate Fish IDs", "Candidate matching score", "Orientation compatibility", "Mask compatibility", "Image / crop clipping", "Acceptance thresholds", "Final assignment", "Decision reason", "Failed candidate checks", "Coordinate provenance"], anatomicalAssociationRows(event));
+      appendResultTable(section, ["Part / detector label", "Raw confidence (0–1)", "Recorded bounding box", "Candidate track IDs", "Candidate matching score", "Orientation compatibility", "Mask compatibility", "Image / crop clipping", "Acceptance thresholds", "Final assignment", "Decision reason", "Failed candidate checks", "Coordinate provenance"], anatomicalAssociationRows(event));
       const inspect = Object.assign(document.createElement("button"), {type: "button", className: "button quiet", textContent: "Show candidates for this fish in main viewer"});
       inspect.disabled = event._inspection_source !== "upload" && resultsSource !== "upload";
       inspect.addEventListener("click", () => { selectInspectionFish(event.track_id ?? event.id ?? event.fish_id); if (elements.maskPreviewAssociation) elements.maskPreviewAssociation.checked = true; renderMaskPreview(); });
@@ -2089,9 +2166,10 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
   $("results-grade-filter").value = resultsFilter;
   $("results-filters").classList.toggle("hidden", !resultsEvents.length);
   const visible = resultTableRows(resultsEvents, dataset.metadata);
-  const status = counts.All ? `${counts.All - counts.Ungraded} automatically graded · ${counts.Ungraded} Ungraded` : "";
+  resultsPageSize = Math.min(resultsPageSize, Math.max(1,Math.ceil(visible.length/50))*50);
+  const status = counts.All ? `${counts.All} fish · ${counts.All - counts.Ungraded} automatically graded · ${counts.Ungraded} Ungraded` : "";
   const filterNote = visible.length < resultsEvents.length || visible.length > resultsPageSize
-    ? `${Math.min(visible.length, resultsPageSize)} of ${visible.length} matching fish shown` : "";
+    ? `${visible.length ? resultsPageSize-49 : 0}–${Math.min(visible.length, resultsPageSize)} of ${visible.length} matching fish` : "";
   const counting = dataset.metadata.counting;
   const summary = [status, filterNote, dataset.metadata.normalization_error,
     counting?.scope === "sampled_video_detections" ? counting.note || "Estimated unique fish from analyzed frames." : ""]
@@ -2104,9 +2182,9 @@ function renderResultsDashboard(history, {source = "live", complete = false, met
   const legacyDisclosure = $("feature-legacy");
   if (legacyRows.length) legacyDisclosure.classList.remove("hidden");
   $("results-export-research").disabled = !dataset.rows.length || researchExportInFlight;
-  const projected = visible.slice(0, resultsPageSize).map(({event, ...entry}) =>
+  const projected = visible.slice(Math.max(0,resultsPageSize-50), resultsPageSize).map(({event, ...entry}) =>
     [entry,globalThis.TambanProvisional?.read(event,entry.grade)]);
-  const key = JSON.stringify([resultsSource, dataset.scope, visible.length, resultsEvidence?.id, resultsSelection[resultsSource], projected]);
+  const key = JSON.stringify([resultsSource, dataset.scope, resultsPageSize, visible.length, resultsEvidence?.id, resultsSelection[resultsSource], projected]);
   if (key === recentHistoryKey && elements.resultsGroups.childElementCount) return;
   if (legacyRows.length && legacyDisclosure.open) {
     globalThis.TambanFeatureMonitor?.renderOverview(legacyMonitor, legacyRows, {source: resultsSource});
@@ -2143,20 +2221,27 @@ let resultsRequestInFlight = false;
 let loadedResultsRevision = null;
 async function loadResultsDashboard() {
   const scope = resultsScope(); const revision = analyticsVersion(latestStatus);
-  if (resultsRequestInFlight || selectedView !== "live" || resultsSource !== "live" || loadedResultsRevision === revision) return;
+  if (document.hidden || controlRequestInFlight || !latestStatus?.durable_session?.session_id || resultsRequestInFlight || selectedView !== "live" || resultsSource !== "live" || loadedResultsRevision === revision) return;
+  const synced = resultDatasets.live.scope === scope && resultDatasets.live.rows.length === latestStatus.counters?.total;
+  if (synced && !latestStatus.durable_session?.event_persistence_failed && latestStatus.durable_session?.active) {
+    // Live status already carries the most recent events and grade updates.
+    // Fetch paged history only to backfill missing rows after a refresh or gap.
+    loadedResultsRevision = revision;
+    return;
+  }
   resultsRequestInFlight = true;
   try {
-    const response = await fetch("/api/history?page=1&page_size=100&range_name=current_session");
+    const response = await fetch(`/api/history?page=1&page_size=100&range_name=current_session&compact=true&session_id=${encodeURIComponent(scope)}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     let items = data.items || data.recent_history || [];
     for (let page = 2; page <= Number(data.total_pages || 1); page += 1) {
-      const pageResponse = await fetch(`/api/history?page=${page}&page_size=100&range_name=current_session`);
+      const pageResponse = await fetch(`/api/history?page=${page}&page_size=100&range_name=current_session&compact=true&session_id=${encodeURIComponent(scope)}`);
       if (!pageResponse.ok) throw new Error(`HTTP ${pageResponse.status}`);
       const pageData = await pageResponse.json();
       items = items.concat(pageData.items || []);
     }
-    if (scope !== resultsScope() || revision !== analyticsVersion(latestStatus)) return;
+    if (controlRequestInFlight || scope !== resultsScope() || revision !== analyticsVersion(latestStatus)) return;
     renderResultsDashboard(items, {source: "live", scope, metadata: {source_name: "Live inspection session", session_id: scope, model_info: latestStatus?.model_info}});
     loadedResultsRevision = revision;
   } catch (error) {
@@ -2166,8 +2251,10 @@ async function loadResultsDashboard() {
   }
 }
 function selectedResultEvents() {
-  return uniqueResultEvents(resultsEvents, resultDatasets[resultsSource].scope)
-    .filter(event => resultsFilter === "All" || !event._active_result && automaticResultGrade(event) === resultsFilter);
+  const dataset = resultDatasets[resultsSource];
+  const completed = uniqueResultEvents(resultsEvents, dataset.scope).filter(event => !event._active_result);
+  if (typeof resultTableRows === "function") return resultTableRows(completed, dataset.metadata).map(entry => entry.event);
+  return completed.filter(event => resultsFilter === "All" || automaticResultGrade(event) === resultsFilter);
 }
 function recordedResultTimestamp(event, metadata = {}) {
   const analysis = event?.analysis || {};
@@ -2208,12 +2295,41 @@ async function normalizeInspectionFish(fish, sourceMetadata = {}, schemaVersion 
   }
   return withRecordedDates(payload.fish);
 }
+async function liveEvidencePage(scope, query) {
+  const response = await fetch(`/api/history?session_id=${encodeURIComponent(scope)}&range_name=current_session&${query}`);
+  if (!response.ok) throw new Error(`Saved evidence unavailable (HTTP ${response.status}).`);
+  return response.json();
+}
+async function loadLiveEvidence(cell, event, scope) {
+  cell.textContent = "Loading saved evidence...";
+  try {
+    const page = await liveEvidencePage(scope, `page_size=1&track_id=${encodeURIComponent(event.track_id)}`);
+    const item = page.items?.[0];
+    if (!item || item.track_id !== event.track_id || item.session_id !== scope) throw new Error("Waiting for this inspection to be saved. Reopen to retry.");
+    if (scope !== resultsScope() || !cell.isConnected) return;
+    cell.replaceChildren();
+    if (window.Station) cell.append(window.Station.button("Review or flag fish",()=>openHistoryAnalysis(item)));
+    appendResultCard(cell, {...item, _inspection_source: "live"}).open = true;
+  } catch (error) { cell.textContent = error.message; }
+}
 async function ensureNormalizedResultsForExport() {
   const source = resultsSource; const dataset = resultDatasets[source]; const scope = dataset.scope;
   if (dataset.rows.every(hasCompleteInspectionAnalysis)) return true;
   const submittedRows = dataset.rows;
   try {
-    const fish = await normalizeInspectionFish(submittedRows, dataset.metadata);
+    let fish;
+    if (source === "live") {
+      const rows = new Map();
+      let page = 1;
+      while (true) {
+        const data = await liveEvidencePage(scope, `page_size=25&page=${page}`);
+        for (const row of data.items || []) rows.set(row.track_id, row);
+        if (page >= (data.total_pages || 1)) break;
+        page += 1;
+      }
+      fish = submittedRows.map(row => rows.get(row.track_id));
+      if (fish.some(row => !row || row.session_id !== scope)) throw new Error("Waiting for completed inspections to be saved.");
+    } else fish = await normalizeInspectionFish(submittedRows, dataset.metadata);
     if (source !== resultsSource || scope !== resultDatasets[source].scope || submittedRows !== dataset.rows) return false;
     renderResultsDashboard(fish, {source, complete: true, scope, metadata: {...dataset.metadata, normalization_error: null}});
     return true;
@@ -2279,7 +2395,7 @@ function resultExportRecord(event, technical = true) {
   const aiGrade = aiFinalGrade(event);
   const provisionalFields = globalThis.TambanProvisional?.fields(globalThis.TambanProvisional.read(event,aiGrade)) || {};
   const audit = globalThis.TambanProvisional?.auditFor?.(event,aiGrade);
-  if (audit) Object.assign(provisionalFields,{"Required anatomy present (%)":Number.isFinite(audit.required_completeness) ? audit.required_completeness*100 : "",
+  if (audit) Object.assign(provisionalFields,{"Grading method":audit.decision_method || "", "Required anatomy present (%)":Number.isFinite(audit.required_completeness) ? audit.required_completeness*100 : "",
     "Decision evidence (JSON)":JSON.stringify(audit)});
   const verifiedGrade = globalThis.TambanLearning?.verified(event) || "";
   let reviewOutcome = "Awaiting verified grade";
@@ -2315,7 +2431,7 @@ function resultExportRecord(event, technical = true) {
     return {
       "Schema version": "tamban_grading_csv_v1",
       "Analysis outcome": "Fish detected",
-      "Fish ID": event.track_id ?? event.id ?? event.fish_id ?? "",
+      "Fish ID": event.fish_number ?? (resultsSource === "upload" && !event.session_id ? event.id ?? event.track_id ?? event.fish_id ?? "" : ""),
       "Observation ID": event.learning?.observation_id || "",
       "Source ID": event.learning?.source_id || metadata.learning_source_id || metadata.video_job_id || event.session_id || "",
       "Source": metadata.source_name || resultsSource,
@@ -2397,7 +2513,7 @@ function resultExportRecord(event, technical = true) {
     "Overall effective feature weights": JSON.stringify(effectiveWeight),
     "Overall applied feature weights": JSON.stringify(appliedWeight),
     "Overall actual weighted contributions": JSON.stringify(actualContribution),
-    "Fish ID": event.fish_label || `Fish #${event.track_id ?? event.id ?? event.fish_id ?? "?"}`,
+    "Fish ID": operatorFishLabel(event),
     "Unique identity": resultIdentity(event, resultDatasets[resultsSource].scope),
     "Source": resultDatasets[resultsSource].metadata.source_name || resultsSource,
     "Timestamp": timestamp, "Original weighted grade": geometry.original_grade || "Not recorded",
@@ -2612,6 +2728,21 @@ function resultExportRecord(event, technical = true) {
 async function exportResultsCsv(allUploadRows = false, technical = true) {
   if (allUploadRows && resultsSource !== "upload") return;
   const rows = allUploadRows ? resultDatasets.upload.rows : selectedResultEvents();
+  if (resultsSource === "live") {
+    if (!rows.length) return;
+    try {
+      const response = await fetch("/api/export", {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({format: "csv", complete_analysis: true, session_id: resultDatasets.live.scope,
+          track_ids: rows.map(row => row.track_id)})});
+      if (!response.ok) throw new Error((await response.json()).detail || "Export failed.");
+      const anchor = document.createElement("a");
+      anchor.href = URL.createObjectURL(await response.blob());
+      anchor.download = "live-inspections.csv";
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+    } catch (error) { elements.resultsSummary.textContent = error.message; }
+    return;
+  }
   if (!rows.every(hasCompleteInspectionAnalysis) && !await ensureNormalizedResultsForExport()) return;
   const exportRows = allUploadRows ? resultDatasets.upload.rows : selectedResultEvents();
   const records = exportRows.map(event => resultExportRecord(event, technical));
@@ -2673,7 +2804,7 @@ async function exportResearchDataset(fromHistory = false, fromUploadMenu = false
       const source = fromUploadMenu ? "upload" : resultsSource;
       const metadata = resultDatasets[source].metadata;
       const observationIds = rows.map(row => row.learning?.observation_id).filter(Boolean);
-      if (observationIds.length && (source === "upload" || observationIds.length === rows.length)) {
+      if (observationIds.length && source === "upload") {
         payload = {observation_ids: [...new Set(observationIds)]};
         missingFishCount = rows.length - observationIds.length;
       } else if (rows.length && source === "upload" && metadata.video_job_id) {
@@ -2767,7 +2898,7 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
     const gradingConfig = {...analysis.grading_config}; delete gradingConfig.body_width;
     const {damage, validated, state: damageState} = surfaceDamageEvidence(event); const texture = analysis.supporting_image_measurements?.texture || {};
     const damageRows = [["Evidence state", damageState], ["Validation", validated ? "Validated with recorded provenance" : "Not validated for crack classification"], ["Confidence interpretation", damage.confidence_kind || "Unvalidated heuristic; not a damage probability"], ["Explanation", damage.reason || "Structural damage evidence was not recorded for this observation."], ["Recorded structural evidence", JSON.stringify(damage)]];
-    const article = `<article><h3>${htmlEscape(event.fish_label || `Fish #${event.track_id ?? event.id ?? "?"}`)} · ${htmlEscape(gradeFor(event))} · Final support ${htmlEscape(scoreText(weightedFinalSupport(event)))}</h3><h4>A. Grading Evidence</h4>${table(["Evidence", "Value"], resultEvidenceRows(event, gradeFor(event)))}${table(["Class", "Original weighted support", "Final combined support"], scores)}${detections.length ? table(["Model 2 label", "Region", "Class", "Confidence (0–1)", "Original bbox (px)"], detections) : "<p>Model 2 detections: Not Detected</p>"}<h4>B. Body Width and Geometric Analysis</h4>${table(["Measurement", "Value"], bodyWidthRows(event))}<h4>C. Image Features and Measurements</h4>${measurements}${table(["Texture evidence", "Value"], [["Status", texture.status || "unavailable"], ["Unavailable reason", texture.missing_value_reason || (texture.status === "measured" ? "" : "Texture analysis was not recorded")], ["Recorded texture evidence", JSON.stringify(texture)]])}<h4>D. Final Grading Explanation</h4>${table(["Decision stage", "Result"], finalExplanationRows(event))}<h4>E. Structural Damage Evidence</h4>${table(["Damage evidence", "Value"], damageRows)}<h4>F. Processing and Hardware</h4><p>Fish-observation timings and shared frame costs have separate scopes. Grading can enclose color and texture work; do not sum nested stages or repeated frame totals. GPU memory is a recorded process observation, not this fish's allocation. CUDA model inference does not imply GPU GrabCut.</p>${jsonTable({fish_observation_performance: analysis.performance || {}, shared_frame_performance: analysis.frame_performance || {}, fish_mask: analysis.fish_mask || {}, mask_context_snapshot: analysis.mask_context || {}})}<h4>Model, source and threshold configuration</h4>${jsonTable({session_id: event.session_id || null, timestamp: recordedResultTimestamp(event, metadata) || null, inspection_source: analysis.inspection_source || {}, traceability: analysis.traceability || {}, grading_config: gradingConfig, width_threshold_configuration: analysis.body_width?.threshold_configuration || {}})}</article>`;
+    const article = `<article><h3>${htmlEscape(operatorFishLabel(event))} · ${htmlEscape(gradeFor(event))} · Final support ${htmlEscape(scoreText(weightedFinalSupport(event)))}</h3><h4>A. Grading Evidence</h4>${table(["Evidence", "Value"], resultEvidenceRows(event, gradeFor(event)))}${table(["Class", "Original weighted support", "Final combined support"], scores)}${detections.length ? table(["Model 2 label", "Region", "Class", "Confidence (0–1)", "Original bbox (px)"], detections) : "<p>Model 2 detections: Not Detected</p>"}<h4>B. Body Width and Geometric Analysis</h4>${table(["Measurement", "Value"], bodyWidthRows(event))}<h4>C. Image Features and Measurements</h4>${measurements}${table(["Texture evidence", "Value"], [["Status", texture.status || "unavailable"], ["Unavailable reason", texture.missing_value_reason || (texture.status === "measured" ? "" : "Texture analysis was not recorded")], ["Recorded texture evidence", JSON.stringify(texture)]])}<h4>D. Final Grading Explanation</h4>${table(["Decision stage", "Result"], finalExplanationRows(event))}<h4>E. Structural Damage Evidence</h4>${table(["Damage evidence", "Value"], damageRows)}<h4>F. Processing and Hardware</h4><p>Fish-observation timings and shared frame costs have separate scopes. Grading can enclose color and texture work; do not sum nested stages or repeated frame totals. GPU memory is a recorded process observation, not this fish's allocation. CUDA model inference does not imply GPU GrabCut.</p>${jsonTable({fish_observation_performance: analysis.performance || {}, shared_frame_performance: analysis.frame_performance || {}, fish_mask: analysis.fish_mask || {}, mask_context_snapshot: analysis.mask_context || {}})}<h4>Model, source and threshold configuration</h4>${jsonTable({session_id: event.session_id || null, timestamp: recordedResultTimestamp(event, metadata) || null, inspection_source: analysis.inspection_source || {}, traceability: analysis.traceability || {}, grading_config: gradingConfig, width_threshold_configuration: analysis.body_width?.threshold_configuration || {}})}</article>`;
     const segmentation = analysis.segmentation || {};
     const segmentationHtml = segmentation.backend === "mobilesam_experimental" || segmentation.experimental === true
       ? `<h4>G. Experimental Fish Mask</h4><p>Mask support has no independent grade weight. Its measured pixels can support the recorded grading policy after ownership checks. A high model score is not proof of fish identity.</p>${jsonTable({backend: segmentation.backend || null, state: segmentation.status || null, ownership_checks: segmentation.ownership_status || null, validation: "Not independently validated (experimental)", reliability_reasons: segmentation.reasons || [], checkpoint_sha256: segmentation.checkpoint_sha256 || null, frame_id: segmentation.mask_overlay?.frame_id ?? segmentation.frame_id ?? null, timings: segmentation.timings || {}, shadow_association_not_applied: segmentation.shadow_association || {}})}` : "";
@@ -2785,7 +2916,7 @@ function resultReportHtml(rows = selectedResultEvents(), {metadata = resultDatas
   const dates = rows.map((event) => recordedResultTimestamp(event, metadata)).filter(Boolean).sort();
   const dateRange = dates.length ? dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}` : metadata.analyzed_at || "Not recorded";
   const countingNote = metadata.counting?.scope === "sampled_video_detections" ? String(metadata.counting.note || "Estimated unique fish from analyzed frames.") : "";
-  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(filter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 combines independently graded Body / Head / Tail evidence. Each fish records its original part weights, effective weights and acceptance safeguards; historical records retain their original policy. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Visible measurements remain displayable when partial or excluded. Size grading requires a matching measurement protocol and reference; physical size requires camera calibration. The recorded evidence table identifies actual applied contributions. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
+  return `<!doctype html><html><head><meta charset="UTF-8"><title>Tamban Fish Inspection Report</title><style>@page{size:A4;margin:16mm 14mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial}}body{font:10px/1.45 Arial,sans-serif;color:#172b29;margin:0}h1{font-size:22px;color:#0e5a78;margin:0 0 8px}h2{font-size:16px;border-bottom:2px solid #137c9e;padding-bottom:5px;break-after:avoid}h3{font-size:13px;background:#edf8f4;padding:8px;break-after:avoid}h4{font-size:11px;margin:12px 0 5px;break-after:avoid}p{margin:5px 0}article+article{break-before:page}table{border-collapse:collapse;width:100%;table-layout:fixed;margin:5px 0 12px}thead{display:table-header-group}tr{break-inside:avoid}th,td{border:1px solid #d4dcd5;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#f1f7f5}header{border-bottom:1px solid #d4dcd5;padding-bottom:12px}footer{font-size:9px;color:#68756d;margin-top:12px}@media screen{body{max-width:900px;padding:24px;margin:auto}}</style></head><body><header><img src="${globalThis.location?.origin || ""}/assets/tamban-light.svg" width="48" alt="Tamban"><h1>Tamban Fish Inspection Report</h1><p>Inspection source: ${htmlEscape(metadata.source_name || resultsSource)}</p><p>Inspection dates: ${htmlEscape(dateRange)}</p><p>Export filter: ${htmlEscape(filter)} · Unique fish: ${rows.length} · Generated: ${htmlEscape(new Date().toLocaleString())}</p>${countingNote ? `<p>${htmlEscape(countingNote)}</p>` : ""}</header><h2>Class distribution</h2>${table(["Final classification", "Unique fish"], distribution)}<h2>Grading methodology</h2><p>Model 1 locates each fish. Model 2 combines independently graded Body / Head / Tail evidence. Each fish records its original part weights, effective weights and acceptance safeguards; historical records retain their original policy. Validated Class C geometric support is bounded and applied once after weighted classification. Silhouette measurements report rotation-aware pixel length and associated Body width when geometry passes reliability checks. Bounding-box width remains a separate diagnostic proxy. Visible measurements remain displayable when partial or excluded. Size grading requires a matching measurement protocol and reference; physical size requires camera calibration. The recorded evidence table identifies actual applied contributions. Detection confidence, part confidence, weighted support and 0–10 geometric points are separate quantities.</p>${cards}<footer>Rectangular ROI colour measurements are diagnostics and may include background. Physical dimensions require an applied, validated calibration matching the source and frame. Anatomical measurement validation is separate from pixel geometry reliability. Original AI verdicts remain separate from operator reviews.</footer></body></html>`;
 }
 async function exportResultsPdf() {
   const report = window.open("", "_blank"); if (!report) return;
@@ -2795,7 +2926,7 @@ async function exportResultsPdf() {
 
 function manualChoiceForDisplay(value) { return String(value || "").replace(/^Class\s+/i, ""); }
 function appendManualReviewPanel(container, event) {
-  const currentManual = manualGrade(event); if (!needsReview(event) && !currentManual) return;
+  const currentManual = manualGrade(event); if (!event.session_id && !needsReview(event) && !currentManual) return;
   const panel = document.createElement("section"); panel.className = "manual-review-panel";
   const heading = document.createElement("h3"); heading.textContent = "Manual review"; const original = document.createElement("p");
   original.textContent = `Session: ${event.session_id || "current session"}. Original AI verdict: ${aiFinalGrade(event)}. Weighted final support: ${scoreText(weightedFinalSupport(event))}. This evidence is retained when a manual grade is recorded.`;
@@ -2807,7 +2938,7 @@ function appendManualReviewPanel(container, event) {
   select.addEventListener("change", () => { save.disabled = !select.value; message.textContent = ""; message.classList.remove("error"); });
   const reviewerLabel = document.createElement("label"); reviewerLabel.textContent = "Reviewer (optional)"; const reviewer = document.createElement("input"); reviewer.type = "text"; reviewer.maxLength = 120; reviewer.value = event.reviewer || ""; reviewerLabel.append(reviewer);
   save.addEventListener("click", () => submitManualReview(event, select.value, save, message, reviewer.value)); controls.append(label, reviewerLabel, save);
-  if (currentManual) { const clear = document.createElement("button"); clear.type = "button"; clear.className = "button quiet"; clear.textContent = "Clear manual grade"; clear.addEventListener("click", () => submitManualReview(event, null, clear, message, reviewer.value)); controls.append(clear); }
+  if (currentManual) { const clear = document.createElement("button"); clear.type = "button"; clear.className = "button quiet"; clear.textContent = "Clear manual grade"; clear.addEventListener("click", () => { if (confirm("Clear this human grade? Its audit history will remain.")) submitManualReview(event, null, clear, message, reviewer.value); }); controls.append(clear); }
   panel.append(heading, original, controls, message); container.append(panel);
 }
 async function submitManualReview(event, selectedGrade, button, message, reviewer = "") {
@@ -2819,17 +2950,19 @@ async function submitManualReview(event, selectedGrade, button, message, reviewe
     const payload = await response.json().catch(() => ({})); if (!response.ok) throw new Error(payload.detail || `HTTP ${response.status}`);
     const updated = payload.item && typeof payload.item === "object" ? payload.item : null;
     message.textContent = selectedGrade === null ? "Manual grade cleared. The original AI verdict is unchanged." : "Manual final grade saved. The original AI verdict is unchanged.";
-    if (updated) openHistoryAnalysis(updated); await getStatus();
+    if (updated) openHistoryAnalysis({...updated,operator_note:event.operator_note}); await getStatus();
     if (selectedView === "history") await loadHistory();
     else if (selectedView === "review") await loadReviewQueue();
-  } catch (error) { message.classList.add("error"); message.textContent = error instanceof Error ? error.message : "Manual review could not be saved."; button.disabled = false; }
+  } catch (error) { message.classList.add("error"); message.textContent = window.Station?.errorText(error) || "Manual review could not be saved."; button.disabled = false; }
 }
 function openHistoryAnalysis(event) {
+  if (event?._summaryOnly) return window.Station.openSavedFish(event);
   let dialog = $("history-analysis-dialog");
   if (!dialog) { dialog = document.createElement("dialog"); dialog.id = "history-analysis-dialog"; dialog.className = "history-analysis-dialog"; document.body.append(dialog); }
   dialog.replaceChildren(); const close = document.createElement("button"); close.className = "icon-button"; close.type = "button"; close.textContent = "x"; close.setAttribute("aria-label", "Close analysis"); close.addEventListener("click", () => dialog.close());
-  const title = document.createElement("h2"); title.textContent = `${event.fish_label || `Fish #${event.track_id}`} full analysis`; const content = document.createElement("div"); appendResultCard(content, {...event, _inspection_source: "history"}); content.querySelector("details")?.setAttribute("open", ""); appendManualReviewPanel(content, event); dialog.append(close, title, content);
+  const title = document.createElement("h2"); title.textContent = `${operatorFishLabel(event)} full analysis`; const content = document.createElement("div"); appendResultCard(content, {...event, _inspection_source: "history"}); content.querySelector("details")?.setAttribute("open", ""); appendManualReviewPanel(content, event); dialog.append(close, title, content);
   title.id = "history-analysis-title";
+  window.Station?.evidence(dialog,event,title);
   dialog.setAttribute("aria-labelledby", title.id);
   if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
 }
@@ -3090,7 +3223,7 @@ function renderRuntimeDiagnostics(data) {
   if (!records.length) { elements.hardNegativeList.textContent = enabled ? "No bounded candidates saved yet." : "Enable diagnostics to create bounded research-only candidates."; return; }
   records.slice(-8).reverse().forEach((record) => {
     const row = document.createElement("div"); row.className = "verdict-summary-row";
-    const text = document.createElement("span"); text.textContent = `Frame ${record.frame_number} · Fish #${record.track_id} · detector ${formatPercent(Number(record.confidence) * 100)} · Model 2 compatible: ${record.model2_compatible_part_evidence ? "yes" : "no"}`;
+    const text = document.createElement("span"); text.textContent = `Frame ${record.frame_number} · Track ${record.track_id} · detector ${formatPercent(Number(record.confidence) * 100)} · Model 2 compatible: ${record.model2_compatible_part_evidence ? "yes" : "no"}`;
     row.append(text);
     if (record.operator_label === "NOT_FISH") row.append(Object.assign(document.createElement("strong"), { textContent: "NOT_FISH" }));
     else { const mark = document.createElement("button"); mark.className = "text-button"; mark.type = "button"; mark.textContent = "Mark NOT_FISH"; mark.addEventListener("click", () => markHardNegative(record.capture_id)); row.append(mark); }
@@ -3114,9 +3247,7 @@ function renderGradingSettings(data) {
     section.id = "grading-settings-section";
     section.className = "settings-section";
     section.innerHTML = "<h3>Grading policy</h3><p class=\"muted\">Read-only policy snapshot. Weighted support is not a calibrated probability.</p><dl class=\"settings-list\"><div><dt>Mode</dt><dd id=\"settings-grading-mode\">—</dd></div><div><dt>Part evidence threshold</dt><dd id=\"settings-part-evidence-threshold\">—</dd></div><div><dt>Final verdict threshold</dt><dd id=\"settings-final-verdict-threshold\">—</dd></div><div><dt>Minimum grade margin</dt><dd id=\"settings-grade-margin\">—</dd></div><div><dt>Required coverage</dt><dd id=\"settings-coverage\">—</dd></div><div><dt>Original weights</dt><dd id=\"settings-part-weights\">—</dd></div></dl>";
-    const cameraSection = [...elements.settingsDrawer.querySelectorAll(".settings-section")]
-      .find((candidate) => candidate.querySelector("h3")?.textContent?.trim() === "Camera");
-    if (cameraSection) cameraSection.before(section); else elements.settingsDrawer.append(section);
+    ($("inspection-group") || elements.settingsDrawer).append(section);
   }
   const rules = data.grading_rules && typeof data.grading_rules === "object" ? data.grading_rules : {};
   const text = (id, value) => { const target = $(id); if (target) target.textContent = value; };
@@ -3193,19 +3324,45 @@ function syncSettings(data) {
 }
 
 function render(data) {
+  // A view change may redisplay the last snapshot. Only a server response
+  // can restore connection state after a failed heartbeat.
+  if (heartbeatFailures && data === latestStatus) return;
+  const incoming = data.durable_session?.session_id;
+  const previous = latestStatus?.durable_session?.session_id;
+  if (incoming && retiredSessions.has(incoming)) return;
+  if (incoming !== previous && previous) {
+    retiredSessions.add(previous);
+    if (retiredSessions.size > 32) retiredSessions.delete(retiredSessions.values().next().value);
+    analyticsController?.abort(); analyticsSnapshotKey = null; loadedResultsRevision = null;
+    streamRetryAt = 0; cameraRenderKey = null; detachStream();
+    if (activePanel === elements.exportModal) void loadExportSessions();
+  }
   const renderStarted = performance.now(); latestStatus = data; defaultConfidence = Number(data.default_confidence_threshold ?? defaultConfidence); defaultQualityConfidence = Number(data.default_quality_confidence_threshold ?? defaultQualityConfidence);
   const alertKey = JSON.stringify([data.model_status, data.segmenter_status, data.inspection_status, data.runtime_mode, data.message, data.segmenter_message, data.upload_analysis_available]);
   if (alertKey !== alertRenderKey) { renderAlert(data); alertRenderKey = alertKey; }
   const previewImageLoadFps = browserPreviewImageLoadFps();
   const cameraKey = JSON.stringify([data.inspection_status, data.camera_status, data.live_frame_status, data.model_status, data.segmenter_status, data.runtime_mode, data.model_info?.quality?.status, data.model_info?.detector?.device, data.fps, data.frame_size, data.message, data.raw_preview_available, data.upload_analysis_available, Boolean(selectedUpload), uploadInFlight, streamReady, streamAttached, previewImageLoadFps == null ? null : previewImageLoadFps.toFixed(1), controlRequestInFlight]);
-  if (cameraKey !== cameraRenderKey) { renderCamera(data); cameraRenderKey = cameraKey; }
+  if (cameraKey !== cameraRenderKey || (!streamAttached && data.inspection_status === "running")) { renderCamera(data); cameraRenderKey = cameraKey; }
   if (selectedView === "live") {
-    renderFishClickTargets("live", data.active_tracks || []);
+    const sessionLabel = incoming ? `Session ${incoming}` : "No session started";
+    setText("live-session-id", sessionLabel);
+    setText("live-tracker", data.tracker_backend || "Tracker initializing");
+    setText("active-fish-count", `${data.active_fish_count || 0} active`);
+    setText("live-model-names", [data.active_model1_name, data.active_model2_name].filter(Boolean).join(" / "));
+    const warning = data.tracker_warning || (data.durable_session?.event_persistence_failed ? "Saving failed. Check diagnostics before restarting." : "");
+    setText("tracker-warning", warning); $("tracker-warning").classList.toggle("hidden", !warning);
+    renderFishClickTargets("live", rawPreview ? [] : data.active_tracks || []);
     renderLatest(data); renderKpis(data);
-    renderResultsDashboard(data.recent_history || [], {
-      active: (data.active_tracks || []).filter(track => track.finalized_state !== "counted"),
-      metadata: {source_name: "Live inspection session", model_info: data.model_info, session_id: data.durable_session?.session_id},
-    });
+    const resultVersion = JSON.stringify([incoming, data.event_revision, data.counters, data.quality_counters,
+      data.latest_event?.timestamp, data.latest_event?.quality, data.latest_event?.analysis?.observation_count,
+      data.recent_history?.map(row => row.persistence?.state)]);
+    if (resultVersion !== renderedLiveResults || data.active_tracks?.length || resultDatasets.live.active?.length) {
+      renderResultsDashboard((data.recent_history || []).map(row => ({...row, session_id: incoming})), {
+        active: (data.active_tracks || []).filter(track => track.finalized_state !== "counted"),
+        metadata: {source_name: "Live inspection session", model_info: data.model_info, session_id: data.durable_session?.session_id},
+      });
+      renderedLiveResults = resultVersion;
+    }
     Object.entries(overlayControls).forEach(([name, controls]) => controls.forEach((control) => { if (control) control.checked = Boolean(data.display_settings?.[name]); }));
     if (elements.liveDisplayMasks) elements.liveDisplayMasks.checked = data.display_settings?.fish_masks === true;
     if (elements.liveDisplayBoxes) elements.liveDisplayBoxes.checked = data.display_settings?.fish_masks !== true;
@@ -3218,6 +3375,7 @@ function render(data) {
   }
   if (data.runtime_diagnostics?.enabled) fetch("/api/debug/frontend-metrics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ render_ms: performance.now() - renderStarted }) }).catch(() => {});
   globalThis.TambanAnalytics?.onStatus?.(data);
+  window.Station?.update(data);
   const reviewCount = Number(data.review_queue_count || 0);
   $("review-count").textContent = String(reviewCount);
   $("review-count").classList.toggle("hidden", reviewCount === 0);
@@ -3234,25 +3392,33 @@ function render(data) {
   } else if (selectedView === "review" && reviewLoadedRevision !== dataRevision) loadReviewQueue();
 }
 
-function renderBackendUnavailable() {
+function renderBackendUnavailable(retrying = false) {
+  window.Station?.offline();
+  historyLoadedRevision = reviewLoadedRevision = null;
+  alertRenderKey = cameraRenderKey = null;
   elements.alert.classList.remove("hidden"); elements.alertTitle.textContent = "Connection lost"; elements.alertCopy.textContent = "Cannot reach the local backend. Displayed results may be out of date."; elements.alertDetails.textContent = "Check that the local server is running. The dashboard will reconnect automatically.";
   setCompactStatus($("connection-pill"), "Server", "Offline", "error");
   setCompactStatus(elements.cameraPill, "Camera", "Unknown", "neutral");
   setCompactStatus(elements.modelPill, "Models", "Unknown", "neutral");
   setCompactStatus(elements.devicePill, "Device", "Unknown", "neutral");
-  renderSystemSummary("Server offline", "error");
+  if (retrying) {
+    elements.alertTitle.textContent = "Reconnecting";
+    elements.alertCopy.textContent = "Waiting for a fresh update from the inspection server.";
+    setCompactStatus($("connection-pill"), "Server", "Reconnecting", "attention");
+    renderSystemSummary("Reconnecting", "attention");
+  } else renderSystemSummary("Server offline", "error");
   setText("system-device-details", "");
-  elements.liveBadge.textContent = "Connection lost";
+  elements.liveBadge.textContent = retrying ? "Reconnecting" : "Connection lost";
   elements.liveBadge.className = "live-badge error";
   detachStream();
   elements.placeholder.classList.remove("hidden");
   elements.placeholderTitle.textContent = "Waiting for the local server";
   elements.placeholderCopy.textContent = "The feed will reconnect when the backend is available.";
-  [elements.start, elements.reset, elements.analyze].forEach((button) => { button.disabled = true; });
+  [elements.start, elements.stop, elements.reset, elements.analyze].forEach((button) => { button.disabled = true; });
 }
 async function getStatus() {
   // A slow response must never overtake the next poll and redraw stale UI.
-  if (!lanReady || (lanEnabled && !lanCsrf) || document.hidden || statusRequestInFlight || controlRequestInFlight || modelSelectorChanging) return;
+  if (performance.now() < heartbeatRetryAt || !lanReady || (lanEnabled && !lanCsrf) || document.hidden || statusRequestInFlight || controlRequestInFlight || modelSelectorChanging) return;
   statusRequestInFlight = true;
   const controller = new AbortController(); statusController = controller;
   const timeout = setTimeout(() => controller.abort(), 10000);
@@ -3263,6 +3429,7 @@ async function getStatus() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (revision === controlRevision && !controlRequestInFlight) {
+      heartbeatFailures = 0; heartbeatRetryAt = 0;
       const key = analyticsVersion(data);
       if (key === analyticsSnapshotKey) {
         data.analytics = analyticsSnapshot;
@@ -3272,7 +3439,12 @@ async function getStatus() {
       if (key !== analyticsSnapshotKey) refreshAnalytics(key);
     }
   } catch (error) {
-    if (!document.hidden && revision === controlRevision && !controlRequestInFlight) { cameraRenderKey = null; alertRenderKey = null; renderBackendUnavailable(); }
+    if (!document.hidden && revision === controlRevision && !controlRequestInFlight) {
+      console.warn("Inspection heartbeat failed", error.message);
+      heartbeatRetryAt = performance.now() + Math.min(8000, 450 * 2 ** Math.min(heartbeatFailures++, 5));
+      cameraRenderKey = null; alertRenderKey = null;
+      renderBackendUnavailable(heartbeatFailures < 3);
+    }
   } finally {
     clearTimeout(timeout); if (statusController === controller) statusController = null;
     statusRequestInFlight = false;
@@ -3297,7 +3469,7 @@ async function refreshAnalytics(key) {
         (data.event_revision ?? null) !== (latestStatus?.event_revision ?? null)) return;
     analyticsSnapshot = data;
     analyticsSnapshotKey = key;
-    render({ ...latestStatus, analytics: data, feature_counters: data.feature_counts || {} });
+    if (!heartbeatFailures) render({ ...latestStatus, analytics: data, feature_counters: data.feature_counts || {} });
   } catch (_) {
     // Retry on the next status poll without replacing current live data.
   } finally {
@@ -3308,7 +3480,7 @@ async function refreshAnalytics(key) {
 }
 async function postControl(path) {
   const resetting = path.endsWith("/reset");
-  const feedback = $(resetting ? "reset-feedback" : "control-feedback");
+  const feedback = $("control-feedback");
   if (modelSelectorChanging) {
     feedback.textContent = "Wait for the selected Model 2 checkpoint to finish loading.";
     feedback.classList.remove("hidden");
@@ -3319,26 +3491,34 @@ async function postControl(path) {
   statusController?.abort();
   controlRequestInFlight = true;
   controlRevision += 1;
-  const activity = resetting ? "Resetting session…" : path.endsWith("/start") ? "Starting inspection…" : "Stopping inspection…";
+  const activity = path.endsWith("/pause") ? "Pausing inspection…" : path.endsWith("/resume") ? "Resuming inspection…" : resetting ? "Resetting session…" : path.endsWith("/start") ? "Starting inspection…" : "Stopping inspection…";
   feedback.textContent = activity;
   feedback.classList.remove("hidden");
   feedback.classList.remove("error");
   elements.inspectionState.setAttribute("aria-busy", "true");
-  [elements.start, elements.reset].forEach((button) => { button.disabled = true; });
+  [elements.start, elements.stop, elements.reset].forEach((button) => { button.disabled = true; });
   try {
-    const response = await fetch(path, { method: "POST" });
+    const request = {method:"POST"};
+    if (path.endsWith("/start") && window.Station) {
+      request.body = JSON.stringify(await window.Station.prepare());
+      request.headers = {"Content-Type":"application/json"};
+    }
+    const response = await fetch(path, request);
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
     controlRequestInFlight = false;
+    cameraRenderKey = null;
     render(data);
+    window.Station?.controlled(path, data);
     feedback.textContent = data.inspection_status === "errored" ? (data.message || "Inspection needs attention.") : resetting ? "Session reset. Previous records are in History." : "";
     feedback.classList.toggle("hidden", !feedback.textContent);
     feedback.classList.toggle("error", data.inspection_status === "errored");
   } catch (error) {
-    feedback.textContent = error instanceof Error ? error.message : "Inspection request failed.";
+    feedback.textContent = window.Station?.errorText(error) || "Inspection request failed.";
     feedback.classList.remove("hidden");
     feedback.classList.add("error");
     controlRequestInFlight = false;
+    cameraRenderKey = null;
     await getStatus();
   } finally {
     controlRequestInFlight = false;
@@ -3346,8 +3526,20 @@ async function postControl(path) {
   }
 }
 async function postSettings(payload) {
-  try { const response = await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); const data = await response.json(); if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`); render(data); }
-  catch (error) { elements.alert.classList.remove("hidden"); elements.alertTitle.textContent = "Settings not applied"; elements.alertCopy.textContent = "The active configuration could not be updated."; elements.alertDetails.textContent = error instanceof Error ? error.message : "Unknown settings error."; }
+  try {
+    const response = await fetch("/api/settings", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+    render(data);
+    if (payload.display_settings && data.display_settings) window.Station?.displaySaved?.(data.display_settings);
+  } catch (error) {
+    elements.alert.classList.remove("hidden");
+    elements.alertTitle.textContent = "Settings not applied";
+    elements.alertCopy.textContent = window.Station?.errorText(error) || "Check the server connection and retry.";
+    elements.alertDetails.textContent = error instanceof Error ? error.message : "Unknown settings error.";
+  }
 }
 
 function showView(view, { focus = false } = {}) {
@@ -3357,6 +3549,8 @@ function showView(view, { focus = false } = {}) {
     historyRequestVersion++; reviewRequestVersion++; historyRequestKey = null; reviewRequestKey = null;
   }
   selectedView = view;
+  alertRenderKey = cameraRenderKey = null;
+  window.Station?.view(view);
   Object.keys(viewMeta).forEach((name) => $("view-" + name).classList.toggle("hidden", name !== view));
   const [title, subtitle] = viewMeta[view]; elements.pageTitle.textContent = title; elements.pageSubtitle.textContent = subtitle;
   document.title = `Tamban Quality Inspection System | ${title}`;
@@ -3368,7 +3562,7 @@ function showView(view, { focus = false } = {}) {
   if (view === "history") { loadHistorySessions(); loadHistory(true); }
   if (view === "review") loadReviewQueue(true);
   if (view === "model") { void loadModelSelector(); void loadModelSupportingStatus(); }
-  if (view === "analytics" && typeof loadSavedAnalytics === "function") void loadSavedAnalytics();
+  if (view === "analytics") $("advanced-saved-analytics").open = true;
   syncAdvancedAnalytics();
   if (latestStatus) render(latestStatus);
   document.querySelector(".app-main").scrollTop = 0;
@@ -3406,18 +3600,15 @@ function syncAdvancedAnalytics() {
 }
 
 function openAnalyticsHistory(filters, scope) {
-  advancedHistoryScope = {
-    start_date: scope.start_date,
-    end_date: scope.end_date,
-    grade: filters.grade,
-    track_id: filters.track_id,
-  };
+  advancedHistoryScope = {...scope, ...filters};
+  delete advancedHistoryScope.session_id;
   elements.historySession.value = filters.session_id || scope.session_id || "";
-  elements.historyGrade.value = filters.grade || "";
-  elements.historySearch.value = filters.track_id == null ? "" : String(filters.track_id);
+  elements.historyGrade.value = filters.grade || scope.grade || "";
+  elements.historySearch.value = "";
   elements.historyFeature.value = "";
   elements.historyConfidence.value = "";
   elements.historyVerdict.value = "";
+  window.Station?.drill(advancedHistoryScope);
   navigateWorkspaceView("history");
 }
 
@@ -3625,13 +3816,12 @@ function renderCameraCalibration(status) {
   const available = Boolean(status?.available);
   const locked = Boolean(status?.locked);
   const calibration = Boolean(status?.calibration_mode);
-  const configuredIndex = finiteNumber(status?.configured_camera_index);
   const cameraName = camera.device_name || "Camera unavailable";
-  elements.cameraDeviceName.textContent = configuredIndex == null ? cameraName : `Camera #${configuredIndex} — ${cameraName}`;
+  elements.cameraDeviceName.textContent = elements.liveCameraSelect?.selectedOptions[0]?.text || cameraName;
   elements.cameraConnection.textContent = available ? "Connected to the shared inspection capture" : (status?.capabilities?.reason || "Start inspection to connect");
   elements.cameraLockBadge.textContent = locked ? "LOCKED" : "UNLOCKED"; elements.cameraLockBadge.classList.toggle("locked", locked);
-  elements.cameraCaptureResolution.textContent = Array.isArray(camera.capture_resolution) ? `${camera.capture_resolution[0]} x ${camera.capture_resolution[1]}` : "-";
-  elements.cameraProcessingResolution.textContent = Array.isArray(latestStatus?.frame_size) ? `${latestStatus.frame_size[0]} x ${latestStatus.frame_size[1]}` : "-";
+  elements.cameraCaptureResolution.textContent = available && Array.isArray(camera.capture_resolution) && camera.capture_resolution.every(v => v > 0) ? `${camera.capture_resolution[0]} x ${camera.capture_resolution[1]}` : "-";
+  elements.cameraProcessingResolution.textContent = available && Array.isArray(latestStatus?.frame_size) ? `${latestStatus.frame_size[0]} x ${latestStatus.frame_size[1]}` : "-";
   elements.cameraHardwareFps.textContent = cameraNumber(camera.fps); elements.cameraBackend.textContent = camera.backend || "-";
   elements.cameraProfileName.textContent = camera.profile_name || "Not saved"; elements.cameraLockState.textContent = locked ? "Locked" : "Unlocked";
   elements.calibrationMode.checked = calibration; elements.calibrationMode.disabled = !available || locked;
@@ -3643,7 +3833,7 @@ function renderCameraCalibration(status) {
   }).join("; ");
   elements.cameraControlNote.textContent = available
     ? (locked ? "Unlock to calibrate" : calibration ? "Validated hardware controls" : "Enable Calibration Mode to adjust")
-    : [status?.configured_camera_note || "Camera is not running", attemptSummary ? `Open attempts: ${attemptSummary}.` : ""].filter(Boolean).join(" ");
+    : ["Start inspection to check hardware support. Enable calibration mode before adjustments.", attemptSummary ? `Open attempts: ${attemptSummary}.` : ""].filter(Boolean).join(" ");
   elements.imageStatistics.classList.toggle("hidden", !calibration);
   const stats = status?.image_statistics || {};
   elements.statFrameBrightness.textContent = cameraNumber(stats.frame_brightness); elements.statFishBrightness.textContent = cameraNumber(stats.fish_roi_brightness); elements.statBackgroundBrightness.textContent = cameraNumber(stats.background_brightness); elements.statContrast.textContent = cameraNumber(stats.fish_background_contrast);
@@ -3683,34 +3873,7 @@ async function loadCameraCalibration() {
 }
 
 function renderCameraDevices(data) {
-  const devices = Array.isArray(data?.devices) ? data.devices : [];
-  const configured = finiteNumber(data?.configured_camera_index);
-  const targets = [elements.cameraDeviceSelect, elements.liveCameraSelect].filter(Boolean);
-  const usable = devices.filter((device) => device?.active || device?.available).length;
-  targets.forEach((select) => {
-    select.replaceChildren();
-    if (!devices.length) {
-      const option = document.createElement("option"); option.value = ""; option.textContent = "No camera indexes responded"; select.append(option);
-      select.disabled = true; return;
-    }
-    devices.forEach((device) => {
-      const index = finiteNumber(device?.index);
-      if (index == null) return;
-      const option = document.createElement("option"); option.value = String(index);
-      const state = device?.active ? "active" : device?.available ? "available" : "unavailable";
-      option.textContent = `Camera #${index} (${state})`;
-      option.disabled = !device?.active && device?.available === false;
-      select.append(option);
-    });
-    select.disabled = false;
-    if (configured != null) {
-      if (![...select.options].some((option) => option.value === String(configured))) {
-        const option = document.createElement("option"); option.value = String(configured); option.textContent = `Camera #${configured} (active)`; select.prepend(option);
-      }
-      select.value = String(configured);
-    }
-  });
-  elements.cameraDeviceNote.textContent = devices.length ? `${usable} of ${devices.length} indexes responded` : "No cameras found";
+  window.Station?.devices(data);
 }
 
 async function loadCameraDevices() {
@@ -3723,22 +3886,18 @@ async function loadCameraDevices() {
     renderCameraDevices(data);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Camera devices unavailable.";
+    window.Station?.devices({devices:[]});
+    window.Station?.warn(window.Station.errorText(error));
     elements.cameraDeviceNote.textContent = message;
     if (elements.liveCameraSelect) {
-      elements.liveCameraSelect.replaceChildren(new Option("Camera switching unavailable — restart the dashboard", ""));
+      elements.liveCameraSelect.replaceChildren(new Option("Camera list unavailable · retry", ""));
       elements.liveCameraSelect.disabled = true;
     }
   }
 }
 
 async function selectCameraDevice(index) {
-  const previous = finiteNumber(cameraCalibrationStatus?.configured_camera_index);
-  const result = await cameraRequest("/api/camera/select", { device_index: index });
-  if (!result) { if (previous != null) [elements.cameraDeviceSelect, elements.liveCameraSelect].filter(Boolean).forEach((select) => { select.value = String(previous); }); return; }
-  if (!result.changed) setCameraCalibrationMessage(`Camera #${index} is already active.`, false);
-  else if (result.restarted) setCameraCalibrationMessage(`Switched to camera #${index}. Inspection restarted.`, false);
-  else setCameraCalibrationMessage(`Selected camera #${index}. Start inspection to connect it.`, false);
-  await loadCameraDevices();
+  return window.Station?.choose(index);
 }
 async function cameraRequest(path, payload = undefined, successMessage = null) {
   try {
@@ -3751,7 +3910,7 @@ function postCameraSettings(values) { return cameraRequest("/api/camera/settings
 
 
 function reviewFilterMatches(event) {
-  const search = elements.historySearch?.value.trim().replace(/fish|#/gi, "").trim(); if (search && !String(event.track_id ?? "").includes(search)) return false;
+  const search = elements.historySearch?.value.trim().replace(/fish|#/gi, "").trim(); if (search && !String(event.fish_number ?? "").includes(search)) return false;
   const grade = elements.historyGrade?.value; if (grade && aiFinalGrade(event).toLowerCase() !== grade.toLowerCase()) return false;
   const feature = elements.historyFeature?.value; if (feature && !observedRegions(event).some((region) => region.toLowerCase() === feature.toLowerCase())) return false;
   const minimum = finiteNumber(elements.historyConfidence?.value); return minimum == null || (asFraction(weightedFinalSupport(event)) || 0) * 100 >= minimum;
@@ -3773,9 +3932,11 @@ async function loadExportSessions(preferred = null) {
   elements.exportSessionStatus.textContent = "Loading durable inspection runs…";
   updateExportSelection({ preserveFeedback: exportInFlight });
   try {
-    const response = await fetch("/api/sessions?limit=1000"); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Inspection runs unavailable");
+    const response = await fetch("/api/export/sessions", {cache: "no-store"}); const data = await response.json(); if (!response.ok) throw new Error(data.detail || "Inspection runs unavailable");
     if (version !== exportSessionsRequestVersion) return;
     const sessions = Array.isArray(data.items) ? data.items.filter((session) => session && typeof session.session_id === "string" && session.session_id) : [];
+    exportChoices = sessions;
+    latestCompletedId = data.latest_completed_id;
     elements.exportSession.replaceChildren();
     if (!sessions.length) {
       elements.exportSession.append(Object.assign(document.createElement("option"), { value: "", textContent: "No durable inspection runs available" }));
@@ -3785,7 +3946,7 @@ async function loadExportSessions(preferred = null) {
       return;
     }
     sessions.forEach((session) => elements.exportSession.append(Object.assign(document.createElement("option"), {
-      value: session.session_id, textContent: exportSessionLabel(session, data.current_session_id),
+      value: session.session_id, textContent: `${exportSessionLabel(session, data.current_session_id)} / ${session.event_count} fish`,
     })));
     const current = typeof data.current_session_id === "string" ? data.current_session_id : "";
     const matched = sessions.some((session) => session.session_id === selected);
@@ -3816,37 +3977,46 @@ async function loadHistory(resetPage = false) {
   if (resetPage) historyState.page = 1;
   if (document.hidden || selectedView !== "history") return;
   const dataRevision = analyticsVersion(latestStatus);
-  const requestKey = JSON.stringify([historyState.page, elements.historySession.value, elements.historySearch.value, elements.historyGrade.value, elements.historyFeature.value, elements.historyConfidence.value, elements.historyVerdict?.value, advancedHistoryScope, dataRevision]);
+  const requestKey = JSON.stringify([window.Station?.historyFilters(),historyState.page, elements.historySession.value, elements.historySearch.value, elements.historyGrade.value, elements.historyFeature.value, elements.historyConfidence.value, elements.historyVerdict?.value, advancedHistoryScope, dataRevision]);
   if (historyRequestKey === requestKey) return;
   historyController?.abort();
   const controller = new AbortController(); historyController = controller;
   historyRequestKey = requestKey;
   const version = ++historyRequestVersion;
   elements.historyWrap.setAttribute("aria-busy", "true");
-  if (elements.historyWrap.classList.contains("hidden")) elements.historyEmpty.textContent = "Loading fish records…";
+  if (resetPage || elements.historyWrap.classList.contains("hidden")) {
+    elements.historyEmpty.textContent = "Loading fish records…";
+    elements.historyEmpty.classList.remove("hidden");
+    elements.historyWrap.classList.add("hidden");
+    elements.historyEmpty.setAttribute("aria-busy","true");
+  }
   try {
-    if (elements.historyVerdict?.value === "NEEDS_REVIEW") {
-      const reviewQuery = new URLSearchParams({ include_reviewed: "true" }); if (elements.historySession.value) reviewQuery.set("session_id", elements.historySession.value);
-      const response = await fetch(`/api/reviews?${reviewQuery}`, { signal: controller.signal }); const data = await response.json(); if (version !== historyRequestVersion || selectedView !== "history") return; if (!response.ok) throw new Error(data.detail || "Review filter unavailable");
-      const filtered = (data.items || []).filter(reviewFilterMatches); const total = filtered.length; setHistoryPageState(historyState, total, total); const pageItems = filtered.slice((historyState.page - 1) * 25, historyState.page * 25);
-      renderHistoryPage(pageItems); historyLoadedRevision = dataRevision; return;
-    }
     const query = new URLSearchParams({ page: String(historyState.page), page_size: "25" }); if (elements.historySession.value) query.set("session_id", elements.historySession.value); if (elements.historySearch.value.trim()) query.set("search", elements.historySearch.value.trim()); if (elements.historyGrade.value) query.set("grade", elements.historyGrade.value); if (elements.historyFeature.value) query.set("feature", elements.historyFeature.value); if (elements.historyConfidence.value) query.set("min_confidence", elements.historyConfidence.value);
+    for (const [key, value] of Object.entries(window.Station?.historyFilters() || {})) if (value) query.set(key, value);
+    if (!query.has("session_id")) query.set("range_name","all");
+    if (query.has("start_date") || query.has("end_date")) query.set("range_name","custom");
+    if (elements.historyVerdict.value) query.set("verdict",elements.historyVerdict.value);
+    query.set("compact","true");
     for (const [key, value] of Object.entries(advancedHistoryScope)) {
       if (value != null && value !== "" && !query.has(key)) query.set(key, value);
     }
     if (advancedHistoryScope.start_date || advancedHistoryScope.end_date) query.set("range_name", "custom");
     const response = await fetch(`/api/history?${query}`, { signal: controller.signal }); const data = await response.json(); if (version !== historyRequestVersion || selectedView !== "history") return; if (!response.ok) throw new Error(data.detail || "History unavailable"); historyState.totalPages = data.total_pages || 1; historyState.page = data.page || 1; elements.historyPage.textContent = `Page ${historyState.page} of ${historyState.totalPages}`; elements.historyPrev.disabled = historyState.page <= 1; elements.historyNext.disabled = historyState.page >= historyState.totalPages;
+    window.Station?.recordRows(data, query);
     renderHistoryPage(data.items || []); historyLoadedRevision = dataRevision;
   } catch (error) {
     if (error.name !== "AbortError" && version === historyRequestVersion) {
-      elements.historyEmpty.textContent = error instanceof Error ? error.message : "History unavailable.";
+      elements.historyEmpty.textContent = window.Station?.errorText(error) || "History unavailable.";
+      if (window.Station) {
+        window.Station.historyTotal=0;window.Station.selected.clear();
+        elements.historyEmpty.append(" ",window.Station.button("Retry",()=>loadHistory(true)));
+      }
       elements.historyEmpty.classList.remove("hidden");
       elements.historyWrap.classList.add("hidden");
       $("history-pagination").classList.add("hidden");
     }
   }
-  finally { if (version === historyRequestVersion) { historyRequestKey = null; historyController = null; elements.historyWrap.removeAttribute("aria-busy"); } }
+  finally { if (version === historyRequestVersion) { historyRequestKey = null; historyController = null; elements.historyWrap.removeAttribute("aria-busy"); elements.historyEmpty.removeAttribute("aria-busy"); } }
 }
 function renderReviewRows(rows) {
   const key = JSON.stringify(rows); if (reviewRowsKey === key) return; reviewRowsKey = key;
@@ -3854,7 +4024,7 @@ function renderReviewRows(rows) {
   rows.forEach((event) => {
     const reason = verdictReason(event);
     const row = document.createElement("tr");
-    const fishLabel = event.fish_label || `Fish #${event.track_id}`;
+    const fishLabel = operatorFishLabel(event);
     const action = document.createElement("button");
     action.type = "button";
     action.className = "button quiet review-action";
@@ -3865,7 +4035,7 @@ function renderReviewRows(rows) {
     actionCell.append(action);
     const verdictCell = historyCell(aiFinalGrade(event), "grade-cell");
     globalThis.TambanProvisional?.badge(verdictCell,globalThis.TambanProvisional.read(event, aiFinalGrade(event)));
-    row.append(historyCell(fishLabel), historyCell(formatTime(event.timestamp)), verdictCell, historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell);
+    row.append(historyCell(fishLabel), historyCell(formatTime(event.timestamp)), verdictCell, historyCell(scoreText(weightedFinalSupport(event))), historyCell(coverageText(event)), historyCell(event.operator_note?.flagged ? "Flagged · "+(event.operator_note.notes || "Operator review requested") : reason.text || reason.label || "-", "status-note"), historyCell(manualGrade(event) || "-", manualGrade(event) ? "manual-grade" : "status-note"), actionCell);
     elements.reviewBody.append(row);
   });
   labelHistoryRows(elements.reviewBody);
@@ -3874,19 +4044,34 @@ async function loadReviewQueue(resetPage = false) {
   if (!elements.reviewBody) return; if (resetPage) reviewState.page = 1;
   if (document.hidden || selectedView !== "review") return;
   const dataRevision = analyticsVersion(latestStatus);
-  const requestKey = JSON.stringify([reviewState.page, dataRevision]);
+  const requestKey = JSON.stringify([reviewState.page, $("review-kind").value, $("review-run").value, dataRevision]);
   if (reviewRequestKey === requestKey) return;
   reviewController?.abort();
   const controller = new AbortController(); reviewController = controller;
   reviewRequestKey = requestKey;
   const version = ++reviewRequestVersion;
-  elements.reviewEmpty.textContent = "No fish currently need review.";
+  elements.reviewWrap.setAttribute("aria-busy","true");
+  if(resetPage || elements.reviewWrap.classList.contains("hidden")) {
+    elements.reviewEmpty.setAttribute("aria-busy","true");
+    elements.reviewEmpty.textContent="Loading saved fish…";
+    elements.reviewEmpty.classList.remove("hidden");
+    elements.reviewWrap.classList.add("hidden");
+  }
   try {
-    const response = await fetch("/api/reviews", { signal: controller.signal }); const data = await response.json(); if (version !== reviewRequestVersion || selectedView !== "review") return; if (!response.ok) throw new Error(data.detail || "Review queue unavailable"); const allItems = Array.isArray(data.items) ? data.items : []; const total = finiteNumber(data.total) ?? allItems.length;
+    const query = new URLSearchParams({range_name:"all", review:$("review-kind").value, compact:"true", page:reviewState.page, page_size:25});
+    if ($("review-run").value) query.set("session_id", $("review-run").value);
+    const response = await fetch("/api/history?"+query, {signal:controller.signal});
+    const data = await response.json();
+    if (version !== reviewRequestVersion || selectedView !== "review") return;
+    if (!response.ok) throw new Error(data.detail || "Review records unavailable.");
+    const allItems = data.items || [], total = data.total;
+    window.Station?.reviewRows(allItems);
     reviewState.totalPages = Math.max(1, Math.ceil(total / 25)); reviewState.page = Math.min(Math.max(1, reviewState.page), reviewState.totalPages); elements.reviewPage.textContent = `Page ${reviewState.page} of ${reviewState.totalPages}`; elements.reviewPrev.disabled = reviewState.page <= 1; elements.reviewNext.disabled = reviewState.page >= reviewState.totalPages;
-    const rows = allItems.slice((reviewState.page - 1) * 25, reviewState.page * 25); elements.reviewEmpty.classList.toggle("hidden", rows.length > 0); elements.reviewWrap.classList.toggle("hidden", rows.length === 0); renderReviewRows(rows); reviewLoadedRevision = dataRevision;
-  } catch (error) { if (error.name !== "AbortError" && version === reviewRequestVersion) { elements.reviewEmpty.textContent = error instanceof Error ? error.message : "Review queue unavailable."; elements.reviewEmpty.classList.remove("hidden"); elements.reviewWrap.classList.add("hidden"); } }
-  finally { if (version === reviewRequestVersion) { reviewRequestKey = null; reviewController = null; } }
+    elements.reviewEmpty.textContent = "No saved fish match this review filter.";
+    const rows = allItems; elements.reviewEmpty.classList.toggle("hidden", rows.length > 0); elements.reviewWrap.classList.toggle("hidden", rows.length === 0); renderReviewRows(rows); reviewLoadedRevision = dataRevision;
+  } catch (error) { if (error.name !== "AbortError" && version === reviewRequestVersion) { elements.reviewEmpty.textContent = window.Station?.errorText(error) || "Review queue unavailable."; elements.reviewEmpty.classList.remove("hidden"); elements.reviewWrap.classList.add("hidden"); } }
+  finally { if (version === reviewRequestVersion) { reviewRequestKey = null; reviewController = null;
+    elements.reviewWrap.removeAttribute("aria-busy");elements.reviewEmpty.removeAttribute("aria-busy"); } }
 }
 
 function setConfidence(value, apply = false) {
@@ -5224,7 +5409,7 @@ document.addEventListener("visibilitychange", () => {
     statusController?.abort(); analyticsController?.abort(); historyController?.abort(); reviewController?.abort();
     historyRequestVersion++; reviewRequestVersion++; historyRequestKey = null; reviewRequestKey = null;
   } else {
-    historyLoadedRevision = null; reviewLoadedRevision = null; getStatus();
+    heartbeatRetryAt = 0; historyLoadedRevision = null; reviewLoadedRevision = null; getStatus();
   }
 });
 const sidebarPreferenceKey = "tamban.sidebarCollapsed";
@@ -5252,12 +5437,10 @@ for (const menu of [$("system-status"), $("dataset-tools"), $("camera-setup")]) 
     menu.querySelector("summary").focus();
   });
 }
-elements.start.addEventListener("click", () => {
-  const running = ["starting", "running"].includes(latestStatus?.inspection_status);
-  postControl(running ? "/api/inspection/stop" : "/api/inspection/start");
-});
+elements.start.addEventListener("click", () => postControl("/api/inspection/start"));
+elements.stop.addEventListener("click", () => postControl("/api/inspection/stop"));
 elements.previewMode.addEventListener("click", () => { rawPreview = !rawPreview; detachStream(); if (latestStatus) renderCamera(latestStatus); });
-elements.reset.addEventListener("click", () => { if (!hasEvents(latestStatus) || window.confirm("Reset this session? Live counters will reset. Saved inspection records will remain in the local database.")) postControl("/api/session/reset"); });
+elements.reset.addEventListener("click", () => { if (window.confirm("Reset this session? Live counters will reset. Saved inspection records will remain in the local database.")) postControl("/api/session/reset"); });
 elements.uploadMode.addEventListener("click", () => toggleUpload(elements.uploadWorkspace.classList.contains("hidden")));
 elements.inspectMasks?.addEventListener("click", () => {
   void inspectUploadMasks();
@@ -5537,7 +5720,7 @@ $("export-research-button").addEventListener("click", () => exportResearchDatase
 elements.resultsExportCsv.addEventListener("click", () => exportResultsCsv(false, false)); elements.resultsExportPdf.addEventListener("click", exportResultsPdf);
 elements.reviewPrev.addEventListener("click", () => { if (reviewState.page > 1) { reviewState.page -= 1; loadReviewQueue(); } }); elements.reviewNext.addEventListener("click", () => { if (reviewState.page < reviewState.totalPages) { reviewState.page += 1; loadReviewQueue(); } });
 elements.settingsButton.addEventListener("click", openSettings); elements.closeSettings.addEventListener("click", closeSettings); elements.openConfidence.addEventListener("click", openSettings); elements.closeCameraCalibration.addEventListener("click", closeCameraCalibration); elements.scrim.addEventListener("click", () => { closeSettings(); closeCameraCalibration(); closeExport(); closePanel(elements.uploadWorkspace); });
-elements.exportButton.addEventListener("click", openExport); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
+elements.exportButton.addEventListener("click", () => window.Station ? window.Station.exports() : openExport()); elements.closeExport.addEventListener("click", closeExport); elements.cancelExport.addEventListener("click", closeExport);
 $("open-camera-controls").addEventListener("click", openCameraCalibration);
 elements.exposureMode.addEventListener("change", () => {
   const manual = elements.exposureMode.value === "manual";
@@ -5569,11 +5752,11 @@ elements.calibrationMode.addEventListener("change", () => postCameraSettings({ c
   });
 elements.cameraDeviceRefresh.addEventListener("click", () => { void loadCameraDevices(); });
 elements.cameraDeviceSelect.addEventListener("change", () => {
-  const index = Number(elements.cameraDeviceSelect.value);
+  const index = Number.parseInt(elements.cameraDeviceSelect.value, 10);
   if (Number.isInteger(index)) void selectCameraDevice(index);
 });
 if (elements.liveCameraSelect) elements.liveCameraSelect.addEventListener("change", () => {
-  const index = Number(elements.liveCameraSelect.value);
+  const index = Number.parseInt(elements.liveCameraSelect.value, 10);
   if (Number.isInteger(index)) void selectCameraDevice(index);
 });
 elements.slider.addEventListener("input", () => setConfidence(elements.slider.value)); elements.slider.addEventListener("change", () => setConfidence(elements.slider.value, true)); elements.confidenceMinus.addEventListener("click", () => setConfidence(Number(elements.slider.value) - 1, true)); elements.confidencePlus.addEventListener("click", () => setConfidence(Number(elements.slider.value) + 1, true)); elements.resetConfidence.addEventListener("click", () => setConfidence(defaultConfidence * 100, true));
@@ -5602,7 +5785,8 @@ function ensureAnatomicalExportFields() {
 function syncExportRangeControls() {
   const range = selectedExportRange();
   elements.dateRange.classList.toggle("hidden", range !== "custom");
-  elements.exportSessionRange.classList.toggle("hidden", range !== "specific_session");
+  elements.exportSession.multiple = range === "selected_sessions";
+  elements.exportSessionRange.classList.toggle("hidden", !["specific_session", "selected_sessions"].includes(range));
   if (range === "specific_session" && !exportSessionsLoading && (elements.exportSession.disabled || !elements.exportSession.options.length)) void loadExportSessions();
   updateExportSelection();
 }
@@ -5615,6 +5799,18 @@ function exportScope() {
   const end = custom ? elements.exportEndDate.value || null : null;
   const payload = { range: specificSession ? "current_session" : range, start_date: start, end_date: end };
   if (start && end && start > end) return { error: "Start date must be on or before end date." };
+  if (["latest_completed", "selected_sessions", "current_session"].includes(range)) {
+    if (exportSessionsLoading) return {error: "Loading inspection runs..."};
+    if (range === "selected_sessions") {
+      payload.range = "current_session";
+      payload.session_ids = [...elements.exportSession.selectedOptions].map(option => option.value).filter(Boolean);
+      if (!payload.session_ids.length) return {error: "Select at least one session."};
+    } else {
+      payload.range = "current_session";
+      payload.session_id = range === "latest_completed" ? latestCompletedId : latestStatus?.durable_session?.session_id;
+      if (!payload.session_id) return {error: "No matching session. Choose another run."};
+    }
+  }
   if (specificSession) {
     if (exportSessionsLoading) return { error: "Loading inspection runs…" };
     if (exportSessionsError || elements.exportSession.disabled || !elements.exportSession.value) {
@@ -5626,7 +5822,11 @@ function exportScope() {
 }
 function updateExportSelection({ preserveFeedback = false } = {}) {
   const hasFields = $("export-all-evidence").checked || Boolean(document.querySelector(".export-fields input:checked"));
-  const { error } = exportScope();
+  const { error, payload } = exportScope();
+  const selected = payload?.session_ids || [payload?.session_id];
+  const preview = exportChoices.filter(row => selected.includes(row.session_id));
+  $("export-scope-summary").textContent = preview.map(row =>
+    `${row.started_at} / ${row.session_id} / ${row.event_count} completed`).join("\n");
   const unavailable = exportInFlight || researchExportInFlight || Boolean(error);
   $("confirm-export-button").disabled = unavailable || !hasFields;
   $("export-research-button").disabled = unavailable;

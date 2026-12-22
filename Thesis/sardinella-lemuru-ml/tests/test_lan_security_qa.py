@@ -124,6 +124,7 @@ def test_https_and_valid_configuration_are_required(secure, monkeypatch):
 
 def test_launcher_requires_auth_and_tls_on_network_bind(monkeypatch, tmp_path):
     launcher = importlib.import_module("src.api.__main__")
+    monkeypatch.setattr(importlib.import_module("src.api.app"), "INSPECTION_DATABASE_PATH", tmp_path / "launcher.sqlite3")
     monkeypatch.setenv("LEMURU_HOST", "0.0.0.0")
     monkeypatch.delenv("FISH_LAN_AUTH", raising=False)
     monkeypatch.delenv("LEMURU_TLS_CERTFILE", raising=False)

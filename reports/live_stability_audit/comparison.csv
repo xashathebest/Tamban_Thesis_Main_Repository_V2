@@ -1,0 +1,6 @@
+run,model2,image_size,tracker,frames,mean_ms,p50_ms,p95_ms,max_ms,mean_state_bytes,max_state_bytes
+before,efficientnet_maskrcnn_v3,1024,IoU fallback (optional ByteTrack lap dependency unavailable),72,1016.56,418.088,4147.578,12798.796,6071789.49,15106311
+after_efficientnet_maskrcnn_v3,efficientnet_maskrcnn_v3,1024,ByteTrack,72,542.474,267.024,2862.963,3894.61,40100.67,60656
+after_resnet50_maskrcnn_v3,resnet50_maskrcnn_v3,1024,ByteTrack,72,531.106,259.883,3297.396,4120.841,38678.85,61760
+after_yolo26_v3_seg,yolo26_v3_seg,1024,ByteTrack,72,386.398,70.751,2131.765,3645.501,37333.28,59128
+after_yolo26m_partdet,yolo26m_partdet,768,ByteTrack,72,169.557,62.963,1066.182,1605.227,20393.01,60910

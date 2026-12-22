@@ -31,7 +31,7 @@
     const a = event.analysis || event.quality_analysis || event;
     const lock = a.grade_lock;
     if (event.grade_locked || lock?.locked) return null;
-    const recorded = a.inspection_evidence?.final_grade ?? a.feature_fusion?.final_grade ??
+    const recorded = a.final_verdict?.schema === "inspection_verdict_v1" ? a.final_verdict.grade : a.feature_fusion?.final_grade ?? a.inspection_evidence?.final_grade ??
       event.ai_final_grade ?? a.ai_final_grade ?? event.final_grade ?? a.final_grade ?? event.quality ?? event.grade;
     if ((finalGrade ?? recorded) !== "Ungraded" || isGrade(recorded) || isGrade(event.quality)) return null;
     // A track with no grading observation is still collecting evidence.
@@ -47,15 +47,19 @@
     const additional = codes.filter(item => item !== code);
     const fixed = valid ? (score*100).toFixed(2) : "";
     const percent = valid ? fixed+"%" : "";
-    return {grade:valid ? grade : null, score:valid ? score : null, percent, percentValue:valid ? Number(fixed) : null,
+    const advice = row.decision_audit?.review_recommendation;
+    const review = advice?.automatic === false && isGrade(advice.grade) && advice.grade !== "Rejected" ? advice : null;
+    return {review, grade:valid ? grade : null, score:valid ? score : null, percent, percentValue:valid ? Number(fixed) : null,
       completeness:row.decision_audit?.required_completeness,
       primary, code, additional, otherReasons:additional.map(describe).join(" · "),
-      color:valid ? colors[grade] : "#546c7a", label:valid ? "Provisional: "+grade+" · "+percent : unavailable};
+      color:review ? colors[review.grade] : valid ? colors[grade] : "#546c7a", label:review ? "Review only · "+review.grade+" (low confidence)" : valid ? "Provisional: "+grade+" · "+percent : unavailable};
   }
 
   function rows(info) {
     if (!info) return [];
     const result = [["Provisional grade", info.grade || unavailable]];
+    if (info.review) result.push(["Low-confidence recommendation",info.review.grade+" · review only"],
+      ["Why review",info.review.reason],["Candidate support",pct(info.review.support)]);
     if (info.grade) result.push(["Provisional weighted support",info.percent]);
     result.push(["Primary reason for withholding",info.primary]);
     if (info.additional.length) result.push(["Additional blocking reasons",info.otherReasons]);
@@ -69,7 +73,7 @@
     chip.className = "provisional-grade";
     chip.style.setProperty("--provisional-color",info.color);
     chip.textContent = info.label;
-    chip.setAttribute("aria-label", info.grade ? "Provisional grade "+info.grade+", weighted support "+info.percent : unavailable);
+    chip.setAttribute("aria-label", info.review ? info.label : info.grade ? "Provisional grade "+info.grade+", weighted support "+info.percent : unavailable);
     parent.append(chip);
   }
 
@@ -94,7 +98,8 @@
   }
 
   function fields(info) {
-    return {"Provisional grade":info?.grade || "", "Provisional score (0-1)":info?.score ?? "",
+    return {"Review-only recommendation":info?.review?.grade || "", "Recommendation reason":info?.review?.reason || "",
+      "Provisional grade":info?.grade || "", "Provisional score (0-1)":info?.score ?? "",
       "Provisional weighted grade support (%)": info?.percentValue ?? "",
       "Provisional display":info?.label || "", "Primary withholding code":info?.code || "",
       "Primary withholding reason":info?.primary || "", "Additional blocking reasons":info?.additional.join(", ") || ""};
@@ -127,7 +132,7 @@
       root.append(el);
       return el;
     };
-    add(details,"summary","How the verdict was reached");
+    add(details,"summary",audit?.decision_method || "How the verdict was reached");
     details.addEventListener("toggle", () => {
       if (!details.open || details.dataset.ready) return;
       details.dataset.ready = "1";
@@ -140,6 +145,17 @@
       const model = a.model1_detection || event.model1_detection;
       if (model?.predicted_label) row("Model 1",model.predicted_label+" · confidence "+pct(model.confidence));
       if (audit) {
+        for (const [name,rule] of Object.entries(audit.reviewed_rules || {})) {
+          const shift = rule.score_shift ?? rule.applied_score_shift;
+          row("Reviewed "+name, [rule.defect_kind,rule.severity,rule.score_target,
+            Number.isFinite(shift) ? "support shift "+pct(shift) : null,rule.contribution_reason].filter(Boolean).map(readable).join(" / "));
+        }
+        const advice = audit.review_recommendation;
+        if (advice && grade === "Ungraded") {
+          row("Review only",advice.grade+" · low confidence · "+pct(advice.support)+" candidate support");
+          row("Recommendation reason",advice.reason);
+          row("Recommendation weights",Object.entries(advice.weights || {}).map(([k,v])=>readable(k)+" "+pct(v)).join(" · "));
+        }
         row("Required anatomy",pct(audit.required_completeness)+" present · "+(audit.required_regions || []).join(" + "));
         row("Mean presence confidence",pct(audit.mean_presence_confidence));
         for (const [name,entry] of Object.entries(audit.regions || {})) {
@@ -174,6 +190,8 @@
         item("Rule",readable(c.exclusion_reason || c.decision_rule || c.reason));
         if (c.scoring_basis) item("Scoring basis",readable(c.scoring_basis));
         if (c.calibration_exclusion_reason) item("Calibration",readable(c.calibration_exclusion_reason));
+        if (Array.isArray(c.calibration_failure_reasons) && c.calibration_failure_reasons.length)
+          item("Calibration checks",c.calibration_failure_reasons.map(readable).join(", "));
         if (c.actual_influence?.grade_without_feature) item("Without this feature",c.actual_influence.grade_without_feature);
         if (c.measurement_method) item("Measurement",readable(c.measurement_method));
         for (const [k,v] of Object.entries(c.raw_measurements || {}))

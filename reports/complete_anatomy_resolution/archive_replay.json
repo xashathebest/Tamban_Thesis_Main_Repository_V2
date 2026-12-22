@@ -1,0 +1,271 @@
+{
+  "archive": "fish-research-dataset_20261220_190625.zip",
+  "integrity": {
+    "verified_artifacts": 426,
+    "failures": [],
+    "archive_sha256": "ca46549b6ad5a5a1a89e3ff965cbeb7acb1154b48aaccc79ec9fa81c4c1ca09c"
+  },
+  "scope": "Recorded measurements, no ground truth",
+  "results": [
+    {
+      "fish": 1,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Low-confidence recommended grade",
+      "model_support": {
+        "Class A": 0.49974074959754944,
+        "Class B": 0.2499803602695465,
+        "Class C": 0.0,
+        "Rejected": 0.20024389028549194
+      },
+      "candidate_support": {
+        "Class A": 0.49981965705605735,
+        "Class B": 0.3946568033888058,
+        "Class C": 0.1383167547840263,
+        "Rejected": 0.14862475333069455
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": {
+        "grade": "Class A",
+        "status": "LOW_CONFIDENCE_REVIEW",
+        "automatic": false,
+        "support": 0.49981965705605735,
+        "weighted_leader": "Class A",
+        "leader_margin": 0.10516285366725153,
+        "regional_votes": {
+          "Head": "Class B",
+          "Body": "Class A",
+          "Tail": "Rejected"
+        },
+        "weights": {
+          "model2": 0.742218667040463,
+          "size": 0.04106943290957229,
+          "color": 0.14991222001632304,
+          "texture": 0.0573068408575624,
+          "crack": 0.009492839176079277
+        },
+        "reason": "Weighted leader agrees with a required region. Automatic grading gates were not met."
+      },
+      "gate": "grade_specific_owned_measurement_did_not_corroborate_model"
+    },
+    {
+      "fish": 2,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.4820360839366913,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.1311166151137273,
+        "Class B": 0.5658899994453173,
+        "Class C": 0.13765267364451883,
+        "Rejected": 0.0
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+    },
+    {
+      "fish": 3,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.22252091765403748,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.37875378131866455
+      },
+      "candidate_support": {
+        "Class A": 0.28922002074197284,
+        "Class B": 0.20759078632835062,
+        "Class C": 0.14016691280982002,
+        "Rejected": 0.28143900422118223
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+    },
+    {
+      "fish": 4,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Low-confidence recommended grade",
+      "model_support": {
+        "Class A": 0.480821430683136,
+        "Class B": 0.24991509318351746,
+        "Class C": 0.0,
+        "Rejected": 0.24950744211673737
+      },
+      "candidate_support": {
+        "Class A": 0.4812423370503695,
+        "Class B": 0.3933969535455424,
+        "Class C": 0.13511341380115563,
+        "Rejected": 0.18656747877140084
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": {
+        "grade": "Class B",
+        "status": "LOW_CONFIDENCE_REVIEW",
+        "automatic": false,
+        "support": 0.3933969535455424,
+        "weighted_leader": "Class A",
+        "leader_margin": 0.08784538350482712,
+        "regional_votes": {
+          "Head": "Class B",
+          "Body": "Class A",
+          "Tail": "Rejected"
+        },
+        "weights": {
+          "model2": 0.747743142202994,
+          "size": 0.04137512053523234,
+          "color": 0.1435848544635042,
+          "texture": 0.04630874027051773,
+          "crack": 0.020988142527751733
+        },
+        "reason": "A required region supports Class B and an owned line meets the Class B size criterion. Verify damage before accepting this recommendation."
+      },
+      "gate": "grade_specific_owned_measurement_did_not_corroborate_model"
+    },
+    {
+      "fish": 5,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.4969494342803955,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.5290346810522288,
+        "Class B": 0.14773935241484637,
+        "Class C": 0.11133599051698286,
+        "Rejected": 0.0
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+    },
+    {
+      "fish": 6,
+      "before": "Rejected",
+      "after": "Rejected",
+      "method": "Anatomical rejection",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.0,
+        "Class C": 0.3622000813484192,
+        "Rejected": 0.24851267039775848
+      },
+      "candidate_support": {
+        "Class A": 0.13136388292254503,
+        "Class B": 0.20413827382452765,
+        "Class C": 0.4060542050457466,
+        "Rejected": 0.18548469139420984
+      },
+      "crack_size_met": null,
+      "crack_verified": null,
+      "recommendation": null,
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved"
+    },
+    {
+      "fish": 7,
+      "before": "Rejected",
+      "after": "Rejected",
+      "method": "Anatomical rejection",
+      "model_support": {
+        "Class A": 0.0,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.6762633770704269
+      },
+      "candidate_support": {
+        "Class A": 0.1264571552429703,
+        "Class B": 0.2175587460526989,
+        "Class C": 0.142466784482478,
+        "Rejected": 0.49737383937623664
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "independent_integrity_or_existing_rejected_decision_preserved"
+    },
+    {
+      "fish": 8,
+      "before": "Class B",
+      "after": "Class B",
+      "method": "Feature-assisted grading (experimental)",
+      "model_support": {
+        "Class A": 0.6656974951426188,
+        "Class B": 0.3332481582959493,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.6377381784880626,
+        "Class B": 0.4333136444391521,
+        "Class C": 0.12475303849463602,
+        "Rejected": 0.0
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "experimental_single_crack_class_b_v1"
+    },
+    {
+      "fish": 9,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.7436807304620743,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.7339308109499104,
+        "Class B": 0.13430268041221202,
+        "Class C": 0.1048291389443184,
+        "Rejected": 0.0
+      },
+      "crack_size_met": false,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+    },
+    {
+      "fish": 10,
+      "before": "Ungraded",
+      "after": "Ungraded",
+      "method": "Ungraded with provisional grade",
+      "model_support": {
+        "Class A": 0.23518355190753937,
+        "Class B": 0.0,
+        "Class C": 0.0,
+        "Rejected": 0.0
+      },
+      "candidate_support": {
+        "Class A": 0.2975833642693661,
+        "Class B": 0.19381637181883482,
+        "Class C": 0.12803617525452238,
+        "Rejected": 0.0
+      },
+      "crack_size_met": true,
+      "crack_verified": false,
+      "recommendation": null,
+      "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied"
+    }
+  ]
+}

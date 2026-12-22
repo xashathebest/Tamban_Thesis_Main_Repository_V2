@@ -209,7 +209,8 @@ def test_export_waits_for_queued_event_before_reading_its_snapshot(queued_system
 
     assert not exporter.is_alive()
     response = outcome["response"]
-    assert b"Fish #9" in response.body
+    assert b"Fish #1," in response.body
+    assert len(response.body.splitlines()) == 2
 
 
 def test_runtime_diagnostics_include_bounded_event_queue_health(queued_system):

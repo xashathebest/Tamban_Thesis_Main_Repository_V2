@@ -1,0 +1,70 @@
+--- a/tests/test_live_worker_integration.py
++++ b/tests/test_live_worker_integration.py
+@@ -1,5 +1,6 @@
+ """Drive the real acquisition, quality, status and persistence workers without hardware."""
+ from concurrent.futures import Future, ThreadPoolExecutor
++from dataclasses import replace
+ from types import SimpleNamespace
+ from threading import Event
+ from time import monotonic, sleep
+@@ -14,6 +15,7 @@
+ from src.api.domain import InspectionState, TrackingConfig
+ from src.api.live_audit import LiveAudit, grade_audit, live_record, verdict_diagnostics
+ from src.inference.candidate_verification import CandidateVerificationConfig
++from src.inference.part_types import PartDetection
+ from src.inference.preprocessing import crop_fish
+ from src.inference.yolo_fish_detector import FishDetection, YoloFishDetector
+ from src.inference.yolo_quality_model import YoloQualityModel
+@@ -209,6 +211,52 @@
+     assert sorted((row["track_id"], row["fish_number"]) for row in rows) == [(1, 1), (2, 2)]
+ 
+ 
++@pytest.mark.parametrize("sufficient", [True, False])
++def test_distance_limit_settles_one_in_time_sample_before_review(live, monkeypatch, sufficient):
++    camera, sessions, captures, pending, release, samples = live
++    policy = replace(camera._sampling_policy,
++        inspection_distance_mm=10., conveyor_speed_mm_s=100.)
++    monkeypatch.setattr(type(policy), "read", classmethod(lambda cls: policy))
++    camera._sampling_policy = policy
++    predict = camera.quality_model.predict_full_frame
++
++    def last_sample(*args, **kwargs):
++        rows = predict(*args, **kwargs)
++        if sufficient:
++            return rows
++        # Two assigned regions confirm a fish, but one frame cannot confirm a grade.
++        parts = (PartDetection(1, "Head_B", "Head", "Class B", .96, (6, 5, 38, 20)),
++                 PartDetection(4, "Body_B", "Body", "Class B", .95, (4, 22, 40, 76)))
++        return {key: (observation(key, parts=parts, verdict_reason_code="UG_TEMPORAL_EVIDENCE"), bounds)
++                for key, (_, bounds) in rows.items()}
++
++    monkeypatch.setattr(camera.quality_model, "predict_full_frame", last_sample)
++    client = TestClient(app.app)
++    sid = client.post("/api/inspection/start").json()["durable_session"]["session_id"]
++    wait_for(lambda: camera.state.inspection_status == "running")
++    capture, = captures
++    capture.position = 76
++    assert pending.wait(3)
++    wait_for(lambda: camera._trails[1].skips["awaiting_last_observation"] > 0)
++    assert camera.state.tracking.counters()["total"] == 0
++    release.set()
++    if sufficient:
++        wait_for(lambda: camera.state.tracking.is_grade_locked(1))
++    else:
++        wait_for(lambda: any(t["grade_state"] == "review_required"
++                            for t in camera.state.tracking.active_tracks()))
++        assert camera.state.tracking.counters()["total"] == 0
++        track, = client.get("/api/status/live").json()["active_tracks"]
++        assert track["grading_state"] == "Needs Review"
++        assert track["analysis"]["terminal_review"] == "UG_INSPECTION_DISTANCE_EXHAUSTED"
++    capture.position = 111
++    wait_for(lambda: camera.state.tracking.counters()["total"] == 1)
++    assert client.post("/api/inspection/stop").json()["stopped"]
++    row, = sessions.database.events(session_id=sid)
++    assert row["quality"] == ("Class B" if sufficient else "Ungraded")
++    assert len(samples) == 1
++
++
+ def test_blocked_model2_does_not_block_crossing_refresh_or_reset_drain(live):
+     camera,sessions,captures,pending,release,samples=live
+     client=TestClient(app.app)

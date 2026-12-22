@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import asyncio
 import json
 import hashlib
@@ -16,7 +17,7 @@ from pathlib import Path
 import subprocess
 from contextlib import asynccontextmanager, nullcontext
 from datetime import datetime
-from time import monotonic, perf_counter
+from time import monotonic, perf_counter, sleep
 from threading import Event, RLock, Thread
 
 from fastapi import FastAPI, HTTPException, Request
@@ -25,7 +26,10 @@ from fastapi.staticfiles import StaticFiles
 from src.api.research_jobs import ResearchExportJobs
 
 from src.api.camera import CameraInspectionService
-from src.api import lan_security
+from src.api.live_audit import LiveAudit, WriteReceipts, compact_status, live_record
+from src.inference import batch_options
+from starlette.concurrency import run_in_threadpool
+from src.api import lan_security, operator_camera, operator_api
 from src.api.camera_controls import CAMERA_PROPERTIES, CameraControlError
 from src.api.database import InspectionDatabase, InspectionSessionContext, grading_config_hash
 from src.api.inspection_time import DEFAULT_TIMEZONE, local_time, operator_zone
@@ -103,8 +107,19 @@ PART_CONFIG = load_yaml_file(REPO_ROOT / "configs" / "yolov8.yaml")
 # Prefer the first CUDA device for live inference. ``resolve_compute`` keeps
 # startup reliable by falling back to CPU when CUDA is not available.
 FISH_DETECTOR_DEVICE = os.getenv("FISH_DETECTOR_DEVICE", "cuda:0")
-_DETECTOR_PATH_OVERRIDE = os.getenv("FISH_DETECTOR_MODEL_PATH")
-_QUALITY_PATH_OVERRIDE = os.getenv("FISH_QUALITY_MODEL_PATH", os.getenv("FISH_SEGMENTER_MODEL_PATH"))
+def _workspace_override(value):
+    """Reject a stale sibling checkout, while allowing independent external storage."""
+    if value:
+        target = Path(value).expanduser().resolve()
+        for parent in target.parents:
+            if (parent.name.casefold() in {"tamban_thesis_main_repository", "tamban_thesis_main_repository_v2"}
+                    and not REPO_ROOT.is_relative_to(parent)):
+                raise ValueError(f"Refusing cross-repository configuration: {target}. Check FISH_* path settings.")
+    return value
+
+
+_DETECTOR_PATH_OVERRIDE = _workspace_override(os.getenv("FISH_DETECTOR_MODEL_PATH"))
+_QUALITY_PATH_OVERRIDE = _workspace_override(os.getenv("FISH_QUALITY_MODEL_PATH", os.getenv("FISH_SEGMENTER_MODEL_PATH")))
 _model_registry = get_model_registry()
 
 
@@ -113,16 +128,14 @@ def _initial_detector_path() -> Path | None:
         for model_id in dict.fromkeys((_model_registry.get_persisted_model1_id(), _model_registry.get_default_model1_id())):
             try:
                 return _model_registry.resolve_checkpoint_path(model_id)
-            except (OSError, ModelRegistryError):
+            except (OSError, ModelRegistryError) as exc:
+                LOGGER.warning("Cannot load configured detector %s: %s", model_id, exc)
                 continue
     return resolve_yolo_fish_detector_model_path(REPO_ROOT, _DETECTOR_PATH_OVERRIDE)
 
 
 FISH_DETECTOR_PATH = _initial_detector_path()
-# Keep Model 1 at the registered checkpoint's training resolution unless an
-# operator deliberately overrides it.  A stale 640-pixel application default
-# silently downscaled the active 768-pixel parent detector before it could
-# locate fish or establish Model 2 parent ownership.
+# Runtime input size is a registry choice and may differ from the training size.
 _active_model1_entry = _model_registry.find_model_by_checkpoint_path(FISH_DETECTOR_PATH, role="model1_fish_detector")
 _default_detector_confidence = _active_model1_entry.default_conf if _active_model1_entry is not None else None
 FISH_DETECTION_CONFIDENCE = float(os.getenv(
@@ -203,6 +216,7 @@ TRACKING_CONFIG = TrackingConfig(
     tracker=os.getenv("LEMURU_TRACKER", "bytetrack.yaml"),
     line_orientation=os.getenv("LEMURU_LINE_ORIENTATION", "vertical").lower(),
     line_position=float(os.getenv("LEMURU_LINE_POSITION", "0.65")),
+    line_hysteresis=float(os.getenv("LEMURU_LINE_HYSTERESIS", "0.008")),
     conveyor_direction=os.getenv("LEMURU_CONVEYOR_DIRECTION", "left_to_right").lower(),
     track_timeout=float(os.getenv("LEMURU_TRACK_TIMEOUT", "1.5")),
     history_limit=int(os.getenv("LEMURU_HISTORY_LIMIT", "25")),
@@ -283,13 +297,17 @@ VIDEO_JOB_MAX_COMPLETED = _positive_int_setting("FISH_VIDEO_MAX_COMPLETED_JOBS",
 VIDEO_JOB_TTL_SECONDS = _optional_positive_float_setting("FISH_VIDEO_JOB_TTL_SECONDS") or 1800.0
 _VIDEO_ACTIVE_STATES = frozenset({"receiving", "queued", "running"})
 _VIDEO_TERMINAL_STATES = frozenset({"complete", "error"})
-_database_setting = os.getenv("FISH_INSPECTION_DB_PATH")
+_database_setting = _workspace_override(os.getenv("FISH_INSPECTION_DB_PATH"))
 _consolidated_database = REPO_ROOT / "data" / "consolidated" / "inspection_history.sqlite3"
 _default_database = (_consolidated_database if _consolidated_database.is_file()
                      else REPO_ROOT / "results" / "inspection_history.sqlite3")
 INSPECTION_DATABASE_PATH = (Path(_database_setting) if _database_setting else _default_database).resolve()
 inspection_database = InspectionDatabase(INSPECTION_DATABASE_PATH)
 inspection_sessions = InspectionSessionContext(inspection_database)
+live_audit = LiveAudit(INSPECTION_DATABASE_PATH.parent / "live_diagnostics")
+service.audit = live_audit
+_session_version = 0
+_prepared_session = None
 
 
 def _close_worker_session() -> None:
@@ -345,6 +363,8 @@ def _camera_settings_snapshot() -> dict[str, object]:
         return {"available": False, "reason": f"Camera settings unavailable: {exc}"}
     return {
         "available": bool(status.get("available")),
+        "orientation": getattr(service, "orientation", 0),
+        "mode": getattr(service, "capture_mode", None),
         "actual": status.get("actual", {}),
         "requested_automatic": status.get("requested_automatic", {}),
         "startup": status.get("startup", {}),
@@ -426,8 +446,16 @@ def _session_metadata() -> dict[str, object]:
                 if RUNTIME_MODE != PART_PREVIEW_MODE
                 else "not_applicable"
             ),
-            "camera_index": CAMERA_INDEX,
+            "camera_index": getattr(service, "camera_index", CAMERA_INDEX),
+            "sampling": "adaptive_full_frame" if getattr(service, "quality_inference_mode", "") == "full_frame" else "crop",
+            "live_evidence_policy": vars(service._sampling_policy) if hasattr(service, "_sampling_policy") else None,
+            "experimental_batch_options": sorted(batch_options.ENABLED),
+            "trace_clock": "monotonic seconds within this process. Shared stages use generation and frame ID.",
+            "tracker_warning": getattr(model, "tracker_warning", None),
+            "feature_policy": _feature_settings_snapshot(),
+            "verification": vars(model.candidate_verification.config) if getattr(model, "candidate_verification", None) else None,
             "model1": {
+                "model_id": getattr(model, "active_model_id", None),
                 "image_size": getattr(model, "image_size", FISH_DETECTOR_IMAGE_SIZE),
                 "checkpoint_integrity": getattr(model, "checkpoint_integrity", "unavailable"),
                 "device": getattr(model, "device", FISH_DETECTOR_DEVICE),
@@ -440,6 +468,7 @@ def _session_metadata() -> dict[str, object]:
             "model2": {
                 "model_id": getattr(quality_model, "active_model_id", None),
                 "model_name": getattr(quality_model, "active_model_name", None),
+                "loaded": getattr(quality_model, "model", None) is not None,
                 "checkpoint_integrity": getattr(quality_model, "checkpoint_integrity", "unavailable"),
                 "image_size": getattr(quality_model, "image_size", FISH_QUALITY_IMAGE_SIZE) if quality_model is not None else None,
                 "device": getattr(quality_model, "device", FISH_QUALITY_DEVICE) if quality_model is not None else None,
@@ -453,6 +482,29 @@ def _session_metadata() -> dict[str, object]:
             "device_report": _device_report(),
         },
     }
+
+
+_write_receipts = WriteReceipts()
+
+
+def _audit_persistence(session_id, action, event, status):
+    """Logging must never turn a successful commit into a failed FIFO delivery."""
+    try:
+        analysis = event.get("analysis") or {}
+        if session_id:
+            durations = _write_receipts.note(session_id, event.get("track_id"), status,
+                grade=event.get("quality"), trace=analysis.get("quality_trace"))
+            metrics = getattr(service, "_runtime_metrics", None)
+            if metrics:
+                for name, seconds in durations.items():
+                    metrics.record_latency(name, seconds)
+        live_audit.emit(session_id, "inspection_persistence", identity=event.get("track_id"),
+            trace=analysis.get("quality_trace"),
+            fish_number=event.get("fish_number"), action=action, persistence_status=status,
+            grade=event.get("quality"), verdict_status=analysis.get("verdict_status"),
+            trigger=analysis.get("inspection_trigger"))
+    except Exception:
+        LOGGER.exception("Could not log persistence for track %s", event.get("track_id"))
 
 
 def _persist_tracking_event(
@@ -470,21 +522,35 @@ def _persist_tracking_event(
 
     persistence_started = monotonic()
     try:
-        persisted_session_id = (
-            inspection_sessions.record_event_for(session_id, action, event)
-            if session_id is not None
-            else inspection_sessions.record_event(action, event)
-        )
+        for attempt in range(3):
+            try:
+                persisted_session_id = (
+                    inspection_sessions.record_event_for(session_id, action, event)
+                    if session_id is not None
+                    else inspection_sessions.record_event(action, event)
+                )
+                break
+            except sqlite3.OperationalError as exc:
+                code = getattr(exc, "sqlite_errorcode", 0) & 255
+                if not raise_on_failure or attempt == 2 or code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+                live_audit.emit(session_id, "persistence_retry", identity=event.get("track_id"),
+                                attempt=attempt+1, sqlite_code=code)
+                sleep(.025 * 2**attempt)
         if persisted_session_id is None:
-            message = f"Ignoring {action} for Fish #{event.get('track_id')} without an eligible session"
+            message = f"Ignoring {action} for track {event.get('track_id')} without an eligible session"
             if raise_on_failure:
                 raise RuntimeError(message)
+            _audit_persistence(session_id, action, event, "no_eligible_session")
             LOGGER.warning(message)
             return
+        _audit_persistence(persisted_session_id, action, event, "committed")
         # Camera configuration is recorded at session start and close. Keeping
         # camera-control I/O out of this worker preserves the frame-path split.
     except Exception as exc:
-        LOGGER.exception("Could not persist %s for Fish #%s: %s", action, event.get("track_id"), exc)
+        _audit_persistence(session_id, action, event, "failed")
+        live_audit.emit(session_id, "database_failure", action=action, identity=event.get("track_id"), reason=str(exc))
+        LOGGER.exception("Could not persist %s for track %s: %s", action, event.get("track_id"), exc)
         if raise_on_failure:
             raise
     finally:
@@ -504,7 +570,15 @@ def _persist_queued_tracking_event(record: dict[str, object]) -> None:
         raise ValueError("Queued event persistence requires a captured session ID.")
     if not isinstance(action, str) or not isinstance(event, dict):
         raise ValueError("Queued event persistence record is malformed.")
+    # Enrich an existing later delivery, never acknowledge a commit before it succeeds
+    # and never generate a new write just for telemetry.
+    analysis = event.get("analysis") or {}
+    if action == "updated" and analysis.get("quality_trace"):
+        milestones = _write_receipts.milestones(session_id, event.get("track_id"))
+        event = {**event, "analysis": {**analysis, "quality_trace": {**analysis["quality_trace"], **milestones}}}
     _persist_tracking_event(action, event, session_id=session_id, raise_on_failure=True)
+    if session_id == inspection_sessions.session_id:
+        state.tracking.acknowledge_retirement(event)
 
 
 _event_persistence_dispatcher_lock = RLock()
@@ -637,29 +711,34 @@ def _enqueue_tracking_event(action: str, event: dict[str, object]) -> None:
     try:
         session_id = inspection_sessions.capture_event_target(action, event)
     except Exception as exc:
-        LOGGER.exception("Could not capture durable target for %s / Fish #%s: %s", action, event.get("track_id"), exc)
+        _audit_persistence(None, action, event, "target_capture_failed")
+        LOGGER.exception("Could not capture durable target for %s / track %s: %s", action, event.get("track_id"), exc)
         _mark_event_persistence_failed("event target capture", {"failed": True, "failure": {
             "exception_type": type(exc).__name__, "message": str(exc),
         }})
         return
     if session_id is None:
-        LOGGER.warning("Ignoring %s for Fish #%s without an eligible session", action, event.get("track_id"))
+        _audit_persistence(None, action, event, "no_eligible_session")
+        LOGGER.warning("Ignoring %s for track %s without an eligible session", action, event.get("track_id"))
         return
     try:
         dispatcher = _event_persistence_dispatcher_for_submit()
         # Healthy submissions return immediately. Saturation applies FIFO
         # producer backpressure instead of an unsafe direct write around older
         # records.
+        _audit_persistence(session_id, action, event, "submitting")
         accepted = dispatcher.submit({"session_id": session_id, "action": action, "event": event})
         snapshot = dict(dispatcher.snapshot())
     except Exception as exc:
-        LOGGER.exception("Could not enqueue durable event %s / Fish #%s: %s", action, event.get("track_id"), exc)
+        _audit_persistence(session_id, action, event, "enqueue_failed")
+        LOGGER.exception("Could not enqueue durable event %s / track %s: %s", action, event.get("track_id"), exc)
         _mark_event_persistence_failed("event enqueue", {"failed": True, "failure": {
             "exception_type": type(exc).__name__, "message": str(exc),
         }})
         return
     if accepted:
         return
+    _audit_persistence(session_id, action, event, "enqueue_failed")
     _mark_event_persistence_failed("event enqueue", snapshot)
 
 
@@ -682,6 +761,7 @@ def _durable_events(
     end_date: str | None = None,
     session_id: str | None = None,
     timezone_name: str | None = None,
+    track_ids: list[int] | None = None,
 ) -> list[dict[str, object]]:
     """Read the durable source, with a small legacy fallback before a session starts."""
 
@@ -692,6 +772,7 @@ def _durable_events(
         start_date=start_date,
         end_date=end_date,
         timezone_name=timezone_name,
+        **({"track_ids": track_ids} if track_ids is not None else {}),
     )
     if not events and range_name == "current_session" and requested_session is None:
         # Unit callers and a stopped app before its first durable session retain
@@ -720,6 +801,7 @@ def _session_activity_monitor(stop: Event) -> None:
                        and getattr(state, "camera_status", None) == "connected"
                        and not service.calibration_mode()
                        and not getattr(service, "debug_paused", False)
+                       and not getattr(service, "operator_paused", False)
                        and service.has_live_worker() and now - last_capture_at <= 2.0)
             inspection_sessions.observe_activity(running, now=now)
         except Exception:
@@ -755,6 +837,7 @@ async def lifespan(_: FastAPI):
     try:
         yield
     finally:
+        camera_test.stop.set()
         research_export_jobs.close()
         activity_stop.set()
         activity_worker.join(timeout=2)
@@ -776,6 +859,7 @@ async def lifespan(_: FastAPI):
                     LOGGER.critical("Event persistence dispatcher did not shut down cleanly: %s", dispatcher.snapshot())
             else:
                 LOGGER.critical("Durable session remains open because event persistence did not flush before shutdown.")
+        live_audit.close()
 
 
 def _annotation_candidates(document, frame, classes):
@@ -1230,11 +1314,18 @@ def _runtime_diagnostics_payload() -> dict[str, object]:
 
 
 def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
+    session_before = inspection_sessions.session_id
+    version = _session_version
     snapshot = state.snapshot()
+    _write_receipts.attach(session_before, snapshot)
     snapshot['supporting_features'] = _feature_settings_snapshot()
-    snapshot["surface_damage_evidence"] = service.surface_damage_evidence()
+    snapshot["surface_damage_evidence"] = service.surface_damage_evidence() if include_analytics else {}
     snapshot["raw_preview_available"] = bool(getattr(getattr(service, "raw_preview", None), "enabled", False))
     snapshot["live_frame_status"] = service.live_frame_status()
+    snapshot["operator_paused"] = bool(getattr(service, "operator_paused", False) and snapshot.get("inspection_status") == "running")
+    snapshot["camera_configuration"] = {"index": getattr(service, "camera_index", None),
+        "name": _selected_camera_name, "mode": getattr(service, "capture_mode", None),
+        "orientation": getattr(service, "orientation", 0)}
     snapshot["tracker_backend"] = getattr(model, "tracker_backend", None)
     snapshot["tracker_warning"] = getattr(model, "tracker_warning", None)
     detector_threshold = getattr(model, "confidence_threshold", getattr(model, "confidence", state.confidence_threshold))
@@ -1249,12 +1340,14 @@ def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
     snapshot["upload_analysis_label"] = (
         "Whole-fish image analysis" if image_analyzer is not None and model.model is not None else "Raw part-segmentation test"
     )
-    active_model1_id = getattr(model, "active_model_id", None)
+    active_model1_id = getattr(model, "active_model_id", None) if getattr(model, "model", None) is not None else None
+    snapshot["selected_model1_id"] = _model_registry.get_persisted_model1_id()
     snapshot["active_model1_id"] = active_model1_id
     snapshot["active_model1_name"] = getattr(model, "name", None) if active_model1_id else None
     snapshot["model_info"] = {
         "detector": {
             "name": getattr(model, "name", None) or "Model 1 Fish Detector",
+            "checkpoint_sha256_full": getattr(model, "checkpoint_sha256_full", None),
             "model_id": active_model1_id,
             "is_loaded": getattr(model, "model", None) is not None,
             "checkpoint": getattr(model, "weights_path", None).name if getattr(model, "weights_path", None) else None,
@@ -1268,6 +1361,7 @@ def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
             "name": state.segmenter_name or "Quality Model",
             "status": state.segmenter_status,
             "checkpoint_resolved": bool(getattr(quality_model, "weights_path", None)),
+            "checkpoint_sha256_full": getattr(quality_model, "checkpoint_sha256_full", None),
             "device": getattr(quality_model, "device", "unresolved"),
             "image_size": getattr(quality_model, "image_size", None),
             "confidence_threshold": getattr(quality_model, "confidence_threshold", None),
@@ -1302,10 +1396,14 @@ def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
         for name, record in overall.calibrations.items()} if overall is not None else {})
     from src.inference.model_registry import get_model_registry
     registry = get_model_registry()
-    active_m2_id = getattr(quality_model, "active_model_id", None) or registry.get_persisted_model2_id()
+    loaded_quality = getattr(quality_model, "model", None) is not None
+    snapshot["selected_model2_id"] = registry.get_persisted_model2_id()
+    active_m2_id = getattr(quality_model, "active_model_id", None) if loaded_quality else None
     active_m2_entry = registry.get_model(active_m2_id)
     snapshot["active_model2_id"] = active_m2_id
-    snapshot["active_model2_name"] = getattr(quality_model, "active_model_name", None) or (active_m2_entry.display_name if active_m2_entry else None)
+    snapshot["active_model2_name"] = ((getattr(quality_model, "active_model_name", None)
+        or (active_m2_entry.display_name if active_m2_entry else getattr(quality_model, "name", None)))
+        if loaded_quality else None)
     if include_analytics:
         snapshot["available_models"] = [m.to_dict() for m in registry.list_model2_candidates()]
     snapshot["model_info"]["quality"]["model_id"] = active_m2_id
@@ -1329,8 +1427,33 @@ def _status_payload(*, include_analytics: bool = True) -> dict[str, object]:
         **(inspection_sessions.activity_snapshot() if callable(getattr(inspection_sessions, "activity_snapshot", None)) else {}),
     }
     if not include_analytics:
+        # Keep full diagnostics available on demand without retransmitting
+        # the same retired identity history on every heartbeat.
+        live_runtime = snapshot.get("runtime_diagnostics", {})
+        verifier = live_runtime.get("fish_verification")
+        if verifier and "recent_terminal_states" in verifier:
+            live_runtime["fish_verification"] = {**verifier,
+                "recent_terminal_states": verifier["recent_terminal_states"][-3:]}
         snapshot["event_revision"] = inspection_database.event_revision(snapshot["durable_session"]["session_id"])
+        compact_status(snapshot)
+        # The complete executed configuration is already top-level in
+        # grading_rules. Do not ship it three times in the live heartbeat.
+        if isinstance(quality_diagnostics, dict):
+            snapshot["model_info"]["quality"]["diagnostics"] = {
+                k: v for k, v in quality_diagnostics.items() if k != "grading_config"
+            }
+        if version != _session_version or version % 2 or session_before != inspection_sessions.session_id:
+            raise HTTPException(409, "Session is changing. Refresh live status.")
+    frame_queue = snapshot.get("runtime_diagnostics", {}).get("frame_queue", {})
+    if "dropped_frames" in frame_queue:
+        snapshot["system_performance"].update(
+            dropped_frames=frame_queue["dropped_frames"],
+            dropped_frames_note="Captured frames replaced by newer frames before inference. USB driver losses are unknown.")
+    snapshot["session_version"] = version
     return snapshot
+
+
+app.include_router(operator_api.routes(inspection_database, service))
 
 
 @app.get("/", include_in_schema=False)
@@ -1367,15 +1490,50 @@ def dataset_annotation_page() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "annotation-workspace.html", headers={"Cache-Control": "no-store"})
 
 
+@app.post("/api/status/displayed")
+def displayed_verdict(session_id: str, track_id: int, grade: str):
+    if (session_id == inspection_sessions.session_id and state.tracking.is_counted(track_id)
+            and _write_receipts.displayed(session_id, track_id, grade)):
+        live_audit.emit(session_id, "display_acknowledged", identity=track_id, grade=grade)
+    return Response(status_code=204)
+
+
 @app.get("/api/status")
 def get_status() -> dict[str, object]:
     return _status_payload()
 
 
 @app.get("/api/status/live")
+def live_status_response() -> Response:
+    from fastapi.responses import JSONResponse
+    payload = get_live_status()
+    started = monotonic()
+    response = JSONResponse(payload, headers={"Cache-Control": "no-store"})
+    if isinstance(service, CameraInspectionService):
+        service._runtime_metrics.record_latency("api_serialization", monotonic() - started)
+    return response
+
+
 def get_live_status() -> dict[str, object]:
     """Small polling response; durable analytics is fetched separately."""
     return _status_payload(include_analytics=False)
+
+
+@app.get("/api/debug/live.json")
+def diagnostic_export():
+    if not lan_security.diagnostics_allowed():
+        raise HTTPException(403, "Diagnostics are restricted.")
+    status = _status_payload(include_analytics=False)
+    session = status["durable_session"]["session_id"]
+    models = {role: {key: status["model_info"][role].get(key)
+                     for key in ("name", "status", "image_size", "device", "checkpoint_sha256_full")}
+              for role in ("detector", "quality")}
+    return Response(json.dumps({"session_id": session, "tracker": status["tracker_backend"],
+        "warning": status["tracker_warning"], "runtime": status["runtime_diagnostics"],
+        "models": models, **{key: status.get(key) for key in ("session_version", "inspection_status",
+        "camera_status", "counters", "quality_counters", "active_fish_count", "system_performance")},
+        **live_audit.snapshot(session)}, default=str), media_type="application/json",
+        headers={"Content-Disposition": "attachment; filename=live-diagnostics.json", "Cache-Control": "no-store"})
 
 
 @app.get("/api/models")
@@ -1384,8 +1542,8 @@ def list_available_models() -> dict[str, object]:
     from src.inference.model_registry import get_model_registry
 
     registry = get_model_registry()
-    active_m1_id = getattr(model, "active_model_id", None)
-    active_m2_id = getattr(quality_model, "active_model_id", None) or registry.get_persisted_model2_id()
+    active_m1_id = getattr(model, "active_model_id", None) if getattr(model, "model", None) is not None else None
+    active_m2_id = getattr(quality_model, "active_model_id", None) if getattr(quality_model, "model", None) is not None else None
     models_list = []
     allowed_model2_ids = {entry.id for entry in registry.list_model2_candidates()}
     for entry in registry.list_models():
@@ -1432,6 +1590,8 @@ def list_available_models() -> dict[str, object]:
         models_list.append(item)
     return {
         "models": models_list,
+        "selected_model1_id": registry.get_persisted_model1_id(),
+        "selected_model2_id": registry.get_persisted_model2_id(),
         "active_model1_id": active_m1_id,
         "default_model1_id": registry.get_default_model1_id(),
         "active_model2_id": active_m2_id,
@@ -1559,27 +1719,46 @@ def _require_inspection_stopped_for_model_change() -> None:
 
 
 @app.post("/api/inspection/start")
-def start_inspection() -> dict[str, object]:
+def start_inspection(details: operator_api.SessionDetails | None = None) -> dict[str, object]:
+    global _session_version, _prepared_session
     with _model_change_lock:
         if service.has_live_worker():
-            return {"started": False, **_status_payload()}
+            return {"started": False, **get_live_status()}
         persistence = _event_persistence_dispatcher_for_submit().snapshot()
         if persistence["failed"]:
             raise HTTPException(status_code=503, detail=_event_persistence_problem("inspection start", dict(persistence)))
         if not persistence["accepting"] or not persistence["worker_alive"]:
             raise HTTPException(status_code=409, detail=_event_persistence_problem("inspection start", dict(persistence)))
         # A worker that exited unexpectedly can leave its session open.
-        if inspection_sessions.active:
+        prepared = inspection_sessions.active and _prepared_session == inspection_sessions.session_id
+        if inspection_sessions.active and not prepared:
             if not _close_durable_session("inspection restart", timeout=EVENT_PERSISTENCE_DRAIN_TIMEOUT_SECONDS):
                 raise HTTPException(
                     status_code=503,
                     detail=_event_persistence_problem("inspection restart", _event_persistence_snapshot()),
                 )
+        _release_test()
+        _check_camera()
         if not service.prepare_models():
-            return {"started": False, **_status_payload()}
-        inspection_sessions.start(_session_metadata())
+            return {"started": False, **get_live_status()}
+        _session_version += 1
+        try:
+            metadata = _session_metadata()
+            service.session_id = inspection_sessions.start(metadata)
+            if details is not None:
+                inspection_database.save_operator(service.session_id, details.model_dump())
+            if prepared:
+                inspection_database.activate_empty_session(service.session_id, metadata)
+            elif isinstance(service, CameraInspectionService):
+                service.reset_session()
+            _prepared_session = None
+        finally:
+            _session_version += 1
         try:
             started = service.start()
+            if started:
+                live_audit.emit(service.session_id, "start", tracker=getattr(model, "tracker_backend", None),
+                                model2=getattr(quality_model, "active_model_id", None))
         except Exception:
             if service.has_live_worker():
                 try:
@@ -1591,7 +1770,7 @@ def start_inspection() -> dict[str, object]:
             raise
         if not started and not service.has_live_worker():
             _close_durable_session("cancelled inspection startup", timeout=EVENT_PERSISTENCE_DRAIN_TIMEOUT_SECONDS)
-        return {"started": started, **_status_payload()}
+        return {"started": started, **get_live_status()}
 
 
 @app.post("/api/inspection/stop")
@@ -1604,7 +1783,7 @@ def stop_inspection() -> dict[str, object]:
         stopped = not service.has_live_worker() and not inspection_sessions.active and not bool(
             persistence.get("pending") or persistence.get("in_flight") or persistence.get("failed")
         )
-        return {"stopped": stopped, **_status_payload()}
+        return {"stopped": stopped, **get_live_status()}
 
 
 @app.get("/api/camera/settings")
@@ -1621,38 +1800,128 @@ def get_camera_capabilities() -> dict[str, object]:
     return capabilities if isinstance(capabilities, dict) else {"available": False, "reason": "Camera capabilities are unavailable.", "properties": {}}
 
 
+camera_test = operator_camera.CameraTest()
+_camera_catalog = {}
+_selected_camera_name = None
+
+
+def _release_test():
+    try:
+        camera_test.close()
+    except TimeoutError as exc:
+        raise HTTPException(409, str(exc)) from None
+
+
 @app.get("/api/camera/devices")
 def get_camera_devices() -> dict[str, object]:
-    """List selectable camera indexes without claiming physical device names."""
+    global _camera_catalog
+    with _model_change_lock:
+        if service.has_live_worker() or camera_test.active:
+            if _camera_catalog:
+                return {**_camera_catalog, "active": True, "configured_camera_index": service.camera_index}
+        _camera_catalog = operator_camera.discover(service, modes=not service.has_live_worker())
+        return _camera_catalog
 
-    return service.camera_devices()
+
+def _check_camera():
+    if not _selected_camera_name or not service.named_backend:
+        return
+    devices = operator_camera.discover(service, modes=False)["devices"]
+    if not any(d["index"] == service.camera_index and d["name"] == _selected_camera_name for d in devices):
+        raise HTTPException(409, "Camera list changed. Refresh and select the camera again.")
 
 
 @app.post("/api/camera/select")
 async def select_camera_device(request: Request) -> dict[str, object]:
-    """Switch the shared capture to another device index and restart inspection."""
+    return await run_in_threadpool(_select_camera, await _camera_payload(request))
 
-    payload = await _camera_payload(request)
-    unknown_keys = sorted(str(key) for key in set(payload) - {"device_index"})
-    if unknown_keys:
-        raise HTTPException(status_code=422, detail=f"Unsupported camera-selection field(s): {', '.join(unknown_keys)}.")
-    try:
-        device_index = service.validate_camera_index(payload.get("device_index"))
-    except CameraControlError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from None
+
+def _select_camera(payload):
+    global _selected_camera_name
+    if set(payload) - {"device_index", "mode", "orientation", "name"}:
+        raise HTTPException(422, "Unexpected camera setting.")
+    index = payload.get("device_index")
+    angle = payload.get("orientation", 0)
+    mode = payload.get("mode")
+    if type(index) is not int or type(angle) is not int or angle not in (0, 90, 180, 270):
+        raise HTTPException(422, "Choose a camera and a supported orientation.")
     with _model_change_lock:
-        if device_index == service.camera_index:
-            return {"success": True, "changed": False, "device_index": device_index, "restarted": False, "camera": service.camera_status()}
-        was_running = service.has_live_worker()
-        if was_running:
-            # Wait for full finalization so the new worker can claim the device.
-            service.stop(timeout=None)
-            if inspection_sessions.active and not service.has_live_worker():
-                _close_durable_session("camera switch", timeout=EVENT_PERSISTENCE_DRAIN_TIMEOUT_SECONDS)
-        service.set_camera_index(device_index)
-        _persist_camera_index(device_index)
-        restarted = bool(start_inspection().get("started")) if was_running else False
-    return {"success": True, "changed": True, "device_index": device_index, "restarted": restarted, "camera": service.camera_status()}
+        if service.has_live_worker():
+            raise HTTPException(409, "Stop the current inspection before switching cameras or capture settings.")
+        _release_test()
+        catalog = _camera_catalog or get_camera_devices()
+        device = next((d for d in catalog["devices"] if d["index"] == index), None)
+        if not device or payload.get("name", device["name"]) != device["name"]:
+            raise HTTPException(409, "Camera unavailable. Refresh the camera list.")
+        if mode is not None and mode not in device.get("modes", []):
+            raise HTTPException(422, "Unsupported resolution or frame rate.")
+        changed = (service.camera_index, service.capture_mode, service.orientation) != (index, mode, angle)
+        service.set_camera_index(index)
+        service.capture_mode = mode
+        service.orientation = angle
+        service.named_backend = catalog.get("backend")
+        _selected_camera_name = device["name"]
+        _persist_camera_index(index)
+        return {"success": True, "changed": changed, "device_index": index, "restarted": False,
+                "camera": service.camera_status()}
+
+
+@app.post("/api/camera/test")
+def test_camera_preview():
+    with _model_change_lock:
+        if service.has_live_worker():
+            raise HTTPException(409, "Stop inspection before starting a camera test.")
+        _release_test()
+        _check_camera()
+        camera_test.start(service)
+        return {"testing": True}
+
+
+@app.get("/api/camera/test/frame")
+def camera_test_frame():
+    if camera_test.error:
+        raise HTTPException(409, camera_test.error)
+    if not camera_test.active:
+        raise HTTPException(409, "Preview ended. Reconnect to test again.")
+    camera_test.touched = monotonic()
+    frame = camera_test.frame
+    return Response(frame, status_code=200 if frame else 204, media_type="image/jpeg",
+                    headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/camera/test/stop")
+def stop_camera_preview():
+    with _model_change_lock:
+        _release_test()
+    return {"testing": False}
+
+
+@app.post("/api/inspection/pause")
+def pause_inspection():
+    return _pause_or_resume("pause")
+
+
+@app.post("/api/inspection/resume")
+def resume_inspection():
+    return _pause_or_resume("resume")
+
+
+def _pause_or_resume(action: str):
+    with _model_change_lock, service._processing_lock:
+        if state.inspection_status != "running" or not service.has_live_worker():
+            raise HTTPException(409, "Start inspection first.")
+        paused = action == "pause"
+        if service.operator_paused != paused:
+            service.operator_paused = paused
+            # Preserve the tracker and its counted identities. Drop queued and
+            # already-dequeued frames from the suspended interval on resume.
+            service._latest_frames.clear()
+            if not paused:
+                service.resume_after = monotonic()
+            inspection_sessions.observe_activity(not paused, force=True)
+            live_audit.emit(service.session_id, action)
+    return get_live_status()
+
 
 
 async def _camera_payload(request: Request) -> dict[str, object]:
@@ -1682,7 +1951,10 @@ def _record_camera_policy_change(result: dict[str, object]) -> str | None:
             service.reset_active_policy_evidence()
             if not inspection_sessions.active:
                 return None
-            return _rotate_durable_session_locked()
+            session = _rotate_durable_session_locked()
+            if isinstance(service, CameraInspectionService):
+                service.session_id = session
+            return session
         except Exception as exc:
             # The physical setting has already changed. Continuing to process
             # with the old session metadata would mix acquisition policies, so
@@ -1838,11 +2110,21 @@ async def lock_camera_settings(request: Request) -> dict[str, object]:
 
 @app.post("/api/session/reset")
 def reset_session() -> dict[str, object]:
-    # Block frame callbacks until both the durable identity and trackers change.
+    global _session_version, _prepared_session
     with _model_change_lock, service._processing_lock:
-        _rotate_durable_session_locked()
-        service.reset_session()
-    return {"reset": True, **_status_payload()}
+        if state.inspection_status == "stopping":
+            raise HTTPException(409, "Wait for the camera to finish stopping.")
+        _session_version += 1
+        try:
+            if isinstance(service, CameraInspectionService):
+                service.drain_session_evidence()
+            service.session_id = _rotate_durable_session_locked()
+            service.reset_session()
+            _prepared_session = service.session_id if state.inspection_status in {"stopped", "errored"} else None
+            live_audit.emit(service.session_id, "reset")
+        finally:
+            _session_version += 1
+    return {"reset": True, **get_live_status()}
 
 
 @app.get("/api/history")
@@ -1862,6 +2144,9 @@ def get_history(
     reason_code: str | None = None,
     evidence_region: str | None = None,
     timezone: str | None = None,
+    compact: bool = False,
+    model_pair: str | None = None, source: str | None = None, defect: str | None = None,
+    review: str | None = None, oldest: bool = False, records_only: bool = False,
 ) -> dict[str, object]:
     """Paginate durable inspection records, optionally scoped to one session."""
 
@@ -1877,10 +2162,13 @@ def get_history(
                 page=page, page_size=page_size, search=search, grade=grade, feature=feature,
                 min_confidence=min_confidence,
                 verdict=verdict, track_id=track_id, reason_code=reason_code, evidence_region=evidence_region,
-                timezone_name=timezone,
+                timezone_name=timezone, model_pair=model_pair, source=source, defect=defect, review=review, oldest=oldest,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if compact or records_only:
+            return {"items": [live_record(row) for row in items] if compact else items, "total": total, "page": page,
+                    "session_id": requested_session, "total_pages": max(1, (total + page_size - 1) // page_size)}
         snapshot = state.snapshot()
         return {
             "items": items, "total": total, "page": page, "page_size": page_size,
@@ -1899,7 +2187,7 @@ def get_history(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     if search:
         needle = search.casefold().replace("fish", "").replace("#", "").strip()
-        events = [event for event in events if needle in str(event.get("track_id", "")).casefold()]
+        events = [event for event in events if needle in str(event.get("fish_number") or "").casefold()]
     if track_id is not None:
         events = [event for event in events if event.get("track_id") == track_id]
     if verdict and verdict.casefold() != "all":
@@ -2041,8 +2329,15 @@ async def review_fish(track_id: int, request: Request) -> dict[str, object]:
     if reviewer is not None and (not isinstance(reviewer, str) or len(reviewer.strip()) > 120):
         raise HTTPException(status_code=422, detail="reviewer must be a string of at most 120 characters.")
     reviewer = reviewer.strip() or None if isinstance(reviewer, str) else None
+    # SQLite writes and the queue refresh can wait on large evidence records.
+    # Keep the ASGI loop available for health and camera requests.
+    return await run_in_threadpool(_save_operator_review, track_id, requested_session, payload["manual_grade"], reviewer)
+
+
+def _save_operator_review(track_id: int, requested_session: str | None, value: object,
+                          reviewer: str | None) -> dict[str, object]:
     try:
-        manual_grade = _canonical_manual_grade(payload.get("manual_grade"))
+        manual_grade = _canonical_manual_grade(value)
         with _model_change_lock, service._processing_lock:
             _require_drained_event_persistence("manual review")
             current_session = inspection_sessions.session_id
@@ -2064,7 +2359,7 @@ async def review_fish(track_id: int, request: Request) -> dict[str, object]:
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except KeyError:
-        raise HTTPException(status_code=404, detail=f"Fish #{track_id} is not in the selected session.") from None
+        raise HTTPException(status_code=404, detail=f"Track {track_id} is not in the selected session.") from None
     review_queue_count = len(get_review_queue(session_id=session_id).get("items", []))
     return {"updated": True, "item": item, "review_queue_count": review_queue_count}
 
@@ -2081,7 +2376,7 @@ def _structural_review_event(track_id: int) -> dict[str, object]:
     for event in _durable_events():
         if event.get("track_id") == track_id:
             return event
-    raise HTTPException(status_code=404, detail=f"Fish #{track_id} is not in the current durable session.")
+    raise HTTPException(status_code=404, detail=f"Track {track_id} is not in the current durable session.")
 
 
 @app.get("/api/reviews/{track_id}/structure")
@@ -2136,7 +2431,7 @@ async def add_structural_review(track_id: int, request: Request) -> dict[str, ob
 def get_analytics_sync(cursor: str | None = None, range_name: str = "all", session_id: str | None = None,
                        start_date: str | None = None, end_date: str | None = None,
                        grade: str | None = None, granularity: str = "live", timezone: str = DEFAULT_TIMEZONE,
-                       latest_limit: int = 15) -> dict[str, object]:
+                       latest_limit: int = 15, model_pair: str | None = None, source: str | None = None) -> dict[str, object]:
     """Only committed, finalized records; unchanged polls never enumerate history."""
     current = inspection_sessions.session_id
     requested = session_id or (current if range_name == "current_session" else None)
@@ -2150,7 +2445,7 @@ def get_analytics_sync(cursor: str | None = None, range_name: str = "all", sessi
         result = inspection_database.analytics_sync(
             cursor=cursor, range_name=range_name, session_id=requested, start_date=start_date,
             end_date=end_date, grade=grade, granularity=granularity, timezone_name=timezone,
-            current_session_id=current, latest_limit=latest_limit, legacy_builder=legacy_builder,
+            current_session_id=current, latest_limit=latest_limit, legacy_builder=legacy_builder, model_pair=model_pair, source=source,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -2482,6 +2777,87 @@ def _update_settings_locked(payload: dict) -> dict[str, object]:
     return {"updated": True, **status}
 
 
+def _selected_exports(payload):
+    """Pin the UI selection to exact durable IDs before reading any events."""
+    selected = payload.get("session_ids")
+    if payload.get("range") == "latest_completed":
+        if selected is not None or payload.get("session_id"):
+            raise HTTPException(422, "Select either latest completed or specific sessions.")
+        latest = inspection_database.latest_completed_id()
+        if not latest:
+            raise HTTPException(404, "There is no completed session.")
+        payload.update(range="current_session", session_id=latest)
+    if selected is None:
+        return []
+    if (not isinstance(selected, list) or not 1 <= len(selected) <= 1000
+            or any(not isinstance(key, str) or not key or len(key)>200 for key in selected)
+            or payload.get("session_id") or payload.get("track_ids")
+            or payload.get("range", "current_session") != "current_session"):
+        raise HTTPException(422, "Choose one or more session IDs without other selectors.")
+    return list(dict.fromkeys(selected))
+
+
+def _export_records(payload, ids, session_id):
+    # Hold the frame barrier only through the persistence fence. Archive
+    # reads, JSON decoding, workbook generation and ZIP compression run off it.
+    with _model_change_lock, _processing_guard():
+        _require_drained_event_persistence("export")
+        selected = ids or [session_id or (inspection_sessions.session_id
+                               if payload.get("range", "current_session") == "current_session" else None)]
+    events = []
+    keys = payload.get("records")
+    if keys is not None:
+        if (not isinstance(keys, list) or not 1 <= len(keys) <= 1000 or ids or session_id
+                or set(payload).intersection({"track_ids","filters","start_date","end_date"})
+                or any(not isinstance(key, list) or len(key) != 2 or not isinstance(key[0], str)
+                       or not 0 < len(key[0]) <= 200 or type(key[1]) is not int for key in keys)):
+            raise HTTPException(422, "Select up to 1000 saved fish by session and track.")
+        grouped = {}
+        for identifier, track in keys:
+            grouped.setdefault(identifier, set()).add(track)
+        for identifier, tracks in grouped.items():
+            matches = _durable_events(session_id=identifier, track_ids=list(tracks))
+            if {event.get("track_id") for event in matches} != tracks:
+                raise HTTPException(404, "Some selected fish are no longer available. Refresh and retry.")
+            events.extend(matches)
+        return events
+    filters = payload.get("filters")
+    if filters is not None:
+        allowed = {"grade", "source", "model_pair", "defect", "reason_code", "evidence_region", "search", "feature", "verdict", "review", "track_id", "min_confidence"}
+        if (not isinstance(filters, dict) or set(filters) - allowed or ids or payload.get("track_ids")
+                or any(not isinstance(v, str) or len(v) > 512 for v in filters.values())):
+            raise HTTPException(422, "Invalid saved-record filters.")
+        if "min_confidence" in filters:
+            filters["min_confidence"] = float(filters["min_confidence"])
+        if "track_id" in filters:
+            filters["track_id"] = int(filters["track_id"])
+        events, _ = inspection_database.events_page(
+            session_id=selected[0], range_name=payload.get("range", "current_session"),
+            start_date=payload.get("start_date"), end_date=payload.get("end_date"), timezone_name=payload.get("timezone"),
+            page=1, page_size=-1, **{"search": None, "grade": None, "feature": None, "min_confidence": None, **filters})
+        if not events:
+            raise HTTPException(422, "No saved fish match these filters.")
+        return events
+    for key in selected:
+        if key and inspection_database.session(key) is None:
+            raise HTTPException(404, "Inspection session not found.")
+        events.extend(_durable_events(range_name=payload.get("range", "current_session"),
+                        session_id=key, start_date=payload.get("start_date"), end_date=payload.get("end_date"),
+                        timezone_name=payload.get("timezone"), track_ids=payload.get("track_ids")))
+    if not events and payload.get("track_ids"):
+        raise HTTPException(404, "One or more selected fish are unavailable in this session.")
+    if not events:
+        raise HTTPException(422, "No completed inspections in this selection. Choose a run with saved fish.")
+    return events
+
+
+@app.get("/api/export/sessions")
+def export_sessions():
+    return {"items": inspection_database.export_choices(),
+            "current_session_id": inspection_sessions.session_id,
+            "latest_completed_id": inspection_database.latest_completed_id()}
+
+
 @app.post("/api/export")
 async def export_history(request: Request) -> Response:
     """Generate a current-session CSV or XLSX file without a fake export flow."""
@@ -2492,6 +2868,11 @@ async def export_history(request: Request) -> Response:
         raise HTTPException(status_code=400, detail="Export settings must be valid JSON.") from None
     if not isinstance(payload, dict):
         raise HTTPException(status_code=422, detail="Export settings must be a JSON object.")
+    return await run_in_threadpool(_export_history_sync, payload)
+
+
+def _export_history_sync(payload):
+    selected = _selected_exports(payload)
     export_format = str(payload.get("format", "csv")).lower()
     if export_format not in {"csv", "xlsx", "surface_csv"}:
         raise HTTPException(status_code=422, detail="format must be csv, xlsx or surface_csv.")
@@ -2523,41 +2904,33 @@ async def export_history(request: Request) -> Response:
         if requested_session is None:
             raise HTTPException(status_code=422, detail="A session_id is required when exporting selected Fish IDs.")
     try:
-        # An export is a durable snapshot, unlike live polling. Freeze new
-        # frame callbacks while accepted FIFO writes drain and rows are read.
-        with _model_change_lock, _processing_guard():
-            _require_drained_event_persistence("export")
-            requested_metadata = inspection_database.session(requested_session) if requested_session is not None else None
-            if requested_session is not None and requested_metadata is None:
-                raise HTTPException(status_code=404, detail="Inspection session not found.")
-            events = _durable_events(
-                range_name=range_name,
-                session_id=requested_session,
-                start_date=payload.get("start_date"),
-                end_date=payload.get("end_date"),
-                timezone_name=payload.get("timezone"),
-            )
-            requested_grade = payload.get("grade")
-            if requested_grade:
-                if requested_grade not in QUALITY_COUNTER_NAMES:
-                    raise ValueError("Choose a valid final grade for export")
-                events = [event for event in events if original_grade(event) == requested_grade]
-            if payload.get("timezone"):
-                operator_zone(payload["timezone"])
-                for event in events:
-                    stamp = local_time(event.get("finalized_at") or event.get("timestamp"), payload["timezone"])
-                    if stamp:
-                        event["timestamp"] = stamp.isoformat()
-            if track_ids is not None:
-                wanted = set(track_ids)
-                events = [event for event in events if event.get("track_id") in wanted]
-                if {event.get("track_id") for event in events} != wanted:
-                    raise HTTPException(status_code=404, detail="One or more selected fish are unavailable in the selected session and date range.")
+        events = _export_records(payload, selected, requested_session)
+        requested_metadata = inspection_database.session(requested_session) if requested_session else None
+        requested_grade = payload.get("grade")
+        if requested_grade:
+            if requested_grade not in QUALITY_COUNTER_NAMES:
+                raise ValueError("Choose a valid final grade for export")
+            events = [event for event in events if original_grade(event) == requested_grade]
+        if payload.get("timezone"):
+            operator_zone(payload["timezone"])
+            for event in events:
+                stamp = local_time(event.get("finalized_at") or event.get("timestamp"), payload["timezone"])
+                if stamp:
+                    event["timestamp"] = stamp.isoformat()
+        if track_ids is not None:
+            wanted = set(track_ids)
+            events = [event for event in events if event.get("track_id") in wanted]
+            if {event.get("track_id") for event in events} != wanted:
+                raise HTTPException(status_code=404, detail="One or more selected fish are unavailable in the selected session and date range.")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not events:
+        raise HTTPException(422, "No completed inspections match the export filters.")
     session_ids = list(dict.fromkeys(event.get("session_id") for event in events))
     multiple_sessions = len(session_ids) > 1
-    if export_format in {"csv", "surface_csv"} and multiple_sessions:
+    if export_format == "csv" and multiple_sessions and (selected or payload.get("filters") is not None or payload.get("records")):
+        fields = tuple(dict.fromkeys(("session_id", "fish_id", "physical_id", "model1_sha256", "model2_sha256", "policy_hash", *fields)))
+    elif export_format in {"csv", "surface_csv"} and multiple_sessions:
         raise HTTPException(status_code=422, detail="Use Excel for a multi-session export so each session's grading rules can be included.")
     snapshot = state.snapshot()
     analytics = _analytics(events, snapshot)
@@ -2596,6 +2969,9 @@ async def export_history(request: Request) -> Response:
     summary.update({f"AI {name} Count": value for name, value in quality.items()})
     summary.update({f"{name} Observed": detail["count"] for name, detail in _feature_counters(events).items()})
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    if set(fields).intersection({"model1_sha256", "model2_sha256", "policy_hash", "execution_identity"}):
+        snapshots = {sid: inspection_database.session(sid) or {} for sid in session_ids if sid}
+        events = [{**row, "executed_session": snapshots.get(row.get("session_id"), {})} for row in events]
     if export_format in {"csv", "surface_csv"}:
         body = make_surface_csv(events) if export_format == "surface_csv" else make_csv(events, fields)
         media_type, extension = "text/csv; charset=utf-8", "surface.csv" if export_format == "surface_csv" else "csv"
@@ -2646,14 +3022,15 @@ async def export_research_dataset(request: Request, background: bool = False):
         raise HTTPException(400, detail="Research export settings must be valid JSON.") from None
     if not isinstance(payload, dict):
         raise HTTPException(422, detail="Research export settings must be an object.")
+    selected = await run_in_threadpool(_selected_exports, payload)
     detail = payload.pop("detail", "full")
     if detail not in EXPORT_DETAILS:
         raise HTTPException(422, detail="Choose summary, standard (recorded), or full research detail.")
-    if set(payload) - {"observation_ids", "source_id", "session_id", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids"}:
+    if set(payload) - {"observation_ids", "source_id", "session_id", "session_ids", "track_ids", "range", "start_date", "end_date", "video_job_id", "fish_ids", "filters", "timezone", "records"}:
         raise HTTPException(422, detail="Use saved fish or image identifiers or history selectors.")
     if any(payload.get(name) is not None and not isinstance(payload[name], str) for name in ("start_date", "end_date")):
         raise HTTPException(422, detail="Export dates must be YYYY-MM-DD strings.")
-    if payload.get("range", "current_session") not in {"current_session", "today", "custom"}:
+    if payload.get("range", "current_session") not in {"current_session", "today", "custom", "all"}:
         raise HTTPException(422, detail="Unsupported research export range.")
     identifiers = payload.get("observation_ids")
     source_id = payload.get("source_id")
@@ -2697,18 +3074,14 @@ async def export_research_dataset(request: Request, background: bool = False):
                 or len(track_ids) > 1000 or any(isinstance(v, bool) or not isinstance(v, int) for v in track_ids)):
             raise HTTPException(422, detail="Selected Fish IDs require a session_id and 1 to 1000 integer track_ids.")
         try:
-            with _model_change_lock, _processing_guard():
-                _require_drained_event_persistence("research export")
-                if requested_session and inspection_database.session(requested_session) is None:
-                    raise HTTPException(404, detail="Inspection session not found.")
-                events = _durable_events(range_name=str(payload.get("range", "current_session")), session_id=requested_session,
-                    start_date=payload.get("start_date"), end_date=payload.get("end_date"))
-                if track_ids is not None:
-                    events = [event for event in events if event.get("track_id") in set(track_ids)]
-                    if {event.get("track_id") for event in events} != set(track_ids):
-                        raise HTTPException(404, detail="One or more selected fish are unavailable in this session.")
-                session_ids = list(dict.fromkeys(event.get("session_id") for event in events if event.get("session_id")))
-                sessions = [inspection_database.session(identifier) for identifier in session_ids]
+            events = await run_in_threadpool(_export_records, payload, selected, requested_session)
+            if track_ids is not None:
+                wanted = set(track_ids)
+                events = [event for event in events if event.get("track_id") in wanted]
+                if {event.get("track_id") for event in events} != wanted:
+                    raise HTTPException(404, detail="One or more selected fish are unavailable in this session.")
+            session_ids = list(dict.fromkeys(event.get("session_id") for event in events if event.get("session_id")))
+            sessions = await run_in_threadpool(lambda: [inspection_database.session(identifier) for identifier in session_ids])
         except ValueError as exc:
             raise HTTPException(422, detail=str(exc)) from exc
     database_path = inspection_database.path
@@ -3178,6 +3551,15 @@ def analyze_video_status(job_id: str) -> dict[str, object]:
 
 
 async def _mjpeg_frames(request: Request):
+    try:
+        async for frame in _annotated_frames(request):
+            yield frame
+    finally:
+        live_audit.emit(inspection_sessions.session_id, "stream_closed", stream="annotated",
+                        reason="authorization ended" if not lan_security.stream_authorized(request) else "consumer closed or cancelled")
+
+
+async def _annotated_frames(request: Request):
     last_version = -1
     while True:
         if not lan_security.stream_authorized(request):
@@ -3213,6 +3595,8 @@ async def _raw_mjpeg_frames(request: Request):
             await asyncio.sleep(0.025 if state.inspection_status == "running" else 0.2)
     finally:
         preview.unsubscribe()
+        live_audit.emit(inspection_sessions.session_id, "stream_closed", stream="raw",
+                        reason="consumer closed or cancelled" if lan_security.stream_authorized(request) else "authorization ended")
 
 
 @app.get("/api/video-feed/raw")

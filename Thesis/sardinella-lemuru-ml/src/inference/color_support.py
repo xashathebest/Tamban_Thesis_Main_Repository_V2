@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 from collections.abc import Mapping
 
-from src.inference.grading_policy import GRADE_NAMES
+from src.inference.grading_policy import recoverable_score_hold, grade_margin_passes, GRADE_NAMES
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,8 @@ def integrate_color_support(decision, colors, config, policy, *, source_context=
         result["contribution_reason"] = "reviewed_color_source_pixels_mismatch"
         return decision, result
     result["status"] = "measured"
-    if decision.final_grade is None:
+    recovering = recoverable_score_hold(decision, policy)
+    if decision.final_grade is None and not recovering:
         result["contribution_reason"] = "baseline_ungraded_evidence_gates"
         return decision, result
     if decision.override or decision.final_grade == "Rejected":
@@ -117,7 +118,9 @@ def integrate_color_support(decision, colors, config, policy, *, source_context=
     if total <= 0 or excess <= 0:
         result["contribution_reason"] = "within_reviewed_reference_range"
         return decision, result
-    normalized = {grade: scores.get(grade, 0.) / total for grade in GRADE_NAMES}
+    # Preserve absolute support on holds. Rescaling weak predictions to
+    # sum to one could otherwise create a winner without any new evidence.
+    normalized = scores.copy() if recovering else {grade: scores.get(grade, 0.) / total for grade in GRADE_NAMES}
     donors = ("Class A",) if config.target_grade == "Class B" else ("Class A", "Class B")
     donor = sum(normalized[g] for g in donors)
     shift = min(excess * config.maximum_contribution, donor)
@@ -130,13 +133,14 @@ def integrate_color_support(decision, colors, config, policy, *, source_context=
     ranked = sorted(GRADE_NAMES, key=lambda grade: (-normalized[grade], GRADE_NAMES.index(grade)))
     first, second = ranked[:2]
     if (first == "Rejected" or normalized[first] < policy.final_verdict_threshold
-        or normalized[first] - normalized[second] < policy.minimum_grade_margin):
+        or (recovering and first != config.target_grade)
+        or not grade_margin_passes(normalized[first] - normalized[second], policy.minimum_grade_margin)):
         result["contribution_reason"] = "support_or_margin_gate_would_fail"
         return decision, result
     updated = replace(decision, weighted_scores=normalized, top_grade=first, top_support=normalized[first],
         second_grade=second, second_support=normalized[second], grade_margin=normalized[first] - normalized[second],
         final_grade=first, final_support=normalized[first], reason_codes=("GR_REVIEWED_COLOR_SUPPORT",))
-    result.update(contribution_applied=True, score_shift=shift, contribution_reason="reviewed_color_support_applied",
+    result.update(resolved_score_hold=recovering, contribution_applied=True, score_shift=shift, contribution_reason="reviewed_color_support_applied",
                   final_grade=first, changed_classification=first != decision.final_grade,
                   validation_provenance=dict(config.review_provenance))
     return updated, result

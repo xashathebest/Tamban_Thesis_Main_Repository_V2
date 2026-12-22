@@ -422,7 +422,9 @@ class PipelineGradingAndPreservationTests(unittest.TestCase):
             self.assertEqual(events[0]["quality"], "Class A")
 
             csv_bytes = make_csv(events, fields=["fish_id", "grade", "timestamp"])
-            self.assertIn(b"Fish #101", csv_bytes)
+            self.assertEqual(events[0]["track_id"], 101)
+            self.assertEqual(events[0]["fish_number"], 1)
+            self.assertIn(b"Fish #1,Class A,", csv_bytes)
 
             xlsx_bytes = make_xlsx(
                 events,

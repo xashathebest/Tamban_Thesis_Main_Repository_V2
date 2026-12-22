@@ -224,14 +224,25 @@ class YoloSegmentationAdapter(BasePartAdapter):
             res = results[0]
             names = getattr(res, "names", SOURCE_CLASSES)
             masks_obj = getattr(res, "masks", None)
+            self.last_stage_ms = dict(getattr(res, "speed", None) or {})
+            projection_started = perf_counter()
             mask_polygons = masks_obj.xy if masks_obj is not None else None
-
-            for idx, box in enumerate(res.boxes):
-                class_id = int(box.cls.item()) if getattr(box, "cls", None) is not None else -1
-                conf = float(box.conf.item()) if getattr(box, "conf", None) is not None else 0.0
+            self.last_stage_ms["mask_projection"] = (perf_counter() - projection_started) * 1000
+            # Copy all detections in one synchronization. The last two columns
+            # remain confidence and class even for tracked Ultralytics boxes.
+            data = getattr(res.boxes, "data", None)
+            rows = data.detach().cpu().numpy() if hasattr(data, "detach") else None
+            for idx, box in enumerate(rows if rows is not None else res.boxes):
+                if rows is not None:
+                    class_id, conf = int(box[-1]), float(box[-2])
+                    coords = box[:4]
+                else:
+                    class_id = int(box.cls.item()) if getattr(box, "cls", None) is not None else -1
+                    conf = float(box.conf.item()) if getattr(box, "conf", None) is not None else 0.0
+                    coords = box.xyxy[0].tolist()
                 if class_id not in names or not np.isfinite(conf) or conf < eval_floor:
                     continue
-                xyxy = np.asarray(box.xyxy[0].tolist(), dtype=float).reshape(-1)
+                xyxy = np.asarray(coords, dtype=float).reshape(-1)
                 if xyxy.size != 4:
                     continue
                 bounded = clamp_bbox(tuple(float(v) for v in xyxy), width, height)
@@ -589,22 +600,33 @@ class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
 
         height, width = image.shape[:2]
         floor = 0.001 if debug_raw else conf_threshold
+        profile = getattr(self, "benchmark_stages", False)
+        before_input = perf_counter()
         tensor = torch.from_numpy(cv2.cvtColor(image, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).copy()).float().div(255).to(self.device)
         with self._lock:
             started = perf_counter()
             with torch.inference_mode(), torch.autocast(device_type=torch.device(self.device).type, dtype=torch.float16, enabled=self.fp16):
                 transformed, _ = self.model.transform([tensor], None)
+                if profile:
+                    if tensor.is_cuda:
+                        torch.cuda.synchronize(tensor.device)
+                    inference_start = perf_counter()
                 features = self.model.backbone(transformed.tensors)
                 if torch.is_tensor(features):
                     features = OrderedDict([("0", features)])
                 proposals, _ = self.model.rpn(transformed, features, None)
                 outputs, _ = self.model.roi_heads(features, proposals, transformed.image_sizes, None)
                 output = outputs[0]
+                if profile:
+                    if tensor.is_cuda:
+                        torch.cuda.synchronize(tensor.device)
+                    post_start = perf_counter()
                 boxes = resize_boxes(output["boxes"], transformed.image_sizes[0], (height, width)).cpu()
                 scores = output["scores"].cpu()
                 labels = output["labels"].cpu()
                 masks = output["masks"].float().cpu()
             self.last_inference_seconds = perf_counter() - started
+        project_start = perf_counter()
         padded_masks, scale = expand_masks(masks, padding=1)
         expanded_boxes = expand_boxes(boxes, scale).to(dtype=torch.int64)
         raw = []
@@ -618,6 +640,11 @@ class TorchvisionMaskRCNNV3Adapter(BasePartAdapter):
                 continue
             poly = _maskrcnn_part_contour(mask[0], expanded_box, height, width)
             raw.append(PartDetection.from_source_class(class_id, conf, bounded, mask=poly))
+        self.last_stage_ms = {"mask_projection": (perf_counter()-project_start)*1000}
+        if profile:
+            self.last_stage_ms.update(preprocess=(inference_start-before_input)*1000,
+                                      inference=(post_start-inference_start)*1000,
+                                      postprocess=(project_start-post_start)*1000)
         return [p for p in raw if p.confidence >= conf_threshold], raw
 
     def unload(self) -> None:

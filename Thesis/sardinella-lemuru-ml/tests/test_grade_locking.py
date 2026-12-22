@@ -12,7 +12,7 @@ from openpyxl import load_workbook
 
 from src.api.camera import CameraInspectionService
 from src.api.database import InspectionDatabase, InspectionSessionContext
-from src.api.domain import Detection, InspectionState, QualitySummary, TrackState, TrackingConfig, TrackingManager
+from src.api.domain import Detection, FishLifecycle, InspectionState, QualitySummary, TrackState, TrackingConfig, TrackingManager
 from src.api.export import make_csv, make_xlsx
 from src.api.grade_sources import grade_sources
 from src.api.saved_analytics import final_grade
@@ -45,6 +45,40 @@ def summary(grade, track_id=1, confidence=.9):
 def update(tracker, grade, *, x=30, when=0, track_id=1):
     return tracker.update([fish(track_id, x)], FRAME_SIZE, timestamp=when,
                           grades={track_id: summary(grade, track_id)})
+
+
+@pytest.mark.parametrize("grade", GRADES)
+@pytest.mark.parametrize("delayed", [False, True])
+def test_confirmed_verdict_creates_one_record_without_motion(tmp_path, grade, delayed):
+    tracker = TrackingManager(TrackingConfig(line_position=.5))
+    database = InspectionDatabase(tmp_path / "upstream.sqlite3")
+    sessions = InspectionSessionContext(database)
+    sid = sessions.start({})
+    changes = []
+    tracker.add_event_listener(sessions.record_event)
+    tracker.add_event_listener(lambda action, row: changes.append(action))
+    item = replace(fish(), lifecycle=FishLifecycle.CONFIRMED)
+    verdict = summary(grade)
+    verdict.analysis["temporal_stability"] = {"ready": False}
+    assert not tracker.update([item], FRAME_SIZE, timestamp=0, grades={1: verdict})
+    assert not tracker.accept_evidence(verdict)
+    assert not tracker.history() and not database.events(session_id=sid)
+    verdict.analysis["temporal_stability"] = {"ready": True}
+    if delayed:
+        assert tracker.accept_evidence(verdict, decision_timestamp=.1)
+    else:
+        assert len(tracker.update([item], FRAME_SIZE, timestamp=.1, grades={1: verdict})) == 1
+    saved, = database.events(session_id=sid)
+    assert saved["analysis"]["inspection_trigger"] == "final_verdict"
+    assert saved["quality"] == grade and saved["fish_number"] == 1
+    assert not tracker.accept_evidence(verdict)
+    for i, x in enumerate((30, 40, 60, 70), 2):
+        assert not tracker.update([fish(x=x)], FRAME_SIZE, timestamp=i / 10, grades={1: verdict})
+    active, = tracker.active_tracks()
+    assert active["current_center"][0] == 70 and active["lifecycle"] == "Finalized"
+    assert active["fish_label"] == "Fish #1" and active["grade_locked"]
+    assert changes == ["created"] and database.events(session_id=sid) == [saved]
+    assert tracker.counters()["total"] == tracker.quality_counters()[grade] == 1
 
 
 @pytest.mark.parametrize("initial", GRADES)
@@ -295,6 +329,7 @@ def test_live_overlay_reads_locked_grade_instead_of_latest_prediction(tmp_path, 
         lambda image, text, x, y, color, cv, occupied=None: labels.append(text))
     service._annotate(np.zeros((60, 100, 3), np.uint8), [fish()], cv2)
     assert any("Fish #1" in text and "Class A" in text for text in labels)
+    assert all("Analyzing" not in text for text in labels)
     assert all("Rejected" not in text for text in labels)
 
 

@@ -131,7 +131,7 @@ def test_model_preparation_precedes_session_snapshot(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "service", service)
     monkeypatch.setattr(app, "inspection_sessions", sessions)
     monkeypatch.setattr(app, "_session_metadata", lambda: {"tracker_backend": model.tracker_backend})
-    monkeypatch.setattr(app, "_status_payload", lambda: {})
+    monkeypatch.setattr(app, "get_live_status", lambda: {})
     assert app.start_inspection()["started"]
     assert database.session(sessions.session_id)["tracker_backend"] == "IoU fallback"
 
@@ -144,7 +144,7 @@ def test_strict_tracker_failure_does_not_open_session(tmp_path, monkeypatch):
     sessions = InspectionSessionContext(database)
     monkeypatch.setattr(app, "service", service)
     monkeypatch.setattr(app, "inspection_sessions", sessions)
-    monkeypatch.setattr(app, "_status_payload", lambda: {})
+    monkeypatch.setattr(app, "get_live_status", lambda: {})
     assert app.start_inspection()["started"] is False
     assert not service.has_live_worker() and sessions.session_id is None
     assert database.sessions() == []
@@ -165,7 +165,7 @@ def test_thread_start_exception_leaves_no_worker_or_open_session(tmp_path, monke
     monkeypatch.setattr(app, "service", service)
     monkeypatch.setattr(app, "inspection_sessions", sessions)
     monkeypatch.setattr(app, "_session_metadata", lambda: {})
-    monkeypatch.setattr(app, "_status_payload", lambda: {})
+    monkeypatch.setattr(app, "get_live_status", lambda: {})
     with pytest.raises(RuntimeError, match="thread unavailable"):
         app.start_inspection()
     assert not service.has_live_worker() and not sessions.active

@@ -1,0 +1,38 @@
+﻿
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/test_bc_texture_experiment.py _____________
+ImportError while importing test module 'C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\tests\test_bc_texture_experiment.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\AppData\Local\Programs\Python\Python312\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_bc_texture_experiment.py:8: in <module>
+    from src.evaluation.bc_texture_experiment import measure, run
+src\evaluation\bc_texture_experiment.py:13: in <module>
+    from sklearn.linear_model import LogisticRegression
+.venv\Lib\site-packages\sklearn\linear_model\__init__.py:12: in <module>
+    from sklearn.linear_model._coordinate_descent import (
+.venv\Lib\site-packages\sklearn\linear_model\_coordinate_descent.py:22: in <module>
+    from sklearn.model_selection import check_cv
+.venv\Lib\site-packages\sklearn\model_selection\__init__.py:8: in <module>
+    from sklearn.model_selection._classification_threshold import (
+.venv\Lib\site-packages\sklearn\model_selection\_classification_threshold.py:17: in <module>
+    from sklearn.metrics import check_scoring, get_scorer_names
+.venv\Lib\site-packages\sklearn\metrics\__init__.py:6: in <module>
+    from sklearn.metrics import cluster
+.venv\Lib\site-packages\sklearn\metrics\cluster\__init__.py:27: in <module>
+    from sklearn.metrics.cluster._unsupervised import (
+.venv\Lib\site-packages\sklearn\metrics\cluster\_unsupervised.py:13: in <module>
+    from sklearn.metrics.pairwise import (
+.venv\Lib\site-packages\sklearn\metrics\pairwise.py:19: in <module>
+    from sklearn.metrics._pairwise_distances_reduction import ArgKmin
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\__init__.py:94: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._dispatcher import (
+.venv\Lib\site-packages\sklearn\metrics\_pairwise_distances_reduction\_dispatcher.py:13: in <module>
+    from sklearn.metrics._pairwise_distances_reduction._argkmin_classmode import (
+E   ImportError: DLL load failed while importing _argkmin_classmode: An Application Control policy has blocked this file.
+=========================== short test summary info ===========================
+ERROR tests/test_bc_texture_experiment.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 13.81s

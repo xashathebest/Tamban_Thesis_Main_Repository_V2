@@ -231,7 +231,7 @@ def test_real_engine_anatomical_gate_survives_fusion_and_csv_without_invented_su
     assert actual["record"]["Anatomical automatic rejection reason"] == row["anatomical_rejection_reason"]
     assert ("confirmed missing anatomy" if reviewed else "UNCERTAIN") in actual["fusionState"]["label"]
     assert actual["fusionBadge"] == actual["fusionState"]["label"]
-    assert dict(actual["anatomy"])["Anatomical Fish ID"] == FISH_ID
+    assert dict(actual["anatomy"])["Anatomical source track"] == FISH_ID
     assert dict(actual["anatomy"])["Anatomical frame ID"] == FRAME_ID
     assert actual["record"]["Anatomical verification Fish ID"] == FISH_ID
     assert actual["record"]["Anatomical verification frame ID"] == FRAME_ID

@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from concurrent.futures import ThreadPoolExecutor
+from src.api.live_quality import QualityBatch, configure_surface_worker
+from src.api.live_retention import SelectedFrames
+from src.api.live_audit import verdict_diagnostics
+from src.api.live_evidence import EvidencePolicy, EvidenceTrail
+from hashlib import sha256
 from dataclasses import replace
 from datetime import datetime
 import json
@@ -15,16 +21,19 @@ from typing import Any, Mapping
 
 import numpy as np
 
+from src.api import operator_camera
 from src.api.camera_controls import CameraControlError, CameraHardwareController
 from src.api.camera_exposure import CameraExposureController
 from src.api.presentation import GRADE_COLORS_BGR, draw_compact_label, grade_mask_color
 from src.api.provisional import provisional_evidence
-from src.api.domain import MODEL1_DIRECT_REJECTION, FishLifecycle, InspectionState, QualitySummary, model1_rejection_analysis, deferred_head_review
+from src.api.domain import (MODEL1_DIRECT_REJECTION, FishLifecycle, InspectionState, QualitySummary,
+                            model1_rejection_analysis, deferred_head_review, is_lockable_verdict)
 from src.api.runtime import PART_PREVIEW_MODE, WHOLE_FISH_MODE
 from src.api.runtime_diagnostics import LatestFrameQueue, RuntimeDiagnostics
 from src.api.raw_preview import RawPreview
 from src.api.live_frame_status import LiveFrameStatus
 from src.inference.association import ParentAnchor
+from src.inference import batch_options
 from src.inference.candidate_verification import candidate_evidence
 from src.inference.body_width import boxes_overlap
 from src.inference.frame_diagnostics import parent_damage, draw_damage, draw_geometry, rejection_foreground
@@ -101,6 +110,13 @@ class CameraInspectionService:
         self.debug_inference = os.getenv("LEMURU_DEBUG_INFERENCE", "false").strip().lower() in {"1", "true", "yes", "on"}
         self.debug_enabled = os.getenv("LEMURU_RUNTIME_DIAGNOSTICS", "false").strip().lower() in {"1", "true", "yes", "on"}
         self.debug_paused = False
+        self.operator_paused = False
+        self.resume_after = 0.
+        self.capture_mode = None
+        self.orientation = 0
+        self.named_backend = None
+        self.presentation = {"mask_opacity": .12, "label_size": 1., "provisional": True,
+                             "detector_score": False, "thumbnails": False}
         self.debug_capture_limit = max(1, int(os.getenv("LEMURU_DEBUG_CAPTURE_LIMIT", "50")))
         self._debug_capture_count = 0
         self._debug_session = datetime.now().astimezone().strftime("session_%Y%m%d_%H%M%S")
@@ -112,8 +128,21 @@ class CameraInspectionService:
         self._runtime_metrics = RuntimeDiagnostics(enabled=telemetry_recording)
         self._live_frames = LiveFrameStatus()
         self._latest_frames = LatestFrameQueue()
-        self.raw_preview = RawPreview(os.getenv("FISH_RAW_PREVIEW_ENABLED", "0").strip().lower() in {"1", "true", "yes", "on"})
+        self.raw_preview = RawPreview(os.getenv("FISH_RAW_PREVIEW_ENABLED", "1").strip().lower() in {"1", "true", "yes", "on"})
         self._capture_thread: Thread | None = None
+        self._active_capture = None
+        self._quality_pool = None
+        self._surface_pool = None
+        self._surface_jobs = []
+        self._quality_generation = 0
+        self._warmed_models = None
+        self._pending_quality = None
+        self._pending_finalizations = set()
+        self.audit = None
+        self.session_id = None
+        self._last_capture_gap = 0.
+        self._previous_packet_time = 0.
+        self._last_sample_time = {}
         self._latest_part_overlays: dict[int, tuple[FishQualityObservation, CropBounds, int]] = {}
         self._latest_damage_evidence: dict[int, dict[str, object]] = {}
         self._frame_mask_context = None
@@ -180,6 +209,13 @@ class CameraInspectionService:
                               if self.segmentation_backend == "mobilesam_experimental"
                               and self.performance_profile == "realtime" else None)
         self._decision_samples.clear()
+        self._last_sample_time = {}
+        self._trails: dict[int, EvidenceTrail] = {}
+        self._sampling_policy = EvidencePolicy.read()
+        if hasattr(self, "_selected_frames"):
+            self._selected_frames.close()
+        self._selected_frames = SelectedFrames(self._sampling_policy.retained_frame_slots)
+        self._last_batch_seconds = 0.
 
     def _pending_native_decisions(self, eligible):
         """Identify the next temporal confirmation without predicting a grade."""
@@ -188,6 +224,14 @@ class CameraInspectionService:
         for item in eligible:
             track_id = int(item.track_id)
             previous = self._track_grades.get(track_id)
+            trail = self._trails.get(track_id)
+            if trail and trail.ambiguity_streak >= 2:
+                # One fresh native ownership check per unresolved episode. Never
+                # relax assignment margins or present a crop as a missing head.
+                if (not trail.recovery_attempted and not self._frame_damage_flags.get(track_id, {}).get("clipped")
+                        and item.lifecycle == FishLifecycle.CONFIRMED):
+                    pending.add(track_id)
+                continue
             if previous is None or track_id in self._decision_samples:
                 continue
             analysis = previous.analysis
@@ -199,7 +243,9 @@ class CameraInspectionService:
             temporal = analysis.get("temporal_stability") or {}
             count = temporal.get("evidence_bearing_frame_count", 0)
             minimum = temporal.get("minimum_valid_frames", 0)
-            if temporal.get("ready") is False and count > 0 and count + 1 >= minimum:
+            deficits = temporal.get("required_region_deficit") or {}
+            close_to_complete = bool(deficits) and max(deficits.values()) == 1
+            if temporal.get("ready") is False and (close_to_complete or (count > 0 and count + 1 >= minimum)):
                 pending.add(track_id)
         return pending
 
@@ -209,6 +255,8 @@ class CameraInspectionService:
             "source_id": f"camera:{self.camera_index}",
             "performance_profile": self.performance_profile,
             "feature_measurement_profile": self.performance_profile,
+            "crop_retry_budget": self._sampling_policy.crop_retry_budget,
+            "crop_retry_interval_frames": self._sampling_policy.crop_retry_interval_frames,
             "model1_detections": {
                 d.track_id: {"predicted_label": d.model1_label, "confidence": d.confidence, "bbox": list(d.bbox)}
                 for d in detections if d.track_id is not None
@@ -217,6 +265,10 @@ class CameraInspectionService:
 
     def _reset_model_tracker(self) -> None:
         """Start a new ID range while preserving completed in-memory events."""
+        self._collect_surfaces(wait=True)
+        self._quality_generation += 1
+        self._finish_quality(wait=True, discard=True)
+        self._pending_finalizations.clear()
         self._configure_live_sampling()
         reset_tracker = getattr(self.model, "reset_tracker", None)
         if callable(reset_tracker):
@@ -244,6 +296,7 @@ class CameraInspectionService:
         """Drop transient IDs so calibration frames can never become events."""
 
         with self._processing_lock:
+            self.drain_session_evidence()
             self._reset_model_tracker()
             self.state.tracking.reset_active_tracks()
             self._frame_index = 0
@@ -255,6 +308,7 @@ class CameraInspectionService:
             self._model2_failure_count = 0
             self._model2_retry_after = 0.0
             self._last_segmented_frame.clear()
+            self._last_sample_time.clear()
             self._track_grades.clear()
             self._latest_part_overlays.clear()
             self._latest_frames.clear()
@@ -436,7 +490,7 @@ class CameraInspectionService:
             active=state["inspection_status"] in {"starting", "running", "stopping"},
             connected=state["camera_status"] == "connected",
             loading=state["inspection_status"] == "starting",
-            paused=self.debug_paused,
+            paused=self.debug_paused or self.operator_paused,
         )
 
     def camera_status(self) -> dict[str, object]:
@@ -561,7 +615,7 @@ class CameraInspectionService:
             "configured_camera_index": self.camera_index,
             "scan_limit": limit,
             "active": active_index is not None,
-            "note": "OpenCV reports device indexes, not brand names. Compare the live preview to identify the EMEET webcam.",
+            "note": "OpenCV reports device indexes, not brand names. Use Preview to identify the device.",
         }
 
     def set_runtime_diagnostics(self, updates: Mapping[str, object]) -> dict[str, object]:
@@ -608,7 +662,7 @@ class CameraInspectionService:
         """Expose only bounded debug telemetry; it is never used for grading."""
 
         raw_count = associated_count = rejected_count = unassigned_count = 0
-        for observation, _bounds, _frame_id in self._latest_part_overlays.values():
+        for observation, _bounds, _frame_id in tuple(self._latest_part_overlays.values()):
             debug = observation.analysis.get("model2_debug") if isinstance(observation.analysis, Mapping) else None
             if isinstance(debug, Mapping):
                 raw_count += len(debug.get("raw_detections", ())) if isinstance(debug.get("raw_detections"), list) else 0
@@ -629,7 +683,8 @@ class CameraInspectionService:
             "model2_rejected_candidates": rejected_count,
             "model2_unassigned_candidates": unassigned_count,
             "model1_detections": list(self._last_model1_debug),
-            "active_tracks": len(self.state.tracking.active_tracks()),
+            "active_tracks": sum(row["lifecycle"] != FishLifecycle.TEMPORARILY_LOST
+                                 for row in self.state.tracking.active_tracks()),
             "quality_inference_mode": self.quality_inference_mode,
             "performance_profile": self.performance_profile,
             "sam_schedule": self._sam_schedule.diagnostics() if self._sam_schedule is not None else None,
@@ -646,7 +701,16 @@ class CameraInspectionService:
                 "grading_engine": "Per-fish grading; includes color, texture, and evidence preparation.",
                 "total_processing": "Frame processing including stages and overlays, excluding JPEG and publication.",
                 "capture_to_publish": "Capture timestamp to encoded JPEG publication in the server state; excludes client, network, and browser paint.",
-                "first_detection_to_decision": "First persistent Model 1 detection to virtual count-line decision; not physical entry or actuator confirmation.",
+                "first_detection_to_decision": "First persistent Model 1 detection to accepted verdict or qualifying line crossing.",
+                "first_detection_to_verdict": "First persistent detection to async grade acceptance, independent of line crossing.",
+                "first_detection_to_line": "First persistent detection to first qualifying directional crossing.",
+                "sampling_wait": "First deferred due opportunity to fresh capture selected for this identity.",
+                "quality_queue_wait": "Submission to execution start, once per shared batch.",
+                "quality_batch": "Shared worker execution. Excludes background surface diagnostics.",
+                "background_surface": "Optional per-fish diagnostics. Can overlap later batch execution.",
+                "sam_refinement": "Includes retry prompts. Do not add to prompt or segmentation wall time.",
+                "creation_to_first_commit": "Record creation to the first successful database delivery.",
+                "lock_to_verdict_commit": "Grade lock to the first successful delivery of the locked verdict.",
                 "event_persistence": "Background FIFO durable-event worker duration; normal SQLite work is outside frame processing and does not affect grading or counts.",
                 "mjpeg_dispatch": "Generator yield-to-resume time, including consumer pacing; not browser paint or network latency.",
                 "frontend_render": "Browser DOM render samples only while debug capture is enabled.",
@@ -654,6 +718,10 @@ class CameraInspectionService:
             },
             "skipped_model2_reasons": dict(self._skipped_model2_reasons),
             "frame_queue": self._latest_frames.snapshot(),
+            "quality_queue": {"capacity": 1, "in_flight": int(self._pending_quality is not None)},
+            "evidence_cache": {"active_trails": len(self._trails),
+                               "track_grades": len(self._track_grades),
+                               "last_batch_seconds": self._last_batch_seconds},
             "performance": self._runtime_metrics.snapshot(),
             "frame_performance": deepcopy(self._last_frame_performance),
             "hard_negative_records": list(self._hard_negative_records.values())[-20:],
@@ -732,7 +800,7 @@ class CameraInspectionService:
             original = frame.copy()
             left, top, right, bottom = (int(round(value)) for value in detection.bbox)
             cv2.rectangle(original, (left, top), (right, bottom), (0, 220, 255), 2)
-            cv2.putText(original, f"Fish #{detection.track_id}", (max(0, left), max(18, top - 5)), cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 220, 255), 2, cv2.LINE_AA)
+            cv2.putText(original, f"Track {detection.track_id}", (max(0, left), max(18, top - 5)), cv2.FONT_HERSHEY_SIMPLEX, .55, (0, 220, 255), 2, cv2.LINE_AA)
             rendered = crop.copy()
             debug = observation.analysis.get("model2_debug", {}) if isinstance(observation.analysis, Mapping) else {}
             raw = debug.get("raw_detections", ()) if isinstance(debug, Mapping) else ()
@@ -829,11 +897,14 @@ class CameraInspectionService:
             self._model2_failure_count = 0
             self._model2_retry_after = 0.0
             self._last_segmented_frame.clear()
+            self._last_sample_time.clear()
             self._track_grades.clear()
             self._latest_part_overlays.clear()
             self._latest_frames.clear()
             if not self.state.begin_start():
                 return False
+            self.operator_paused = False
+            self.resume_after = 0.
             self._stop_event.clear()
             self._finalized.clear()
             self._thread = Thread(target=self._run, name="camera-inference", daemon=True)
@@ -870,6 +941,24 @@ class CameraInspectionService:
         if strict_integrity and (self.quality_model is None or self.quality_model.model is None or getattr(self.quality_model, "checkpoint_integrity", None) != "verified"):
             self.state.mark_error("Strict model integrity requires a verified Model 2 checkpoint before inspection.")
             return False
+        # Warm each pair once without creating tracks, feeding the evidence
+        # accumulator or writing a session. Keep repeated starts and resets cheap.
+        if (isinstance(self.model, YoloFishDetector) and isinstance(self.quality_model, YoloQualityModel)
+                and self.quality_model.model is not None and self.model.checkpoint_integrity == "verified"
+                and self.quality_model.checkpoint_integrity == "verified"):
+            current = (id(self.model.model), id(self.quality_model.model))
+            if current != self._warmed_models:
+                t = monotonic()
+                sample = np.zeros((360, 640, 3), dtype=np.uint8)
+                try:
+                    self.model.detect(sample)
+                    self.quality_model._infer_parts(sample)
+                except (RuntimeError, ValueError, OSError) as exc:
+                    LOGGER.exception("Warm-up failed before camera acquisition")
+                    self.state.mark_error(f"Model warm-up failed: {exc}")
+                    return False
+                self._warmed_models = current
+                LOGGER.info("Live model warm-up took %.1f ms", (monotonic()-t)*1000)
         return True
 
     def stop(self, timeout: float | None = 3.0) -> bool:
@@ -912,6 +1001,8 @@ class CameraInspectionService:
 
     def _finalize_worker(self, thread: Thread) -> None:
         try:
+            self._retire_evidence(set())
+            self.state.tracking.prune_live_cache(set())
             self._clear_transient_state()
             if callable(self.on_worker_exit):
                 self.on_worker_exit()
@@ -936,6 +1027,7 @@ class CameraInspectionService:
             self._model2_failure_count = 0
             self._model2_retry_after = 0.0
             self._last_segmented_frame.clear()
+            self._last_sample_time.clear()
             self._track_grades.clear()
             self._latest_part_overlays.clear()
             self._latest_damage_evidence.clear()
@@ -961,6 +1053,7 @@ class CameraInspectionService:
             self._model2_failure_count = 0
             self._model2_retry_after = 0.0
             self._last_segmented_frame.clear()
+            self._last_sample_time.clear()
             self._track_grades.clear()
             self._latest_part_overlays.clear()
             self._latest_damage_evidence.clear()
@@ -971,6 +1064,12 @@ class CameraInspectionService:
             self._latest_frames.clear()
             if self.quality_model is not None and hasattr(self.quality_model, "reset_tracks"):
                 self.quality_model.reset_tracks()
+            self._live_frames.reset()
+            self._runtime_metrics = RuntimeDiagnostics(enabled=self._runtime_metrics.enabled)
+            self._skipped_model2_reasons.clear()
+            self._latest_frames.reset()
+            self.raw_preview.invalidate()
+            self._previous_packet_time = 0.
             self.state.reset_session()
 
     def _diagnostic_masks(self, frame):
@@ -1032,7 +1131,9 @@ class CameraInspectionService:
             track = active.get(detection.track_id)
             verdict_source = ((track or {}).get("analysis") or {}).get("verdict_source")
             rejected = (verifier is not None and verifier.has_rejected_label(detection)
-                        and verdict_source != MODEL1_DIRECT_REJECTION)
+                        and verdict_source != MODEL1_DIRECT_REJECTION
+                        and not (track and track.get("counted")
+                                 and self.state.tracking.is_grade_locked(detection.track_id)))
             if detection.lifecycle == FishLifecycle.CANDIDATE or rejected:
                 color = GRADE_COLORS_BGR["Rejected"] if rejected else (190, 170, 90)
                 if display["outlines"]:
@@ -1048,7 +1149,7 @@ class CameraInspectionService:
                 continue
             parent_id = self._damage_parent_id(detection)
             cached = getattr(self, "_frame_damage_results", {}).get(parent_id)
-            if self.quality_model is None:
+            if self.quality_model is None and not (track or {}).get("grade_locked"):
                 # Preserve standalone diagnostics when no Model 2 is configured.
                 # With Model 2, rendering never schedules foreground work on
                 # interval/finalized frames or reuses another frame's evidence.
@@ -1091,7 +1192,8 @@ class CameraInspectionService:
                     report = provider.report(parent_id)
                     reviewed = report.get("engineering_checks_passed") is True
                     fill_color = grade_mask_color(parent_id, quality)
-                    annotated[pixels] = (.88 * annotated[pixels] + .12 * np.asarray(fill_color)).astype(np.uint8)
+                    alpha = self.presentation["mask_opacity"]
+                    annotated[pixels] = ((1-alpha) * annotated[pixels] + alpha * np.asarray(fill_color)).astype(np.uint8)
                     contours, _ = cv2.findContours(pixels.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
                     cv2.drawContours(annotated, contours, -1, color, 1)
                     mask_note = "Mask: Estimated" if reviewed else "Mask: Requires Review"
@@ -1099,12 +1201,17 @@ class CameraInspectionService:
                     mask_note = "Mask: Unavailable"
             if display["outlines"]:
                 cv2.rectangle(annotated, (left, top), (right, bottom), color, 1)
-            identity = f"Fish #{detection.track_id}" if detection.track_id is not None else "Acquiring ID"
+            number = (track or {}).get("fish_number")
+            identity = f"Fish #{number}" if number else (
+                "Needs Review" if analysis.get("terminal_review") else
+                "Finalized" if lock.get("locked") or (track or {}).get("grade_locked") else "Analyzing")
             label_parts: list[str] = []
             if display["fish_ids"]:
                 label_parts.append(f"{identity} · COUNTED" if counted else identity)
             if display["grades"]:
                 label_parts.append(str(quality or ("Ungraded" if counted else "Pending")))
+            if self.presentation["detector_score"] and display["confidence"]:
+                label_parts.append(f"det {detection.confidence:.0%}")
             if display["features"] and track and track.get("parts"):
                 regions = sorted({str(part.get("region", "")) for part in track["parts"] if isinstance(part, dict) and part.get("region")})
                 if regions:
@@ -1115,16 +1222,18 @@ class CameraInspectionService:
             if not label:
                 continue
             held = provisional_evidence(track, "Ungraded") if (
-                display["grades"] and track and (quality == "Ungraded" or counted and not quality)) else {}
+                self.presentation["provisional"] and display["grades"] and track and (quality == "Ungraded" or counted and not quality)) else {}
             if held:
                 # Hershey labels use ASCII. Reserve both lines in the same
                 # collision rectangle, keeping the primary outline neutral.
                 subtitle = held["provisional_display"].replace("\u00b7", "-")
                 accent = GRADE_COLORS_BGR.get(held["provisional_grade"], color)
                 draw_compact_label(annotated, label.replace("\u00b7", "-"), left, top, color, cv2, occupied,
-                                   secondary=(subtitle, accent))
-            else:
+                                   secondary=(subtitle, accent), size_factor=self.presentation["label_size"])
+            elif self.presentation["label_size"] == 1:
                 _draw_readable_label(annotated, label, left, top, color, cv2, occupied)
+            else:
+                draw_compact_label(annotated, label, left, top, color, cv2, occupied, size_factor=self.presentation["label_size"])
         return annotated
 
     def _annotate_debug_parts(self, annotated: Any, items: object, crop_bounds: CropBounds, color: tuple[int, int, int], prefix: str, cv2: Any, *, coordinate_space: str = "crop_local") -> None:
@@ -1320,12 +1429,15 @@ class CameraInspectionService:
         frame: Any | None = None,
         crop: Any | None = None,
         overlapping: bool = False,
+        batch: QualityBatch | None = None,
     ) -> None:
         """Attach Model 1 provenance without changing Model 2 grade evidence."""
 
+        source_index = batch.index if batch else self._frame_index
+        context = batch.context if batch else self._frame_mask_context
         summary = result.summary()
         prior = self._track_grades.get(detection.track_id)
-        sampling = getattr(self._frame_mask_context, "adaptive_segmentation", None) or {}
+        sampling = getattr(context, "adaptive_segmentation", None) or {}
         if prior and deferred_head_review(prior.analysis, summary.analysis,
                                            native_deferred=sampling.get("backend") == "geometry_only"):
             from src.inference.head_state import withhold_deferred_head
@@ -1335,10 +1447,31 @@ class CameraInspectionService:
         if candidate:
             verifier = self.model.candidate_verification
             minimum_part_confidence = result.analysis.get("model2_evidence", {}).get("part_evidence_threshold", 0.)
-            evidence = candidate_evidence(detection, result, crop_bounds, self._frame_index, overlapping=overlapping,
+            evidence = candidate_evidence(detection, result, crop_bounds, source_index, overlapping=overlapping,
                                           minimum_part_confidence=max(verifier.config.part_confidence, minimum_part_confidence))
-            verifier.corroborate(int(detection.track_id) - self._track_id_epoch_offset, **evidence)
+            verifier.corroborate(int(detection.track_id) - self._track_id_epoch_offset,
+                                captured_at=batch.captured_at if batch else None, **evidence)
         analysis = dict(summary.analysis)
+        trail = self._trails.get(detection.track_id)
+        if trail is not None:
+            received = monotonic()
+            trace = dict(analysis.get("quality_trace") or {})
+            trace["result_received"] = received
+            if is_lockable_verdict(summary, require_temporal_evidence=True):
+                trace["gates_satisfied"] = received
+            analysis["quality_trace"] = trace
+            trail.record(source_index, analysis, result.parts, received_at=received)
+            if self._sampling_policy.crack_shadow and not trail.ambiguity_streak:
+                from src.inference.crack_shadow import assess
+                try:
+                    shadow = assess(analysis, detection.track_id, source_index, trail.previous_crack)
+                    if shadow:
+                        analysis["crack_shadow"] = shadow
+                    trail.previous_crack = shadow
+                except (TypeError, ValueError, KeyError, IndexError):
+                    trail.previous_crack = None
+                    self._runtime_metrics.increment("crack_shadow_unavailable")
+            analysis["live_evidence"] = trail.snapshot()
         crop_height, crop_width = crop_shape[:2]
         analysis["model1_detection"] = {
             "confidence": detection.confidence,
@@ -1384,7 +1517,7 @@ class CameraInspectionService:
         }
         if self.debug_inference:
             LOGGER.info(
-                "[Model 2] Fish #%s detections=%s weighted_scores=%s final=%s (%s)",
+                "[Model 2] track %s detections=%s weighted_scores=%s final=%s (%s)",
                 detection.track_id,
                 model2_detections,
                 analysis["inference_debug"]["weighted_scores"],
@@ -1400,7 +1533,7 @@ class CameraInspectionService:
             "detection_threshold": getattr(self.model, "confidence_threshold", self.state.confidence_threshold),
             "tracker_backend": getattr(self.model, "tracker_backend", "iou_fallback"),
             "model2_inference_interval_frames": self.quality_interval,
-            "model2_inference_frame_id": self._frame_index,
+            "model2_inference_frame_id": source_index,
             "model2_candidate_grading_frames": analysis.get("candidate_frame_count"),
             "model2_usable_grading_frames": analysis.get("observation_count"),
         })
@@ -1409,31 +1542,37 @@ class CameraInspectionService:
         latest_quality = quality_details.get("latest") if isinstance(quality_details, dict) else None
         latest_quality = latest_quality if isinstance(latest_quality, dict) else {}
         analysis["inspection_source"] = {
-            "type": "live_camera", "frame_id": self._frame_index,
+            "type": "live_camera", "frame_id": source_index,
             "frame_width_px": frame.shape[1] if frame is not None else latest_quality.get("frame_width"),
             "frame_height_px": frame.shape[0] if frame is not None else latest_quality.get("frame_height"),
         }
         analysis["observation_accounting"] = {
             "model2_inference_interval_frames": self.quality_interval,
-            "model2_inference_frame_id": self._frame_index,
+            "model2_inference_frame_id": source_index,
             "candidate_grading_frames": analysis.get("candidate_frame_count"),
             "usable_grading_frames": analysis.get("observation_count"),
             "note": "Candidate and usable grading-frame counts are keyed to the persistent Model 1 track ID.",
         }
-        if frame is not None and not candidate:
+        if batch is None and frame is not None and not candidate:
             damage_seconds = self._record_surface_evidence(frame, detection, analysis)
         performance = analysis.get("performance") if isinstance(analysis.get("performance"), dict) else {}
         performance = dict(performance)
-        performance["observation_frame_id"] = self._frame_index
-        if frame is not None and not candidate:
+        performance["observation_frame_id"] = source_index
+        if batch is None and frame is not None and not candidate:
             performance["structural_damage_ms"] = milliseconds(damage_seconds)
-        detector_seconds = getattr(self.model, "last_inference_seconds", None)
+        detector_seconds = batch.detector_seconds if batch else getattr(self.model, "last_inference_seconds", None)
         performance["model1_inference_ms"] = round(float(detector_seconds) * 1000, 3) if detector_seconds is not None else None
         compute = getattr(self.quality_model, "compute", None)
         performance["compute_report"] = compute.to_dict() if compute is not None and hasattr(compute, "to_dict") else {}
         if frame is not None:
-            performance["mask_context"] = self._diagnostic_masks(frame).diagnostics()
+            performance["mask_context"] = (context if batch else self._diagnostic_masks(frame)).diagnostics()
             performance["mask_context_scope"] = "shared_frame_cumulative_at_this_observation; never sum across fish"
+        if batch is not None:
+            performance.update(capture_to_evidence_ms=round((monotonic()-batch.captured_at)*1000, 3),
+                               timing_scope="asynchronous_quality_from_source_frame")
+            analysis["frame_performance"] = {"source_frame": source_index,
+                "captured_monotonic": batch.captured_at, "timing_scope": performance["timing_scope"],
+                "model1_inference_ms": performance["model1_inference_ms"]}
         analysis["performance"] = performance
         serialized_parts = []
         for index, payload in enumerate(summary.parts):
@@ -1454,8 +1593,17 @@ class CameraInspectionService:
         # Durable live events use frame coordinates, while the renderer keeps
         # the original crop-local PartDetection objects below.
         summarized = replace(summary, parts=tuple(serialized_parts), analysis=analysis)
+        # Retain the strongest provisional evidence through an isolated bad
+        # observation. Never mask a new rejection or an integrity hold.
+        if (prior and prior.quality is None and summarized.quality is None
+                and prior.analysis.get("provisional_grade")
+                and analysis.get("verdict_reason_code") in {"UG_MISSING_PART_EVIDENCE", "UG_TEMPORAL_EVIDENCE"}
+                and not analysis.get("provisional_grade")
+                and (analysis.get("observation_count") or 0) <= (prior.analysis.get("observation_count") or 0)):
+            summarized = replace(prior, analysis={**prior.analysis, "latest_withheld_observation": {
+                "frame_id": source_index, "reason": analysis.get("verdict_reason_code")}})
         self._track_grades[detection.track_id] = summarized
-        self._last_segmented_frame[detection.track_id] = self._frame_index
+        self._last_segmented_frame[detection.track_id] = source_index
         overlay_observation = FishQualityObservation(
             summarized.track_id,
             summarized.quality,
@@ -1464,7 +1612,8 @@ class CameraInspectionService:
             dict(summarized.quality_votes),
             dict(summarized.analysis),
         )
-        self._latest_part_overlays[int(detection.track_id)] = (overlay_observation, crop_bounds, self._frame_index)
+        if batch is None:
+            self._latest_part_overlays[int(detection.track_id)] = (overlay_observation, crop_bounds, source_index)
         fresh.append((overlay_observation, crop_bounds))
         diagnostics = analysis.get("model2_debug") if isinstance(analysis.get("model2_debug"), Mapping) else {}
         raw = diagnostics.get("raw_detections", ()) if isinstance(diagnostics, Mapping) else ()
@@ -1478,7 +1627,10 @@ class CameraInspectionService:
         # observation's own timing rather than the model's last fish timing.
         for stage, key in (("grading_engine", "grading_engine_ms"), ("hsv", "hsv_processing_ms"),
                            ("color", "color_processing_ms"), ("texture", "texture_processing_ms"),
+                           ("supporting_measurement", "supporting_measurement_ms"),
+                           ("native_crack", "native_crack_ms"), ("mask_processing", "mask_preprocessing_ms"),
                            ("grading_policy", "grading_policy_ms"), ("geometry", "geometry_processing_ms"),
+                           ("feature_normalization", "feature_normalization_ms"),
                            ("structural_damage", "structural_damage_ms")):
             elapsed_ms = performance.get(key)
             if isinstance(elapsed_ms, (int, float)) and not isinstance(elapsed_ms, bool):
@@ -1496,7 +1648,7 @@ class CameraInspectionService:
         self._frame_damage_flags[track_id] = flags
         started = monotonic()
         damage = parent_damage(frame, bounds, track_id, mask_context=self._diagnostic_masks(frame),
-                               parent_context=flags, frame_id=self._frame_index)
+                               parent_context=flags, frame_id=self._frame_index, single_use=True)
         elapsed = monotonic() - started
         self._frame_damage_results[track_id] = (dict(damage), bounds)
         damage.pop("overlay_mask", None)
@@ -1507,13 +1659,33 @@ class CameraInspectionService:
         self._latest_damage_evidence[track_id] = dict(damage)
         return elapsed
 
+    def _retire_evidence(self, retained_ids):
+        for key in self._trails.keys() - retained_ids:
+            trail = self._trails.pop(key)
+            if not self.state.tracking.is_grade_locked(key):
+                trail.terminal_reason = trail.terminal_reason or "inspection_ended_without_verdict"
+                if self.audit:
+                    self.audit.emit(self.session_id, "evidence_retired", identity=key,
+                        recorded=self.state.tracking.is_counted(key), reason=trail.terminal_reason)
+            if self.state.tracking.is_counted(key):
+                self.state.tracking.update_event_analysis(key, {"live_evidence": {**trail.snapshot(), "retired": True},
+                    **({"terminal_review": trail.terminal_reason} if trail.terminal_reason else {})})
+
     def _prune_track_evidence(self, retained_ids: set[int]) -> None:
         """Keep Model 2 state only while the domain tracker retains its identity."""
         self._decision_samples.intersection_update(retained_ids)
+        # A late worker still owns its source evidence even after the track is
+        # no longer visible. Archive accounting once that result is consumed.
+        pending = {d.track_id for d in self._pending_quality[0].selected} if self._pending_quality else set()
+        self._retire_evidence(retained_ids | pending)
+        if self._quality_pool is not None:
+            self.state.tracking.prune_live_cache(retained_ids | pending | self._pending_finalizations)
+        self._latest_damage_evidence = {k: v for k,v in self._latest_damage_evidence.items() if k in retained_ids}
+        self._last_sample_time = {k: v for k,v in self._last_sample_time.items() if k in retained_ids}
         self._track_grades = {track_id: grade for track_id, grade in self._track_grades.items() if track_id in retained_ids}
         self._last_segmented_frame = {track_id: seen for track_id, seen in self._last_segmented_frame.items() if track_id in retained_ids}
         self._latest_part_overlays = {track_id: overlay for track_id, overlay in self._latest_part_overlays.items() if track_id in retained_ids}
-        if self.quality_model is not None and hasattr(self.quality_model, "prune_tracks"):
+        if self._pending_quality is None and self.quality_model is not None and hasattr(self.quality_model, "prune_tracks"):
             self.quality_model.prune_tracks(retained_ids)
 
     def _record_model2_failures(self, frame: Any, detections: list[Any], message: str) -> None:
@@ -1541,7 +1713,7 @@ class CameraInspectionService:
                 self._latest_part_overlays.pop(track_id, None)
                 self._last_segmented_frame.pop(track_id, None)
             except Exception:
-                LOGGER.exception("Could not build Model 2 abstention for Fish #%s; recording a minimal failure result.", track_id)
+                LOGGER.exception("Could not build Model 2 abstention for track %s; recording a minimal failure result.", track_id)
                 if isinstance(self.quality_model, YoloQualityModel):
                     self.quality_model.discard_tracks({track_id})
                 self._track_grades[track_id] = QualitySummary(track_id, None, None, analysis={
@@ -1556,6 +1728,8 @@ class CameraInspectionService:
         if verifier is None or detection.lifecycle != FishLifecycle.CONFIRMED or detection.track_id is None:
             return False
         track_id = int(detection.track_id)
+        if self.state.tracking.is_counted(track_id) and self.state.tracking.is_grade_locked(track_id):
+            return False
         previous = self._track_grades.get(track_id)
         if previous and previous.analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION:
             return True
@@ -1580,9 +1754,201 @@ class CameraInspectionService:
         self._latest_part_overlays.pop(track_id, None)
         return True
 
+    def drain_session_evidence(self):
+        """Run under the processing lock while the original durable target is still active."""
+        self._finish_quality(wait=True)
+        self._collect_surfaces(wait=True)
+        self._retire_evidence(set())
+
+    def _collect_surfaces(self, *, wait=False):
+        while self._surface_jobs and (wait or self._surface_jobs[0][1].done()):
+            batch, future = self._surface_jobs.pop(0)
+            try:
+                rows = future.result()
+            except Exception:
+                LOGGER.exception("Optional surface analysis failed for frame %s", batch.index)
+                rows = {d.track_id: ({"surface_damage": {"status": "unavailable",
+                        "reason": "background_surface_failed", "used_for_grading": False}}, 0.)
+                        for d in batch.selected}
+                self._runtime_metrics.increment("surface_failures")
+            if batch.generation != self._quality_generation:
+                continue
+            for key, (updates, elapsed) in rows.items():
+                grade = self._track_grades.get(key)
+                current = grade and (grade.analysis.get("inspection_source") or {}).get("frame_id") == batch.index
+                if current:
+                    self._track_grades[key] = replace(grade, analysis={**grade.analysis, **updates,
+                        "performance": {**grade.analysis.get("performance", {}),
+                        "structural_damage_scope": "background", "structural_damage_ms": round(elapsed*1000, 3)}})
+                    self._latest_damage_evidence[key] = updates["surface_damage"]
+                attached = self.state.tracking.attach_surface(key, batch.index, updates, elapsed)
+                if not attached and not current:
+                    self._runtime_metrics.increment("superseded_surfaces")
+        if wait and self._surface_pool is not None:
+            self._surface_pool.shutdown()
+            self._surface_pool = None
+
+    def _finish_quality(self, *, wait=False, discard=False):
+        """Only the tracking owner publishes results. Reset waits for outstanding native work."""
+        self._collect_surfaces()
+        pending = self._pending_quality
+        if pending is None:
+            return
+        batch, future = pending
+        if not wait and not future.done():
+            return
+        self._pending_quality = None
+        verifier = getattr(self.model, "candidate_verification", None)
+        try:
+            self._consume_quality(batch, future, discard=discard)
+        finally:
+            if verifier is not None:
+                verifier.end_quality_batch()
+
+    def _consume_quality(self, batch, future, *, discard):
+        if discard or batch.generation != self._quality_generation:
+            # Cancel unstarted work, or wait for a running model before resetting its caches.
+            # A failed job from another generation must not back off this one.
+            if not future.cancel():
+                future.exception()
+            self._runtime_metrics.increment("discarded_old_quality_batches")
+            return
+        try:
+            observations = future.result()
+        except Exception as exc:
+            LOGGER.exception("Live quality job failed for frame %s", batch.index)
+            message = f"Model 2 frame {batch.index} failed: {exc}"
+            self.state.set_segmenter("error", self.quality_model.name, str(self.quality_model.weights_path), message)
+            self._decision_samples.difference_update(d.track_id for d in batch.selected)
+            self._runtime_metrics.increment("failed_quality_batches")
+            self._model2_failure_count = min(6, self._model2_failure_count + 1)
+            self._model2_retry_after = monotonic() + min(5., .25 * 2**(self._model2_failure_count-1))
+            if self.audit:
+                for detection in batch.selected:
+                    self.audit.emit(self.session_id, "quality_error", identity=detection.track_id,
+                        frame_id=batch.index, reason=str(exc), finalization_blockers=["quality_job_failed"])
+            self._finalize_ready_tracks()
+            return
+        finally:
+            if self._sam_schedule is not None:
+                self._sam_schedule.record(batch.context.diagnostics().get("segmentation_ms", 0.))
+        if self._model2_failure_count:
+            self._model2_failure_count = 0
+            self._model2_retry_after = 0.
+            self.state.set_segmenter("ready", self.quality_model.name, str(self.quality_model.weights_path),
+                                     "Quality Model inference recovered.")
+        selected_frames = []
+        surfaces = []
+        for detection, result, bounds, analysis in observations:
+            key = detection.track_id
+            trail = self._trails.get(key)
+            association = (analysis.get("quality_inference") or {}).get("association") or {}
+            reason = ("missing_result" if result is None else
+                      "identity_mismatch" if result.track_id != key or key not in batch.flags
+                          or analysis.get("fish_id") not in (None, key) else
+                      "source_frame_mismatch" if association.get("frame_id") not in (None, batch.index) else
+                      "identity_retired" if trail is None or trail.first > batch.captured_at else
+                      "out_of_order_result" if batch.index <= max(trail.last_result_frame,
+                          self._last_segmented_frame.get(key, -1)) else None)
+            if reason:
+                self._runtime_metrics.increment("invalidated_quality_results")
+                if self.audit:
+                    self.audit.emit(self.session_id, "quality_invalidated", identity=key,
+                                    frame_id=batch.index, reason=reason)
+                continue
+            if self.state.tracking.is_grade_locked(key):
+                self._runtime_metrics.increment("invalidated_quality_results")
+                if self.audit:
+                    self.audit.emit(self.session_id, "quality_skipped", identity=key, frame_id=batch.index,
+                        reason="already_finalized", grade=self.state.tracking.locked_grade(key))
+                continue
+            # Admit optional work only after mandatory inference. A busy
+            # diagnostic worker must never move a whole batch of surface
+            # measurements onto the grading thread.
+            run_surface = batch.defer_surface and (not batch_options.SURFACE or len(self._surface_jobs) < 2)
+            if batch.defer_surface and not run_surface:
+                analysis["surface_damage"] = {"status": "unavailable", "frame_id": batch.index,
+                    "reason": "supplementary_queue_full", "used_for_grading": False}
+                self._runtime_metrics.increment("surface_skipped_busy")
+            self._record_quality_observation(detection, replace(result, analysis=analysis), bounds,
+                (bounds.height, bounds.width, batch.frame.shape[2]), [], frame=batch.frame,
+                overlapping=batch.flags[key]["overlapping"], batch=batch)
+            grade = self._track_grades[key]
+            if (grade.analysis.get("inspection_source") or {}).get("frame_id") == batch.index:
+                self._latest_damage_evidence[key] = analysis["surface_damage"]
+                if run_surface:
+                    surfaces.append((detection, result, bounds, analysis))
+            confirmation = None
+            if detection.lifecycle == FishLifecycle.CANDIDATE and is_lockable_verdict(grade, require_temporal_evidence=True):
+                confirmation = self.model.candidate_verification.publish_ready(key - self._track_id_epoch_offset)
+                if confirmation is not None:
+                    latest, seen, visible = confirmation
+                    confirmation = (replace(latest, track_id=key), seen, visible)
+            if self.presentation["thumbnails"] and not self.state.tracking.is_counted(key) and grade.quality:
+                import cv2
+                grade = replace(grade, analysis={**grade.analysis,
+                    **operator_camera.thumbnail(batch.frame, detection.bbox, cv2)})
+            now = monotonic()
+            accepted = self.state.accept_quality_result(grade, confirmation=confirmation,
+                decision_timestamp=now, processing_time_ms=(now - batch.captured_at) * 1000)
+            if accepted and self.state.tracking.is_grade_locked(key):
+                selected_frames.append(key)
+                self._runtime_metrics.record_latency("first_detection_to_verdict", now - trail.first)
+                self._pending_finalizations.add(key)
+            if self.audit:
+                self.audit.emit(self.session_id, "quality_result", identity=key, frame_id=batch.index,
+                    accepted=accepted, observation=(analysis.get("temporal_stability") or {}).get("current_observation"),
+                    trace=grade.analysis.get("quality_trace"), **verdict_diagnostics(grade.analysis,
+                        confirmed=accepted or detection.lifecycle == FishLifecycle.CONFIRMED,
+                        locked=self.state.tracking.is_grade_locked(key), recorded=self.state.tracking.is_counted(key)),
+                    grade=grade.quality, reason=grade.analysis.get("verdict_reason_code"),
+                    regions=grade.analysis.get("observed_regions"),
+                    qualified_regions=(grade.analysis.get("temporal_stability") or {}).get("regional_observations"),
+                    required_deficit=(grade.analysis.get("temporal_stability") or {}).get("required_region_deficit"),
+                    assignment=(grade.analysis.get("quality_inference") or {}).get("association", {}).get("status"),
+                    head_state=(grade.analysis.get("head_integrity") or {}).get("classification"),
+                    observations=grade.analysis.get("observation_count"), age_ms=round((monotonic()-batch.captured_at)*1000,2),
+                    timings={k:v for k,v in (analysis.get("performance") or {}).items() if k.endswith("_ms")})
+        self._selected_frames.offer(batch, self.session_id, selected_frames, self._runtime_metrics)
+        if surfaces:
+            if self._surface_pool is None:
+                priority = (dict(initializer=configure_surface_worker, initargs=(self._runtime_metrics,))
+                            if batch_options.SURFACE else {})
+                self._surface_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-surface", **priority)
+            future = self._surface_pool.submit(batch.supplementary, surfaces, self._runtime_metrics)
+            self._surface_jobs.append((batch, future))
+            future.add_done_callback(lambda _: self._latest_frames.wake())
+        self._last_batch_seconds = max(0., monotonic() - batch.captured_at)
+        self._runtime_metrics.record_latency("capture_to_quality_result", self._last_batch_seconds)
+        self._finalize_ready_tracks()
+
+    def _finalize_ready_tracks(self):
+        if self._pending_quality is not None:
+            return
+        while self._pending_finalizations:
+            key = self._pending_finalizations.pop()
+            try:
+                if (isinstance(self.quality_model, YoloQualityModel)
+                        and hasattr(self.quality_model, "_inspection_measurements")
+                        and not self.state.tracking.is_grade_locked(key)):
+                    best_frame = self.quality_model.finalize_track(key, lock_measurements=False)
+                else:
+                    best_frame = self.quality_model.finalize_track(key)
+                if best_frame:
+                    self.state.tracking.update_event_analysis(key, {"best_frame": best_frame})
+            except Exception as exc:
+                LOGGER.exception("Representative crop finalization failed")
+                self.state.set_segmenter("error", self.quality_model.name, str(self.quality_model.weights_path),
+                                         f"Best-frame finalization failed: {exc}")
+
     def process_frame(self, frame: Any, cv2: Any, *, captured_at: float | None = None) -> Any:
         """Run the active mode for one frame; exposed for webcam-free tests."""
 
+        processing_started = monotonic()
+        publishing_quality = self._pending_quality is not None and self._pending_quality[1].done()
+        self._finish_quality()
+        if publishing_quality:
+            self._runtime_metrics.record_latency("quality_publication", monotonic()-processing_started)
         self.state.set_frame_size(frame.shape[1], frame.shape[0])
         self._frame_mask_context = None
         self._frame_damage_flags = {}
@@ -1593,7 +1959,6 @@ class CameraInspectionService:
             detections = self.model.predict(frame)
             self._update_image_statistics(frame, detections, cv2)
             return self._annotate_part_preview(frame, detections, cv2)  # type: ignore[arg-type]
-        processing_started = monotonic()
         verifier = self.model.candidate_verification if isinstance(self.model, YoloFishDetector) else None
         detected = (self.model.predict(frame, timestamp=captured_at)
                     if captured_at is not None and isinstance(self.model, YoloFishDetector) else self.model.predict(frame))
@@ -1636,6 +2001,7 @@ class CameraInspectionService:
         fresh: list[tuple[FishQualityObservation, CropBounds]] = []
         eligible: list[Any] = []
         scheduled_track_ids: set[int] = set()
+        review_ids: set[int] = set()
         foreground_budget = 2
         # Detector association and evidence expiry share the frame's capture
         # time. Slow inference must not age an already captured observation.
@@ -1649,11 +2015,18 @@ class CameraInspectionService:
         retained_ids = ({key + self._track_id_epoch_offset for key in verifier.retained_ids()}
                         if verifier is not None else None)
         self._prune_track_evidence(retained_ids if retained_ids is not None else set(existing_tracks))
+        digest = None
         for index, detection in enumerate(detections):
             if detection.track_id is None:
                 self._record_model2_skip("untracked_detection")
                 continue
             track_id = int(detection.track_id)
+            trail = self._trails.setdefault(track_id, EvidenceTrail(frame_timestamp))
+            transit = self._sampling_policy.transit_seconds
+            if transit is not None:
+                trail.deadline = trail.first + transit
+            distance = self.state.tracking.config.distance(detection.center, frame_size)
+            trail.observe(frame_timestamp, distance)
             if (verifier is not None and detection.lifecycle == FishLifecycle.CANDIDATE
                     and verifier.has_rejected_label(detection)):
                 identity = track_id - self._track_id_epoch_offset
@@ -1669,29 +2042,93 @@ class CameraInspectionService:
                 detection, = self._scope_tracker_ids(verifier.publish([unscoped]))
                 detections[index] = detection
             if self._apply_model1_rejection(detection, verifier):
+                trail.skips["model1_direct_rejection"] += 1
                 self._record_model2_skip("model1_direct_rejection")
                 continue
             existing_track = existing_tracks.get(track_id)
             counted = bool((existing_track or {}).get("counted")) or self.state.tracking.is_counted(track_id)
             # Active Ungraded tracks can accrue evidence after crossing.
             # Retired counted identities still inform ownership as neighbors.
-            finalized = (counted and existing_track is None) or (
-                self.state.tracking.is_grade_locked(track_id)
-                and (detection.lifecycle == FishLifecycle.CONFIRMED or counted)
-            )
-            if isinstance(self.quality_model, YoloQualityModel) and finalized:
+            if (counted and existing_track is None) or self.state.tracking.is_grade_locked(track_id):
+                self._latest_part_overlays.pop(track_id, None)
+                trail.skips["finalized_track"] += 1
                 self._record_model2_skip("finalized_track")
                 continue
+            if trail.deadline is not None and frame_timestamp >= trail.deadline:
+                # A sample captured in time retains its full opportunity to settle.
+                if self._pending_quality and any(d.track_id == track_id for d in self._pending_quality[0].selected):
+                    trail.skips["awaiting_last_observation"] += 1
+                    continue
+                if detection.lifecycle in (None, FishLifecycle.CONFIRMED) and not trail.terminal_reason:
+                    prior = self._track_grades.get(track_id, QualitySummary(track_id, None, None))
+                    if is_lockable_verdict(prior, require_temporal_evidence=True):
+                        review_ids.add(track_id)
+                        continue
+                    trail.terminal_reason = "UG_INSPECTION_DISTANCE_EXHAUSTED"
+                    review = {**prior.analysis, "terminal_review": trail.terminal_reason,
+                              "verdict_reason_code": trail.terminal_reason,
+                              "reason_codes": [trail.terminal_reason, *(prior.analysis.get("reason_codes") or [])],
+                              "verdict_reason_text": "Insufficient verified evidence in the measured inspection area.",
+                              "live_evidence": trail.snapshot()}
+                    from src.inference.final_verdict import publish
+                    publish(review, None, None)
+                    self._track_grades[track_id] = replace(prior, quality=None, quality_confidence=None, analysis=review)
+                    review_ids.add(track_id)
+                    self._runtime_metrics.increment("deadline_reviews")
+                trail.skips["inspection_distance_exhausted"] += 1
+                continue
             if track_id in scheduled_track_ids:
+                trail.skips["duplicate_track_same_frame"] += 1
                 self._record_model2_skip("duplicate_track_same_frame")
                 continue
             priority = verifier is not None and verifier.priority_sample(track_id - self._track_id_epoch_offset)
+            if trail.deadline is not None:
+                priority |= trail.near_decision(self.quality_interval, self._last_batch_seconds)
             last_sample = self._last_segmented_frame.get(track_id)
+            if verifier is not None and last_sample is not None:
+                prior = self._track_grades.get(track_id)
+                temporal = (prior.analysis.get("temporal_stability") or {}) if prior else {}
+                needs_more = not temporal.get("ready")
+                # Revisit a confirmed fish as soon as a second independent
+                # capture is available. Do not wait for the line or a fixed FPS.
+                short = needs_more and temporal.get("evidence_bearing_frame_count", 0) > 0
+                priority |= trail.due(self.quality_interval, self._last_batch_seconds,
+                                      self._sampling_policy.maximum_wait_seconds, needs_more)
+                priority |= short and (detection.lifecycle == FishLifecycle.CONFIRMED or -.15 <= distance <= .04)
             if not priority and last_sample is not None and self._frame_index - last_sample < self.quality_interval:
+                # The preceding in-flight result may have satisfied the deferred request.
+                trail.waiting_since = None
+                trail.skips["interval_not_due"] += 1
                 self._record_model2_skip("interval_not_due")
                 continue
+            if self._pending_quality is not None:
+                # Keep the raw opportunity count comparable with archived sessions.
+                trail.skips["quality_worker_busy"] += 1
+                self._record_model2_skip("quality_worker_busy")
+                self._runtime_metrics.increment("quality_deferred" if trail.defer(frame_timestamp)
+                                                else "quality_coalesced")
+                continue
+            if self._quality_pool is not None:
+                if monotonic() < self._model2_retry_after:
+                    trail.skips["error_backoff"] += 1
+                    self._record_model2_skip("error_backoff")
+                    continue
+                if digest is None:
+                    digest = sha256(memoryview(frame) if frame.flags.c_contiguous else frame.tobytes()).hexdigest()
+                window = self.quality_model._grading_engine.config.temporal_evidence_limit
+                if not trail.remember_pixels(digest, window):
+                    trail.skips["duplicate_source_pixels"] += 1
+                    self._record_model2_skip("duplicate_source_pixels")
+                    continue
             scheduled_track_ids.add(track_id)
+            if trail.waiting_since is not None:
+                self._runtime_metrics.record_latency("sampling_wait", frame_timestamp - trail.waiting_since)
+            trail.mark_attempt(frame_timestamp)
+            self._last_sample_time[track_id] = frame_timestamp
             eligible.append(detection)
+        if self._quality_pool is not None and monotonic() < self._model2_retry_after:
+            eligible.clear()
+            scheduled_track_ids.clear()
         if self.quality_model is not None and eligible and monotonic() < self._model2_retry_after:
             self._record_model2_failures(frame, eligible, "Model 2 retry is temporarily delayed after an inference failure.")
         elif self.quality_model is not None and eligible:
@@ -1699,6 +2136,20 @@ class CameraInspectionService:
             try:
                 if isinstance(self.quality_model, YoloQualityModel) and self.quality_model.model is not None:
                     live_source = self._live_source_context(detections)
+                    # Rotate the two optional isolated crop attempts. First
+                    # consider tracks that have never had a retry, then those
+                    # with the oldest retry. Tie-break by predicted deadline.
+                    def retry_order(item):
+                        trail = self._trails[item.track_id]
+                        prior = self._track_grades.get(item.track_id)
+                        temporal = prior.analysis.get("temporal_stability") or {} if prior else {}
+                        remaining = (temporal.get("minimum_valid_frames") or 0) - (
+                            temporal.get("evidence_bearing_frame_count") or 0)
+                        return (trail.last_crop,
+                                not trail.near_decision(self.quality_interval, self._last_batch_seconds),
+                                remaining != 1,
+                                item.lifecycle != FishLifecycle.CONFIRMED, trail.first)
+                    live_source["crop_retry_order"] = [d.track_id for d in sorted(eligible, key=retry_order)]
                     # Both inference modes need every visible neighbor for
                     # mask ownership, including finalized and untracked fish.
                     tracked_ids = {int(item.track_id) for item in detections if item.track_id is not None}
@@ -1720,7 +2171,12 @@ class CameraInspectionService:
                         chosen_backend = self._sam_schedule.choose(
                             parents, self._frame_index, decision_refresh=bool(pending))
                         if chosen_backend == "mobilesam_experimental":
-                            self._decision_samples.update(pending)
+                            for key in pending:
+                                if self._trails[key].ambiguity_streak >= 2:
+                                    self._trails[key].recovery_attempted = True
+                                    self._runtime_metrics.increment("ambiguity_native_refresh")
+                                else:
+                                    self._decision_samples.add(key)
                         self._frame_mask_context = RuntimeMaskContext(frame, frame_id=self._frame_index, backend=chosen_backend)
                         self._frame_mask_context.adaptive_segmentation = {
                             **self._sam_schedule.diagnostics(), "backend": chosen_backend,
@@ -1749,22 +2205,51 @@ class CameraInspectionService:
                         self._record_quality_observation(detection, result, bounds, crop.shape, fresh, frame=frame, crop=crop)
                         completed_ids.add(int(detection.track_id))
                 elif self.quality_model.model is not None and isinstance(self.quality_model, YoloQualityModel) and self.quality_inference_mode == "full_frame":
-                    full_frame_results = self.quality_model.predict_full_frame(
-                        frame, parents, frame_id=self._frame_index,
-                        grade_track_ids={int(item.track_id) for item in eligible},
-                        source_context=live_source,
-                        mask_context=self._frame_mask_context,
-                    )
-                    self._runtime_metrics.record_call("model2")
-                    self._runtime_metrics.record_latency("model2_inference", self.quality_model.last_inference_seconds)
-                    self._runtime_metrics.record_latency("association", self.quality_model.last_association_seconds)
-                    self._runtime_metrics.record_latency("roi_extraction", self.quality_model.last_full_frame_roi_seconds)
-                    self._runtime_metrics.record_latency("part_assignment", self.quality_model.last_part_assignment_seconds)
-                    for detection in eligible:
-                        result, bounds = full_frame_results[int(detection.track_id)]
-                        self._record_quality_observation(detection, result, bounds, (bounds.height, bounds.width, frame.shape[2]), fresh,
-                                                         frame=frame, crop=frame[bounds.y1:bounds.y2, bounds.x1:bounds.x2])
-                        completed_ids.add(int(detection.track_id))
+                    # A requested part/mask overlay has to be rendered on the source image.
+                    display = self.state.current_display_settings()
+                    synchronous_overlay = self.debug_enabled or any(display.get(k) for k in (
+                        "part_overlays", "features", "fish_masks", "damage_overlays", "roi_boundary",
+                        "fish_measurements", "fish_texture", "fish_brightness"))
+                    if self._quality_pool is not None and not synchronous_overlay:
+                        # A bytes-backed snapshot enables the mask provider's audited digest cache.
+                        # A camera buffer or a writable view cannot safely be reused by a worker.
+                        pixels = np.frombuffer(frame.tobytes(), dtype=frame.dtype).reshape(frame.shape)
+                        context = RuntimeMaskContext(pixels, frame_id=self._frame_index,
+                                                     backend=self._frame_mask_context.backend)
+                        if hasattr(self._frame_mask_context, "adaptive_segmentation"):
+                            context.adaptive_segmentation = self._frame_mask_context.adaptive_segmentation
+                        background = self.performance_profile == "realtime" and context._experimental is not None
+                        if background and not batch_options.SURFACE and len(self._surface_jobs) >= 2:
+                            background = False
+                            self._runtime_metrics.increment("surface_inline_fallback")
+                        batch = QualityBatch(self._quality_generation, self._frame_index, frame_timestamp,
+                            pixels, context, tuple(parents), tuple(eligible), live_source,
+                            self._frame_damage_flags, self.model.last_inference_seconds, defer_surface=background)
+                        future = self._quality_pool.submit(batch.run, self.quality_model, self._runtime_metrics)
+                        self._pending_quality = (batch, future)
+                        verifier.begin_quality_batch(d.track_id - self._track_id_epoch_offset for d in eligible)
+                        # Wake the tracking owner. Never mutate tracking or session state on the model thread.
+                        future.add_done_callback(lambda _: self._latest_frames.wake())
+                        # Rendering and tracking must not touch the worker's mutable mask cache.
+                        self._frame_mask_context = None
+                        scheduled_track_ids.clear()
+                    else:
+                        full_frame_results = self.quality_model.predict_full_frame(
+                            frame, parents, frame_id=self._frame_index,
+                            grade_track_ids={int(item.track_id) for item in eligible},
+                            source_context=live_source,
+                            mask_context=self._frame_mask_context,
+                        )
+                        self._runtime_metrics.record_call("model2")
+                        self._runtime_metrics.record_latency("model2_inference", self.quality_model.last_inference_seconds)
+                        self._runtime_metrics.record_latency("association", self.quality_model.last_association_seconds)
+                        self._runtime_metrics.record_latency("roi_extraction", self.quality_model.last_full_frame_roi_seconds)
+                        self._runtime_metrics.record_latency("part_assignment", self.quality_model.last_part_assignment_seconds)
+                        for detection in eligible:
+                            result, bounds = full_frame_results[int(detection.track_id)]
+                            self._record_quality_observation(detection, result, bounds, (bounds.height, bounds.width, frame.shape[2]), fresh,
+                                                             frame=frame, crop=frame[bounds.y1:bounds.y2, bounds.x1:bounds.x2])
+                            completed_ids.add(int(detection.track_id))
                 elif self.quality_model.model is not None:
                     for detection in eligible:
                         roi_started = monotonic()
@@ -1772,7 +2257,7 @@ class CameraInspectionService:
                         self._runtime_metrics.record_latency("roi_extraction", monotonic() - roi_started)
                         if self.debug_inference:
                             LOGGER.info(
-                                "[Model 1] Fish #%s confidence=%.2f%% bbox=%s -> Model 2 %s=%sx%s",
+                                "[Model 1] track %s confidence=%.2f%% bbox=%s -> Model 2 %s=%sx%s",
                                 detection.track_id,
                                 detection.confidence * 100,
                                 tuple(round(value, 1) for value in detection.bbox),
@@ -1830,7 +2315,7 @@ class CameraInspectionService:
                 affected = [item for item in eligible if int(item.track_id) not in completed_ids and not bool(existing_tracks.get(int(item.track_id), {}).get("counted"))]
                 self._record_model2_failures(frame, affected, message)
             finally:
-                if self._sam_schedule is not None:
+                if self._sam_schedule is not None and self._pending_quality is None:
                     # Record the shared frame's segmentation once in either
                     # inference mode, including a failed optional decoder.
                     self._sam_schedule.record(self._frame_mask_context.diagnostics().get("segmentation_ms", 0.))
@@ -1852,6 +2337,9 @@ class CameraInspectionService:
         for detection in detections:
             overlay = self._latest_part_overlays.get(int(detection.track_id)) if detection.track_id is not None else None
             compatible = bool(overlay and overlay[0].parts)
+            if self._quality_pool is not None and self._pending_quality is not None:
+                # Outstanding evidence is unknown, never a hard negative.
+                continue
             self._save_hard_negative_candidate(frame, detection, model2_compatible=compatible)
             for row in self._last_model1_debug:
                 if row.get("track_id") == detection.track_id:
@@ -1872,17 +2360,34 @@ class CameraInspectionService:
                     },
                     "frame_performance": prefix_performance,
                 },
-            )
+            ) if self._last_segmented_frame.get(track_id) == self._frame_index else grade
             for track_id, grade in self._track_grades.items()
         }
         tracking_started = monotonic()
+        # Keep a verified track available only to its outstanding evidence.
+        # The verifier's association/recovery window is independent of this retention.
+        if retained_ids is not None and self._pending_quality is not None:
+            retained_ids.update(d.track_id for d in self._pending_quality[0].selected)
+
+        def event_metadata(track):
+            # Include source-frame details in the initial write instead of
+            # issuing a second database update for every new inspection.
+            performance = track.quality_analysis.get("performance") or {}
+            return {"performance": {**performance, "tracking_ms": round((monotonic()-tracking_started)*1000, 3)},
+                    **(operator_camera.thumbnail(frame, track.bbox, cv2) if self.presentation["thumbnails"] else {}),
+                    **({"live_evidence": self._trails[track.track_id].snapshot()}
+                       if track.track_id in self._trails else {})}
+
         events = self.state.process_detections(
             detections,
             frame_size,
             timestamp=frame_timestamp,
-            grades=self._track_grades,
+            grades={key: grade for key, grade in self._track_grades.items()
+                    if key in scheduled_track_ids or key in review_ids or key not in existing_tracks
+                    or grade.analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION},
             processing_time_ms=processing_time_ms,
             retained_track_ids=retained_ids,
+            event_metadata=event_metadata,
         )
         tracking_ms = (monotonic() - tracking_started) * 1000
         self._runtime_metrics.record_latency("event_tracking", tracking_ms / 1000.0)
@@ -1895,28 +2400,19 @@ class CameraInspectionService:
                 deadline_status = conveyor_timing.get("deadline_status")
                 if deadline_status in {"met", "missed"}:
                     self._runtime_metrics.increment(f"decision_deadline_{deadline_status}")
-            event_performance = event.analysis.get("performance") if isinstance(event.analysis.get("performance"), dict) else {}
-            self.state.tracking.update_event_analysis(
-                event.track_id,
-                {"performance": {**event_performance, "tracking_ms": round(tracking_ms, 3)}},
-            )
         if self.quality_model is not None and hasattr(self.quality_model, "finalize_track"):
-            for event in events:
-                try:
-                    best_frame = self.quality_model.finalize_track(event.track_id)
-                    if best_frame:
-                        self.state.tracking.update_event_analysis(event.track_id, {"best_frame": best_frame})
-                except Exception as exc:
-                    # Representative crop saving is optional; never lose a
-                    # count or AI result because it failed after finalization.
-                    self.state.set_segmenter("error", self.quality_model.name, str(self.quality_model.weights_path), f"Best-frame finalization failed: {exc}")
+            self._pending_finalizations.update(event.track_id for event in events)
+            # A crossing may already own an Ungraded record. Its eventual
+            # synchronous lock must freeze measurements just like a delayed lock.
+            self._pending_finalizations.update(key for key, track in existing_tracks.items()
+                if track.get("counted") and not track.get("grade_locked") and self.state.tracking.is_grade_locked(key))
+            self._finalize_ready_tracks()
         overlay_started = perf_counter()
-        # Preserve the last real Model 2 boxes for each still-active track
-        # between scheduled Model 2 frames. Previously ``fresh`` made boxes
-        # vanish for the interval gap even when the UI control was enabled.
+        # A cached grade is track evidence. A cached box belongs to its source frame.
         visible_ids = {int(item.track_id) for item in detections
                        if item.track_id is not None and item.lifecycle != FishLifecycle.CANDIDATE}
-        overlays = [(observation, bounds) for track_id, (observation, bounds, _frame_id) in self._latest_part_overlays.items() if track_id in visible_ids]
+        overlays = [(observation, bounds) for track_id, (observation, bounds, frame_id) in self._latest_part_overlays.items()
+                    if track_id in visible_ids and (frame_id == self._frame_index or verifier is None)]
         label_rects: list[tuple[int, int, int, int]] = []
         annotated = self._annotate_quality(self._annotate(frame, detections, cv2, label_rects), overlays, cv2, label_rects)
         annotation_seconds = perf_counter() - overlay_started
@@ -1930,7 +2426,39 @@ class CameraInspectionService:
         )
         self._runtime_metrics.record_latency("overlay_rendering", annotation_seconds)
         self._runtime_metrics.record_latency("total_processing", final_seconds)
+        if self.audit is not None:
+            self._audit_frame(detections, events, verifier, frame_timestamp, processing_started)
         return annotated
+
+    def _audit_frame(self, detections, events, verifier, captured, started):
+        tracks = {row["track_id"]: row for row in self.state.tracking.active_tracks()}
+        verification = verifier.diagnostics() if verifier else {}
+        in_flight = {d.track_id for d in self._pending_quality[0].selected} if self._pending_quality else set()
+        rows = []
+        for item in detections:
+            track = tracks.get(item.track_id, {})
+            if track.get("line_crossed_monotonic") == captured:
+                trail = self._trails.get(item.track_id)
+                if trail is not None:
+                    self._runtime_metrics.record_latency("first_detection_to_line", captured - trail.first)
+                self.audit.emit(self.session_id, "line_crossed", identity=item.track_id, captured=captured)
+            grade = self._track_grades.get(item.track_id)
+            analysis = grade.analysis if grade and not track.get("grade_locked") else track.get("analysis", {})
+            rows.append(dict(detection_index=item.detection_index, native_id=item.native_track_id,
+                             **verdict_diagnostics(analysis, confirmed=bool(track), locked=bool(track.get("grade_locked")),
+                                 recorded=bool(track.get("counted")), in_flight=item.track_id in in_flight),
+                             identity=item.track_id, fish_number=track.get("fish_number"),
+                             bbox=item.bbox, confidence=item.confidence, lifecycle=track.get("lifecycle", item.lifecycle),
+                             grade=track.get("quality"), observations=analysis.get("observation_count", 0),
+                             reason=analysis.get("verdict_reason_code"), codes=analysis.get("reason_codes")))
+        self.audit.emit(self.session_id, "frame", frame_id=self._frame_index, capture=captured, processing=started,
+                        age_ms=round((started-captured)*1000, 2), queue=self._latest_frames.snapshot(),
+                        detections=rows, transitions=verification.get("last_changes"),
+                        duplicate_boxes_suppressed=verification.get("duplicate_boxes_suppressed"),
+                        crossings=[dict(identity=e.track_id, fish_number=e.fish_number,
+                                        reason="confirmed_directional_crossing") for e in events
+                                   if e.analysis.get("inspection_trigger") == "directional_crossing"],
+                        timings={k:v for k,v in self._last_frame_performance.items() if k.endswith("_ms")})
 
     def _frame_timing_snapshot(self, total_ms: float) -> dict[str, object]:
         """Aggregate only current observations; shared inference/masks once."""
@@ -1972,6 +2500,8 @@ class CameraInspectionService:
         with self._camera_state_lock:
             self._camera_open_attempts = []
         for label, backend, _candidate_key in candidates:
+            if self.named_backend and _candidate_key != self.named_backend:
+                continue
             try:
                 capture = cv2.VideoCapture(self.camera_index, backend) if backend is not None else cv2.VideoCapture(self.camera_index)
             except Exception as exc:
@@ -1989,6 +2519,11 @@ class CameraInspectionService:
                     pass
                 continue
             if opened:
+                try:
+                    operator_camera.set_format(capture, cv2, self.capture_mode)
+                except Exception:
+                    capture.release()
+                    raise
                 try:
                     reported = capture.getBackendName()
                 except Exception:
@@ -2086,28 +2621,79 @@ class CameraInspectionService:
             "Check the connection, another application using the device, permissions, or the configured camera index."
         )
 
+    def _capture_guard(self, capture):
+        try:
+            self._capture_frames(capture)
+        except Exception as exc:
+            LOGGER.exception("Capture worker terminated")
+            self.state.mark_error(f"Camera acquisition failed: {exc}")
+            if self.audit:
+                self.audit.emit(self.session_id, "capture_error", reason=str(exc))
+            self._stop_event.set()
+
     def _capture_frames(self, capture: Any) -> None:
         """Keep reading the sole camera so inference never creates a backlog."""
 
+        import cv2
+        failures = 0
+        last_good = monotonic()
+        self._active_capture = capture
         while not self._stop_event.is_set():
+            generation = self._quality_generation
             capture_started = monotonic()
             try:
                 with self.camera_controls.lock:
-                    ok, frame = capture.read()
-            except Exception as exc:
-                if not self._stop_event.is_set():
-                    LOGGER.exception("Camera %s frame acquisition failed", self.camera_index)
-                    self.state.mark_error(f"Camera {self.camera_index} frame acquisition failed: {exc}")
-                    self._stop_event.set()
-                return
+                    ok, frame = capture.read() if capture is not None else (False, None)
+                problem = "no frame returned"
+            except (cv2.error, OSError, RuntimeError) as exc:
+                ok, frame = False, None
+                problem = f"{type(exc).__name__}: {exc}"
             self._runtime_metrics.record_latency("camera_capture", monotonic() - capture_started)
             if self._stop_event.is_set():
                 return
             if not ok or frame is None:
-                self.state.mark_error(f"Camera {self.camera_index} stopped returning frames.")
-                self._stop_event.set()
-                return
+                failures += 1
+                reason = f"Camera {self.camera_index} read failure {failures}: {problem}"
+                LOGGER.warning(reason)
+                if self.audit:
+                    self.audit.emit(self.session_id, "camera_interruption", reason=reason)
+                self.state.camera_gap(reason)
+                self._latest_frames.clear()
+                self.raw_preview.invalidate()
+                self._last_capture_gap = monotonic()
+                if failures >= 7:
+                    self.state.mark_error(f"Camera unavailable after bounded retries. {reason}")
+                    self._stop_event.set()
+                    return
+                if self._stop_event.wait(min(2., .10 * 2**(failures-1))):
+                    return
+                if failures >= 3:
+                    if capture is not None:
+                        self.camera_controls.detach(capture)
+                        with self.camera_controls.lock:
+                            capture.release()
+                        self._active_capture = None
+                    capture, backend = self._open_capture(cv2)
+                    self._active_capture = capture
+                    if capture is not None:
+                        self.camera_controls.attach(capture, cv2, backend)
+                        try:
+                            self.camera_controls.initialize_camera_settings()
+                        except CameraControlError as exc:
+                            LOGGER.warning("Reconnected camera profile: %s", exc)
+                continue
             captured_at = monotonic()
+            if generation != self._quality_generation:
+                continue
+            if captured_at - last_good > self.state.tracking.config.track_timeout:
+                self._last_capture_gap = captured_at
+            if failures:
+                LOGGER.info("Camera %s recovered after %s failed reads", self.camera_index, failures)
+                if self.audit:
+                    self.audit.emit(self.session_id, "camera_recovered", attempts=failures)
+            last_good = captured_at
+            failures = 0
+            frame = operator_camera.orient(frame, self.orientation, cv2)
             self._live_frames.capture(frame.shape[1], frame.shape[0], when=captured_at)
             # An opened device alone does not prove that usable frames arrive.
             self.state.mark_running()
@@ -2128,6 +2714,9 @@ class CameraInspectionService:
 
             capture, backend = self._open_capture(cv2)
             if capture is None:
+                if self.audit:
+                    self.audit.emit(self.session_id, "camera_open_failure",
+                                    reason=self._camera_open_failure_message(), attempts=self._camera_open_attempts_snapshot())
                 self.state.mark_error(self._camera_open_failure_message())
                 return
             self.camera_controls.attach(capture, cv2, backend)
@@ -2145,8 +2734,13 @@ class CameraInspectionService:
                 LOGGER.info("[CAMERA] Inspection profile was not applied: %s", exc)
             if self._stop_event.is_set():
                 return
+            if (isinstance(self.model, YoloFishDetector) and self.model.candidate_verification is not None
+                    and isinstance(self.quality_model, YoloQualityModel) and self.quality_model.model is not None
+                    and self.quality_inference_mode == "full_frame"):
+                self._quality_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-quality")
             self.raw_preview.start(self._stop_event, cv2)
-            self._capture_thread = Thread(target=self._capture_frames, args=(capture,), name="camera-capture", daemon=True)
+            self._active_capture = capture
+            self._capture_thread = Thread(target=self._capture_guard, args=(capture,), name="camera-capture", daemon=True)
             self._capture_thread.start()
             previous_time = monotonic()
             smoothed_fps = 0.0
@@ -2155,17 +2749,21 @@ class CameraInspectionService:
             while not self._stop_event.is_set():
                 frame_generation = self.state.frame_generation()
                 packet = self._latest_frames.take(timeout=.1)
-                if packet is None:
-                    continue
-                if self.debug_paused:
-                    self._runtime_metrics.increment("paused_frames")
-                    continue
-                self._runtime_metrics.record_latency("capture_to_process", monotonic() - packet.captured_at)
                 try:
+                    if packet is None or self.debug_paused or self.operator_paused:
+                        if packet is not None:
+                            self._runtime_metrics.increment("paused_frames")
+                        with self._processing_lock:
+                            self._finish_quality()
+                        continue
+                    self._runtime_metrics.record_latency("capture_to_process", monotonic() - packet.captured_at)
                     with self._processing_lock:
-                        if frame_generation != self.state.frame_generation():
+                        if self.operator_paused or packet.captured_at < self.resume_after or frame_generation != self.state.frame_generation():
                             continue
                         if isinstance(self.model, YoloFishDetector) and self.model.candidate_verification is not None:
+                            self.model.candidate_verification.capture_continuity(
+                                self._previous_packet_time > self._last_capture_gap)
+                            self._previous_packet_time = packet.captured_at
                             annotated = self.process_frame(packet.frame, cv2, captured_at=packet.captured_at)
                         else:
                             annotated = self.process_frame(packet.frame, cv2)
@@ -2173,6 +2771,9 @@ class CameraInspectionService:
                     self._runtime_metrics.record_call("processed_frame")
                     consecutive_processing_errors = 0
                 except Exception as exc:
+                    LOGGER.exception("Frame processing failed")
+                    if self.audit:
+                        self.audit.emit(self.session_id, "processing_failure", reason=str(exc))
                     consecutive_processing_errors += 1
                     if self.runtime_mode == WHOLE_FISH_MODE:
                         self.state.report_tracker_error(f"Fish detection/tracking frame failed: {exc}")
@@ -2181,6 +2782,8 @@ class CameraInspectionService:
                         self.state.mark_error(f"{activity} failed on five consecutive frames. Inspection stopped. Last error: {exc}")
                         self._stop_event.set()
                         return
+                    if packet is None:
+                        continue
                     annotated = packet.frame
                 exposure_started = monotonic()
                 # Exposure compensation is a display operation. All model,
@@ -2202,13 +2805,28 @@ class CameraInspectionService:
                 self.state.publish_frame(jpeg, smoothed_fps, generation=frame_generation)
                 self._runtime_metrics.record_latency("capture_to_publish", monotonic() - packet.captured_at)
         except Exception as exc:
+            LOGGER.exception("Inspection worker failed")
+            if self.audit:
+                self.audit.emit(self.session_id, "worker_failure", reason=str(exc))
             self.state.mark_error(f"Inspection failed: {exc}")
         finally:
             self._stop_event.set()
+            if self._quality_pool is not None:
+                self._quality_pool.shutdown(wait=True)
+                self._quality_pool = None
+                with self._processing_lock:
+                    try:
+                        self._finish_quality(wait=True)
+                        self._collect_surfaces(wait=True)
+                    except Exception as exc:
+                        LOGGER.exception("Failed to publish remaining quality evidence at stop")
+                        self.state.mark_error(f"Quality shutdown failed: {exc}")
             self.raw_preview.finish()
             capture_thread = self._capture_thread
             if capture_thread is not None:
-                capture_thread.join(timeout=.5)
+                capture_thread.join()
+                capture = self._active_capture
+                self._active_capture = None
             self._capture_thread = None
             self.camera_exposure.clear()
             if capture is not None:

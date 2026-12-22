@@ -1,0 +1,1318 @@
+{
+  "0918fbf8af9e35e223f68d602ce36d3afc460d61e7e222912ad3ac72ec5a5e5f": {
+    "counts": {
+      "Class A": 0,
+      "Class B": 1,
+      "Class C": 0,
+      "Rejected": 2,
+      "Ungraded": 7
+    },
+    "records": [
+      {
+        "id": 1,
+        "bbox": [
+          953.75,
+          576.45,
+          1926.19,
+          905.88
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_LOW_GRADE_SUPPORT",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Head",
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+        "measurements": {
+          "size": {
+            "measurement_method": "whole_fish_normalized_size_v3",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.83,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.6732616979938716,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.38605092678461456,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.12789814643077094,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 1,
+          "largest_candidate_number": 1,
+          "largest_span_px": 13.52,
+          "orientation_deg": 28.61045966596521,
+          "branch_pixel_count": 0,
+          "skeleton_to_span": 1.0587278106508875,
+          "line_geometry_consistent": true,
+          "median_width_px": 1.0,
+          "location": {
+            "x": 444,
+            "y": 197,
+            "width": 12,
+            "height": 8
+          },
+          "estimated_line_width_px": 1.9561268687997764,
+          "relative_line_width": 0.012074857214813434,
+          "local_area_fraction": 0.00023147382692371285,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.748,
+          "width_metric": "max_body_width_px",
+          "reference_width_px": 162.0,
+          "span_width_fraction": 0.08345679012345679,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 40.5,
+          "meets_class_b_size": false,
+          "capped_extent_px": 13.52,
+          "weighted_extent_px": 10.727869629629627,
+          "sample_area_px": 120964,
+          "weighted_density": 0.03084504565233045,
+          "extent_weighted_likeness": 0.7934814814814813,
+          "hypothesis_score": 0.25704204710275375,
+          "severity_support": 0.03628828900274171,
+          "reliability": 0.14908438731959717,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 2,
+        "bbox": [
+          319.8,
+          0.0,
+          935.71,
+          379.66
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_MISSING_PART_EVIDENCE",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Body"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+        "measurements": {
+          "size": {
+            "measurement_method": "exclusive_model2_body_centerline_v1",
+            "measurement_scope": "complete_anatomical_body",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.74,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independently_validated_class_calibration_unavailable",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.6781180398504587,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.45,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 1.0,
+            "scoring_basis": null,
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": null,
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 3,
+        "bbox": [
+          556.01,
+          561.13,
+          886.71,
+          1152.0
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_MISSING_PART_EVIDENCE",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+        "measurements": {
+          "size": {
+            "measurement_method": "exclusive_visible_torso_centerline_v1",
+            "measurement_scope": "exclusive_visible_torso",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.74,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independently_validated_class_calibration_unavailable",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "whole_fish_normalized_color_v2",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.6881413217772462,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "whole_fish_normalized_texture_v2",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.45,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 1.0,
+            "scoring_basis": null,
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": null,
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 4,
+        "bbox": [
+          927.84,
+          151.67,
+          1951.97,
+          378.8
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_LOW_GRADE_SUPPORT",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Head",
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "grade_specific_owned_measurement_did_not_corroborate_model",
+        "measurements": {
+          "size": {
+            "measurement_method": "whole_fish_normalized_size_v3",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.83,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.6400810044675492,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.309656736764468,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.2806865264710641,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 2,
+          "largest_candidate_number": 1,
+          "largest_span_px": 79.97,
+          "orientation_deg": 117.85965069524227,
+          "branch_pixel_count": 59,
+          "skeleton_to_span": 2.165399524821808,
+          "line_geometry_consistent": false,
+          "median_width_px": 3.394,
+          "location": {
+            "x": 786,
+            "y": 76,
+            "width": 38,
+            "height": 71
+          },
+          "estimated_line_width_px": 2.2925846148515596,
+          "relative_line_width": 0.01134942878639386,
+          "local_area_fraction": 0.0026557315637375577,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.747,
+          "width_metric": "max_body_width_px",
+          "reference_width_px": 202.0,
+          "span_width_fraction": 0.3958910891089109,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 50.5,
+          "meets_class_b_size": true,
+          "capped_extent_px": 145.75,
+          "weighted_extent_px": 102.50241955499988,
+          "sample_area_px": 149488,
+          "weighted_density": 0.26511295545804486,
+          "extent_weighted_likeness": 0.7032756058662084,
+          "hypothesis_score": 0.7032756058662084,
+          "severity_support": 0.3118975946565234,
+          "reliability": 0.40789985140240087,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 5,
+        "bbox": [
+          211.05,
+          609.72,
+          489.87,
+          1152.0
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_MISSING_PART_EVIDENCE",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Body"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+        "measurements": {
+          "size": {
+            "measurement_method": "whole_fish_normalized_size_v3",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": false,
+            "measurement_reliability": 0.0,
+            "scoring_basis": null,
+            "calibration_exclusion_reason": "complete_anatomical_extent_unavailable_clipped_or_ownership_pixels_excluded",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "whole_fish_normalized_color_v2",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.7126333158093068,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "whole_fish_normalized_texture_v2",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.45,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 1.0,
+            "scoring_basis": null,
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": null,
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 6,
+        "bbox": [
+          254.87,
+          298.12,
+          1045.98,
+          588.16
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Rejected",
+          "support": null,
+          "status": "AUTO_GRADED",
+          "reason_code": "RJ_CONFIRMED_HEAD_ABSENCE",
+          "authority": "confirmed_physical_head_absence"
+        },
+        "regions": [
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Rejected",
+        "gate": "independent_integrity_or_existing_rejected_decision_preserved",
+        "measurements": {
+          "size": {
+            "measurement_method": "whole_fish_normalized_size_v3",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.83,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.648227269679132,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.45,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 1.0,
+            "scoring_basis": null,
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": null,
+        "projections": {
+          "event": "Rejected",
+          "export": "Rejected",
+          "analysis": "Rejected",
+          "trace": "Rejected",
+          "feature_fusion": "Rejected",
+          "supporting_feature_fusion": "Rejected",
+          "inspection_evidence": "Rejected",
+          "decision_audit": "Rejected"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 7,
+        "bbox": [
+          1001.04,
+          341.42,
+          1864.01,
+          532.65
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Rejected",
+          "support": null,
+          "status": "AUTO_GRADED",
+          "reason_code": "RJ_CONFIRMED_HEAD_ABSENCE",
+          "authority": "confirmed_physical_head_absence"
+        },
+        "regions": [
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Rejected",
+        "gate": "independent_integrity_or_existing_rejected_decision_preserved",
+        "measurements": {
+          "size": {
+            "measurement_method": "whole_fish_normalized_size_v3",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.83,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "class_calibration_failed_acquisition_holdout_validation",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.7144494493889355,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.3042163093680938,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.2915673812638126,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 2,
+          "largest_candidate_number": 2,
+          "largest_span_px": 34.15,
+          "orientation_deg": 173.08877288097534,
+          "branch_pixel_count": 13,
+          "skeleton_to_span": 1.9894875549048319,
+          "line_geometry_consistent": false,
+          "median_width_px": 1.8,
+          "location": {
+            "x": 771,
+            "y": 83,
+            "width": 34,
+            "height": 8
+          },
+          "estimated_line_width_px": 2.2077979423323177,
+          "relative_line_width": 0.01310265841146776,
+          "local_area_fraction": 0.0015049663890839772,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.732,
+          "width_metric": "max_body_width_px",
+          "reference_width_px": 168.5,
+          "span_width_fraction": 0.20267062314540057,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 42.125,
+          "meets_class_b_size": false,
+          "capped_extent_px": 48.18,
+          "weighted_extent_px": 35.82677850411562,
+          "sample_area_px": 99670,
+          "weighted_density": 0.11348162070580003,
+          "extent_weighted_likeness": 0.7436027086781989,
+          "hypothesis_score": 0.7436027086781989,
+          "severity_support": 0.13350778906564711,
+          "reliability": 0.4312895710333553,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Rejected",
+          "export": "Rejected",
+          "analysis": "Rejected",
+          "trace": "Rejected",
+          "feature_fusion": "Rejected",
+          "supporting_feature_fusion": "Rejected",
+          "inspection_evidence": "Rejected",
+          "decision_audit": "Rejected"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 8,
+        "bbox": [
+          492.48,
+          0.0,
+          1413.98,
+          149.83
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Class B",
+          "support": null,
+          "status": "AUTO_GRADED",
+          "reason_code": "GR_LARGE_CRACK_CLASS_B",
+          "authority": "experimental_single_crack_class_b_v1"
+        },
+        "regions": [
+          "Head",
+          "Body"
+        ],
+        "original_grade": "Class A",
+        "gate": "experimental_single_crack_class_b_v1",
+        "measurements": {
+          "size": {
+            "measurement_method": "exclusive_model2_body_centerline_v1",
+            "measurement_scope": "complete_anatomical_body",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.74,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independently_validated_class_calibration_unavailable",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.6372098016112552,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.35021982465807616,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.19956035068384773,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": true,
+            "applied_weight": 0.0,
+            "decision_rule": "experimental_single_crack_class_b_v1"
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 1,
+          "largest_candidate_number": 1,
+          "largest_span_px": 44.96,
+          "orientation_deg": 90.0,
+          "branch_pixel_count": 42,
+          "skeleton_to_span": 2.7070951957295373,
+          "line_geometry_consistent": false,
+          "median_width_px": 5.197,
+          "location": {
+            "x": 680,
+            "y": 44,
+            "width": 12,
+            "height": 45
+          },
+          "estimated_line_width_px": 2.160856455045148,
+          "relative_line_width": 0.01637012465943294,
+          "local_area_fraction": 0.0031786702764113658,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.758,
+          "width_metric": "body_width_p85_px",
+          "reference_width_px": 132.0,
+          "span_width_fraction": 0.34060606060606063,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 33.0,
+          "meets_class_b_size": true,
+          "capped_extent_px": 44.96,
+          "weighted_extent_px": 19.876703296168795,
+          "sample_area_px": 82739,
+          "weighted_density": 0.06910177786693118,
+          "extent_weighted_likeness": 0.4420974932421885,
+          "hypothesis_score": 0.4420974932421885,
+          "severity_support": 0.08129620925521316,
+          "reliability": 0.2564165460804693,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Class B",
+          "export": "Class B",
+          "analysis": "Class B",
+          "trace": "Class B",
+          "feature_fusion": "Class B",
+          "supporting_feature_fusion": "Class B",
+          "inspection_evidence": "Class B",
+          "decision_audit": "Class B"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 9,
+        "bbox": [
+          978.95,
+          787.81,
+          1265.86,
+          1152.0
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_MISSING_PART_EVIDENCE",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Body",
+          "Tail"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+        "measurements": {
+          "size": {
+            "measurement_method": "exclusive_model2_body_centerline_v1",
+            "measurement_scope": "complete_anatomical_body",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.74,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independently_validated_class_calibration_unavailable",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.73,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.3541600160664444,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.19167996786711122,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 1,
+          "largest_candidate_number": 1,
+          "largest_span_px": 26.23,
+          "orientation_deg": 56.309932474020215,
+          "branch_pixel_count": 30,
+          "skeleton_to_span": 3.059664506290507,
+          "line_geometry_consistent": false,
+          "median_width_px": 1.8,
+          "location": {
+            "x": 142,
+            "y": 268,
+            "width": 15,
+            "height": 22
+          },
+          "estimated_line_width_px": 0.8348389508441842,
+          "relative_line_width": 0.006509465503658357,
+          "local_area_fraction": 0.001676299131827166,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.728,
+          "width_metric": "body_width_p85_px",
+          "reference_width_px": 128.25,
+          "span_width_fraction": 0.2045224171539961,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 32.0625,
+          "meets_class_b_size": false,
+          "capped_extent_px": 26.23,
+          "weighted_extent_px": 11.014378841442902,
+          "sample_area_px": 39969,
+          "weighted_density": 0.05509324697831988,
+          "extent_weighted_likeness": 0.41991531991776215,
+          "hypothesis_score": 0.41991531991776215,
+          "severity_support": 0.06481558468037633,
+          "reliability": 0.24355088555230203,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      },
+      {
+        "id": 10,
+        "bbox": [
+          757.97,
+          682.48,
+          890.66,
+          1149.63
+        ],
+        "verdict": {
+          "schema": "inspection_verdict_v1",
+          "grade": "Ungraded",
+          "support": null,
+          "status": "NEEDS_REVIEW",
+          "reason_code": "UG_MISSING_PART_EVIDENCE",
+          "authority": "evidence_hold"
+        },
+        "regions": [
+          "Body"
+        ],
+        "original_grade": "Ungraded",
+        "gate": "essential_anatomy_or_original_evidence_gates_not_satisfied",
+        "measurements": {
+          "size": {
+            "measurement_method": "exclusive_model2_body_centerline_v1",
+            "measurement_scope": "complete_anatomical_body",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.74,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independently_validated_class_calibration_unavailable",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "color": {
+            "measurement_method": "owned_body_native_hsv_v3",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.5990403753366407,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "texture": {
+            "measurement_method": "owned_body_128px_masked_texture_v2",
+            "measurement_scope": "assigned_body_observation_window",
+            "body_region_source": "owned_body_polygon_with_semantic_agreement",
+            "measurement_reliable": true,
+            "measurement_reliability": 0.3043227477564631,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "independent_body_polygon_requires_separate_calibration",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          },
+          "crack": {
+            "measurement_method": "whole_fish_native_surface_candidates_v1",
+            "measurement_scope": "whole_fish_exclusive_native_mask",
+            "body_region_source": null,
+            "measurement_reliable": true,
+            "measurement_reliability": 0.29135450448707384,
+            "scoring_basis": "experimental_unvalidated",
+            "calibration_exclusion_reason": "calibration_measurement_protocol_mismatch",
+            "used_in_final_decision": false,
+            "applied_weight": 0.0,
+            "decision_rule": null
+          }
+        },
+        "crack": {
+          "method": "native_crack_hypothesis_v1",
+          "candidate_count": 1,
+          "largest_candidate_number": 1,
+          "largest_span_px": 57.0,
+          "orientation_deg": 88.97696981133217,
+          "branch_pixel_count": 36,
+          "skeleton_to_span": 2.0317719298245613,
+          "line_geometry_consistent": false,
+          "median_width_px": 3.394,
+          "location": {
+            "x": 28,
+            "y": 189,
+            "width": 9,
+            "height": 57
+          },
+          "estimated_line_width_px": 2.400462823047897,
+          "relative_line_width": 0.02308137329853747,
+          "local_area_fraction": 0.009624039327009623,
+          "location_scope": "whole_fish_exclusive_native_mask",
+          "candidate_confidence": 0.737,
+          "width_metric": "body_width_p85_px",
+          "reference_width_px": 104.0,
+          "span_width_fraction": 0.5480769230769231,
+          "class_b_width_fraction": 0.25,
+          "class_b_cutoff_px": 26.0,
+          "meets_class_b_size": true,
+          "capped_extent_px": 57.0,
+          "weighted_extent_px": 42.33959468444275,
+          "sample_area_px": 28886,
+          "weighted_density": 0.24911678633563172,
+          "extent_weighted_likeness": 0.7427999067446097,
+          "hypothesis_score": 0.7427999067446097,
+          "severity_support": 0.29307857215956673,
+          "reliability": 0.4308239459118736,
+          "damage_cause_verified": false
+        },
+        "projections": {
+          "event": "Ungraded",
+          "export": "Ungraded",
+          "analysis": "Ungraded",
+          "trace": "Ungraded",
+          "feature_fusion": "Ungraded",
+          "supporting_feature_fusion": "Ungraded",
+          "inspection_evidence": "Ungraded",
+          "decision_audit": "Ungraded"
+        },
+        "trace": {
+          "model2_id": "efficientnet_maskrcnn_v3",
+          "model2_name": "EfficientNet Mask R-CNN V3",
+          "model2_checkpoint": "efficientnet_maskrcnn_v3.pt",
+          "model2_checkpoint_sha256": "058d894a8f9d",
+          "grading_config_version": "4.3",
+          "part_weights": {
+            "Body": 0.5,
+            "Head": 0.25,
+            "Tail": 0.25
+          },
+          "model2_detector_threshold": 0.25,
+          "minimum_part_evidence_threshold": 0.25,
+          "minimum_grade_margin": 0.0,
+          "quality_threshold": 0.25,
+          "final_verdict_threshold": 0.5,
+          "minimum_original_weight_coverage": 0.5,
+          "grading_mode": "tail_optional_v1",
+          "quality_inference_mode": "full_frame",
+          "roi_padding": 0,
+          "model2_available": true,
+          "model1_checkpoint": "model1_v4_best.pt",
+          "model1_checkpoint_sha256": "4c2cdd158cc4",
+          "detection_threshold": 0.48
+        }
+      }
+    ]
+  }
+}

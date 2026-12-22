@@ -109,7 +109,7 @@ console.log(JSON.stringify({opened,selections,unchanged:before===JSON.stringify(
 
 def test_original_box_targets_use_native_coordinates_inside_image_padding():
     actual = node(CLICK + r'''
-for(const name of ["fishZoomBox","fishZoomGeometry","fishZoomPoint","fishZoomHits","renderFishClickTargets"])include(name);
+for(const name of ["fishZoomId","operatorFishLabel","fishZoomBox","fishZoomGeometry","fishZoomPoint","fishZoomHits","renderFishClickTargets"])include(name);
 uploadMaskPreview.data=JSON.parse(fs.readFileSync(0,"utf8"));uploadMaskPreview.file=selectedUpload;
 uploadMaskPreview.image={naturalWidth:250,naturalHeight:150};
 const media={naturalWidth:250,naturalHeight:150,classList:{contains:()=>false},

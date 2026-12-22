@@ -1,0 +1,489 @@
+{
+  "source": "WIN_20261105_13_31_44_Pro.mp4",
+  "seconds": 65.00151110001025,
+  "queue": {
+    "capacity": 1,
+    "depth": 0,
+    "captured_frames": 1910,
+    "dropped_frames": 1087,
+    "processed_frames": 822
+  },
+  "performance": {
+    "recording_enabled": true,
+    "timings": {
+      "resize": {
+        "count": 1910,
+        "min": 2.669,
+        "p25": 4.23,
+        "p50": 4.702,
+        "mean": 4.903,
+        "p75": 5.101,
+        "p95": 6.473,
+        "max": 181.986,
+        "unit": "ms"
+      },
+      "camera_capture": {
+        "count": 1911,
+        "min": 7.177,
+        "p25": 31.483,
+        "p50": 32.71,
+        "mean": 33.226,
+        "p75": 33.824,
+        "p95": 37.246,
+        "max": 275.465,
+        "unit": "ms"
+      },
+      "capture_to_process": {
+        "count": 822,
+        "min": 0.19,
+        "p25": 3.377,
+        "p50": 4.474,
+        "mean": 5.852,
+        "p75": 6.008,
+        "p95": 15.402,
+        "max": 55.146,
+        "unit": "ms"
+      },
+      "read_decode": {
+        "count": 1909,
+        "min": 2.475,
+        "p25": 3.29,
+        "p50": 4.423,
+        "mean": 4.708,
+        "p75": 5.475,
+        "p95": 7.466,
+        "max": 45.343,
+        "unit": "ms"
+      },
+      "api_serialization": {
+        "count": 143,
+        "min": 0.806,
+        "p25": 1.744,
+        "p50": 2.333,
+        "mean": 2.43,
+        "p75": 3.177,
+        "p95": 4.036,
+        "max": 4.429,
+        "unit": "ms"
+      },
+      "status_http_testclient": {
+        "count": 143,
+        "min": 12.044,
+        "p25": 18.401,
+        "p50": 23.247,
+        "mean": 27.951,
+        "p75": 28.271,
+        "p95": 38.34,
+        "max": 222.312,
+        "unit": "ms"
+      },
+      "model1_inference": {
+        "count": 821,
+        "min": 16.59,
+        "p25": 26.344,
+        "p50": 35.827,
+        "mean": 50.908,
+        "p75": 50.724,
+        "p95": 115.244,
+        "max": 3805.5,
+        "unit": "ms"
+      },
+      "tracker": {
+        "count": 821,
+        "min": 0.141,
+        "p25": 1.125,
+        "p50": 1.574,
+        "mean": 1.518,
+        "p75": 1.952,
+        "p95": 2.998,
+        "max": 8.429,
+        "unit": "ms"
+      },
+      "event_tracking": {
+        "count": 821,
+        "min": 0.005,
+        "p25": 0.018,
+        "p50": 0.057,
+        "mean": 0.125,
+        "p75": 0.082,
+        "p95": 0.123,
+        "max": 26.53,
+        "unit": "ms"
+      },
+      "overlay_rendering": {
+        "count": 821,
+        "min": 0.161,
+        "p25": 1.0,
+        "p50": 1.642,
+        "mean": 3.025,
+        "p75": 2.637,
+        "p95": 12.267,
+        "max": 58.013,
+        "unit": "ms"
+      },
+      "total_processing": {
+        "count": 821,
+        "min": 26.391,
+        "p25": 50.952,
+        "p50": 65.289,
+        "mean": 76.81,
+        "p75": 80.405,
+        "p95": 157.548,
+        "max": 3870.157,
+        "unit": "ms"
+      },
+      "exposure_preview": {
+        "count": 821,
+        "min": 0.006,
+        "p25": 0.008,
+        "p50": 0.009,
+        "mean": 0.009,
+        "p75": 0.01,
+        "p95": 0.014,
+        "max": 0.052,
+        "unit": "ms"
+      },
+      "jpeg_encoding": {
+        "count": 821,
+        "min": 0.546,
+        "p25": 0.685,
+        "p50": 0.767,
+        "mean": 0.88,
+        "p75": 0.859,
+        "p95": 1.287,
+        "max": 25.259,
+        "unit": "ms"
+      },
+      "capture_to_publish": {
+        "count": 821,
+        "min": 30.974,
+        "p25": 64.913,
+        "p50": 71.65,
+        "mean": 84.885,
+        "p75": 90.504,
+        "p95": 169.769,
+        "max": 3872.638,
+        "unit": "ms"
+      },
+      "mjpeg_interarrival": {
+        "count": 830,
+        "min": 0.042,
+        "p25": 54.311,
+        "p50": 62.635,
+        "mean": 78.32,
+        "p75": 90.199,
+        "p95": 154.446,
+        "max": 3879.8,
+        "unit": "ms"
+      },
+      "mjpeg_dispatch": {
+        "count": 813,
+        "min": 0.026,
+        "p25": 0.059,
+        "p50": 0.067,
+        "mean": 0.069,
+        "p75": 0.077,
+        "p95": 0.095,
+        "max": 0.33,
+        "unit": "ms"
+      },
+      "model2_inference": {
+        "count": 34,
+        "min": 45.971,
+        "p25": 52.411,
+        "p50": 73.657,
+        "mean": 95.454,
+        "p75": 90.579,
+        "p95": 153.372,
+        "max": 709.672,
+        "unit": "ms"
+      },
+      "association": {
+        "count": 34,
+        "min": 1.14,
+        "p25": 1.995,
+        "p50": 2.536,
+        "mean": 15.02,
+        "p75": 26.391,
+        "p95": 57.962,
+        "max": 59.575,
+        "unit": "ms"
+      },
+      "roi_extraction": {
+        "count": 34,
+        "min": 0.067,
+        "p25": 0.212,
+        "p50": 0.359,
+        "mean": 0.354,
+        "p75": 0.445,
+        "p95": 0.636,
+        "max": 0.655,
+        "unit": "ms"
+      },
+      "part_assignment": {
+        "count": 34,
+        "min": 0.049,
+        "p25": 2.488,
+        "p50": 3.358,
+        "mean": 3.576,
+        "p75": 4.627,
+        "p95": 6.489,
+        "max": 7.319,
+        "unit": "ms"
+      },
+      "segmentation": {
+        "count": 34,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 211.059,
+        "p75": 448.595,
+        "p95": 538.376,
+        "max": 1151.567,
+        "unit": "ms"
+      },
+      "quality_batch": {
+        "count": 34,
+        "min": 98.562,
+        "p25": 120.996,
+        "p50": 182.442,
+        "mean": 1515.615,
+        "p75": 3401.299,
+        "p95": 4633.289,
+        "max": 5068.274,
+        "unit": "ms"
+      },
+      "capture_to_quality_result": {
+        "count": 34,
+        "min": 146.212,
+        "p25": 216.774,
+        "p50": 317.222,
+        "mean": 1625.102,
+        "p75": 3497.885,
+        "p95": 4722.212,
+        "max": 5352.936,
+        "unit": "ms"
+      },
+      "grading_engine": {
+        "count": 154,
+        "min": 1.142,
+        "p25": 1.551,
+        "p50": 1.917,
+        "mean": 2.306,
+        "p75": 2.64,
+        "p95": 4.46,
+        "max": 10.206,
+        "unit": "ms"
+      },
+      "hsv": {
+        "count": 154,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "color": {
+        "count": 154,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 3.053,
+        "p75": 6.508,
+        "p95": 10.549,
+        "max": 25.37,
+        "unit": "ms"
+      },
+      "texture": {
+        "count": 154,
+        "min": 0.0,
+        "p25": 0.0,
+        "p50": 0.0,
+        "mean": 0.0,
+        "p75": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "unit": "ms"
+      },
+      "mask_processing": {
+        "count": 154,
+        "min": 0.206,
+        "p25": 0.378,
+        "p50": 0.728,
+        "mean": 1.918,
+        "p75": 3.466,
+        "p95": 5.389,
+        "max": 9.851,
+        "unit": "ms"
+      },
+      "grading_policy": {
+        "count": 154,
+        "min": 1.139,
+        "p25": 1.547,
+        "p50": 1.912,
+        "mean": 2.302,
+        "p75": 2.636,
+        "p95": 4.456,
+        "max": 10.2,
+        "unit": "ms"
+      },
+      "geometry": {
+        "count": 154,
+        "min": 0.049,
+        "p25": 0.068,
+        "p50": 0.097,
+        "mean": 3.243,
+        "p75": 5.948,
+        "p95": 13.062,
+        "max": 19.91,
+        "unit": "ms"
+      },
+      "structural_damage": {
+        "count": 154,
+        "min": 0.212,
+        "p25": 0.463,
+        "p50": 0.714,
+        "mean": 109.741,
+        "p75": 259.353,
+        "p95": 397.708,
+        "max": 567.303,
+        "unit": "ms"
+      },
+      "model1_rejection_foreground": {
+        "count": 1,
+        "min": 57.422,
+        "p25": 57.422,
+        "p50": 57.422,
+        "mean": 57.422,
+        "p75": 57.422,
+        "p95": 57.422,
+        "max": 57.422,
+        "unit": "ms"
+      },
+      "supporting_measurement": {
+        "count": 60,
+        "min": 16.263,
+        "p25": 73.249,
+        "p50": 112.31,
+        "mean": 118.693,
+        "p75": 150.332,
+        "p95": 196.345,
+        "max": 664.413,
+        "unit": "ms"
+      },
+      "native_crack": {
+        "count": 57,
+        "min": 0.474,
+        "p25": 2.577,
+        "p50": 4.131,
+        "mean": 4.992,
+        "p75": 5.806,
+        "p95": 11.413,
+        "max": 22.27,
+        "unit": "ms"
+      },
+      "first_detection_to_decision": {
+        "count": 1,
+        "min": 8922.2,
+        "p25": 8922.2,
+        "p50": 8922.2,
+        "mean": 8922.2,
+        "p75": 8922.2,
+        "p95": 8922.2,
+        "max": 8922.2,
+        "unit": "ms"
+      },
+      "event_persistence": {
+        "count": 4,
+        "min": 95.044,
+        "p25": 118.579,
+        "p50": 130.361,
+        "mean": 122.827,
+        "p75": 134.608,
+        "p95": 135.355,
+        "max": 135.541,
+        "unit": "ms"
+      }
+    },
+    "confidence_distributions": {
+      "Body": {
+        "count": 1120,
+        "min": 25.112,
+        "p25": 55.428,
+        "p50": 71.157,
+        "mean": 66.6,
+        "p75": 81.221,
+        "p95": 89.101,
+        "max": 92.631,
+        "unit": "percent"
+      },
+      "Head": {
+        "count": 729,
+        "min": 25.239,
+        "p25": 41.313,
+        "p50": 76.212,
+        "mean": 65.984,
+        "p75": 86.32,
+        "p95": 89.742,
+        "max": 90.747,
+        "unit": "percent"
+      },
+      "Tail": {
+        "count": 243,
+        "min": 25.337,
+        "p25": 35.39,
+        "p50": 49.901,
+        "mean": 51.909,
+        "p75": 74.663,
+        "p95": 79.243,
+        "max": 79.642,
+        "unit": "percent"
+      }
+    },
+    "calls_per_second": {
+      "camera_capture": 30,
+      "raw_preview_received": 29,
+      "model1": 10,
+      "processed_frame": 11,
+      "annotated_received": 10,
+      "mjpeg_received": 11,
+      "mjpeg_dispatch": 10,
+      "model2": 2,
+      "model2_roi": 15
+    },
+    "processing_fps": 11,
+    "counters": {
+      "camera_capture": 1910,
+      "raw_preview_received": 1881,
+      "model1": 821,
+      "processed_frame": 821,
+      "annotated_received": 819,
+      "mjpeg_received": 830,
+      "mjpeg_dispatch": 813,
+      "model2_skipped_quality_worker_busy": 3568,
+      "model2_skipped_untracked_detection": 16,
+      "model2": 34,
+      "model2_roi": 154,
+      "model2_skipped_finalized_track": 794,
+      "model2_skipped_interval_not_due": 3
+    }
+  },
+  "backend": "ByteTrack",
+  "model2": "yolo26_v3_seg",
+  "saved": 1,
+  "counts": {
+    "Fish": 1,
+    "total": 1
+  },
+  "quality": {
+    "Class A": 0,
+    "Class B": 0,
+    "Class C": 0,
+    "Rejected": 0,
+    "Ungraded": 1
+  },
+  "errors": []
+}

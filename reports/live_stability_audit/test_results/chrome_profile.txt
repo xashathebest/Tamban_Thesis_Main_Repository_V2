@@ -1,0 +1,70 @@
+profile: {"samples": [0.6000000238418579, 0.5, 0.5, 0.4000000059604645, 0.800000011920929], "analyticsCalls": 0, "mutations": 80}
+Reset confirmed. Cancel, saved prior session and stale response checks passed.
+{
+  "history_page_one": {
+    "rows": 25,
+    "page": "Page 1 of 2",
+    "next": true,
+    "requests": 2
+  },
+  "history_page_two": {
+    "rows": 2,
+    "page": "Page 2 of 2"
+  },
+  "rapid_views": {
+    "view": "review",
+    "rows": 25,
+    "aborted": true
+  },
+  "review": "Manual final grade currently recorded as Class B.",
+  "hidden_polls": [
+    29,
+    29
+  ],
+  "resumed_polls": 32
+}
+{
+  "initial": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 0,
+    "manualReviewed": 0,
+    "live": 6,
+    "analyticsRequests": 1
+  },
+  "queue_diagnostic": {
+    "label": "Event write queue (pending / capacity)",
+    "value": "0 / 256"
+  },
+  "preview_diagnostic": {
+    "label": "This browser's MJPEG image-load FPS",
+    "value": "10.0 FPS (recent load events)",
+    "eventRecorded": true,
+    "reset": true
+  },
+  "device_badges": {
+    "0": true,
+    "cuda:0": true,
+    "cpu": true,
+    "unresolved": false
+  },
+  "after_insert": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 1,
+    "manualReviewed": 0,
+    "live": 15,
+    "analyticsRequests": 2
+  },
+  "after_review": {
+    "title": "Tamban Quality Inspection System | Live Inspection",
+    "status": "stopped",
+    "analytics": true,
+    "gradeCount": 1,
+    "manualReviewed": 1,
+    "live": 18,
+    "analyticsRequests": 3
+  }
+}

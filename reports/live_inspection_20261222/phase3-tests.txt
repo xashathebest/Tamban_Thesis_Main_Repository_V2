@@ -1,0 +1,12 @@
+﻿........................................................................ [ 23%]
+........................................................................ [ 47%]
+....................s....................................................................................... [ 82%]
+....................................................                     [100%]
+================================== FAILURES ===================================
+_ Model2RuntimeTraceTests.test_schedule_calls_for_each_mode_interval_and_occupancy (occupancy=3, interval=2, mode='full_frame') _
+tests\test_runtime_diagnostics.py:407: in test_schedule_calls_for_each_mode_interval_and_occupancy
+    self.assertEqual(self.backend.calls, expected_calls)
+E   AssertionError: 5 != 4
+=========================== short test summary info ===========================
+SUBFAILED(occupancy=3, interval=2, mode='full_frame') tests/test_runtime_diagnostics.py::Model2RuntimeTraceTests::test_schedule_calls_for_each_mode_interval_and_occupancy
+1 failed, 303 passed, 1 skipped, 35 subtests passed in 95.64s (0:01:35)

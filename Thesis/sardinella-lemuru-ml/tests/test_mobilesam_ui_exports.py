@@ -101,7 +101,7 @@ function include(name) {
 
 INCLUDE_CSV = INCLUDE + r'''
 for (const name of ["analysisFor", "eventValue", "observedRegions", "verdictStatus", "readableVerdictStatus",
-  "surfaceDamageEvidence", "flattenResultData", "resultExportRecord"]) include(name);
+  "surfaceDamageEvidence", "fishZoomId", "operatorFishLabel", "flattenResultData", "resultExportRecord"]) include(name);
 '''
 
 

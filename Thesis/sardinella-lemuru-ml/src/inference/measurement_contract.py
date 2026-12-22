@@ -109,6 +109,7 @@ def color_summary(analysis):
         return {"status": "unavailable", "cause_verified": False}
     return {"status": "descriptive", "cause_verified": False,
             "sampling_method": profile.get("method"), "sample_count": profile.get("native_sample_pixel_count"),
+            "diffuse_interior": profile.get("diffuse_interior"),
             "specular_fraction": profile.get("specular_ratio_proxy"),
             "diffuse_yellow_fraction": profile.get("yellow_nonspecular_fraction"),
             "diffuse_brown_fraction": profile.get("brown_nonspecular_fraction"),
@@ -193,4 +194,11 @@ def project_measurements(analysis):
         "research_mask_checks_passed": segmentation.get("engineering_checks_passed"),
         "research_mask_reasons": segmentation.get("reasons", []),
         "annotation_verified": (whole.get("mask_metadata") or {}).get("ownership_manually_verified") is True,
+        "native_whole_features": {k: v.get("measurement_reliable") for k, v in (whole.get("features") or {}).items()},
         "features": {k: v.get("measurement_reliable") for k, v in (whole.get("features") or {}).items()}}
+    # The selected observation may use Body pixels, a normalized whole-fish
+    # descriptor or a retained frame instead of the native diagnostic.
+    components = (analysis.get("supporting_feature_fusion") or {}).get("components") or {}
+    for name, entry in components.items():
+        if name != "model2" and "measurement_reliable" in entry:
+            analysis["measurement_quality"]["features"][name] = entry["measurement_reliable"]

@@ -1,0 +1,74 @@
+{
+  "active_model1_id": "fish_parent_detector",
+  "active_model1_name": "Model 1 V4 \u2014 YOLO Fish Detector (model1_v4_best.pt)",
+  "active_model2_id": "yolo26_v3_seg",
+  "active_model2_name": "YOLO26s V3 Segmentation (1024)",
+  "tracker_backend": "ByteTrack",
+  "tracker_warning": null,
+  "inspection_status": "stopped",
+  "camera_status": "disconnected",
+  "model_status": "ready",
+  "segmenter_status": "ready",
+  "session_version": 0,
+  "durable_session": {
+    "session_id": null,
+    "active": false,
+    "database_ready": true,
+    "event_persistence_drained": true,
+    "event_persistence_failed": false,
+    "active_seconds": 0.0,
+    "auto_save_eligible": false,
+    "auto_save_threshold_seconds": 60,
+    "checkpoint_interval_seconds": 5,
+    "active_capture_observed": false
+  },
+  "server_pid": 26312,
+  "database": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\data\\consolidated\\inspection_history.sqlite3",
+  "root": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml",
+  "python": "C:\\Users\\User\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+  "ui": true,
+  "verified_at": "2026-12-20T23:59:03.369960+00:00",
+  "annotation_autotrain_paused": true,
+  "detector": {
+    "device": "cuda:0",
+    "image_size": 768,
+    "class_names": [
+      "Fish",
+      "Rejected"
+    ],
+    "supports_masks": false,
+    "checkpoint_sha256_full": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+    "path": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\fish_detector\\weights\\model1_v4_best.pt",
+    "fp16_enabled": false
+  },
+  "quality": {
+    "device": "cuda:0",
+    "image_size": 1024,
+    "class_names": [
+      "Grade_A_Body",
+      "Grade_A_Head",
+      "Grade_A_Tail",
+      "Grade_B_Body",
+      "Grade_B_Head",
+      "Grade_B_Tail",
+      "Grade_C_Body",
+      "Grade_C_Head",
+      "Grade_C_Tail",
+      "Rejected_Body",
+      "Rejected_Head",
+      "Rejected_Tail"
+    ],
+    "supports_masks": true,
+    "checkpoint_sha256_full": "f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c",
+    "path": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\models\\model2_v3\\YOLO26_Model2_V3.pt",
+    "fp16_enabled": false
+  },
+  "selection": {
+    "selected_model1_id": "fish_parent_detector",
+    "selected_model2_id": "yolo26_v3_seg",
+    "active_model1_id": "fish_parent_detector",
+    "default_model1_id": "fish_parent_detector",
+    "active_model2_id": "yolo26_v3_seg",
+    "default_model2_id": "yolo26_v3_seg"
+  }
+}

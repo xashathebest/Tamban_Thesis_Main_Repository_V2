@@ -92,6 +92,19 @@ def test_fish_after_long_absence_cannot_reuse_an_old_fish_at_the_same_location(m
     assert result["quality_counters"]["Class B"] == 1
 
 
+def test_transient_before_confirmed_video_fish_does_not_reserve_a_number(monkeypatch):
+    real = observation("Class A", .93, "evidence", 5)
+    real["analysis"]["segmentation"] = {"parent_track_id": 5}
+    result = analyze_sequence(monkeypatch, [[((60, 5, 85, 20), "Ungraded")], [real], [real]])
+    only, = result["fish"]
+    assert only["id"] == only["fish_number"] == 1
+    assert only["fish_label"] == "Fish #1" and only["source_detection_id"] == 5
+    assert only["analysis"]["video_tracking"]["candidate_track_id"] == 2
+    assert only["analysis"]["video_segmentation_snapshot"]["parent_track_id"] == 1
+    assert result["frame_tracks"][0] == []
+    assert result["frame_tracks"][1][0]["track_id"] == 1
+
+
 def test_short_occlusion_preserves_the_existing_fish_count(monkeypatch):
     sequence = [[(BOX, "Class A")], [], [], [(BOX, "Class A")]]
 

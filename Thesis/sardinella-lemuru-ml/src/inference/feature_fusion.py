@@ -11,7 +11,7 @@ import math
 from pathlib import Path
 from typing import Mapping
 
-from src.inference.grading_policy import FishPolicyVerdict, GRADE_NAMES, GradingPolicy, UG_PARENT_UNCERTAIN, grade_margin_passes
+from src.inference.grading_policy import recoverable_score_hold, FishPolicyVerdict, GRADE_NAMES, GradingPolicy, UG_PARENT_UNCERTAIN, grade_margin_passes
 
 
 STRUCTURAL_REJECTION_CODE = "RJ_VALIDATED_SEVERE_STRUCTURAL_DAMAGE"
@@ -248,8 +248,8 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
     if not report["severity_validated"]:
         return decision, report, eligibility
     severity = report["severity"]
-    # Structural support cannot fill missing Head/Body, ownership, temporal or
-    # confidence gates. Eligibility is recorded even if a fish is already UG.
+    # A reviewed transfer can resolve only a score hold. Independently
+    # validated severe damage has its own rejection authority.
     if {UG_PARENT_UNCERTAIN, "UG_EVIDENCE_IDENTITY_MISMATCH"} & set(decision.reason_codes):
         report["contribution_reason"] = "parent_or_source_identity_uncertain"
         return decision, report, eligibility
@@ -265,7 +265,8 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
         report.update(used_for_grading=True, final_grade="Rejected", contribution_reason=explanation,
                       changed_classification=decision.final_grade != "Rejected")
         return result, report, eligibility
-    if decision.final_grade is None:
+    recovering = recoverable_score_hold(decision, policy)
+    if decision.final_grade is None and not recovering:
         report["contribution_reason"] = "baseline_ungraded_evidence_gates"
         return decision, report, eligibility
     scores = dict(decision.weighted_scores)
@@ -275,7 +276,8 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
         total = sum(scores.values())
         target = rule["target"]
         donors = ("Class A",) if target == "Class B" else ("Class A", "Class B")
-        normalized = {grade: value / total for grade, value in scores.items()} if total > 0 else {}
+        normalized = scores.copy() if recovering else (
+            {grade: value / total for grade, value in scores.items()} if total > 0 else {})
         donor_total = sum(normalized.get(grade, 0.) for grade in donors)
         shift = min(float(rule["fraction"]), config.maximum_structural_contribution, donor_total)
         if shift > 0:
@@ -287,14 +289,18 @@ def integrate_structural_support(decision, evidence, config, policy, *, fish_id,
             ordered = sorted(available, key=lambda grade: (-candidate[grade], GRADE_NAMES.index(grade)))
             first, second = ordered[:2]
             if (candidate[first] >= policy.final_verdict_threshold and grade_margin_passes(candidate[first] - candidate[second], policy.minimum_grade_margin)
-                    and first != "Rejected"):
+                    and first != "Rejected" and (not recovering or first == target)):
                 scores = candidate
-                report.update(score_shift=shift, score_target=target, score_scale="normalized_combined_support")
+                report.update(score_shift=shift, score_target=target, resolved_score_hold=recovering,
+                              score_scale="weighted_support" if recovering else "normalized_combined_support")
             else:
                 shift = 0.
     if decision.override or decision.final_grade == "Rejected":
         report["contribution_reason"] = "existing_rejected_safeguard_preserved"
         report["used_for_grading"] = major
+        return decision, report, eligibility
+    if recovering and shift <= 0:
+        report["contribution_reason"] = "reviewed_rule_insufficient_for_score_recovery"
         return decision, report, eligibility
     if not major and shift <= 0:
         report["contribution_reason"] = "no_reviewed_support_rule_for_severity"

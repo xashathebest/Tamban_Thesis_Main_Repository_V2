@@ -1,0 +1,14 @@
+utc,case,seconds,returncode,plugged_in
+2026-12-21T00:43:11.138398+00:00,yolo26_v3_seg_1024_mask,38.93,0,True
+2026-12-21T00:43:50.087600+00:00,yolo26_v3_seg_1024_pipeline,29.56,0,True
+2026-12-21T00:44:19.658759+00:00,yolo26_v3_seg_896_mask,20.54,0,True
+2026-12-21T00:44:40.212586+00:00,yolo26_v3_seg_896_pipeline,26.5,0,True
+2026-12-21T00:45:06.735160+00:00,yolo26_v3_seg_768_mask,19.49,0,True
+2026-12-21T00:45:26.246771+00:00,yolo26_v3_seg_768_pipeline,27.87,0,True
+2026-12-21T00:45:54.143957+00:00,resnet50_maskrcnn_v3_1024_mask,111.87,0,True
+2026-12-21T00:47:46.026686+00:00,resnet50_maskrcnn_v3_1024_pipeline,46.17,0,True
+2026-12-21T00:48:32.221024+00:00,efficientnet_maskrcnn_v3_1024_mask,101.2,0,True
+2026-12-21T00:50:13.443793+00:00,efficientnet_maskrcnn_v3_1024_pipeline,40.3,0,True
+2026-12-21T00:50:53.755911+00:00,yolo26n_seg_exp4_640_mask,25.61,0,True
+2026-12-21T00:51:19.379780+00:00,yolo26n_seg_exp4_640_pipeline,21.78,0,True
+2026-12-21T00:51:41.186635+00:00,parent,68.14,0,True

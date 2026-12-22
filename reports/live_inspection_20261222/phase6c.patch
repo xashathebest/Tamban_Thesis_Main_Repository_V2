@@ -1,0 +1,98 @@
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -1629,6 +1629,7 @@
+                            ("supporting_measurement", "supporting_measurement_ms"),
+                            ("native_crack", "native_crack_ms"), ("mask_processing", "mask_preprocessing_ms"),
+                            ("grading_policy", "grading_policy_ms"), ("geometry", "geometry_processing_ms"),
++                           ("feature_normalization", "feature_normalization_ms"),
+                            ("structural_damage", "structural_damage_ms")):
+             elapsed_ms = performance.get(key)
+             if isinstance(elapsed_ms, (int, float)) and not isinstance(elapsed_ms, bool):
+@@ -1887,7 +1888,8 @@
+                 self._pending_finalizations.add(key)
+             if self.audit:
+                 self.audit.emit(self.session_id, "quality_result", identity=key, frame_id=batch.index,
+-                    accepted=accepted, **verdict_diagnostics(grade.analysis,
++                    accepted=accepted, observation=(analysis.get("temporal_stability") or {}).get("current_observation"),
++                    trace=grade.analysis.get("quality_trace"), **verdict_diagnostics(grade.analysis,
+                         confirmed=accepted or detection.lifecycle == FishLifecycle.CONFIRMED,
+                         locked=self.state.tracking.is_grade_locked(key), recorded=self.state.tracking.is_counted(key)),
+                     grade=grade.quality, reason=grade.analysis.get("verdict_reason_code"),
+--- a/src/api/live_evidence.py
++++ b/src/api/live_evidence.py
+@@ -127,6 +127,7 @@
+         temporal = analysis.get("temporal_stability") or {}
+         self.history.append(dict(analysis.get("quality_trace") or {}, frame_id=frame_id, received=received_at,
+             evidence_frames=temporal.get("evidence_bearing_frame_count"),
++            observation=temporal.get("current_observation"),
+             complete=temporal.get("complete_observations"), temporal_ready=temporal.get("ready"),
+             status=analysis.get("verdict_status"), reason=analysis.get("verdict_reason_code"),
+             support=analysis.get("final_support", analysis.get("final_score")),
+--- a/src/inference/grading_engine.py
++++ b/src/inference/grading_engine.py
+@@ -1807,7 +1807,22 @@
+             diagnostic_frame=track.latest_diagnostic_frame,
+             pooled_regions=pooled_regions,
+         )
++        # Report the outcome of the existing window update. A retained aggregate
++        # can stay unchanged even when a new frame replaces an expired sample.
++        if duplicate:
++            outcome = "duplicate"
++        elif track.parent_uncertain or track.association_ambiguous or not track.model2_available:
++            outcome = "window_cleared"
++        elif not usable:
++            outcome = "quality_rejected"
++        elif track.usable_frames and track.usable_frames[-1].candidate_index == track.candidate_frame_count:
++            outcome = "complete"
++        elif track.partial_frames and track.partial_frames[-1].candidate_index == track.candidate_frame_count:
++            outcome = "pooled" if evidence and evidence[-1].candidate_index == track.candidate_frame_count else "partial"
++        else:
++            outcome = "no_usable_parts"
+         result.temporal_stability.update(
++            current_observation=outcome,
+             regional_observations=counts,
+             regional_best_confidence={region: max((item.presence_confidence[region] for item in items), default=None)
+                                       for region, items in by_region.items()},
+--- a/src/inference/yolo_quality_model.py
++++ b/src/inference/yolo_quality_model.py
+@@ -965,6 +965,8 @@
+         self.last_grading_seconds = perf_counter() - grading_started
+         votes = {name: round(value, 4) for name, value in verdict.weighted_scores.items()}
+         analysis = verdict.to_dict()
++        if stabilize and (analysis.get("temporal_stability") or {}).get("current_observation") in ("complete", "pooled"):
++            analysis["quality_trace"] = {"evidence_accepted": monotonic()}
+         decision_fusion = analysis.get("feature_fusion", {}).get("decision_fusion", {})
+         size_contribution = decision_fusion.get("features", {}).get("size", {})
+         # Measurement validation and actual grading use are separate facts.
+@@ -1983,7 +1985,8 @@
+                     },
+                 )
+                 if stabilize:
+-                    observation.analysis["quality_trace"] = dict(model2_finished=model2_finished,
++                    observation.analysis["quality_trace"] = dict(observation.analysis.get("quality_trace") or {},
++                        model2_finished=model2_finished,
+                         masks_finished=masks_finished, required_features_finished=monotonic())
+                 results[parent.track_id] = (observation, bounds)
+             self.last_full_frame_roi_seconds = roi_seconds
+--- a/tests/test_live_phase2.py
++++ b/tests/test_live_phase2.py
+@@ -29,7 +29,10 @@
+         assert v.final_grade is None
+         assert v.temporal_stability["required_region_deficit"] == {"Head":1,"Body":1}
+     assert v.temporal_stability["duplicate_frame_count"] == 1
+-    assert engine.evaluate(4, crop(), pair, frame_id=2, stabilize=True).final_grade == "Class A"
++    assert v.temporal_stability["current_observation"] == "duplicate"
++    valid = engine.evaluate(4, crop(), pair, frame_id=2, stabilize=True)
++    assert valid.final_grade == "Class A"
++    assert valid.temporal_stability["current_observation"] == "complete"
+ 
+ 
+ def test_split_anatomy_retains_only_the_qualifying_unique_sources():
+@@ -45,6 +48,7 @@
+     assert t["evidence_bearing_frame_count"] == 4
+     assert t["regional_observations"] == {"Head":2,"Body":2,"Tail":1}
+     assert t["complete_observations"] == 0
++    assert t["current_observation"] == "pooled"
+     assert v.effective_weights["Tail"] == 0
+     other = engine.evaluate(56, crop(), [p], frame_id=5, stabilize=True)
+     assert other.final_grade is None and other.temporal_stability["regional_observations"]["Head"] == 0

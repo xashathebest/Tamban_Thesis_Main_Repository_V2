@@ -97,7 +97,7 @@ def test_running_and_feed_wait_for_first_frame_and_restart_discards_old_frame(mo
 
 
 @pytest.mark.parametrize("result", [(False, None), (True, None), RuntimeError("driver failed")])
-def test_failed_read_sets_error_and_stops_worker(result):
+def test_failed_read_sets_error_and_stops_worker(result, monkeypatch):
     state = InspectionState()
     assert state.begin_start()
     service = CameraInspectionService(state, FakeModel(), camera_index=4)
@@ -108,7 +108,15 @@ def test_failed_read_sets_error_and_stops_worker(result):
                 raise result
             return result
 
+        def release(self):
+            releases.append(1)
+
+    releases = []
+    monkeypatch.setattr(service, "_open_capture", lambda cv: (Capture(), "mock"))
+    monkeypatch.setattr(service.camera_controls, "initialize_camera_settings", lambda: {})
+    monkeypatch.setattr(service._stop_event, "wait", lambda seconds: False)
     service._capture_frames(Capture())
+    assert len(releases) == 4
     snapshot = state.snapshot()
     assert snapshot["inspection_status"] == "errored"
     assert "Camera 4" in snapshot["message"]

@@ -71,10 +71,12 @@
     for(const [key,button] of Object.entries(view.buttons)) button.setAttribute('aria-pressed',String(state[key]));
     view.crackViews.hidden=!state.cracks;view.crackMode.value=state.crackMode;
     view.compareControl.hidden=!state.cracks||state.crackMode!=='compare';view.compareRange.value=String(Math.round(state.compareSplit*100));
-    const selected=state.selected, signature=rows.map(id).join('|');
+    const label=f=>root.operatorFishLabel?.(f,kind) ?? (kind==='live'
+      ? (f.fish_number ? `Fish #${f.fish_number}` : 'Analyzing') : `Fish #${id(f)}`);
+    const selected=state.selected, signature=JSON.stringify(rows.map(f=>[id(f),label(f)]));
     if(view.signature!==signature) {
       view.signature=signature;view.select.replaceChildren(new Option(kind==='live'?'All analyzed fish':'All fish','all'));
-      rows.forEach(f=>view.select.add(new Option(`Fish #${id(f)}`,id(f))));
+      rows.forEach(f=>view.select.add(new Option(label(f),id(f))));
       if(selected!=='all'&&!rows.some(f=>id(f)===selected))state.selected='all';
     }
     view.select.value=state.selected;
@@ -84,11 +86,11 @@
     const chosen=rows.filter(f=>state.selected==='all'||id(f)===state.selected);
     if(state.measurements&&chosen.length===1) {
       const v=values(chosen[0]);view.ratioLabel.hidden=false;
-      view.ratioLabel.textContent=finite(v.ratio)&&finite(v.widthRatio)?`Fish #${id(chosen[0])} · ${v.whole?'Whole fish':'Body'} H/W ${number(v.ratio)} · W/L ${number(v.widthRatio)}`:`Fish #${id(chosen[0])} · Measurements unavailable: ${v.sizeReason}`;
+      view.ratioLabel.textContent=finite(v.ratio)&&finite(v.widthRatio)?`${label(chosen[0])} · ${v.whole?'Whole fish':'Body'} H/W ${number(v.ratio)} · W/L ${number(v.widthRatio)}`:`${label(chosen[0])} · Measurements unavailable: ${v.sizeReason}`;
     }
     if(!chosen.length) {view.readout.append(node('p','',kind==='live'?'Waiting for analyzed fish. Start inspection to record features.':'Run analysis to record fish measurements and brightness.'));return;}
     chosen.slice(0,8).forEach(f=>{
-      const v=values(f), row=node('div','vf-fish-readout');row.append(node('strong','',`Fish #${id(f)}`));
+      const v=values(f), row=node('div','vf-fish-readout');row.append(node('strong','',label(f)));
       if(state.measurements&&v.whole){
         const availability=measurementAvailability(f);
         if(!availability.available){const notice=node('div','vf-unavailable');notice.setAttribute('role','status');notice.append(node('strong','','Length / height and width unavailable'));

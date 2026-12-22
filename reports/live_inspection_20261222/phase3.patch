@@ -1,0 +1,658 @@
+--- a/configs/live_evidence.yaml
++++ b/configs/live_evidence.yaml
+@@ -7,4 +7,10 @@
+ # Use freshly acquired pixels even if a different sequence number arrives.
+ # A single observation is diagnostic only pending independent fish-level validation.
+ single_observation_mode: audit_only
++# Measured distance from first visibility to the end of the inspection area.
++# Both values are required to enable the physical review deadline.
++inspection_distance_mm: null
++conveyor_speed_mm_s: null
++# Optional local ring of selected native evidence. Zero disables all image writes.
++retained_frame_slots: 0
+ 
+--- a/src/api/app.py
++++ b/src/api/app.py
+@@ -447,6 +447,8 @@
+             ),
+             "camera_index": getattr(service, "camera_index", CAMERA_INDEX),
+             "sampling": "adaptive_full_frame" if getattr(service, "quality_inference_mode", "") == "full_frame" else "crop",
++            "live_evidence_policy": vars(service._sampling_policy) if hasattr(service, "_sampling_policy") else None,
++            "trace_clock": "monotonic seconds within this process. Shared stages use generation and frame ID.",
+             "tracker_warning": getattr(model, "tracker_warning", None),
+             "feature_policy": _feature_settings_snapshot(),
+             "verification": vars(model.candidate_verification.config) if getattr(model, "candidate_verification", None) else None,
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -5,6 +5,7 @@
+ from copy import deepcopy
+ from concurrent.futures import ThreadPoolExecutor
+ from src.api.live_quality import QualityBatch
++from src.api.live_retention import SelectedFrames
+ from src.api.live_audit import verdict_diagnostics
+ from src.api.live_evidence import EvidencePolicy, EvidenceTrail
+ from hashlib import sha256
+@@ -130,6 +131,8 @@
+         self._capture_thread: Thread | None = None
+         self._active_capture = None
+         self._quality_pool = None
++        self._surface_pool = None
++        self._surface_jobs = []
+         self._quality_generation = 0
+         self._warmed_models = None
+         self._pending_quality = None
+@@ -208,6 +211,9 @@
+         self._last_sample_time = {}
+         self._trails: dict[int, EvidenceTrail] = {}
+         self._sampling_policy = EvidencePolicy.read()
++        if hasattr(self, "_selected_frames"):
++            self._selected_frames.close()
++        self._selected_frames = SelectedFrames(self._sampling_policy.retained_frame_slots)
+         self._last_batch_seconds = 0.
+ 
+     def _pending_native_decisions(self, eligible):
+@@ -250,6 +256,7 @@
+ 
+     def _reset_model_tracker(self) -> None:
+         """Start a new ID range while preserving completed in-memory events."""
++        self._collect_surfaces(wait=True)
+         self._quality_generation += 1
+         self._finish_quality(wait=True, discard=True)
+         self._pending_finalizations.clear()
+@@ -1177,6 +1184,7 @@
+                 cv2.rectangle(annotated, (left, top), (right, bottom), color, 1)
+             number = (track or {}).get("fish_number")
+             identity = f"Fish #{number}" if number else (
++                "Needs Review" if analysis.get("terminal_review") else
+                 "Finalized" if lock.get("locked") or (track or {}).get("grade_locked") else "Analyzing")
+             label_parts: list[str] = []
+             if display["fish_ids"]:
+@@ -1624,8 +1632,14 @@
+     def _retire_evidence(self, retained_ids):
+         for key in self._trails.keys() - retained_ids:
+             trail = self._trails.pop(key)
++            if not self.state.tracking.is_grade_locked(key):
++                trail.terminal_reason = trail.terminal_reason or "inspection_ended_without_verdict"
++                if self.audit:
++                    self.audit.emit(self.session_id, "evidence_retired", identity=key,
++                        recorded=self.state.tracking.is_counted(key), reason=trail.terminal_reason)
+             if self.state.tracking.is_counted(key):
+-                self.state.tracking.update_event_analysis(key, {"live_evidence": {**trail.snapshot(), "retired": True}})
++                self.state.tracking.update_event_analysis(key, {"live_evidence": {**trail.snapshot(), "retired": True},
++                    **({"terminal_review": trail.terminal_reason} if trail.terminal_reason else {})})
+ 
+     def _prune_track_evidence(self, retained_ids: set[int]) -> None:
+         """Keep Model 2 state only while the domain tracker retains its identity."""
+@@ -1710,8 +1724,37 @@
+         self._latest_part_overlays.pop(track_id, None)
+         return True
+ 
++    def _collect_surfaces(self, *, wait=False):
++        while self._surface_jobs and (wait or self._surface_jobs[0][1].done()):
++            batch, future = self._surface_jobs.pop(0)
++            try:
++                rows = future.result()
++            except Exception:
++                LOGGER.exception("Optional surface analysis failed for frame %s", batch.index)
++                rows = {d.track_id: ({"surface_damage": {"status": "unavailable",
++                        "reason": "background_surface_failed", "used_for_grading": False}}, 0.)
++                        for d in batch.selected}
++                self._runtime_metrics.increment("surface_failures")
++            if batch.generation != self._quality_generation:
++                continue
++            for key, (updates, elapsed) in rows.items():
++                grade = self._track_grades.get(key)
++                current = grade and (grade.analysis.get("inspection_source") or {}).get("frame_id") == batch.index
++                if current:
++                    self._track_grades[key] = replace(grade, analysis={**grade.analysis, **updates,
++                        "performance": {**grade.analysis.get("performance", {}),
++                        "structural_damage_scope": "background", "structural_damage_ms": round(elapsed*1000, 3)}})
++                    self._latest_damage_evidence[key] = updates["surface_damage"]
++                attached = self.state.tracking.attach_surface(key, batch.index, updates, elapsed)
++                if not attached and not current:
++                    self._runtime_metrics.increment("superseded_surfaces")
++        if wait and self._surface_pool is not None:
++            self._surface_pool.shutdown()
++            self._surface_pool = None
++
+     def _finish_quality(self, *, wait=False, discard=False):
+         """Only the tracking owner publishes results. Reset waits for outstanding native work."""
++        self._collect_surfaces()
+         pending = self._pending_quality
+         if pending is None:
+             return
+@@ -1755,6 +1798,7 @@
+             self._model2_retry_after = 0.
+             self.state.set_segmenter("ready", self.quality_model.name, str(self.quality_model.weights_path),
+                                      "Quality Model inference recovered.")
++        selected_frames = []
+         for detection, result, bounds, analysis in observations:
+             key = detection.track_id
+             trail = self._trails.get(key)
+@@ -1793,6 +1837,7 @@
+             accepted = self.state.accept_quality_result(grade, confirmation=confirmation,
+                 decision_timestamp=now, processing_time_ms=(now - batch.captured_at) * 1000)
+             if accepted and self.state.tracking.is_grade_locked(key):
++                selected_frames.append(key)
+                 self._runtime_metrics.record_latency("first_detection_to_verdict", now - trail.first)
+                 self._pending_finalizations.add(key)
+             if self.audit:
+@@ -1808,6 +1853,13 @@
+                     head_state=(grade.analysis.get("head_integrity") or {}).get("classification"),
+                     observations=grade.analysis.get("observation_count"), age_ms=round((monotonic()-batch.captured_at)*1000,2),
+                     timings={k:v for k,v in analysis["performance"].items() if k.endswith("_ms")})
++        self._selected_frames.offer(batch, self.session_id, selected_frames, self._runtime_metrics)
++        if getattr(batch, "defer_surface", False):
++            if self._surface_pool is None:
++                self._surface_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="live-surface")
++            future = self._surface_pool.submit(batch.supplementary, observations, self._runtime_metrics)
++            self._surface_jobs.append((batch, future))
++            future.add_done_callback(lambda _: self._latest_frames.wake())
+         self._last_batch_seconds = max(0., monotonic() - batch.captured_at)
+         self._runtime_metrics.record_latency("capture_to_quality_result", self._last_batch_seconds)
+         self._finalize_ready_tracks()
+@@ -1891,6 +1943,7 @@
+         fresh: list[tuple[FishQualityObservation, CropBounds]] = []
+         eligible: list[Any] = []
+         scheduled_track_ids: set[int] = set()
++        review_ids: set[int] = set()
+         foreground_budget = 2
+         # Detector association and evidence expiry share the frame's capture
+         # time. Slow inference must not age an already captured observation.
+@@ -1911,6 +1964,9 @@
+                 continue
+             track_id = int(detection.track_id)
+             trail = self._trails.setdefault(track_id, EvidenceTrail(frame_timestamp))
++            transit = self._sampling_policy.transit_seconds
++            if transit is not None:
++                trail.deadline = trail.first + transit
+             distance = self.state.tracking.config.distance(detection.center, frame_size)
+             trail.observe(frame_timestamp, distance)
+             if (verifier is not None and detection.lifecycle == FishLifecycle.CANDIDATE
+@@ -1940,11 +1996,36 @@
+                 trail.skips["finalized_track"] += 1
+                 self._record_model2_skip("finalized_track")
+                 continue
++            if trail.deadline is not None and frame_timestamp >= trail.deadline:
++                # A sample captured in time retains its full opportunity to settle.
++                if self._pending_quality and any(d.track_id == track_id for d in self._pending_quality[0].selected):
++                    trail.skips["awaiting_last_observation"] += 1
++                    continue
++                if detection.lifecycle in (None, FishLifecycle.CONFIRMED) and not trail.terminal_reason:
++                    prior = self._track_grades.get(track_id, QualitySummary(track_id, None, None))
++                    if is_lockable_verdict(prior, require_temporal_evidence=True):
++                        review_ids.add(track_id)
++                        continue
++                    trail.terminal_reason = "UG_INSPECTION_DISTANCE_EXHAUSTED"
++                    review = {**prior.analysis, "terminal_review": trail.terminal_reason,
++                              "verdict_reason_code": trail.terminal_reason,
++                              "reason_codes": [trail.terminal_reason, *(prior.analysis.get("reason_codes") or [])],
++                              "verdict_reason_text": "Insufficient verified evidence in the measured inspection area.",
++                              "live_evidence": trail.snapshot()}
++                    from src.inference.final_verdict import publish
++                    publish(review, None, None)
++                    self._track_grades[track_id] = replace(prior, quality=None, quality_confidence=None, analysis=review)
++                    review_ids.add(track_id)
++                    self._runtime_metrics.increment("deadline_reviews")
++                trail.skips["inspection_distance_exhausted"] += 1
++                continue
+             if track_id in scheduled_track_ids:
+                 trail.skips["duplicate_track_same_frame"] += 1
+                 self._record_model2_skip("duplicate_track_same_frame")
+                 continue
+             priority = verifier is not None and verifier.priority_sample(track_id - self._track_id_epoch_offset)
++            if trail.deadline is not None:
++                priority |= trail.near_decision(self.quality_interval, self._last_batch_seconds)
+             last_sample = self._last_segmented_frame.get(track_id)
+             if verifier is not None and last_sample is not None:
+                 prior = self._track_grades.get(track_id)
+@@ -1956,8 +2037,9 @@
+                 priority |= trail.due(self.quality_interval, self._last_batch_seconds,
+                                       self._sampling_policy.maximum_wait_seconds, needs_more)
+                 priority |= short and (detection.lifecycle == FishLifecycle.CONFIRMED or -.15 <= distance <= .04)
+-            if (trail.waiting_since is None and not priority and last_sample is not None
+-                    and self._frame_index - last_sample < self.quality_interval):
++            if not priority and last_sample is not None and self._frame_index - last_sample < self.quality_interval:
++                # The preceding in-flight result may have satisfied the deferred request.
++                trail.waiting_since = None
+                 trail.skips["interval_not_due"] += 1
+                 self._record_model2_skip("interval_not_due")
+                 continue
+@@ -2066,9 +2148,21 @@
+                         "part_overlays", "features", "fish_masks", "damage_overlays", "roi_boundary",
+                         "fish_measurements", "fish_texture", "fish_brightness"))
+                     if self._quality_pool is not None and not synchronous_overlay:
++                        # A bytes-backed snapshot enables the mask provider's audited digest cache.
++                        # A camera buffer or a writable view cannot safely be reused by a worker.
++                        pixels = np.frombuffer(frame.tobytes(), dtype=frame.dtype).reshape(frame.shape)
++                        context = RuntimeMaskContext(pixels, frame_id=self._frame_index,
++                                                     backend=self._frame_mask_context.backend)
++                        if hasattr(self._frame_mask_context, "adaptive_segmentation"):
++                            context.adaptive_segmentation = self._frame_mask_context.adaptive_segmentation
++                        background = self.performance_profile == "realtime" and context._experimental is not None
++                        if background and len(self._surface_jobs) >= 2:
++                            # Bounded fallback retains all research fields even under CPU saturation.
++                            background = False
++                            self._runtime_metrics.increment("surface_inline_fallback")
+                         batch = QualityBatch(self._quality_generation, self._frame_index, frame_timestamp,
+-                            frame, self._frame_mask_context, tuple(parents), tuple(eligible), live_source,
+-                            self._frame_damage_flags, self.model.last_inference_seconds)
++                            pixels, context, tuple(parents), tuple(eligible), live_source,
++                            self._frame_damage_flags, self.model.last_inference_seconds, defer_surface=background)
+                         future = self._quality_pool.submit(batch.run, self.quality_model, self._runtime_metrics)
+                         self._pending_quality = (batch, future)
+                         verifier.begin_quality_batch(d.track_id - self._track_id_epoch_offset for d in eligible)
+@@ -2227,7 +2321,7 @@
+             frame_size,
+             timestamp=frame_timestamp,
+             grades={key: grade for key, grade in self._track_grades.items()
+-                    if key in scheduled_track_ids or key not in existing_tracks
++                    if key in scheduled_track_ids or key in review_ids or key not in existing_tracks
+                     or grade.analysis.get("verdict_source") == MODEL1_DIRECT_REJECTION},
+             processing_time_ms=processing_time_ms,
+             retained_track_ids=retained_ids,
+@@ -2661,6 +2755,7 @@
+                 with self._processing_lock:
+                     try:
+                         self._finish_quality(wait=True)
++                        self._collect_surfaces(wait=True)
+                     except Exception as exc:
+                         LOGGER.exception("Failed to publish remaining quality evidence at stop")
+                         self.state.mark_error(f"Quality shutdown failed: {exc}")
+--- a/src/api/domain.py
++++ b/src/api/domain.py
+@@ -39,6 +39,7 @@
+     CANDIDATE = "Candidate"
+     CONFIRMED = "Confirmed"
+     INSPECTING = "Inspecting"
++    REVIEW_REQUIRED = "Needs Review"
+     GRADED = "Graded"
+     TEMPORARILY_LOST = "Temporarily Lost"
+     FINALIZED = "Finalized"
+@@ -392,6 +393,8 @@
+             return FishLifecycle.FINALIZED
+         if self.grade_locked:
+             return FishLifecycle.GRADED
++        if self.quality_analysis.get("terminal_review"):
++            return FishLifecycle.REVIEW_REQUIRED
+         return FishLifecycle.INSPECTING if self.quality_analysis else FishLifecycle.CONFIRMED
+ 
+     @property
+@@ -502,8 +505,10 @@
+             "fish_number": self.fish_number,
+             "native_track_id": self.native_track_id,
+             "detection_index": self.detection_index,
+-            "fish_label": f"Fish #{self.fish_number}" if self.fish_number else "Analyzing",
+-            "label": f"Fish #{self.fish_number}" if self.fish_number else "Analyzing",
++            "fish_label": f"Fish #{self.fish_number}" if self.fish_number else (
++                "Needs Review" if self.quality_analysis.get("terminal_review") else "Analyzing"),
++            "label": f"Fish #{self.fish_number}" if self.fish_number else (
++                "Needs Review" if self.quality_analysis.get("terminal_review") else "Analyzing"),
+             "bbox": list(self.bbox),
+             "current_class": self.current_class,
+             "current_confidence": self.current_confidence,
+@@ -520,7 +525,8 @@
+             "final_confidence": self.final_confidence,
+             "quality": self.quality,
+             "grade_locked": self.grade_locked,
+-            "grade_state": "finalized" if self.grade_locked or self.counted else "pending",
++            "grade_state": ("finalized" if self.grade_locked or self.counted else
++                            "review_required" if self.quality_analysis.get("terminal_review") else "pending"),
+             "quality_confidence": self.quality_confidence,
+             "parts": [dict(part) for part in self.quality_parts],
+             "quality_votes": dict(self.quality_votes),
+@@ -1175,6 +1181,28 @@
+         if notify:
+             self._notify_event_listeners("reviewed", reviewed_event)
+         return reviewed_event.to_dict()
++
++    def attach_surface(self, track_id, frame_id, updates, elapsed):
++        """A delayed diagnostic can enrich only the exact observation that produced it."""
++        def merge(analysis):
++            if (analysis.get("inspection_source") or {}).get("frame_id") != frame_id:
++                return None
++            return {**analysis, **updates, "performance": {**analysis.get("performance", {}),
++                    "structural_damage_ms": round(elapsed * 1000, 3), "structural_damage_scope": "background"}}
++
++        with self._lock:
++            track = self._tracks.get(track_id)
++            active = merge(track.quality_analysis) if track else None
++            if active is not None:
++                track.quality_analysis = active
++            event = self._events_by_track.get(track_id)
++            enriched = merge(event.analysis) if event else None
++            if enriched is not None:
++                event = replace(event, analysis=enriched)
++                self._replace_event(event)
++        if enriched is not None:
++            self._notify_event_listeners("updated", event)
++        return active is not None or enriched is not None
+ 
+     def update_event_analysis(self, track_id: int, updates: dict[str, object]) -> dict[str, object] | None:
+         """Add finalized metadata (for example one saved best crop) to an event.
+--- a/src/api/live_evidence.py
++++ b/src/api/live_evidence.py
+@@ -15,11 +15,26 @@
+     crop_retry_budget: int
+     crop_retry_interval_frames: int
+     single_observation_mode: str
++    inspection_distance_mm: float | None = None
++    conveyor_speed_mm_s: float | None = None
++    retained_frame_slots: int = 0
++
++    @property
++    def transit_seconds(self):
++        if self.inspection_distance_mm is None and self.conveyor_speed_mm_s is None:
++            return None
++        for value in (self.inspection_distance_mm, self.conveyor_speed_mm_s):
++            if type(value) not in (float, int) or not isfinite(value) or value <= 0:
++                raise ValueError("Set both inspection distance and conveyor speed to positive measured values")
++        return self.inspection_distance_mm / self.conveyor_speed_mm_s
+ 
+     @classmethod
+     def read(cls):
+         path = Path(__file__).resolve().parents[2] / "configs/live_evidence.yaml"
+         policy = cls(**yaml.safe_load(path.read_text(encoding="utf8")))
++        if type(policy.retained_frame_slots) is not int or not 0 <= policy.retained_frame_slots <= 256:
++            raise ValueError("Use 0 to 256 retained frame slots")
++        _ = policy.transit_seconds
+         if (not isfinite(policy.maximum_wait_seconds) or policy.maximum_wait_seconds <= 0
+                 or type(policy.crop_retry_budget) is not int or policy.crop_retry_budget < 1
+                 or type(policy.crop_retry_interval_frames) is not int or policy.crop_retry_interval_frames < 1
+@@ -56,6 +71,8 @@
+     crop_status: Counter = field(default_factory=Counter)
+     waiting_since: float | None = None
+     coalesced: int = 0
++    terminal_reason: str | None = None
++    deadline: float | None = None
+     history: deque = field(default_factory=lambda: deque(maxlen=32))
+ 
+     def defer(self, when):
+@@ -75,6 +92,8 @@
+         self.last = now
+ 
+     def near_decision(self, stride, batch_seconds):
++        if self.deadline is not None and self.last is not None and self.last + batch_seconds >= self.deadline:
++            return True
+         if self.previous_distance is None or self.previous_distance >= 0 or self.speed <= 0:
+             return False
+         # How far could the fish travel before another real frame can be graded?
+@@ -100,8 +119,7 @@
+         self.results += 1
+         self.last_result_at = received_at
+         temporal = analysis.get("temporal_stability") or {}
+-        self.history.append(dict(frame_id=frame_id, received=received_at,
+-            **analysis.get("quality_trace", {}),
++        self.history.append(dict(analysis.get("quality_trace") or {}, frame_id=frame_id, received=received_at,
+             evidence_frames=temporal.get("evidence_bearing_frame_count"),
+             complete=temporal.get("complete_observations"), temporal_ready=temporal.get("ready"),
+             status=analysis.get("verdict_status"), reason=analysis.get("verdict_reason_code"),
+@@ -157,6 +175,7 @@
+ 
+     def snapshot(self):
+         return dict(first_detection_monotonic=self.first, last_detection_monotonic=self.last,
++                    deadline_monotonic=self.deadline, terminal_reason=self.terminal_reason,
+                     coalesced_requests=self.coalesced, recent_observations=list(self.history),
+                     detection_observations=self.detections, first_attempt_monotonic=self.first_attempt,
+                     model2_attempts=self.attempts, model2_results=self.results,
+--- a/src/api/live_quality.py
++++ b/src/api/live_quality.py
+@@ -19,6 +19,28 @@
+     flags: dict
+     detector_seconds: float | None
+     submitted_at: float = field(default_factory=monotonic)
++    defer_surface: bool = False
++
++    def surface(self, detection, analysis):
++        key = detection.track_id
++        association = (analysis.get("quality_inference") or {}).get("association") or {}
++        flags = {**self.flags[key], "ambiguous": bool(association.get("ambiguous"))}
++        _, native = crop_fish(self.frame, detection.bbox, padding=0)
++        t = monotonic()
++        damage = parent_damage(self.frame, native, key, mask_context=self.context,
++                               parent_context=flags, frame_id=self.index, single_use=True)
++        elapsed = monotonic()-t
++        damage.pop("overlay_mask", None)
++        updates = {feature: damage.pop(feature) for feature in ("brightness", "oiliness") if feature in damage}
++        return {**updates, "surface_damage": damage}, elapsed
++
++    def supplementary(self, observations, metrics):
++        output = {}
++        for detection, _, _, analysis in observations:
++            updates, elapsed = self.surface(detection, analysis)
++            metrics.record_latency("background_surface", elapsed)
++            output[detection.track_id] = (updates, elapsed)
++        return output
+ 
+     def run(self, model, metrics):
+         started = monotonic()
+@@ -38,7 +60,12 @@
+                            ("roi_extraction", "last_full_frame_roi_seconds"),
+                            ("part_assignment", "last_part_assignment_seconds")):
+             metrics.record_latency(name, getattr(model, attr, None))
+-        metrics.record_latency("segmentation", self.context.diagnostics().get("segmentation_ms", 0.) / 1000)
++        masks = self.context.diagnostics()
++        metrics.record_latency("segmentation", masks.get("segmentation_ms", 0.) / 1000)
++        sam = masks.get("experimental_segmentation") or {}
++        for stage in ("embedding", "prompt", "ownership", "refinement"):
++            if isinstance(sam.get(stage + "_ms"), (int, float)):
++                metrics.record_latency("sam_" + stage, sam[stage + "_ms"] / 1000.)
+         observations = []
+         for detection in self.selected:
+             key = detection.track_id
+@@ -46,23 +73,18 @@
+             if result.track_id != key:
+                 raise ValueError("Quality result belongs to a different physical identity.")
+             analysis = dict(result.analysis)
+-            analysis["quality_trace"] = dict(captured=self.captured_at, submitted=self.submitted_at,
++            analysis["quality_trace"] = dict(generation=self.generation, frame_id=self.index,
++                captured=self.captured_at, submitted=self.submitted_at,
+                 worker_started=started, predictions_ready=predicted,
+                 **analysis.get("quality_trace", {}))
+-            association = (analysis.get("quality_inference") or {}).get("association") or {}
+-            flags = {**self.flags[key], "ambiguous": bool(association.get("ambiguous"))}
+-            _, native = crop_fish(self.frame, detection.bbox, padding=0)
+-            t = monotonic()
+-            damage = parent_damage(self.frame, native, key, mask_context=self.context,
+-                                   parent_context=flags, frame_id=self.index, single_use=True)
+-            elapsed = monotonic()-t
+-            damage.pop("overlay_mask", None)
+-            for feature in ("brightness", "oiliness"):
+-                if feature in damage:
+-                    analysis[feature] = damage.pop(feature)
+-            analysis["surface_damage"] = damage
+-            analysis["performance"] = {**analysis.get("performance", {}),
+-                                       "structural_damage_ms": round(elapsed*1000, 3)}
++            if self.defer_surface:
++                analysis["surface_damage"] = {"status": "pending", "frame_id": self.index,
++                                              "used_for_grading": False}
++            else:
++                updates, elapsed = self.surface(detection, analysis)
++                analysis.update(updates)
++                analysis["performance"] = {**analysis.get("performance", {}),
++                                           "structural_damage_ms": round(elapsed*1000, 3)}
+             observations.append((detection, result, bounds, analysis))
+         finished = monotonic()
+         metrics.record_latency("quality_batch", finished-started)
+--- /dev/null
++++ b/src/api/live_retention.py
+@@ -0,0 +1,55 @@
++"""Opt-in bounded native replay evidence. The owner only offers immutable frames."""
++from concurrent.futures import ThreadPoolExecutor
++import json
++import logging
++from pathlib import Path
++
++import numpy as np
++
++
++class SelectedFrames:
++    def __init__(self, slots, directory=None):
++        self.slots = slots
++        self.directory = directory or Path(__file__).resolve().parents[2] / "results/live_validation"
++        self.pool = self.pending = None
++        self.cursor = 0
++
++    def offer(self, batch, session, identities, metrics):
++        if not self.slots or not identities:
++            return
++        if self.pending is not None and not self.pending.done():
++            metrics.increment("validation_frames_skipped_busy")
++            return
++        if self.pool is None:
++            self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="selected-frames")
++        self.pending = self.pool.submit(self._save, batch, session, tuple(identities), metrics)
++
++    def _save(self, batch, session, identities, metrics):
++        try:
++            self.directory.mkdir(parents=True, exist_ok=True)
++            slot = self.directory / f"slot_{self.cursor:03}.npz"
++            temp = slot.with_suffix(".part")
++            masks = {}
++            provider = getattr(batch.context, "_experimental", None)
++            if provider and provider.is_current():
++                for key in identities:
++                    if provider.ownership.get(key, {}).get("engineering_checks_passed") is True:
++                        mask = provider.candidates.get(key, {}).get("mask")
++                        if isinstance(mask, np.ndarray) and mask.shape == batch.frame.shape[:2]:
++                            masks[f"mask_{key}"] = mask.astype(bool)
++            metadata = dict(session=session, generation=batch.generation, frame=batch.index,
++                            track_ids=identities, captured=batch.captured_at, coordinate_space="native",
++                            masks="engineering checks passed only, not reviewed labels")
++            with temp.open("wb") as stream:
++                np.savez_compressed(stream, bgr=batch.frame, metadata=json.dumps(metadata), **masks)
++            temp.replace(slot)
++            self.cursor = (self.cursor + 1) % self.slots
++            metrics.increment("validation_frames_saved")
++        except Exception:
++            metrics.increment("validation_frames_failed")
++            logging.getLogger(__name__).exception("Selected evidence write failed")
++
++    def close(self):
++        if self.pool:
++            self.pool.shutdown()
++            self.pool = self.pending = None
+--- a/src/inference/experimental_segmentation.py
++++ b/src/inference/experimental_segmentation.py
+@@ -111,6 +111,7 @@
+                             except Exception as error:
+                                 self.candidates[parent.track_id] = self._unavailable(error)
+                         if refine_crowded:
++                            refinement_started = perf_counter()
+                             # A second prompt is useful only for a segmentation
+                             # failure. Missing Model 2 parts or a clipped tail are
+                             # not repaired by choosing a different silhouette.
+@@ -147,6 +148,7 @@
+                             self._diagnostics["crowded_refinement"] = {"plans": plans, "selection": selection,
+                                 "retry_count": len(proposals), "maximum_refined_parents": 8,
+                                 "same_model_and_device": True, "native_pixels_modified": False}
++                            self._diagnostics["refinement_ms"] = round((perf_counter()-refinement_started)*1000, 3)
+                         measured = session.diagnostics()
+                         for key in ("embedding_calls", "embedding_ms", "actual_encoder_forward_calls", "prompt_calls",
+                                     "prompt_ms", "prompt_cache_hits", "cpu_fallbacks", "prompt_requests", "decoder_attempts"):
+@@ -163,6 +165,7 @@
+             self._generation_key = generation_key
+         self.parts = list(parts)
+         self.associations = associations or ()
++        ownership_started = perf_counter()
+         try:
+             self.ownership = validate_candidate_masks(self.candidates, parents, self.parts,
+                                                       associations=associations, frame_shape=self.frame.shape,
+@@ -187,6 +190,8 @@
+                 "reasons": ["Mask ownership processing failed; candidate withheld."],
+                 "error_type": type(error).__name__} for p in parents}
+             self.shadow = {"applied_to_grading": False, "reason": "Ownership validation unavailable."}
++        self._diagnostics["ownership_ms"] = round(self._diagnostics.get("ownership_ms", 0.)
++                                                  + (perf_counter()-ownership_started)*1000, 3)
+         self._reports.clear()
+         self._surface_results = {}
+ 
+--- /dev/null
++++ b/tests/test_live_measurement_work.py
+@@ -0,0 +1,71 @@
++"""Realtime-only optimization checks. No checkpoint or attached camera required."""
++from types import SimpleNamespace
++from dataclasses import replace
++
++import numpy as np
++import pytest
++
++from src.api.domain import TrackingConfig, TrackingManager, QualitySummary, FishLifecycle
++from src.api.live_evidence import EvidencePolicy, EvidenceTrail
++from src.api.live_retention import SelectedFrames
++from src.api.runtime_diagnostics import RuntimeDiagnostics
++from test_grade_locking import fish, summary
++
++
++def test_physical_budget_is_opt_in_and_lead_uses_real_batch_cost():
++    policy = EvidencePolicy.read()
++    assert policy.transit_seconds is None
++    with pytest.raises(ValueError):
++        _ = replace(policy, inspection_distance_mm=500.).transit_seconds
++    transit = replace(policy, inspection_distance_mm=500., conveyor_speed_mm_s=100.).transit_seconds
++    trail = EvidenceTrail(10., deadline=10.+transit)
++    trail.observe(13., -.4)
++    assert not trail.near_decision(3, 1.)
++    assert trail.near_decision(3, 2.)
++
++
++def test_review_does_not_count_before_crossing():
++    tracker = TrackingManager(TrackingConfig(line_position=.5))
++    grade = QualitySummary(1, None, None, analysis={"terminal_review": "UG_INSPECTION_DISTANCE_EXHAUSTED",
++        "verdict_status": "NEEDS_REVIEW", "final_grade": "Ungraded"})
++    assert not tracker.update([fish()], (100,60), timestamp=1., grades={1: grade})
++    row, = tracker.active_tracks()
++    assert row["lifecycle"] == FishLifecycle.REVIEW_REQUIRED and row["grade_state"] == "review_required"
++    event, = tracker.update([fish(x=65)], (100,60), timestamp=2.)
++    assert event.analysis["verdict_status"] == "NEEDS_REVIEW"
++    assert tracker.counters()["total"] == 1
++
++
++def test_surface_result_requires_same_frame_and_does_not_change_grade():
++    tracker = TrackingManager(TrackingConfig())
++    grade = summary("Class A")
++    grade.analysis["inspection_source"] = {"type":"live_camera","frame_id":3}
++    tracker.update([fish()], (100,60), grades={1:grade})
++    extra = {"surface_damage":{"status":"suspected"}}
++    assert not tracker.attach_surface(1, 2, extra, .1)
++    assert not tracker.attach_surface(2, 3, extra, .1)
++    assert tracker.attach_surface(1, 3, extra, .1)
++    row, = tracker.history()
++    assert row["quality"] == "Class A" and row["analysis"]["surface_damage"] == extra["surface_damage"]
++    assert tracker.counters()["total"] == 1
++
++
++def test_retention_bounded_and_unowned_masks_excluded(tmp_path):
++    metrics = RuntimeDiagnostics()
++    provider = SimpleNamespace(is_current=lambda: True,
++        ownership={1:{"engineering_checks_passed":True},2:{"engineering_checks_passed":False}},
++        candidates={i:{"mask":np.ones((10,20),bool)} for i in (1,2)})
++    batch = SimpleNamespace(context=SimpleNamespace(_experimental=provider), index=3, generation=2,
++                            frame=np.ones((10,20,3),np.uint8), captured_at=10.)
++    SelectedFrames(0, tmp_path).offer(batch, "s", [1], metrics)
++    assert not list(tmp_path.iterdir())
++    ring = SelectedFrames(1, tmp_path)
++    for _ in range(2):
++        ring.offer(batch, "s", [1,2], metrics)
++        ring.pending.result()
++    ring.close()
++    path, = tmp_path.iterdir()
++    with np.load(path, allow_pickle=False) as data:
++        assert "mask_1" in data and "mask_2" not in data
++        assert np.array_equal(data["bgr"], batch.frame)
++    assert metrics.snapshot()["counters"]["validation_frames_saved"] == 2
+--- a/tests/test_runtime_diagnostics.py
++++ b/tests/test_runtime_diagnostics.py
+@@ -400,8 +400,10 @@
+                         service = CameraInspectionService(InspectionState(), StationaryFish(occupancy),
+                                                           quality_model=self.quality, quality_interval=interval,
+                                                           quality_inference_mode=mode)
+-                        for _ in range(8):
+-                            service.process_frame(frame, cv2)
++                        # The stride is frame-based. A slow CI host must not simulate
++                        # a lost identity by exceeding the track timeout between calls.
++                        for index in range(8):
++                            service.process_frame(frame, cv2, captured_at=index / 30.)
+                         due_frames = (7 // interval) + 1
+                         expected_calls = (0 if not occupancy else due_frames * (occupancy if mode == "crop" else 1))
+                         self.assertEqual(self.backend.calls, expected_calls)

@@ -256,10 +256,14 @@ def start_learning_maintenance():
                     learning = get_learning_service()
                     baseline = bootstrap_manual_baseline(learning)
                     baseline_key = (baseline.get("dataset_id"), baseline.get("fingerprint"))
-                    if baseline["state"] == "ready" and indexed_baseline != baseline_key:
-                        learning.prepare_references()
-                        indexed_baseline = baseline_key
-                    if baseline["state"] == "ready":
+                    if (baseline["state"] == "ready"
+                            and os.getenv("FISH_PAUSE_ANNOTATION_AUTOTRAIN", "0") != "1"):
+                        # Preparing the training reference cache decodes the entire
+                        # annotation library. In inspection-only runs the reference
+                        # API can still load it on demand.
+                        if indexed_baseline != baseline_key:
+                            learning.prepare_references()
+                            indexed_baseline = baseline_key
                         learning.maybe_schedule()
                 except Exception:
                     # A competing importer can temporarily own the writer.
@@ -364,7 +368,8 @@ def create_review_router(store=None, learning=None, automation=None):
             LOGGER.exception("Review saved; refreshing review details failed.")
             result["warnings"].append("Your decision is saved. Refresh to load the next image.")
         try:
-            learner().maybe_schedule()
+            if os.getenv("FISH_PAUSE_ANNOTATION_AUTOTRAIN", "0") != "1":
+                learner().maybe_schedule()
         except Exception:
             LOGGER.exception("Verified review was saved; learning scheduling failed.")
             result["warnings"].append("Your decision is saved. Background learning will retry later.")

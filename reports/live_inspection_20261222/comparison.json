@@ -1,0 +1,328 @@
+{
+  "unavailable_without_labels_or_ground_truth_counts": [
+    "accuracy",
+    "macro_f1",
+    "per_class_precision_recall",
+    "false_rejection_rate",
+    "missed_fish"
+  ],
+  "fixed": {
+    "identical_fields": [
+      "input_sha256",
+      "model",
+      "tracker",
+      "active_ids_by_frame",
+      "calls",
+      "backends",
+      "observations",
+      "events"
+    ],
+    "input_sha256": "21b48d9bfdcbbf82fd563a864a1d11a2d041ec11a5b61252cb248500a0cf67ee",
+    "runs": {
+      "fixed_before": {
+        "seconds": 9.836397400009446,
+        "frames_per_s_including_drain": 1.6266117918318992,
+        "records_per_s_including_drain": 0.2033264739789874,
+        "record_count": 2,
+        "duplicate_record_ids": 0,
+        "ungraded_count": 0,
+        "process_cpu_percent_all_cores": 359.5234042553192,
+        "gpu_percent_sampled": 39.61702127659574,
+        "peak_torch_allocated_bytes": 640283136,
+        "skips": {
+          "quality_worker_busy": 40,
+          "interval_not_due": 16,
+          "finalized_track": 10
+        },
+        "shared_batches": 8,
+        "selected_parents": 25,
+        "quality_batch_p50_ms": 1210.388,
+        "worker": null,
+        "coalesced": null,
+        "invalidated_quality_results": null
+      },
+      "fixed_after": {
+        "seconds": 9.043967199977487,
+        "frames_per_s_including_drain": 1.7691351202644596,
+        "records_per_s_including_drain": 0.22114189003305745,
+        "record_count": 2,
+        "duplicate_record_ids": 0,
+        "ungraded_count": 0,
+        "process_cpu_percent_all_cores": 382.6046511627907,
+        "gpu_percent_sampled": 33.25581395348837,
+        "peak_torch_allocated_bytes": 640283136,
+        "skips": {
+          "quality_worker_busy": 40,
+          "interval_not_due": 16,
+          "finalized_track": 10
+        },
+        "shared_batches": 8,
+        "selected_parents": 25,
+        "quality_batch_p50_ms": 1015.033,
+        "worker": {
+          "completed_batches": 8,
+          "busy_seconds": 7.7533,
+          "utilization": 0.8527,
+          "batches_per_second": 0.8798
+        },
+        "coalesced": null,
+        "invalidated_quality_results": 0
+      },
+      "fixed_after_repeat": {
+        "seconds": 11.567748299974483,
+        "frames_per_s_including_drain": 1.3831559595773097,
+        "records_per_s_including_drain": 0.17289449494716372,
+        "record_count": 2,
+        "duplicate_record_ids": 0,
+        "ungraded_count": 0,
+        "process_cpu_percent_all_cores": 340.15849056603776,
+        "gpu_percent_sampled": 43.0377358490566,
+        "peak_torch_allocated_bytes": 640283136,
+        "skips": {
+          "quality_worker_busy": 40,
+          "interval_not_due": 16,
+          "finalized_track": 10
+        },
+        "shared_batches": 8,
+        "selected_parents": 25,
+        "quality_batch_p50_ms": 1303.845,
+        "worker": {
+          "completed_batches": 8,
+          "busy_seconds": 9.9909,
+          "utilization": 0.8586,
+          "batches_per_second": 0.6875
+        },
+        "coalesced": null,
+        "invalidated_quality_results": 0
+      },
+      "fixed_before_repeat": {
+        "seconds": 16.990403399977367,
+        "frames_per_s_including_drain": 0.9417080703346522,
+        "records_per_s_including_drain": 0.11771350879183153,
+        "record_count": 2,
+        "duplicate_record_ids": 0,
+        "ungraded_count": 0,
+        "process_cpu_percent_all_cores": 238.7948051948052,
+        "gpu_percent_sampled": 17.233766233766232,
+        "peak_torch_allocated_bytes": 640283136,
+        "skips": {
+          "quality_worker_busy": 40,
+          "interval_not_due": 16,
+          "finalized_track": 10
+        },
+        "shared_batches": 8,
+        "selected_parents": 25,
+        "quality_batch_p50_ms": 1857.952,
+        "worker": null,
+        "coalesced": null,
+        "invalidated_quality_results": null
+      }
+    }
+  },
+  "paced": {
+    "input_sha256": "9c784ff1e037502168cfac593e28c0a0cd6c60ea50e8612525f4fc1e4c6375e0",
+    "before": {
+      "seconds": 11.446896000008564,
+      "frames_per_s_including_drain": 5.5910353339413685,
+      "records_per_s_including_drain": 0.34943970837133553,
+      "record_count": 4,
+      "duplicate_record_ids": 0,
+      "ungraded_count": 0,
+      "process_cpu_percent_all_cores": 246.4925925925926,
+      "gpu_percent_sampled": 25.88888888888889,
+      "peak_torch_allocated_bytes": 641806848,
+      "skips": {
+        "quality_worker_busy": 429,
+        "finalized_track": 26
+      },
+      "shared_batches": 3,
+      "selected_parents": 18,
+      "quality_batch_p50_ms": 3337.218,
+      "worker": null,
+      "coalesced": null,
+      "invalidated_quality_results": null,
+      "detection_to_verdict_s": {
+        "p50": 7.56585,
+        "p90": 8.95482,
+        "p95": 8.99946,
+        "max": 9.0441
+      }
+    },
+    "after": {
+      "seconds": 11.24280229996657,
+      "frames_per_s_including_drain": 5.692530944904217,
+      "records_per_s_including_drain": 0.35578318405651355,
+      "record_count": 4,
+      "duplicate_record_ids": 0,
+      "ungraded_count": 0,
+      "process_cpu_percent_all_cores": 270.7019230769231,
+      "gpu_percent_sampled": 17.01923076923077,
+      "peak_torch_allocated_bytes": 640283136,
+      "skips": {
+        "quality_worker_busy": 411,
+        "finalized_track": 44
+      },
+      "shared_batches": 3,
+      "selected_parents": 18,
+      "quality_batch_p50_ms": 3048.224,
+      "worker": {
+        "completed_batches": 3,
+        "busy_seconds": 8.0721,
+        "utilization": 0.7162,
+        "batches_per_second": 0.2662
+      },
+      "coalesced": 387,
+      "invalidated_quality_results": 0,
+      "detection_to_verdict_s": {
+        "p50": 6.34545,
+        "p90": 7.76078,
+        "p95": 7.83419,
+        "max": 7.9076
+      }
+    },
+    "same_recorded_outcomes": {
+      "8": [
+        "Rejected",
+        "confirmed_absent",
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "10": [
+        "Class A",
+        "present",
+        "GR_WEIGHTED_SUPPORT"
+      ],
+      "2": [
+        "Rejected",
+        "confirmed_absent",
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "1": [
+        "Class C",
+        "present",
+        "GR_WEIGHTED_SUPPORT"
+      ]
+    },
+    "detection_to_verdict_s": {
+      "1": [
+        6.3408,
+        5.242
+      ],
+      "2": [
+        6.3852,
+        5.2727
+      ],
+      "8": [
+        9.0441,
+        7.9076
+      ],
+      "10": [
+        8.7465,
+        7.4182
+      ]
+    },
+    "p50_reduction_percent": 16.13
+  },
+  "paced_repeat": {
+    "input_sha256": "9c784ff1e037502168cfac593e28c0a0cd6c60ea50e8612525f4fc1e4c6375e0",
+    "before": {
+      "seconds": 12.781037700013258,
+      "frames_per_s_including_drain": 5.007418137881998,
+      "records_per_s_including_drain": 0.31296363361762486,
+      "record_count": 4,
+      "duplicate_record_ids": 0,
+      "ungraded_count": 0,
+      "process_cpu_percent_all_cores": 231.9864406779661,
+      "gpu_percent_sampled": 23.305084745762713,
+      "peak_torch_allocated_bytes": 651772416,
+      "skips": {
+        "quality_worker_busy": 451,
+        "finalized_track": 4
+      },
+      "shared_batches": 3,
+      "selected_parents": 18,
+      "quality_batch_p50_ms": 3384.915,
+      "worker": null,
+      "coalesced": null,
+      "invalidated_quality_results": null,
+      "detection_to_verdict_s": {
+        "p50": 8.9619,
+        "p90": 10.38038,
+        "p95": 10.42409,
+        "max": 10.4678
+      }
+    },
+    "after": {
+      "seconds": 15.759658999973908,
+      "frames_per_s_including_drain": 4.061001573708286,
+      "records_per_s_including_drain": 0.2538125983567679,
+      "record_count": 4,
+      "duplicate_record_ids": 0,
+      "ungraded_count": 0,
+      "process_cpu_percent_all_cores": 204.19861111111112,
+      "gpu_percent_sampled": 22.27777777777778,
+      "peak_torch_allocated_bytes": 640578048,
+      "skips": {
+        "quality_worker_busy": 445,
+        "finalized_track": 10
+      },
+      "shared_batches": 3,
+      "selected_parents": 18,
+      "quality_batch_p50_ms": 3376.686,
+      "worker": {
+        "completed_batches": 3,
+        "busy_seconds": 10.4056,
+        "utilization": 0.6444,
+        "batches_per_second": 0.1858
+      },
+      "coalesced": 420,
+      "invalidated_quality_results": 0,
+      "detection_to_verdict_s": {
+        "p50": 8.5779,
+        "p90": 9.98417,
+        "p95": 10.02964,
+        "max": 10.0751
+      }
+    },
+    "same_recorded_outcomes": {
+      "8": [
+        "Rejected",
+        "confirmed_absent",
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "10": [
+        "Class A",
+        "present",
+        "GR_WEIGHTED_SUPPORT"
+      ],
+      "2": [
+        "Rejected",
+        "confirmed_absent",
+        "RJ_CONFIRMED_HEAD_ABSENCE"
+      ],
+      "1": [
+        "Class C",
+        "present",
+        "GR_WEIGHTED_SUPPORT"
+      ]
+    },
+    "detection_to_verdict_s": {
+      "1": [
+        7.6979,
+        7.3469
+      ],
+      "2": [
+        7.7474,
+        7.3838
+      ],
+      "8": [
+        10.4678,
+        10.0751
+      ],
+      "10": [
+        10.1764,
+        9.772
+      ]
+    },
+    "p50_reduction_percent": 4.28
+  }
+}

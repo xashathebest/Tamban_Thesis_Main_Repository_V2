@@ -27,7 +27,7 @@ def test_compact_results_defer_technical_evidence_and_batch_rows():
         assert section in script
     assert 'details.className = "result-fish-card"' in script
     assert "if (!details.open || built) return" in script
-    assert "visible.slice(0, resultsPageSize)" in table
+    assert "visible.slice(Math.max(0, resultsPageSize - 50), resultsPageSize)" in table
     assert "if (expanded)" in table
     assert "appendResultCard(cell, event)" in table
 

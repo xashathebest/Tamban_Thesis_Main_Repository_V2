@@ -176,7 +176,7 @@ class TwoModelCameraIntegrationTests(unittest.TestCase):
         self.assertEqual(state.snapshot()["active_tracks"][0]["quality"], "A")
         self.assertEqual(state.snapshot()["latest_event"]["quality"], "A")
 
-    def test_segmentation_interval_preserves_locked_grade_despite_late_prediction(self) -> None:
+    def test_segmentation_interval_skips_locked_grade_and_tracks_movement(self) -> None:
         class Detector:
             model = object()
             error = None
@@ -208,25 +208,27 @@ class TwoModelCameraIntegrationTests(unittest.TestCase):
         service = CameraInspectionService(state, detector, segmenter=segmenter, segmentation_interval=3)  # type: ignore[arg-type]
         frame = np.zeros((40, 100, 3), dtype=np.uint8)
 
-        service.process_frame(frame, cv2)  # Model 2 call 1: A, establishes track baseline.
+        service.process_frame(frame, cv2)  # Class A completes the inspection before crossing.
+        self.assertEqual(state.snapshot()["quality_counters"]["Class A"], 1)
         self.assertEqual(service._last_segmented_frame, {14: 1}, state.snapshot()["segmenter_message"])
         detector.detections = [Detection(0, "Fish", 0.9, (50, 5, 70, 25), 14)]
-        service.process_frame(frame, cv2)  # Cached A crosses the line and is counted.
+        service.process_frame(frame, cv2)  # Crossing cannot count the same fish again.
         detector.detections = [Detection(0, "Fish", 0.9, (55, 5, 75, 25), 14)]
         service.process_frame(frame, cv2)  # Still inside the interval: no Model 2 call.
         self.assertEqual(segmenter.calls, 1)
         self.assertEqual(state.snapshot()["quality_counters"]["Class A"], 1)
 
         detector.detections = [Detection(0, "Fish", 0.9, (60, 5, 80, 25), 14)]
-        service.process_frame(frame, cv2)  # Fresh Rejected evidence cannot replace locked Class A.
+        service.process_frame(frame, cv2)  # A completed fish skips even a due sample.
         snapshot = state.snapshot()
-        self.assertEqual(segmenter.calls, 2)
+        self.assertEqual(segmenter.calls, 1)
         self.assertEqual(snapshot["counters"]["total"], 1)
         self.assertEqual(snapshot["quality_counters"]["Class A"], 1)
         self.assertEqual(snapshot["quality_counters"]["Rejected"], 0)
         self.assertEqual(snapshot["active_tracks"][0]["quality"], "Class A")
+        self.assertEqual(snapshot["active_tracks"][0]["current_center"][0], 70)
         self.assertEqual(snapshot["latest_event"]["quality"], "Class A")
-        self.assertEqual(service._latest_part_overlays[14][0].quality, "Rejected")
+        self.assertNotIn(14, service._latest_part_overlays)
         self.assertEqual(sum(snapshot["quality_counters"].values()), snapshot["counters"]["total"])
 
 

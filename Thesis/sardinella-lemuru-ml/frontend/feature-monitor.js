@@ -22,6 +22,7 @@
     const a=object(event.analysis||event.quality_analysis),fusion=object(a.feature_fusion),learning=object(event.learning);
     const lock=object(a.grade_lock);
     const original=lock.locked===true&&grades.includes(lock.grade)?lock.grade:
+      a.final_verdict?.schema==='inspection_verdict_v1'?a.final_verdict.grade:
       fusion.schema_version==='feature_fusion_v1'?fusion.final_grade:
       [event.ai_final_grade,a.ai_final_grade,event.final_grade,a.final_grade,event.quality,a.quality].find(v=>v!=null&&v!=='');
     const review=object(learning.case?.review),assistance=object(learning.learning_assisted);
@@ -68,10 +69,11 @@
     const protectedDecision = ["reject", "withhold"].includes(object(a.head_integrity).grade_effect) || Boolean(a.override)
       || report.reason === "independent_integrity_or_existing_rejected_decision_preserved";
     const mixtureApplied = report.contribution_applied === true;
+    const verdict = a.final_verdict?.schema === "inspection_verdict_v1" ? a.final_verdict : null;
     const result = {id: event.track_id ?? event.id ?? event.fish_id ?? "?", features: [], warnings: [],
       modelOnly: {grade: typeof report.original_grade === 'string' || Object.hasOwn(primary, 'grade') ? grade(report.original_grade ?? primary.grade) : 'Not recorded', support: report.original_support ?? primary.support ?? null},
-      combined: {grade: grade(locked.locked === true ? locked.grade : report.final_grade ?? a.final_grade ?? event.quality),
-        support: locked.locked === true ? a.final_score ?? event.quality_confidence ?? null : report.final_support ?? event.quality_confidence ?? null},
+      combined: {grade: grade(locked.locked === true ? locked.grade : verdict?.grade ?? report.final_grade ?? a.final_grade ?? event.quality),
+        support: locked.locked === true ? a.final_score ?? event.quality_confidence ?? null : verdict ? verdict.support : report.final_support ?? event.quality_confidence ?? null},
       mixtureApplied, experimental: report.experimental === true, assisted: configuration.mode === 'assisted',
       colorRejection: components.color?.decision_rule === 'corroborated_provisional_color_rejection',
       evidenceFrameId: report.feature_observation_frame_id,

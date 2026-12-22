@@ -86,6 +86,30 @@ def region_status(name, part, anatomy, head):
     return "undetected" if not part.get("present") else "identity_uncertain"
 
 
+def decision_method(a):
+    grade = a.get('final_grade')
+    fusion = obj(a.get('supporting_feature_fusion'))
+    if grade == 'Ungraded' or not grade:
+        if fusion.get('review_recommendation'):
+            return 'Low-confidence recommended grade'
+        return 'Ungraded with provisional grade' if a.get('provisional_grade') else 'Ungraded'
+    if grade == 'Rejected' and a.get("model1_direct_rejection"):
+        return "Model 1 direct rejection"
+    if grade == 'Rejected' and obj(a.get("override")).get("source") in {
+            "validated_structural_rejection", "corroborated_provisional_color_rejection"}:
+        return "Independent physical rejection"
+    if grade == 'Rejected' and (obj(a.get('physical_rejection_assessment')).get('automatic_rejection')
+            or obj(a.get('anatomical_verification')).get('automatic_rejection')
+            or obj(a.get('head_integrity')).get('grade_effect') == 'reject'):
+        return 'Anatomical rejection'
+    if fusion.get('experimental'):
+        return 'Feature-assisted grading (experimental)'
+    if (fusion.get('contribution_applied') or obj(a.get('feature_fusion')).get('contributions_applied')
+            or obj(obj(a.get('feature_fusion')).get('decision_fusion')).get('mode') == 'calibrated_fusion'):
+        return 'Feature-assisted grading'
+    return 'Model-based grading'
+
+
 def decision_audit(a):
     """Preserve detector sums. Only eligible regions enter the diagnostic denominator."""
     config = obj(a.get("grading_config"))
@@ -138,11 +162,22 @@ def decision_audit(a):
             candidate_weight=e.get("effective_weight"), applied_weight=e.get("applied_weight"),
             contributions=e.get("actual_weighted_contribution"), method=e.get("measurement_method"))
     crack = obj(obj(obj(fusion.get("components")).get("crack")).get("crack_hypothesis"))
+    reviewed = {}
+    policy = obj(a.get("feature_fusion"))
+    for name, field, applied in (("color", "color", "contribution_applied"),
+                                 ("size", "geometric", "contribution_applied"),
+                                 ("structural", "structural", "used_for_grading")):
+        rule = obj(policy.get(field))
+        if rule.get(applied):
+            reviewed[name] = {k: rule[k] for k in ("score_shift", "applied_score_shift", "score_target",
+                "severity", "defect_kind", "policy_id", "contribution_reason", "resolved_score_hold") if k in rule}
     score = a.get("provisional_score")
     codes = a.get("reason_codes") or []
     if not isinstance(codes, (list,tuple)):
         codes = [str(codes)]
     return dict(version=VERSION, final_grade=a.get("final_grade"), reason=a.get("verdict_reason_code"),
+        decision_method=decision_method(a), reviewed_rules=reviewed, final_verdict=a.get("final_verdict"),
+        review_recommendation=fusion.get("review_recommendation") if a.get("final_grade") == "Ungraded" else None,
         decision_basis=a.get("verdict_source") or a.get("grading_evidence_mode"),
         required_regions=list(required), confirmed_present=confirmed, required_completeness=len(confirmed)/len(required),
         regions=regions, observed_weight=coverage, eligible_weight=eligible,

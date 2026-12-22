@@ -309,7 +309,7 @@ def test_start_and_model_switch_are_serialized(monkeypatch):
     quality = SimpleNamespace(active_model_id="old", switch_model=MagicMock())
     monkeypatch.setattr(app_module, "quality_model", quality)
     monkeypatch.setattr(app_module.state, "snapshot", lambda: status.copy())
-    monkeypatch.setattr(app_module, "_status_payload", lambda: {})
+    monkeypatch.setattr(app_module, "_status_payload", lambda *, include_analytics: status.copy())
     monkeypatch.setattr(app_module.inspection_sessions, "start", lambda _metadata: None)
     monkeypatch.setattr(app_module, "_session_metadata", lambda: {})
     monkeypatch.setattr(app_module.service, "prepare_models", lambda: True)
@@ -330,7 +330,8 @@ def test_start_and_model_switch_are_serialized(monkeypatch):
             asyncio.run(app_module.select_model(Request()))
         except HTTPException as exc:
             result.append(exc.status_code)
-    starter = threading.Thread(target=app_module.start_inspection)
+    started = []
+    starter = threading.Thread(target=lambda: started.append(app_module.start_inspection()))
     changer = threading.Thread(target=switch)
     starter.start()
     assert entered.wait(5)
@@ -339,6 +340,7 @@ def test_start_and_model_switch_are_serialized(monkeypatch):
     starter.join(5)
     changer.join(5)
     assert not starter.is_alive() and not changer.is_alive()
+    assert started == [{"started": True, "inspection_status": "starting"}]
     assert result == [409]
     quality.switch_model.assert_not_called()
 

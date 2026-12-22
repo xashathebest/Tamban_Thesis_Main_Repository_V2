@@ -111,6 +111,7 @@ class ExperimentalFrameSegmentation:
                             except Exception as error:
                                 self.candidates[parent.track_id] = self._unavailable(error)
                         if refine_crowded:
+                            refinement_started = perf_counter()
                             # A second prompt is useful only for a segmentation
                             # failure. Missing Model 2 parts or a clipped tail are
                             # not repaired by choosing a different silhouette.
@@ -147,6 +148,7 @@ class ExperimentalFrameSegmentation:
                             self._diagnostics["crowded_refinement"] = {"plans": plans, "selection": selection,
                                 "retry_count": len(proposals), "maximum_refined_parents": 8,
                                 "same_model_and_device": True, "native_pixels_modified": False}
+                            self._diagnostics["refinement_ms"] = round((perf_counter()-refinement_started)*1000, 3)
                         measured = session.diagnostics()
                         for key in ("embedding_calls", "embedding_ms", "actual_encoder_forward_calls", "prompt_calls",
                                     "prompt_ms", "prompt_cache_hits", "cpu_fallbacks", "prompt_requests", "decoder_attempts"):
@@ -163,6 +165,7 @@ class ExperimentalFrameSegmentation:
             self._generation_key = generation_key
         self.parts = list(parts)
         self.associations = associations or ()
+        ownership_started = perf_counter()
         try:
             self.ownership = validate_candidate_masks(self.candidates, parents, self.parts,
                                                       associations=associations, frame_shape=self.frame.shape,
@@ -187,6 +190,8 @@ class ExperimentalFrameSegmentation:
                 "reasons": ["Mask ownership processing failed; candidate withheld."],
                 "error_type": type(error).__name__} for p in parents}
             self.shadow = {"applied_to_grading": False, "reason": "Ownership validation unavailable."}
+        self._diagnostics["ownership_ms"] = round(self._diagnostics.get("ownership_ms", 0.)
+                                                  + (perf_counter()-ownership_started)*1000, 3)
         self._reports.clear()
         self._surface_results = {}
 

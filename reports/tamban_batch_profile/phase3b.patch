@@ -1,0 +1,26 @@
+--- a/src/inference/mobilesam_backend.py
++++ b/src/inference/mobilesam_backend.py
+@@ -63,7 +63,7 @@
+                    max_prompts_per_frame=int(os.getenv("MOBILESAM_MAX_PROMPTS", "32")))
+ 
+ 
+-def _gpu_free_memory(index, *, budget_mb):
++def _gpu_free_memory(index, *, budget_mb=1024):
+     """Check device-wide capacity on every frame without creating a CUDA context."""
+     try:
+         import pynvml
+@@ -78,11 +78,10 @@
+                 return {"total_mb": total, "free_mb": free, "source": "NVML device-wide preflight"}
+         finally:
+             pynvml.nvmlShutdown()
+-    except (ImportError, AttributeError, OSError, RuntimeError, TypeError, ValueError):
++    except Exception:
++        # A missing or incompatible optional binding must not bypass the
++        # memory check. The CLI still returns None on failure (CPU fallback).
+         pass
+-    except Exception as error:
+-        if not isinstance(error, pynvml.NVMLError):
+-            raise
+     return _cli_gpu_free_memory(index)
+ 
+ 

@@ -1,0 +1,41 @@
+--- a/src/inference/mobilesam_backend.py
++++ b/src/inference/mobilesam_backend.py
+@@ -92,18 +92,23 @@
+         if getattr(self.predictor.model, "fp16", False):
+             raise RuntimeError("MobileSAM FP16 is not approved for this experimental backend.")
+         self.encoder_forward_calls = 0
+-        def count_encoder(*_args):
++        def count_encoder(_module, inputs):
+             self.encoder_forward_calls += 1
++            # The embedding and the prompt decoder must use the same normalized
++            # source. The predictor clears this reference in reset_image().
++            if inputs:
++                self.predictor.im = inputs[0]
+         self._encoder_hook = self.predictor.model.image_encoder.register_forward_pre_hook(count_encoder)
+ 
+     def inference_mode(self):
+         return self.torch.inference_mode()
+ 
+     def set_image(self, image):
++        self.predictor.reset_image()
+         self.predictor.set_image(image)
+-        # set_image computes features but does not retain the normalized input.
+-        # Cache that tensor once too; all prompt calls reuse both objects.
+-        self.predictor.im = self.predictor.preprocess([image])
++        if self.predictor.im is None:
++            # Compatibility with encoders invoked exclusively through kwargs.
++            self.predictor.im = self.predictor.preprocess([image])
+ 
+     def predict(self, image, box, points, labels):
+         shared_features = self.predictor.features
+@@ -121,7 +126,9 @@
+                 raise RuntimeError("Installed SAM predictor invalidated the shared embedding; this API version is not supported.")
+             if not results or results[0].masks is None or len(results[0].masks.data) != 1:
+                 return None, None
+-            mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy().copy()
++            # MobileSamFrame.predict takes the single owned copy after checking
++            # shape and dtype. This temporary view holds its CPU tensor alive.
++            mask = results[0].masks.data[0].detach().to(dtype=self.torch.bool).cpu().numpy()
+             score = float(results[0].boxes.conf[0].detach().cpu())
+             return mask, score
+         finally:

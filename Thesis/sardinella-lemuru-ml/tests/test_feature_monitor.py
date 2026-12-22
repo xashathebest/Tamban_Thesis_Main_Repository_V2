@@ -197,5 +197,5 @@ def test_live_video_and_image_use_the_shared_result_renderer():
     assert 'TambanFeatureMonitor?.renderOverview' in source
     assert 'TambanFeatureMonitor.renderFish' in source
     assert 'renderResultsDashboard(fish, {source: "upload"' in source
-    assert 'renderResultsDashboard(data.recent_history || [], {' in source
+    assert 'renderResultsDashboard((data.recent_history || []).map(row => ({...row, session_id: incoming})), {' in source
     assert 'active: (data.active_tracks || []).filter(track => track.finalized_state !== "counted")' in source

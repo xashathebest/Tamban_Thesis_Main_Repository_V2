@@ -12,7 +12,7 @@ import math
 from typing import Mapping
 
 from src.inference.body_width import BodyWidthConfig
-from src.inference.grading_policy import FishPolicyVerdict, GRADE_NAMES, GradingPolicy, grade_margin_passes
+from src.inference.grading_policy import recoverable_score_hold, FishPolicyVerdict, GRADE_NAMES, GradingPolicy, grade_margin_passes
 
 
 def integrate_geometric_support(
@@ -23,11 +23,11 @@ def integrate_geometric_support(
     *,
     part_scores: Mapping[str, Mapping[str, float]],
 ) -> tuple[FishPolicyVerdict, dict[str, object], dict[str, object]]:
-    """Apply one bounded support transfer only to an already eligible fish.
+    """Apply a bounded transfer after non-score evidence gates have passed.
 
     No-op paths preserve the original confidence scale and exact verdict. An
-    active contribution normalizes the competing weighted scores to a unit
-    total, then transfers at most the configured share from A/B to Class C.
+    accepted baseline uses normalized support. Score-only holds stay on
+    their original scale and can be resolved only in favor of Class C.
     The recorded original verdict makes that scale change explicit.
     """
     result = dict(width)
@@ -74,7 +74,8 @@ def integrate_geometric_support(
         return unchanged("unreliable_measurement" if result.get("measurement_available") else "missing_measurement")
     if result.get("score_status") != "Calibrated":
         return unchanged("not_calibrated")
-    if decision.final_grade is None:
+    recovering = recoverable_score_hold(decision, policy)
+    if decision.final_grade is None and not recovering:
         return unchanged("baseline_ungraded_evidence_gates")
     if decision.final_grade == "Rejected" or decision.override:
         return unchanged("rejected_safeguard")
@@ -90,6 +91,8 @@ def integrate_geometric_support(
         return unchanged("independent_class_c_evidence_required")
     if not normalized:
         return unchanged("missing_weighted_evidence")
+    if recovering:
+        normalized = original_scores.copy()
     donors = normalized["Class A"] + normalized["Class B"]
     shift = min(config.maximum_geometric_contribution * min(points, 10.0) / 10.0, donors)
     if shift <= 0:
@@ -107,18 +110,22 @@ def integrate_geometric_support(
         geometry["candidate_scores"] = combined
         return unchanged("combined_support_below_acceptance_gates")
     # Geometry supports C only; it cannot establish a new Rejected decision.
+    if recovering and first != "Class C":
+        return unchanged("calibrated_width_did_not_support_winner")
     if first == "Rejected":
         return unchanged("rejected_safeguard")
     final = replace(decision, weighted_scores=combined, top_grade=first,
                     top_support=combined[first], second_grade=second,
                     second_support=combined[second], grade_margin=margin,
-                    final_grade=first, final_support=combined[first])
+                    final_grade=first, final_support=combined[first],
+                    reason_codes=("GR_REVIEWED_WIDTH_SUPPORT",) if recovering else decision.reason_codes)
     changed = first != decision.final_grade
     reason = "validated_width_changed_classification" if changed else "validated_width_support_applied"
     geometry.update(final_grade=first, final_support=combined[first], final_scores=combined,
                     width_changed_classification=changed, contribution_applied=True,
                     contribution_reason=reason, applied_score_shift=shift,
-                    score_scale="normalized_combined_support")
+                    score_scale="weighted_support" if recovering else "normalized_combined_support",
+                    resolved_score_hold=recovering)
     result.update(score_applied=True, score_contributed=True, applied_body_score_shift=0.0,
                   applied_geometric_score_shift=shift, width_changed_classification=changed,
                   contribution_reason=reason, scoring_method="post_weighted_v2",

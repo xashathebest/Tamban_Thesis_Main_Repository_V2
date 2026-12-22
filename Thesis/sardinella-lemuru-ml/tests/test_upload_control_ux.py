@@ -25,15 +25,18 @@ def test_upload_launcher_and_picker_have_distinct_clear_actions():
     assert 'id="upload-status" role="status" aria-live="polite"' in html
 
 
-def test_live_view_has_one_start_stop_action_and_a_camera_setup():
+def test_live_view_has_separate_actions_and_a_camera_setup():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     javascript = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
 
-    assert html.count(">Start inspection</button>") == 1
+    for action in ("Start Inspection", "Stop Inspection", "Reset Session"):
+        assert html.count(f">{action}</button>") == 1
     assert 'id="live-camera-select"' in html
     assert 'id="camera-setup"' in html
     assert 'elements.start.addEventListener("click"' in javascript
-    assert 'postControl(running ? "/api/inspection/stop" : "/api/inspection/start")' in javascript
+    for path in ("inspection/stop", "inspection/start", "session/reset"):
+        assert f'postControl("/api/{path}")' in javascript
+    assert 'window.confirm("Reset this session?' in javascript
 
 
 def test_analyze_media_downloads_have_no_dataset_assignment_controls():

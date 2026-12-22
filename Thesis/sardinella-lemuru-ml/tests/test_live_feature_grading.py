@@ -153,6 +153,26 @@ def test_old_crack_cannot_limit_a_fresh_intact_observation(camera_scene):
     assert result.analysis["supporting_feature_fusion"]["feature_observation_frame_id"] == 2
 
 
+def test_owned_pixels_can_change_the_grade_with_identical_anatomy(camera_scene):
+    # Each branch uses a fresh owner. Only the second observation's native
+    # pixels differ. The detector, anatomy labels and active policy are fixed.
+    results = []
+    for change in (False, True):
+        camera, frame, _ = camera_scene()
+        observe(camera, frame, 1)
+        result = observe(camera, mark(frame) if change else frame, 2)
+        fusion = result.analysis["supporting_feature_fusion"]
+        assert fusion["configuration"]["weight_profile"] == "60_40"
+        assert fusion["feature_observation_frame_id"] == 2
+        results.append(result)
+    intact, damaged = results
+    assert intact.quality == "Class A"
+    assert damaged.quality == "Class B"
+    assert damaged.analysis["verdict_reason_code"] == "GR_LARGE_CRACK_CLASS_B"
+    assert damaged.analysis["supporting_feature_fusion"]["components"]["crack"]["used_in_final_decision"]
+    assert intact.analysis["observed_regions"] == damaged.analysis["observed_regions"]
+
+
 def test_all_four_supporting_features_can_weight_live_grade(camera_scene):
     camera, frame, _ = camera_scene()
     # Keep the real crack detector but isolate the numeric path from the size rule.

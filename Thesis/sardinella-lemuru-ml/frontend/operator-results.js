@@ -10,6 +10,11 @@ function renderGradeSummary(rows) {
   const counts = Object.fromEntries(buckets.map(grade => [grade, 0]));
   counts.All = rows.length;
   rows.forEach(event => counts[automaticResultGrade(event)]++);
+  // The recent table is paged and may still be catching up after a refresh.
+  if (typeof resultsSource !== "undefined" && resultsSource === "live" &&
+      typeof latestStatus !== "undefined" && latestStatus?.quality_counters) {
+    Object.assign(counts, latestStatus.quality_counters, {All: latestStatus.counters.total});
+  }
   const strip = elements.resultsCounts;
   if (!strip.childElementCount) for (const grade of buckets) {
     const button = document.createElement("button");
@@ -30,31 +35,31 @@ function renderGradeSummary(rows) {
     button.classList.toggle("active", active);
     if (button.getAttribute("aria-pressed") !== String(active)) button.setAttribute("aria-pressed", String(active));
   }
-  strip.classList.toggle("hidden", !rows.length);
+  strip.classList.toggle("hidden", !rows.length && (typeof resultsSource === "undefined" || resultsSource !== "live"));
   return counts;
 }
 
 const resultTableEntries = new WeakMap();
 
 function resultTableEntry(event, metadata) {
+  const tracked = event._active_result === true && event.grade_state !== "review_required";
   const cached = resultTableEntries.get(event);
-  if (cached && cached.analyzedAt === metadata.analyzed_at) return cached.entry;
-  const tracked = event._active_result === true;
+  if (!tracked && cached && cached.number === event.fish_number && cached.analyzedAt === metadata.analyzed_at) return cached.entry;
   const provisional = globalThis.TambanProvisional?.read(event);
   const locked = event.grade_locked === true || event.analysis?.grade_lock?.locked === true;
-  const grade = tracked && !provisional && !locked ? "" : automaticResultGrade(event);
+  const grade = tracked && !locked ? "" : automaticResultGrade(event);
   const recorded = recordedResultTimestamp(event, metadata);
   const id = String(fishZoomId(event));
-  const candidate = event.thumbnail_url ?? event.thumbnail_data_url ?? event.thumbnail;
+  const candidate = event.thumbnail_url ?? event.thumbnail_data_url ?? event.thumbnail ?? event.analysis?.thumbnail;
   const thumbnail = typeof candidate === "string" && /^(?:data:image\/(?:jpeg|png|webp);base64,|\/api\/)/i.test(candidate) ? candidate : "";
   const entry = {event, id, thumbnail, grade, time: recorded ? Date.parse(recorded) : 0,
-    name: event.fish_label || `Fish #${id}`,
+    name: operatorFishLabel(event),
     anatomy: observedRegions(event).join(", ") || detectedFeatures(event),
     support: weightedFinalSupport(event),
     runtime: formatMs(event.processing_time_ms),
     timestamp: recorded ? formatTime(recorded) : "—",
-    status: tracked ? "Tracking" : needsReview(event) ? "Needs review" : grade === "Ungraded" ? "Ungraded" : "Completed"};
-  resultTableEntries.set(event, {entry, analyzedAt: metadata.analyzed_at});
+    status: tracked && !locked ? (provisional?.grade ? "Provisionally Graded" : "Collecting Evidence") : needsReview(event) ? "Needs review" : grade === "Ungraded" ? "Ungraded" : "Completed"};
+  if (!tracked) resultTableEntries.set(event, {entry, number: event.fish_number, analyzedAt: metadata.analyzed_at});
   return entry;
 }
 
@@ -96,12 +101,12 @@ function resultTableRows(rows, metadata, grade = resultsFilter) {
   const sort = $("results-sort").value;
   const visible = rows.map(event => resultTableEntry(event, metadata)).filter(entry =>
     (grade === "All" || grade === entry.grade) && (!status || entry.status === status)
-    && (!query || `${entry.name} ${entry.id} ${entry.anatomy}`.toLowerCase().includes(query)));
+    && (!query || `${entry.name} ${entry.anatomy}`.toLowerCase().includes(query)));
   const gradeOrder = [...sessionGradeBuckets, ""];
   const comparators = {
     latest: (left, right) => right.time - left.time,
     oldest: (left, right) => left.time - right.time,
-    id: (left, right) => left.id.localeCompare(right.id, undefined, {numeric: true}),
+    id: (left, right) => left.name.localeCompare(right.name, undefined, {numeric: true}),
     grade: (left, right) => gradeOrder.indexOf(left.grade) - gradeOrder.indexOf(right.grade),
     support: (left, right) => (asFraction(right.support) ?? -1) - (asFraction(left.support) ?? -1),
   };
@@ -137,7 +142,7 @@ function renderResultRows(visible, total) {
   const heading = table.createTHead().insertRow();
   headers.forEach(label => heading.append(Object.assign(document.createElement("th"), {scope: "col", textContent: label})));
   const body = table.createTBody();
-  for (const entry of visible.slice(0, resultsPageSize)) {
+  for (const entry of visible.slice(Math.max(0, resultsPageSize - 50), resultsPageSize)) {
     const {event, id, name, thumbnail, grade, support, anatomy, status, runtime, timestamp} = entry;
     const row = body.insertRow();
     row.dataset.inspectionFishId = id;
@@ -153,8 +158,14 @@ function renderResultRows(visible, total) {
     chip.style.setProperty("--grade-color", gradeColors[grade] || gradeColors.Ungraded);
     const verdictCell = row.insertCell();
     verdictCell.append(chip);
-    globalThis.TambanProvisional?.badge(verdictCell, globalThis.TambanProvisional.read(event,grade));
-    for (const value of [scoreText(support), anatomy, status, runtime, timestamp]) row.insertCell().textContent = value;
+    const method = globalThis.TambanProvisional?.auditFor?.(event,grade)?.decision_method;
+    if (method && grade !== "Ungraded") verdictCell.append(Object.assign(document.createElement("small"), {textContent: method}));
+    globalThis.TambanProvisional?.badge(verdictCell, globalThis.TambanProvisional.read(event,grade || undefined));
+    const save = event.persistence?.state;
+    const label = status + (save === "failed" ? " · Save failed" : save === "pending" ? " · Saving" : "");
+    for (const value of [scoreText(support), anatomy, label, runtime, timestamp]) row.insertCell().textContent = value;
+    if (resultsSource === "live" && typeof acknowledgeLiveDisplay === "function")
+      acknowledgeLiveDisplay(event.session_id, event, grade, verdictCell);
     const actions = row.insertCell();
     const view = Object.assign(document.createElement("button"), {type: "button", className: "text-button", textContent: "View evidence"});
     view.dataset.resultAction = `view:${id}`;
@@ -181,19 +192,26 @@ function renderResultRows(visible, total) {
         expandedRow.inspectionEvent = event;
         const cell = expandedRow.insertCell();
         cell.colSpan = headers.length;
-        appendResultCard(cell, event).open = true;
+        if (resultsSource === "live" && !event._active_result && typeof loadLiveEvidence === "function") {
+          void loadLiveEvidence(cell, event, resultDatasets.live.scope);
+        } else appendResultCard(cell, event).open = true;
       }
     }
   }
   const scroll = Object.assign(document.createElement("div"), {className: "operator-table-scroll"});
   scroll.append(table);
   container.append(scroll);
-  if (visible.length > resultsPageSize) {
-    const next = Math.min(50, visible.length - resultsPageSize);
-    const more = Object.assign(document.createElement("button"), {type: "button", className: "button quiet result-load-more",
-      textContent: `Show ${next} more fish`});
-    more.addEventListener("click", () => { resultsPageSize += next; renderResultsDashboard(null, {renderOnly: true}); });
-    container.append(more);
+  if (visible.length > 50) {
+    const nav = document.createElement("nav");
+    nav.className = "station-actions";
+    nav.setAttribute("aria-label", "Inspection result pages");
+    const change = delta => { resultsPageSize += delta; renderResultsDashboard(null,{renderOnly:true}); };
+    const prev = window.Station.button("Previous",()=>change(-50));
+    const next = window.Station.button("Next",()=>change(50));
+    prev.disabled = resultsPageSize <= 50;
+    next.disabled = visible.length <= resultsPageSize;
+    nav.append(prev,"Page "+resultsPageSize/50+" of "+Math.ceil(visible.length/50),next);
+    container.append(nav);
   }
   if (focus) [...container.querySelectorAll("[data-result-action]")].find(button => button.dataset.resultAction === focus)?.focus({preventScroll: true});
 }

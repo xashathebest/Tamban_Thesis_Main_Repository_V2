@@ -16,12 +16,13 @@ def test_operator_launcher_uses_project_venv_and_permits_fallback_tracking() -> 
     assert "-m src.api" in launcher
 
 
-def test_bytetrack_dependency_is_optional() -> None:
+def test_bytetrack_dependency_pinned_in_both_manifests() -> None:
     requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
     bytetrack_requirements = (ROOT / "requirements-bytetrack.txt").read_text(encoding="utf-8")
 
-    assert "lap==0.5.13" not in requirements
-    assert "lap==0.5.13" in bytetrack_requirements
+    assert "-r ../../requirements.txt" in requirements
+    assert "lap==0.5.14" in (ROOT.parents[1] / "requirements.txt").read_text(encoding="utf-8")
+    assert "lap==0.5.14" in bytetrack_requirements
 
 
 def test_api_allows_iou_fallback_by_default() -> None:

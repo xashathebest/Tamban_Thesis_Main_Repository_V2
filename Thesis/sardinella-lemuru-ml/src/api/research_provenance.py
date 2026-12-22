@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sqlite3
 
+from src.inference.reference_scope import part_only_reference
+
 
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -108,6 +110,8 @@ def annotation_eligibility(row):
         reasons.append('supported_annotator_grade_missing')
     if not row.get('annotation_reference'):
         reasons.append('annotation_reference_missing')
+    if part_only_reference(row):
+        reasons.append('independent_part_annotations_only')
     if row.get('label_scope') != 'annotator_verified_whole_fish_grade':
         reasons.append('verified_whole_fish_label_scope_missing')
     if row.get('record_kind') == 'external_annotation_sidecar':

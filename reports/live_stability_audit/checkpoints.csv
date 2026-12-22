@@ -1,0 +1,6 @@
+id,path,sha256,registered_imgsz,architecture,display
+fish_parent_detector,C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\models\fish_detector\weights\model1_v4_best.pt,4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648,768,YOLO26n,Model 1 V4 — YOLO26n Fish Detector
+yolo26m_partdet,C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\models\yolov26\model2_tamban_yolo26m_partdet_r03_devbest.pt,f74cd336b6ba9274f3bbbad845f64d03d0d4cc78e79cf1c0392d0b07d1d53222,768,YOLOv26-M (Ultralytics),YOLO26m Part Detector (r03 devbest)
+yolo26_v3_seg,C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\models\model2_v3\YOLO26_Model2_V3.pt,f23802b869871043cefccbc1914fa21ea8135e5bf094d18fcef8307b15d70d3c,1024,YOLO26s V3 Segmentation,YOLO26s V3 Segmentation (1024)
+resnet50_maskrcnn_v3,C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\models\model2_v3\resnet50_maskrcnn_v3.pt,483f7b850588dd04d0c89b94ff1de4faf7017662886b7b09843399528ab7a7b1,1024,ResNet50 Mask R-CNN V3,ResNet50 Mask R-CNN V3
+efficientnet_maskrcnn_v3,C:\Users\User\Tamban_Thesis_Main_Repository_V2\Thesis\sardinella-lemuru-ml\models\model2_v3\efficientnet_maskrcnn_v3.pt,058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc,1024,EfficientNet Mask R-CNN V3,EfficientNet Mask R-CNN V3

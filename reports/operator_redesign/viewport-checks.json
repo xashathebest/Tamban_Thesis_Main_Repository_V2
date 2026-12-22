@@ -1,0 +1,301 @@
+{
+  "method": "CSS viewport sizes and document zoom. Overflow is measured in CSS pixels. Nested scroll regions and visually hidden controls are excluded from the control bounds check.",
+  "cases": [
+    {
+      "width": 320,
+      "height": 700,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "zoom": 1.25,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "zoom": 1.5,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "zoom": 1,
+      "views": [
+        {
+          "view": "live",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "history",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "review",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "analytics",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        },
+        {
+          "view": "model",
+          "documentOverflow": 0,
+          "workspaceOverflow": 0,
+          "controlsOutside": []
+        }
+      ]
+    }
+  ]
+}

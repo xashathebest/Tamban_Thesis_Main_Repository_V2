@@ -1,0 +1,11 @@
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -1908,7 +1908,7 @@
+                     assignment=(grade.analysis.get("quality_inference") or {}).get("association", {}).get("status"),
+                     head_state=(grade.analysis.get("head_integrity") or {}).get("classification"),
+                     observations=grade.analysis.get("observation_count"), age_ms=round((monotonic()-batch.captured_at)*1000,2),
+-                    timings={k:v for k,v in analysis["performance"].items() if k.endswith("_ms")})
++                    timings={k:v for k,v in (analysis.get("performance") or {}).items() if k.endswith("_ms")})
+         self._selected_frames.offer(batch, self.session_id, selected_frames, self._runtime_metrics)
+         if surfaces:
+             if self._surface_pool is None:

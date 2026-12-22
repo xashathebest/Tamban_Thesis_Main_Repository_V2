@@ -1,0 +1,11 @@
+﻿.F                                                                       [100%]
+================================== FAILURES ===================================
+_____ test_distance_limit_settles_one_in_time_sample_before_review[False] _____
+tests\test_live_worker_integration.py:242: in test_distance_limit_settles_one_in_time_sample_before_review
+    wait_for(lambda: any(t["grade_state"] == "review_required"
+tests\test_live_worker_integration.py:30: in wait_for
+    raise AssertionError("Timed out waiting for live worker transition")
+E   AssertionError: Timed out waiting for live worker transition
+=========================== short test summary info ===========================
+FAILED tests/test_live_worker_integration.py::test_distance_limit_settles_one_in_time_sample_before_review[False]
+1 failed, 1 passed, 8 deselected in 11.10s

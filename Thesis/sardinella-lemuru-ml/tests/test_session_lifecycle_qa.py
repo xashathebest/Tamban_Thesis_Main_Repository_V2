@@ -20,7 +20,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "inspection_database", database)
     monkeypatch.setattr(app_module, "inspection_sessions", sessions)
     monkeypatch.setattr(app_module, "_session_metadata", lambda: {})
-    monkeypatch.setattr(app_module, "_status_payload", lambda: {})
+    monkeypatch.setattr(app_module, "get_live_status", lambda: {})
     monkeypatch.setattr(app_module, "_camera_settings_snapshot", lambda: {})
     return database, sessions
 

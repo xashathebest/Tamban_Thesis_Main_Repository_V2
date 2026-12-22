@@ -71,7 +71,8 @@ def test_verified_rejection_counts_once_and_locks_without_model2(tmp_path, monke
     assert not state.tracking.is_grade_locked(1)
     run_frame(service, .2)
     assert state.tracking.is_grade_locked(1)
-    assert state.tracking.counters()["total"] == 0
+    assert state.tracking.counters()["total"] == 1
+    assert state.tracking.latest_event()["analysis"]["inspection_trigger"] == "final_verdict"
     for timestamp in (.3, .4, .5):
         run_frame(service, timestamp)
     assert state.tracking.counters()["total"] == state.tracking.quality_counters()["Rejected"] == 1
@@ -218,7 +219,7 @@ def test_one_owned_part_can_corroborate_rejection_without_a_model2_grade(tmp_pat
 
 
 @pytest.mark.parametrize("prior_grade", ["Ungraded", "Class C", "Rejected"])
-def test_late_rejection_replaces_old_fusion_in_overlay_counters_and_sqlite(tmp_path, monkeypatch, prior_grade):
+def test_late_rejection_upgrades_only_ungraded_in_overlay_counters_and_sqlite(tmp_path, monkeypatch, prior_grade):
     detector = detector_fixture(monkeypatch, [[labeled(x, "Fish")] for x in (42, 75)] +
                                 [[labeled(x)] for x in (78, 81, 84)] + [[labeled(88, "Fish")]],
                                 verify_by_mask=True)
@@ -245,9 +246,20 @@ def test_late_rejection_replaces_old_fusion_in_overlay_counters_and_sqlite(tmp_p
     labels.clear()
     for when in (.2, .3, .4):
         run_frame(service, when)
+    if prior_grade != "Ungraded":
+        assert "Rejected (verifying fish)" not in labels
+        assert any(label.startswith("Fish #") and prior_grade in label for label in labels)
     labels.clear()
     run_frame(service, .5)
     fish_label, = [label for label in labels if label.startswith("Fish #")]
+    if prior_grade != "Ungraded":
+        assert prior_grade in fish_label
+        row, = state.tracking.archive_history()
+        stored, = database.events(session_id=session)
+        assert row["quality"] == stored["quality"] == prior_grade
+        assert row["analysis"]["feature_fusion"] == prior_fusion
+        assert state.tracking.counters()["total"] == state.tracking.quality_counters()[prior_grade] == 1
+        return
     assert "Rejected" in fish_label and "Ungraded" not in fish_label and "Class C" not in fish_label
     assert state.snapshot()["current_detection"]["quality"] == "Rejected"
     row, = state.tracking.archive_history()

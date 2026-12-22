@@ -116,7 +116,6 @@ def compare_held_out(records: list[Mapping[str, Any]], *, split: str, seed: int 
     This accepts precomputed, same-fish predictions only. A caller must separately
     verify blind truth and checkpoint/fit-set independence; labels are claims.
     """
-    from sklearn.metrics import f1_score
 
     grades = ("Class A", "Class B", "Class C", "Rejected")
     if split not in {"validation", "test"} or not records or bootstrap_repetitions < 1:
@@ -139,10 +138,20 @@ def compare_held_out(records: list[Mapping[str, Any]], *, split: str, seed: int 
         truth = [r["true_grade"] for r in rows]
         baseline = [r["baseline_grade"] for r in rows]
         candidate = [r["candidate_grade"] for r in rows]
-        macro = lambda prediction: float(f1_score(truth, prediction, labels=list(grades), average="macro", zero_division=0))
+        def macro(prediction):
+            # Four fixed labels, zero for undefined F1. Abstentions are false negatives.
+            actual, predicted = Counter(truth), Counter(prediction)
+            correct = Counter(t for t, p in zip(truth, prediction) if t == p)
+            return sum(2 * correct[g] / max(1, actual[g] + predicted[g]) for g in grades) / len(grades)
         negatives = [i for i, label in enumerate(truth) if label != "Rejected"]
         false_rate = lambda prediction: (sum(prediction[i] == "Rejected" for i in negatives) / len(negatives)) if negatives else None
-        return {"baseline_macro_f1": macro(baseline), "candidate_macro_f1": macro(candidate),
+        rejected = [i for i, label in enumerate(truth) if label == "Rejected"]
+        def false_accept(prediction):
+            return sum(prediction[i] in grades[:3] for i in rejected) / len(rejected) if rejected else None
+        return {"baseline_false_accepted_rate": false_accept(baseline),
+                "candidate_false_accepted_rate": false_accept(candidate),
+                "baseline_ungraded": baseline.count("Ungraded"), "candidate_ungraded": candidate.count("Ungraded"),
+                "baseline_macro_f1": macro(baseline), "candidate_macro_f1": macro(candidate),
                 "baseline_false_rejected_rate": false_rate(baseline), "candidate_false_rejected_rate": false_rate(candidate),
                 "non_rejected_truth_count": len(negatives)}
 
@@ -159,6 +168,8 @@ def compare_held_out(records: list[Mapping[str, Any]], *, split: str, seed: int 
     interval = ([deltas[int(0.025 * (len(deltas) - 1))], deltas[int(0.975 * (len(deltas) - 1))]] if deltas else None)
     false_increased = (summary["candidate_false_rejected_rate"] is not None and
                        summary["candidate_false_rejected_rate"] > summary["baseline_false_rejected_rate"])
+    false_increased |= (summary["candidate_false_accepted_rate"] is not None and
+                        summary["candidate_false_accepted_rate"] > summary["baseline_false_accepted_rate"])
     summary.update({"split": split, "fish_count": len(records), "capture_group_count": len(keys),
         "truth_counts": dict(Counter(row["true_grade"] for row in records)),
         "candidate_minus_baseline_macro_f1_group_bootstrap_95_interval": interval,

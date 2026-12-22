@@ -36,7 +36,7 @@ function include(name) {
 for (const name of ["analysisFor", "eventValue", "verdictStatus", "readableVerdictStatus", "verdictReason", "observedRegions",
   "surfaceDamageEvidence", "resultGrade", "resultIdentity", "mergeResultEvidence", "uniqueResultEvents",
   "selectedResultEvents", "recordedResultTimestamp", "hasBodyWidthExportEvidence", "hasCompleteInspectionAnalysis",
-  "normalizeInspectionFish", "ensureNormalizedResultsForExport", "flattenResultData", "resultExportRecord",
+  "normalizeInspectionFish", "ensureNormalizedResultsForExport", "fishZoomId", "operatorFishLabel", "flattenResultData", "resultExportRecord",
   "exportResultsCsv", "exportResultsPdf"]) include(name);
 global.resultsSource = "upload"; global.resultsFilter = "All";
 global.sessionGradeBuckets = ["Class A", "Class B", "Class C", "Rejected", "Ungraded"];

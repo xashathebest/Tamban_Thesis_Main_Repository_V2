@@ -53,7 +53,9 @@ def test_mixed_xlsx_has_per_session_policy_and_row_mapping(history):
     assert any("new-hash" in str(row) and '"Body": 0.5' in str(row) for row in records)
     mapping = list(workbook["Row Session Mapping"].iter_rows(min_row=2, values_only=True))
     assert {row[1] for row in mapping} == {old, new}
-    assert {workbook["Fish Inspections"].cell(row[0], 1).value: row[1] for row in mapping} == {"Fish #1": old, "Fish #2": new}
+    # Each session has one legacy inspection. The row mapping disambiguates the two #1s.
+    assert {(workbook["Fish Inspections"].cell(row[0], 1).value, row[1]) for row in mapping} == {
+        ("Fish #1", old), ("Fish #1", new)}
     assert sheet_values(workbook["Grade Calculation Rules"])["Configuration provenance"].startswith("Multiple sessions")
 
 
@@ -72,6 +74,8 @@ def test_unknown_session_returns_404(history):
 def test_missing_policy_is_reported_without_inventing_defaults(history):
     client, db, _, _ = history
     unknown = db.create_session({"started_at": "2019-01-01T00:00:00+00:00"})
+    assert client.post("/api/export", json={"format": "xlsx", "session_id": unknown, "fields": ["fish_id"]}).status_code == 422
+    db.upsert_event(unknown, {"track_id": 3, "timestamp": "2019-01-01T00:00:00+00:00", "quality": "Class A", "analysis": {}})
     response = client.post("/api/export", json={"format": "xlsx", "session_id": unknown, "fields": ["fish_id"]})
     workbook = load_workbook(BytesIO(response.content), data_only=True)
     rules = sheet_values(workbook["Grade Calculation Rules"])

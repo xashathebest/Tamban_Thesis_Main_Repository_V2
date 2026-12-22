@@ -47,7 +47,13 @@ class CameraCalibrationUiTests(unittest.TestCase):
             self.assertIn(f'id="{identifier}"', markup)
         script = (ROOT / "frontend" / "app.js").read_text(encoding="utf-8")
         self.assertIn('fetch("/api/camera/devices")', script)
-        self.assertIn('cameraRequest("/api/camera/select", { device_index: index })', script)
+        self.assertIn('/assets/station.js', markup)
+        self.assertIn('selectCameraDevice(index)', script)
+        self.assertIn('window.Station?.choose(index)', script)
+        station = (ROOT / "frontend" / "station.js").read_text(encoding="utf-8")
+        self.assertRegex(station, r"chosen\s*=\s*cameras\.find\(\w+\s*=>\s*\w+\.index\s*===\s*index\)")
+        self.assertRegex(station, r"device_index:\s*chosen\.index")
+        self.assertRegex(station, r'request\("/api/camera/select",\s*config\)')
 
 
 if __name__ == "__main__":

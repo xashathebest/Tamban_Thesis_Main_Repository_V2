@@ -1,0 +1,647 @@
+--- a/frontend/app.js
++++ b/frontend/app.js
+@@ -1280,7 +1280,22 @@
+   if (data.runtime_mode !== "part_preview") globalThis.TambanProvisional?.badge(latestBadge,provisional);
+   const verdictClass = pending ? "neutral" : aiGrade === "Rejected" ? "error" : aiGrade === "Ungraded" || needsReview(event) ? "warning" : "healthy";
+   elements.decision.className = `decision ${hasEvent ? verdictClass : "neutral"}`;
+-  elements.decision.textContent = hasEvent ? outcome : "Waiting";
++  const save = event?.persistence?.state;
++  const saveLabel = save === "failed" ? " · Save failed" : save === "pending" ? " · Saving" : "";
++  elements.decision.textContent = hasEvent ? outcome + saveLabel : "Waiting";
++  if (save === "failed") elements.decision.className = "decision error";
++  const session = event?.session_id ?? data.session_id ?? data.durable_session?.session_id;
++  const displayKey = JSON.stringify([session, event?.track_id, aiGrade]);
++  if (session && event?.fish_number && !pending && data.runtime_mode !== "part_preview" &&
++      globalThis.requestAnimationFrame && renderLatest.lastDisplayed !== displayKey) {
++    renderLatest.lastDisplayed = displayKey;
++    requestAnimationFrame(() => {
++      if (renderLatest.lastDisplayed !== displayKey || document.hidden) return;
++      performance.mark?.("tamban-verdict-displayed", {detail: {session, track: event.track_id, grade: aiGrade}});
++      const query = new URLSearchParams({session_id: session, track_id: event.track_id});
++      fetch(`/api/status/displayed?${query}`, {method: "POST"}).catch(() => {});
++    });
++  }
+   const previousAudit = elements.latestFeatures.querySelector?.(".decision-audit[open]");
+   const auditKey = JSON.stringify([event?.session_id ?? data.session_id,event?.track_id ?? event?.id]);
+   const keepAuditOpen = previousAudit?.dataset.observation === auditKey;
+--- a/src/api/app.py
++++ b/src/api/app.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import os
++import sqlite3
+ import asyncio
+ import json
+ import hashlib
+@@ -16,7 +17,7 @@
+ import subprocess
+ from contextlib import asynccontextmanager, nullcontext
+ from datetime import datetime
+-from time import monotonic, perf_counter
++from time import monotonic, perf_counter, sleep
+ from threading import Event, RLock, Thread
+ 
+ from fastapi import FastAPI, HTTPException, Request
+@@ -25,7 +26,7 @@
+ from src.api.research_jobs import ResearchExportJobs
+ 
+ from src.api.camera import CameraInspectionService
+-from src.api.live_audit import LiveAudit, compact_status, live_record
++from src.api.live_audit import LiveAudit, WriteReceipts, compact_status, live_record
+ from starlette.concurrency import run_in_threadpool
+ from src.api import lan_security, operator_camera, operator_api
+ from src.api.camera_controls import CAMERA_PROPERTIES, CameraControlError
+@@ -479,11 +480,17 @@
+     }
+ 
+ 
++_write_receipts = WriteReceipts()
++
++
+ def _audit_persistence(session_id, action, event, status):
+     """Logging must never turn a successful commit into a failed FIFO delivery."""
+     try:
+         analysis = event.get("analysis") or {}
++        if session_id:
++            _write_receipts.note(session_id, event.get("track_id"), status)
+         live_audit.emit(session_id, "inspection_persistence", identity=event.get("track_id"),
++            trace=analysis.get("quality_trace"),
+             fish_number=event.get("fish_number"), action=action, persistence_status=status,
+             grade=event.get("quality"), verdict_status=analysis.get("verdict_status"),
+             trigger=analysis.get("inspection_trigger"))
+@@ -506,11 +513,21 @@
+ 
+     persistence_started = monotonic()
+     try:
+-        persisted_session_id = (
+-            inspection_sessions.record_event_for(session_id, action, event)
+-            if session_id is not None
+-            else inspection_sessions.record_event(action, event)
+-        )
++        for attempt in range(3):
++            try:
++                persisted_session_id = (
++                    inspection_sessions.record_event_for(session_id, action, event)
++                    if session_id is not None
++                    else inspection_sessions.record_event(action, event)
++                )
++                break
++            except sqlite3.OperationalError as exc:
++                code = getattr(exc, "sqlite_errorcode", 0) & 255
++                if not raise_on_failure or attempt == 2 or code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
++                    raise
++                live_audit.emit(session_id, "persistence_retry", identity=event.get("track_id"),
++                                attempt=attempt+1, sqlite_code=code)
++                sleep(.025 * 2**attempt)
+         if persisted_session_id is None:
+             message = f"Ignoring {action} for track {event.get('track_id')} without an eligible session"
+             if raise_on_failure:
+@@ -1285,6 +1302,7 @@
+     session_before = inspection_sessions.session_id
+     version = _session_version
+     snapshot = state.snapshot()
++    _write_receipts.attach(session_before, snapshot)
+     snapshot['supporting_features'] = _feature_settings_snapshot()
+     snapshot["surface_damage_evidence"] = service.surface_damage_evidence() if include_analytics else {}
+     snapshot["raw_preview_available"] = bool(getattr(getattr(service, "raw_preview", None), "enabled", False))
+@@ -1457,6 +1475,13 @@
+     return FileResponse(FRONTEND_DIR / "annotation-workspace.html", headers={"Cache-Control": "no-store"})
+ 
+ 
++@app.post("/api/status/displayed")
++def displayed_verdict(session_id: str, track_id: int):
++    if session_id == inspection_sessions.session_id and state.tracking.is_counted(track_id):
++        live_audit.emit(session_id, "display_acknowledged", identity=track_id)
++    return Response(status_code=204)
++
++
+ @app.get("/api/status")
+ def get_status() -> dict[str, object]:
+     return _status_payload()
+--- a/src/api/camera.py
++++ b/src/api/camera.py
+@@ -1427,7 +1427,13 @@
+         analysis = dict(summary.analysis)
+         trail = self._trails.get(detection.track_id)
+         if trail is not None:
+-            trail.record(source_index, analysis, result.parts, received_at=monotonic())
++            received = monotonic()
++            trace = dict(analysis.get("quality_trace") or {})
++            trace["result_received"] = received
++            if is_lockable_verdict(summary, require_temporal_evidence=True):
++                trace["gates_satisfied"] = received
++            analysis["quality_trace"] = trace
++            trail.record(source_index, analysis, result.parts, received_at=received)
+             analysis["live_evidence"] = trail.snapshot()
+         crop_height, crop_width = crop_shape[:2]
+         analysis["model1_detection"] = {
+@@ -1751,7 +1757,19 @@
+                                      "Quality Model inference recovered.")
+         for detection, result, bounds, analysis in observations:
+             key = detection.track_id
++            trail = self._trails.get(key)
++            reason = ("identity_mismatch" if result.track_id != key or key not in batch.flags else
++                      "identity_retired" if trail is None or trail.first > batch.captured_at else
++                      "out_of_order_result" if batch.index <= max(trail.last_result_frame,
++                          self._last_segmented_frame.get(key, -1)) else None)
++            if reason:
++                self._runtime_metrics.increment("invalidated_quality_results")
++                if self.audit:
++                    self.audit.emit(self.session_id, "quality_invalidated", identity=key,
++                                    frame_id=batch.index, reason=reason)
++                continue
+             if self.state.tracking.is_grade_locked(key):
++                self._runtime_metrics.increment("invalidated_quality_results")
+                 if self.audit:
+                     self.audit.emit(self.session_id, "quality_skipped", identity=key, frame_id=batch.index,
+                         reason="already_finalized", grade=self.state.tracking.locked_grade(key))
+@@ -1775,6 +1793,7 @@
+             accepted = self.state.accept_quality_result(grade, confirmation=confirmation,
+                 decision_timestamp=now, processing_time_ms=(now - batch.captured_at) * 1000)
+             if accepted and self.state.tracking.is_grade_locked(key):
++                self._runtime_metrics.record_latency("first_detection_to_verdict", now - trail.first)
+                 self._pending_finalizations.add(key)
+             if self.audit:
+                 self.audit.emit(self.session_id, "quality_result", identity=key, frame_id=batch.index,
+@@ -1921,10 +1940,6 @@
+                 trail.skips["finalized_track"] += 1
+                 self._record_model2_skip("finalized_track")
+                 continue
+-            if self._pending_quality is not None:
+-                trail.skips["quality_worker_busy"] += 1
+-                self._record_model2_skip("quality_worker_busy")
+-                continue
+             if track_id in scheduled_track_ids:
+                 trail.skips["duplicate_track_same_frame"] += 1
+                 self._record_model2_skip("duplicate_track_same_frame")
+@@ -1941,9 +1956,17 @@
+                 priority |= trail.due(self.quality_interval, self._last_batch_seconds,
+                                       self._sampling_policy.maximum_wait_seconds, needs_more)
+                 priority |= short and (detection.lifecycle == FishLifecycle.CONFIRMED or -.15 <= distance <= .04)
+-            if not priority and last_sample is not None and self._frame_index - last_sample < self.quality_interval:
++            if (trail.waiting_since is None and not priority and last_sample is not None
++                    and self._frame_index - last_sample < self.quality_interval):
+                 trail.skips["interval_not_due"] += 1
+                 self._record_model2_skip("interval_not_due")
++                continue
++            if self._pending_quality is not None:
++                # Keep the raw opportunity count comparable with archived sessions.
++                trail.skips["quality_worker_busy"] += 1
++                self._record_model2_skip("quality_worker_busy")
++                self._runtime_metrics.increment("quality_deferred" if trail.defer(frame_timestamp)
++                                                else "quality_coalesced")
+                 continue
+             if self._quality_pool is not None:
+                 if monotonic() < self._model2_retry_after:
+@@ -1958,6 +1981,8 @@
+                     self._record_model2_skip("duplicate_source_pixels")
+                     continue
+             scheduled_track_ids.add(track_id)
++            if trail.waiting_since is not None:
++                self._runtime_metrics.record_latency("sampling_wait", frame_timestamp - trail.waiting_since)
+             trail.mark_attempt(frame_timestamp)
+             self._last_sample_time[track_id] = frame_timestamp
+             eligible.append(detection)
+@@ -1976,8 +2001,13 @@
+                     # with the oldest retry. Tie-break by predicted deadline.
+                     def retry_order(item):
+                         trail = self._trails[item.track_id]
++                        prior = self._track_grades.get(item.track_id)
++                        temporal = prior.analysis.get("temporal_stability") or {} if prior else {}
++                        remaining = (temporal.get("minimum_valid_frames") or 0) - (
++                            temporal.get("evidence_bearing_frame_count") or 0)
+                         return (trail.last_crop,
+                                 not trail.near_decision(self.quality_interval, self._last_batch_seconds),
++                                remaining != 1,
+                                 item.lifecycle != FishLifecycle.CONFIRMED, trail.first)
+                     live_source["crop_retry_order"] = [d.track_id for d in sorted(eligible, key=retry_order)]
+                     # Both inference modes need every visible neighbor for
+@@ -2251,6 +2281,11 @@
+         rows = []
+         for item in detections:
+             track = tracks.get(item.track_id, {})
++            if track.get("line_crossed_monotonic") == captured:
++                trail = self._trails.get(item.track_id)
++                if trail is not None:
++                    self._runtime_metrics.record_latency("first_detection_to_line", captured - trail.first)
++                self.audit.emit(self.session_id, "line_crossed", identity=item.track_id, captured=captured)
+             grade = self._track_grades.get(item.track_id)
+             analysis = grade.analysis if grade and not track.get("grade_locked") else track.get("analysis", {})
+             rows.append(dict(detection_index=item.detection_index, native_id=item.native_track_id,
+--- a/src/api/database.py
++++ b/src/api/database.py
+@@ -588,6 +588,8 @@
+         result.setdefault("track_id", row["track_id"])
+         result.setdefault("timestamp", row["timestamp"])
+         result["finalized_at"] = utc_time(row["timestamp"])
++        if (result.get("analysis") or {}).get("quality_trace"):
++            result["persistence_status"] = "committed"
+         if not result.get("quality"):
+             result["quality"] = row["final_grade"]
+         if not isinstance(result.get("analysis"), Mapping):
+--- a/src/api/domain.py
++++ b/src/api/domain.py
+@@ -377,6 +377,7 @@
+     quality_analysis: dict[str, object] = field(default_factory=dict)
+     temporarily_lost: bool = False
+     pending_line_crossing: bool = False
++    crossed_at: float | None = None
+     confirmation_reason: str | None = None
+     armed: bool = False
+     fish_number: int | None = None
+@@ -470,6 +471,10 @@
+         self.quality_analysis = dict(grade.analysis) if grade.analysis.get("inspection_source", {}).get("type") == "live_camera" else deepcopy(grade.analysis)
+         if self.grade_locked:
+             self.quality_analysis["final_grade"] = self.quality
++            trace = dict(self.quality_analysis.get("quality_trace") or {})
++            trace.setdefault("grade_locked", monotonic())
++            trace.setdefault("verdict_established", trace["grade_locked"])
++            self.quality_analysis["quality_trace"] = trace
+             self.quality_analysis.setdefault("verdict_source", MODEL2_FEATURE_GRADING)
+         self.quality_analysis["grade_lock"] = {
+             "locked": self.grade_locked,
+@@ -506,6 +511,7 @@
+             "previous_center": list(self.previous_center) if self.previous_center else None,
+             "current_center": list(self.current_center),
+             "counted": self.counted,
++            "line_crossed_monotonic": self.crossed_at,
+             "observation_count": len(self.observations),
+             "track_lifetime_detection_frames": self.lifetime_detection_frames,
+             "provisional_class": provisional_class,
+@@ -715,6 +721,12 @@
+         """Merge grade evidence with non-claiming persistent-track diagnostics."""
+ 
+         result = dict(track.quality_analysis)
++        trace = dict(result.get("quality_trace") or {})
++        trace["first_persistent_detection"] = (result.get("live_evidence") or {}).get(
++            "first_detection_monotonic", track.created_at)
++        if track.crossed_at is not None:
++            trace["line_crossed"] = track.crossed_at
++        result["quality_trace"] = trace
+         if not track.grade_locked and not result.get("verdict_reason_code"):
+             result.update(verdict_status="NEEDS_REVIEW", final_grade="Ungraded",
+                           verdict_reason_code="UG_NO_GRADING_EVIDENCE",
+@@ -884,6 +896,7 @@
+             # A direct decision has no weighted verdict. Keeping an
+             # older fusion payload made readers restore its old grade.
+             analysis = current_analysis if direct_rejection else {**event.analysis, **current_analysis}
++            analysis["quality_trace"] = {**event.analysis.get("quality_trace", {}), **current_analysis["quality_trace"]}
+             # A provisional pair and its reasons belong to exactly one
+             # grading observation. An unavailable refresh clears them.
+             for field in ("provisional_grade", "provisional_score", "verdict_reason_code",
+@@ -918,6 +931,7 @@
+         track.pending_crossing = track.pending_line_crossing = False
+         timing = self._conveyor_timing(track, now, at_line=at_line)
+         analysis = self._event_analysis(track, conveyor_timing=timing)
++        analysis["quality_trace"]["inspection_created"] = monotonic()
+         analysis.update(metadata)
+         analysis["inspection_trigger"] = "directional_crossing" if at_line else "final_verdict"
+         event = InspectionEvent(
+@@ -1058,10 +1072,22 @@
+                     track.observe(detection, now, self.config.evidence_limit)
+                 track.native_track_id = detection.native_track_id
+                 track.detection_index = detection.detection_index
++                crossing = track.crossed_at is None and self._qualifying_crossing(track, frame_size)
++                if crossing:
++                    track.crossed_at = now
++                    if track.counted and track_id in self._events_by_track:
++                        previous = self._events_by_track[track_id]
++                        trace = previous.analysis.get("quality_trace") or {}
++                        if "line_crossed" not in trace:
++                            updated = replace(previous, analysis={**previous.analysis,
++                                "quality_trace": {**trace, "line_crossed": now}})
++                            self._replace_event(updated)
++                            # Persist this telemetry with the existing retirement update.
++                            # A crossing after lock must never create another delivery.
+                 self._apply_grade(track, grade, notifications)
+                 if track.counted:
+                     continue
+-                if not track.grade_locked and not self._qualifying_crossing(track, frame_size):
++                if not track.grade_locked and not crossing:
+                     continue
+                 events.append(self._create_inspection(track, notifications, now, at_line=not track.grade_locked,
+                     event_timestamp=event_timestamp, processing_time_ms=processing_time_ms, event_metadata=event_metadata))
+--- a/src/api/live_audit.py
++++ b/src/api/live_audit.py
+@@ -1,7 +1,7 @@
+ """Small live projections and asynchronous operational diagnostics. No media in logs."""
+ from __future__ import annotations
+ 
+-from collections import deque
++from collections import deque, OrderedDict
+ from datetime import datetime, timezone
+ import json
+ import logging
+@@ -170,6 +170,42 @@
+     return snapshot
+ 
+ 
++class WriteReceipts:
++    """Bounded FIFO delivery state. A metadata write cannot acknowledge a newer verdict."""
++
++    def __init__(self, limit=2048):
++        self.rows = OrderedDict()
++        self.limit = limit
++        self.lock = Lock()
++
++    def note(self, session, identity, status):
++        key = (session, identity)
++        with self.lock:
++            row = self.rows.setdefault(key, {"outstanding": 0})
++            self.rows.move_to_end(key)
++            if status == "submitting":
++                row["outstanding"] += 1
++                if row.get("state") != "failed":
++                    row["state"] = "pending"
++            elif status == "committed":
++                row["outstanding"] = max(0, row["outstanding"] - 1)
++                row["committed_monotonic"] = monotonic()
++                if not row["outstanding"]:
++                    row["state"] = "committed"
++            else:
++                row["state"] = "failed"
++            if len(self.rows) > self.limit:
++                self.rows.popitem(last=False)
++
++    def attach(self, session, snapshot):
++        rows = [snapshot.get("latest_event"), snapshot.get("current_detection"),
++                *snapshot.get("recent_history", ()), *snapshot.get("active_tracks", ())]
++        with self.lock:
++            for row in rows:
++                if row and (receipt := self.rows.get((session, row.get("track_id")))):
++                    row["persistence"] = dict(receipt)
++
++
+ class LiveAudit:
+     """One bounded, non-blocking log writer for the application process."""
+ 
+--- a/src/api/live_evidence.py
++++ b/src/api/live_evidence.py
+@@ -54,6 +54,17 @@
+     crop_retries: int = 0
+     last_crop: int = -1
+     crop_status: Counter = field(default_factory=Counter)
++    waiting_since: float | None = None
++    coalesced: int = 0
++    history: deque = field(default_factory=lambda: deque(maxlen=32))
++
++    def defer(self, when):
++        """Keep one request per identity. Pixels always come from the next visible frame."""
++        if self.waiting_since is None:
++            self.waiting_since = when
++            return True
++        self.coalesced += 1
++        return False
+ 
+     def observe(self, now, distance):
+         if self.last is not None and now > self.last:
+@@ -76,6 +87,7 @@
+                 or (needs_more and self.near_decision(stride, batch_seconds)))
+ 
+     def mark_attempt(self, when):
++        self.waiting_since = None
+         if self.first_attempt is None:
+             self.first_attempt = when
+         self.last_attempt = when
+@@ -87,6 +99,14 @@
+         self.last_result_frame = frame_id
+         self.results += 1
+         self.last_result_at = received_at
++        temporal = analysis.get("temporal_stability") or {}
++        self.history.append(dict(frame_id=frame_id, received=received_at,
++            **analysis.get("quality_trace", {}),
++            evidence_frames=temporal.get("evidence_bearing_frame_count"),
++            complete=temporal.get("complete_observations"), temporal_ready=temporal.get("ready"),
++            status=analysis.get("verdict_status"), reason=analysis.get("verdict_reason_code"),
++            support=analysis.get("final_support", analysis.get("final_score")),
++            pending=temporal.get("required_region_deficit")))
+         if analysis.get("final_grade") in {"Class A", "Class B", "Class C", "Rejected"}:
+             self.decision_observed = received_at
+         assoc = (analysis.get("quality_inference") or {}).get("association") or {}
+@@ -137,6 +157,7 @@
+ 
+     def snapshot(self):
+         return dict(first_detection_monotonic=self.first, last_detection_monotonic=self.last,
++                    coalesced_requests=self.coalesced, recent_observations=list(self.history),
+                     detection_observations=self.detections, first_attempt_monotonic=self.first_attempt,
+                     model2_attempts=self.attempts, model2_results=self.results,
+                     skipped=dict(self.skips), regional_observations=dict(self.regions),
+--- a/src/api/live_quality.py
++++ b/src/api/live_quality.py
+@@ -1,5 +1,5 @@
+ """One full-frame quality job at a time, bound to the original native pixels."""
+-from dataclasses import dataclass
++from dataclasses import dataclass, field
+ from time import monotonic
+ 
+ from src.inference.frame_diagnostics import parent_damage
+@@ -18,13 +18,17 @@
+     source: dict
+     flags: dict
+     detector_seconds: float | None
++    submitted_at: float = field(default_factory=monotonic)
+ 
+     def run(self, model, metrics):
+         started = monotonic()
++        metrics.record_latency("quality_queue_wait", started - self.submitted_at)
++        metrics.record_latency("capture_to_submission", self.submitted_at - self.captured_at)
+         results = model.predict_full_frame(
+             self.frame, self.parents, frame_id=self.index, source_context=self.source,
+             mask_context=self.context, grade_track_ids={d.track_id for d in self.selected},
+         )
++        predicted = monotonic()
+         metrics.record_call("model2")
+         for stage, milliseconds in getattr(model, "last_model2_stages", {}).items():
+             if isinstance(milliseconds, (int, float)):
+@@ -42,6 +46,9 @@
+             if result.track_id != key:
+                 raise ValueError("Quality result belongs to a different physical identity.")
+             analysis = dict(result.analysis)
++            analysis["quality_trace"] = dict(captured=self.captured_at, submitted=self.submitted_at,
++                worker_started=started, predictions_ready=predicted,
++                **analysis.get("quality_trace", {}))
+             association = (analysis.get("quality_inference") or {}).get("association") or {}
+             flags = {**self.flags[key], "ambiguous": bool(association.get("ambiguous"))}
+             _, native = crop_fish(self.frame, detection.bbox, padding=0)
+@@ -57,6 +64,8 @@
+             analysis["performance"] = {**analysis.get("performance", {}),
+                                        "structural_damage_ms": round(elapsed*1000, 3)}
+             observations.append((detection, result, bounds, analysis))
+-        metrics.record_latency("quality_batch", monotonic()-started)
++        finished = monotonic()
++        metrics.record_latency("quality_batch", finished-started)
++        metrics.quality_execution(started, finished)
+         return observations
+ 
+--- a/src/api/runtime_diagnostics.py
++++ b/src/api/runtime_diagnostics.py
+@@ -108,6 +108,17 @@
+         self._calls: dict[str, deque[float]] = {}
+         self._counts: Counter[str] = Counter()
+         self._confidence: dict[str, deque[float]] = {}
++        self._worker_first = None
++        self._worker_seconds = 0.
++        self._batches = 0
++
++    def quality_execution(self, started, finished):
++        if self.enabled:
++            with self._lock:
++                if self._worker_first is None:
++                    self._worker_first = started
++                self._worker_seconds += max(0., finished - started)
++                self._batches += 1
+ 
+     def record_latency(self, name: str, seconds: float | None) -> None:
+         if not self.enabled or seconds is None or not isfinite(seconds) or seconds < 0:
+@@ -144,6 +155,7 @@
+             "p50": round(_percentile(values, .50) or 0.0, 3) if values else None,
+             "mean": round(sum(values) / len(values), 3) if values else None,
+             "p75": round(_percentile(values, .75) or 0.0, 3) if values else None,
++            "p90": round(_percentile(values, .90) or 0.0, 3) if values else None,
+             "p95": round(_percentile(values, .95) or 0.0, 3) if values else None,
+             "p99": round(_percentile(values, .99) or 0.0, 3) if values else None,
+             "max": round(max(values), 3) if values else None,
+@@ -157,9 +169,14 @@
+             confidence_samples = {name: list(samples) for name, samples in self._confidence.items()}
+             call_samples = {name: list(samples) for name, samples in self._calls.items()}
+             counters = dict(self._counts)
++            duration = now - self._worker_first if self._worker_first is not None else 0.
++            worker = {"completed_batches": self._batches, "busy_seconds": round(self._worker_seconds, 4),
++                      "utilization": round(self._worker_seconds / duration, 4) if duration > 0 else None,
++                      "batches_per_second": round(self._batches / duration, 4) if duration > 0 else None}
+         # Percentile sorting must not hold the recorder lock used by capture.
+         return {
+             "recording_enabled": self.enabled,
++            "quality_worker": worker,
+             "timings": {name: self._summary(samples) for name, samples in latency_samples.items()},
+             "confidence_distributions": {
+                 region: self._summary([value * 100.0 for value in samples], unit="percent")
+--- a/src/inference/yolo_quality_model.py
++++ b/src/inference/yolo_quality_model.py
+@@ -13,7 +13,7 @@
+ import os
+ from pathlib import Path
+ from threading import RLock
+-from time import perf_counter
++from time import monotonic, perf_counter
+ from typing import Any, Callable, Mapping, Sequence
+ 
+ import cv2
+@@ -1769,6 +1769,7 @@
+                 self.last_photo_frame_cache_hit = self.last_photo_part_cache_hits > 0
+             else:
+                 frame_parts, raw_parts = self._infer_parts(frame)
++            model2_finished = monotonic()
+             association_started = perf_counter()
+             associations = associate_parts_to_parents(frame_parts, parents)
+             from src.inference.reviewed_features import load_reviewed_instances, refine_reviewed_associations
+@@ -1847,6 +1848,7 @@
+                     self.last_model2_stages = saved_stages
+                     self.last_inference_was_first = first_frame_call
+             results: dict[int, tuple[FishQualityObservation, CropBounds]] = {}
++            masks_finished = monotonic()
+             debug_part_cache = {}
+             roi_seconds = 0.0
+             assignment_seconds = 0.0
+@@ -1980,6 +1982,9 @@
+                         "resize_method": "Ultralytics letterbox inside model.predict",
+                     },
+                 )
++                if stabilize:
++                    observation.analysis["quality_trace"] = dict(model2_finished=model2_finished,
++                        masks_finished=masks_finished, required_features_finished=monotonic())
+                 results[parent.track_id] = (observation, bounds)
+             self.last_full_frame_roi_seconds = roi_seconds
+             self.last_part_assignment_seconds = assignment_seconds
+--- /dev/null
++++ b/tests/test_live_trace.py
+@@ -0,0 +1,88 @@
++"""Cross-stage accounting must not affect grade eligibility or event count."""
++from concurrent.futures import Future
++from types import SimpleNamespace
++import sqlite3
++
++import pytest
++
++from src.api import app
++from src.api.live_audit import WriteReceipts
++from src.api.live_evidence import EvidenceTrail
++from src.api.runtime_diagnostics import RuntimeDiagnostics
++from src.api.domain import TrackingManager, TrackingConfig
++from test_grade_locking import update
++
++
++def test_wait_is_bounded_and_history_counts_distinct_results():
++    trail = EvidenceTrail(1.)
++    assert trail.defer(1.) and not trail.defer(2.)
++    assert trail.coalesced == 1 and trail.waiting_since == 1.
++    trail.mark_attempt(3.)
++    assert trail.waiting_since is None
++    for index in range(40):
++        trail.record(index, {}, [])
++    trail.record(37, {"final_grade": "Class A"}, [])
++    assert trail.results == 40 and trail.decision_observed is None
++    assert len(trail.snapshot()["recent_observations"]) == 32
++
++
++def test_crossing_after_grade_keeps_one_creation():
++    tracker = TrackingManager(TrackingConfig(line_position=.5))
++    calls = []
++    tracker.add_event_listener(lambda action, row: calls.append(action))
++    update(tracker, "Class A", x=30, when=10.)
++    update(tracker, "Class B", x=60, when=11.)
++    assert calls == ["created"]
++    row, = tracker.history()
++    assert row["quality"] == "Class A" and row["analysis"]["quality_trace"]["line_crossed"] == 11.
++
++
++def test_receipts_cannot_acknowledge_newer_write_or_reused_identity():
++    receipts = WriteReceipts()
++    view = {"latest_event": {"track_id": 7}}
++    for status in ("submitting", "submitting", "committed"):
++        receipts.note("original", 7, status)
++    receipts.attach("next", view)
++    assert "persistence" not in view["latest_event"]
++    for status in ("pending", "committed", "failed"):
++        if status != "pending":
++            receipts.note("original", 7, status)
++        receipts.attach("original", view)
++        assert view["latest_event"]["persistence"]["state"] == status
++
++
++def test_busy_retry_is_fifo_and_permanent_error_surfaces(monkeypatch):
++    attempts = []
++    def write(*args):
++        attempts.append(args)
++        if len(attempts) == 1:
++            error = sqlite3.OperationalError("busy")
++            error.sqlite_errorcode = sqlite3.SQLITE_BUSY
++            raise error
++        if len(attempts) > 2:
++            raise sqlite3.OperationalError("disk full")
++        return "session"
++    monkeypatch.setattr(app.inspection_sessions, "record_event_for", write)
++    monkeypatch.setattr(app, "live_audit", SimpleNamespace(emit=lambda *a, **kw: None))
++    record = dict(action="created", session_id="session", event={"track_id": 9})
++    app._persist_queued_tracking_event(record)
++    assert len(attempts) == 2 and attempts[0] == attempts[1]
++    with pytest.raises(sqlite3.OperationalError, match="disk full"):
++        app._persist_queued_tracking_event(record)
++    assert len(attempts) == 3
++
++
++@pytest.mark.parametrize("index,identity,first", [(3, 1, 0.), (5, 2, 0.), (5, 1, 3.)])
++def test_stale_results_never_reach_evidence(monkeypatch, index, identity, first):
++    service = app.service
++    metrics = RuntimeDiagnostics()
++    monkeypatch.setattr(service, "_runtime_metrics", metrics)
++    monkeypatch.setattr(service, "_trails", {1: EvidenceTrail(first, last_result_frame=4)})
++    monkeypatch.setattr(service, "_sam_schedule", None)
++    monkeypatch.setattr(service, "audit", None)
++    monkeypatch.setattr(service, "_record_quality_observation", lambda *a, **k: pytest.fail("stale"))
++    future = Future()
++    future.set_result([(SimpleNamespace(track_id=1), SimpleNamespace(track_id=identity), None, {})])
++    batch = SimpleNamespace(index=index, flags={1: {}}, captured_at=2., generation=service._quality_generation)
++    service._consume_quality(batch, future, discard=False)
++    assert metrics.snapshot()["counters"]["invalidated_quality_results"] == 1
