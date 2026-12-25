@@ -171,6 +171,8 @@
         if (Number.isFinite(audit.threshold)) row("Support threshold",pct(audit.threshold));
         if (audit.gate) row("Fusion rule",readable(audit.gate));
         if (audit.physical_assessment) row("Physical rejection check",readable(audit.physical_assessment));
+        if (audit.crack_structure) row("Surface shape",readable(audit.crack_structure)+" · "+
+          readable(audit.crack_structure_reason || "cause_unverified"));
         if (audit.crack_size_met != null) row("Crack size criterion",
           (audit.crack_size_met ? "Met" : "Below cutoff")+(audit.crack_verified ? " · verified damage" : " · candidate only"));
       }

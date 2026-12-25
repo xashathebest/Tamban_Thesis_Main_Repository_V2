@@ -190,6 +190,8 @@ def decision_audit(a):
         score_only_hold=bool(codes and set(codes) <= {"UG_LOW_GRADE_SUPPORT","UG_LOW_MARGIN","UG_WEIGHTED_SUPPORT_UNCERTAIN"}),
         threshold=threshold, threshold_gap=threshold-score if number(threshold) and number(score) else None,
         crack_size_met=crack.get("meets_class_b_size"), crack_verified=crack.get("damage_cause_verified"),
+        crack_structure=obj(crack.get("crack_structure")).get("finding"),
+        crack_structure_reason=obj(crack.get("crack_structure")).get("reason"),
         crack_rule=obj(obj(fusion.get("components")).get("crack")).get("decision_rule"),
         orientation_reliable=head.get("orientation_reliable"), orientation_deg=head.get("orientation_degrees"),
         physical_assessment=obj(a.get("physical_rejection_assessment")).get("reason"))

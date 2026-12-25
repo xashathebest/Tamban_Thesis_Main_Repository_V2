@@ -171,7 +171,12 @@
     const use = analysis.inspection_evidence?.utilization?.crack || {};
     const saved = analysis.surface_damage || {};
     const local = source ? crackOverlayEvidence(entry, source) : null;
+    const openings = crack.body_openings || saved.body_openings;
+    const shapes = crack.structure_counts || saved.structure_counts;
     facts(parent, [
+      ...(openings ? [["Large dark body patches", openings.status === "unavailable" ? "Unavailable" :
+        `${openings.candidates.length} for review · ${openings.candidates.filter(c => c.near_body_margin).length} near a body margin`]] : []),
+      ...(shapes ? [["Line shapes", `${shapes.split_like} split-like · ${shapes.line_only} uniform · ${shapes.inconclusive} inconclusive`]] : []),
       ["Suspected crack candidates", crack.accepted_crack_candidate_count ?? saved.suspected_crack_count],
       ["Dark-region candidates", crack.accepted_candidate_count ?? saved.suspected_count],
       ["Uncertain candidates", crack.uncertain_count ?? saved.uncertain_count],
@@ -205,7 +210,7 @@
       if (use.reason) child.append(node("p", use.reason));
     });
     if (analysis.inspection_evidence?.preview_token) detail(parent, "Adjust experimental crack preview", child => {
-      InspectionUI.append(child, event, {open: true, view: "combined", includeRecorded: false});
+      InspectionUI.append(child, event, {open: true, view: openings?.candidates.length ? "openings" : "combined", includeRecorded: false});
     });
   }
 

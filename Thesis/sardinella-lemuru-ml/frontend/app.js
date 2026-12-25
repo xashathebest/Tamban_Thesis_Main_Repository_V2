@@ -747,9 +747,7 @@ function renderAlert(data) {
   if (!visible) return;
   if (modelIssue) {
     elements.alertTitle.textContent = "Detection Model unavailable";
-    elements.alertCopy.textContent = data.upload_analysis_available
-      ? "Live camera needs the Model 1 fish-detector checkpoint."
-      : "Model checkpoint could not be loaded.";
+    elements.alertCopy.textContent = "The Model 1 detector could not be initialized. See details for the cause.";
     elements.alertDetails.textContent = data.message || "No diagnostic details supplied.";
   } else if (segmenterIssue) {
     elements.alertTitle.textContent = "Quality Model unavailable";
@@ -1062,7 +1060,15 @@ function latestFeatureRows(event) {
   rows.push(["Oiliness (shine proxy)", oilinessMeasured ? `${shine.toFixed(2)}% highlighted surface · ${oiliness.measurement_reliability || "estimated mask"}` : `Not measured · ${oiliness.reason || "Owned whole-fish mask unavailable"}`, oilinessMeasured ? "detected" : "unmeasured"]);
   const damageEvidence = surfaceDamageEvidence(event);
   rows.push(["Cracks", damageEvidence.state, damageEvidence.suspected || damageEvidence.validated ? "detected" : "unmeasured"]);
+  const patches = analysisFor(event).surface_damage?.body_openings;
+  if (patches) rows.push(["Belly review", patches.status === "unavailable" ? "Unavailable" :
+    patches.status === "review_required" ? `${patches.candidates.length} dark body patches · cause unverified` :
+    "No large dark patches detected", patches.status === "review_required" ? "detected" : "unmeasured"]);
   const damage = damageEvidence.damage;
+  if (damage.structure_counts) {
+    const counts = damage.structure_counts;
+    rows.push(["Surface shape", `${counts.split_like} split-like · ${counts.line_only} uniform lines · ${counts.inconclusive} inconclusive`, "unmeasured"]);
+  }
   if (damage.confirmed_count != null) {
     rows.push(["Crack candidates", `${damage.confirmed_count} confirmed · ${damage.suspected_count} suspected · ${damage.rejected_count} rejected hypotheses`, "detected"]);
     rows.push(["Candidate crack length", damage.total_crack_length_px == null ? "Unavailable" : `${damage.total_crack_length_px.toFixed(2)} px skeleton`, "detected"]);
@@ -4439,7 +4445,26 @@ function renderSurfaceVisualization(context, entries, source, line, font) {
       context.drawImage(uploadMaskPreview.image, 0, 0, source.width, source.height); context.restore();
     }
     context.save(); context.globalAlpha = overlay ? .7 : 1;
-    for (const entry of entries) drawSurfaceBinaryPixels(context, entry, source, overlay ? "#ff2020" : "#fff");
+    let hasBodyReview = false;
+    for (const entry of entries) {
+      const damage = entry.analysis?.surface_damage;
+      if (!damage?.linear_crack_mask && !damage?.body_openings?.binary_mask) {
+        drawSurfaceBinaryPixels(context, entry, source, overlay ? "#ff2020" : "#fff");
+        continue;
+      }
+      // The general damage mask also contains shadows and irregular patches.
+      // Draw only the two review layers in the crack view.
+      const lines = damage.linear_crack_mask || (damage.crack_review ? damage.binary_mask : null);
+      for (const [mask, color] of [[lines, "#ff2020"], [damage.body_openings?.binary_mask, "#ffb529"]]) {
+        if (!mask?.runs?.length) continue;
+        const layer = {...damage, binary_mask: mask};
+        drawSurfaceBinaryPixels(context, {...entry, analysis: {surface_damage: layer}}, source, overlay ? color : "#fff");
+      }
+      hasBodyReview = true;
+    }
+    if (hasBodyReview && elements.surfaceCaption) elements.surfaceCaption.textContent = overlay
+      ? "Red lines and orange dark body patches · cause unverified"
+      : "White pixels show line candidates and dark body patches for review";
     context.restore();
   }
   if (!comparing) return;
@@ -4478,7 +4503,17 @@ function renderSurfaceFeatureMonitor(entries, source, container = elements.surfa
     addRows([["Highlighted surface", metric(oiliness.highlight_fraction_percent, "%")], ["Highlight / analyzed pixels", oilEvidence.available ? `${oiliness.highlight_pixel_count} / ${oiliness.analyzed_pixel_count}` : "Unavailable"], ["Shine mask coverage", oiliness.mask_coverage == null ? "Unavailable" : metric(100*oiliness.mask_coverage, "%")], ["Shine measurement reliability", oiliness.measurement_reliability || oilEvidence.reason]]);
     article.append(Object.assign(document.createElement("p"), {className: "surface-feature-note", textContent: oilEvidence.available ? "Bright, low-saturation pixels on the owned fish mask. Lighting, moisture and pale scales affect this visual oiliness proxy; it does not measure oil content or change the grade. Choose Oiliness in Surface view to inspect the cyan highlights." : oilEvidence.reason}));
     article.append(Object.assign(document.createElement("h4"), {textContent: "Crack Detection"}));
+    if (damage.body_openings) {
+      const patches = damage.body_openings;
+      addRows([["Large dark body patches", patches.status === "unavailable" ? "Unavailable" : patches.candidates.length],
+        ["Belly review", patches.reason]]);
+    }
     addRows([["Confirmed candidates", damage.confirmed_count ?? "Unavailable"], ["Suspected candidates (all types)", damage.suspected_count ?? "Unavailable"], ["Split-like / uncertain", damage.suspected_crack_count == null ? "Unavailable" : `${damage.suspected_crack_count} / ${damage.uncertain_count}`], ["Rejected false-positive hypotheses", damage.rejected_count ?? "Unavailable"], ["Candidate skeleton length", metric(damage.total_crack_length_px, " px")], ["Crack-candidate area", metric(damage.crack_area_px, " px²")], ["Crack density (owned surface)", damage.crack_density == null ? "Unavailable" : metric(damage.crack_density*100, "%")], ["Detection reliability", damage.detection_reliability || "unavailable"]]);
+    if (damage.structure_counts) {
+      const counts = damage.structure_counts;
+      addRows([["Open split patterns", counts.split_like], ["Uniform lines", counts.line_only],
+        ["Inconclusive shapes", counts.inconclusive], ["Interpretation", "Uniform lines can be natural markings. Confirm damage on the original fish."]]);
+    }
     const review = damage.crack_review || {}, thresholds = review.thresholds || {};
     const reviewLabels = {threshold_exceeded: "Review threshold met", below_threshold: "Below review thresholds", no_candidates: "No retained split candidates", unavailable: "Unavailable", limited_evidence: "Limited evidence; review the original"};
     const areaCalculation = typeof damage.crack_area_px === "number" && Number.isFinite(damage.crack_area_px) && typeof damage.foreground_pixel_count === "number" && damage.foreground_pixel_count > 0 && typeof review.area_percent === "number" && Number.isFinite(review.area_percent)
@@ -4535,7 +4570,37 @@ function crackOverlayEvidence(entry, source) {
   const selectedFeature = wholeFeature || bodyFeature;
   const damage = (wholeFeature ? analysis.whole_fish_surface_damage
     : bodyFeature ? analysis.body_surface_damage : analysis.surface_damage) || {};
-  const unavailable = reason => ({candidates: [], reason, damage, calculated: false});
+  // The native line evidence and the Body review can have different crop
+  // origins. Project the latter only from its own source-bound observation.
+  function withBodyPatches(result) {
+    const surface = analysis.surface_damage, review = surface?.body_openings;
+    if (review?.status !== "review_required" || !Array.isArray(review.candidates)
+        || surface.coordinate_space !== "crop_local_native_pixels"
+        || inspectionEvidenceScope(surface, entry, source)) return result;
+    const crop = surface.crop_bounds;
+    if (!Array.isArray(crop) || crop.length !== 4 || !crop.every(Number.isInteger)) return result;
+    const [left, top, right, bottom] = crop;
+    if (left < 0 || top < 0 || right > source.width || bottom > source.height) return result;
+    const owner = surface.source_parent_id ?? surface.parent_track_id;
+    const startIndex = (result.candidates.at(-1)?.index ?? -1) + 1;
+    for (const [i, patch] of review.candidates.slice(0, 256).entries()) {
+      if (!patch) continue;
+      const {x, y, width, height} = patch;
+      if (![x,y,width,height].every(Number.isInteger) || x < 0 || y < 0 || width <= 0 || height <= 0
+          || left+x+width > right || top+y+height > bottom) continue;
+      result.candidates.push({id: `${entry.id}:patch:${i}`, index: startIndex + i,
+        bbox: [left+x, top+y, left+x+width, top+y+height], contours: [],
+        location: {...patch, owner_fish_id: owner}, status: "Estimated", severity: "Unassessed",
+        classification: "dark_body_patch", validation: "unverified", outline: "Dark patch bounds",
+        reason: review.reason || "Review the original fish for a possible opening."});
+    }
+    if (result.candidates.length && result.calculated === false) {
+      result.calculated = true;
+      result.reason = review.reason;
+    }
+    return result;
+  }
+  const unavailable = reason => withBodyPatches({candidates: [], reason, damage, calculated: false});
   if (selectedFeature?.measurement_reliable === false) {
     return unavailable(String(selectedFeature.measurement_reason || "Surface measurement unavailable").replaceAll("_", " "));
   }
@@ -4560,11 +4625,15 @@ function crackOverlayEvidence(entry, source) {
     const point = p => Array.isArray(p) && p.length === 2 && p.every(finite) && p[0] + offset[0] >= bbox[0] && p[1] + offset[1] >= bbox[1] && p[0] + offset[0] <= bbox[2] && p[1] + offset[1] <= bbox[3];
     const contours = (Array.isArray(location.contours) ? location.contours : []).slice(0, 64).filter(polygon => Array.isArray(polygon) && polygon.length >= 3 && polygon.length <= 4096 && polygon.every(point)).map(polygon => polygon.map(p => [p[0] + offset[0], p[1] + offset[1]]));
     const severity = validated && location.severity_validated === true && ["minor", "moderate", "major"].includes(location.severity) ? location.severity : "Unassessed";
+    const shape = validated || location.accepted === false ? null : location.crack_structure?.finding;
+    const dismissed = ["diffuse_band","closed_contour"].includes(shape);
+    const type = location.validation_status === "rejected" ? location.candidate_type :
+      shape || location.candidate_type;
     return [{id: `${entry.id}:${index}`, index, bbox, contours, location, status: validated ? "Validated" : "Estimated", severity,
-      classification: location.candidate_type || "uncertain_defect", validation: location.validation_status || "unvalidated",
+      classification: type || "uncertain_defect", validation: dismissed ? "rejected" : location.validation_status || "unvalidated",
       outline: contours.length ? "Detected support outline" : "Recorded candidate bounds", reason: damage.reason || damage.severity_reason || "Surface discontinuity candidate; cause requires review."}];
   });
-  return {candidates, reason: candidates.length ? "Recorded surface-discontinuity candidates; review does not establish a biological fracture." : "No source-matched native crack locations were recorded.", damage};
+  return withBodyPatches({candidates, reason: candidates.length ? "Recorded surface-discontinuity candidates; review does not establish a biological fracture." : "No source-matched native crack locations were recorded.", damage});
 }
 function drawInspectionMeasurements(context, evidence, source, line) {
   const colors = {length: "#d9ff88", maximum: "#65e6ff", representative: "#ffc6ff"};
@@ -4604,11 +4673,16 @@ function crackCandidateAtPoint(candidates, x, y, tolerance = 0) {
 function drawInspectionCracks(context, evidence, line, font, selectedId = null) {
   for (const candidate of evidence.candidates) {
     if (candidate.validation === "rejected" && !elements.crackRejections?.checked && candidate.id !== selectedId) continue;
-    const color = candidate.validation === "rejected" ? "#9baebd" : candidate.classification === "uncertain_defect" ? "#ffda65" : "#ff536b";
+    const color = candidate.validation === "rejected" ? "#9baebd" : candidate.classification === "dark_body_patch" ? "#ffb529"
+      : ["line_only", "inconclusive", "uncertain_defect"].includes(candidate.classification) ? "#ffda65" : "#ff536b";
     context.save(); context.globalAlpha = 1; context.strokeStyle = "#071d2b"; context.lineWidth = line * 3;
     const outline = () => { if (candidate.contours.length) { maskPreviewPolygons(context, candidate.contours); context.stroke(); } else { const [left, top, right, bottom] = candidate.bbox; context.strokeRect(left, top, right - left, bottom - top); } };
     if (candidate.contours.length) outline(); context.strokeStyle = color; context.lineWidth = candidate.id === selectedId ? line * 1.8 : line;
     context.setLineDash(candidate.status === "Validated" ? [] : [line * 2, line * 2]); outline(); context.setLineDash([]);
+    if (candidate.classification === "dark_body_patch" && candidate.id !== selectedId) {
+      context.restore();
+      continue;
+    }
     context.font = `600 ${font * .7}px system-ui`; context.fillStyle = color;
     const confidence = typeof candidate.location.confidence === "number" ? ` · strength ${candidate.location.confidence.toFixed(2)}` : "";
     context.fillText(`#${candidate.index + 1} · ${String(candidate.classification || "uncertain defect").replaceAll("_", " ")} · ${candidate.validation || candidate.status}${confidence}`, candidate.bbox[0] + line, Math.max(font, candidate.bbox[1] - line * 2)); context.restore();
@@ -4630,6 +4704,17 @@ function showCrackCandidate(entry, candidate, source) {
   const rows = [
     ["Classification", String(candidate.classification || "uncertain_defect").replaceAll("_", " ")],
     ["Candidate validation", candidate.validation || "unvalidated"],
+    ...(candidate.classification === "dark_body_patch" ? [
+      ["Position", location.near_body_margin ? "Near body margin · ventral side unverified" : "Body interior"],
+      ["Median gray level", location.median_gray_255 ?? "Unavailable"],
+      ["Contrast with surrounding body", location.surrounding_contrast_255 ?? "Unavailable"],
+      ["Sharp rim", Number.isFinite(location.sharp_rim_fraction) ? `${(100*location.sharp_rim_fraction).toFixed(1)}%` : "Unavailable"],
+    ] : []),
+    ...(location.crack_structure ? [
+      ["Shape evidence", String(location.crack_structure.reason || "inconclusive").replaceAll("_", " ")],
+      ["Sharp edges on both sides", Number.isFinite(location.crack_structure.paired_edge_fraction)
+        ? `${(location.crack_structure.paired_edge_fraction*100).toFixed(1)}% of ${location.crack_structure.profile_count} owned cross-sections` : "Unavailable"],
+    ] : []),
     ["Fish owner", location.owner_fish_id == null ? "Unassigned / uncertain" : `Source Fish #${location.owner_fish_id}`],
     ["Confidence / reliability", typeof location.confidence === "number" ? `${location.confidence.toFixed(3)} heuristic strength; not a calibrated probability` : "Unavailable"],
     ["Location", `Original image (${Number(left.toFixed(2))}, ${Number(top.toFixed(2))}) to (${Number(right.toFixed(2))}, ${Number(bottom.toFixed(2))}) px; frame ${source.frameId}`],
@@ -4640,7 +4725,7 @@ function showCrackCandidate(entry, candidate, source) {
     ["Candidate area", inspectionEvidenceNumber(location.area_px, "Estimated", "px²")],
     ["Aspect / continuity", `${location.aspect_ratio ?? "Unavailable"} / ${location.continuity ?? "Unavailable"}`],
     ["Contrast / two-sided support", `${location.original_rgb_contrast_255 ?? "Unavailable"} (0–255) / ${location.original_rgb_support_fraction ?? "Unavailable"}`],
-    ["Exclusion or review reason", location.exclusion_reason || "Split-like geometry; independent confirmation required"],
+    ["Exclusion or review reason", location.exclusion_reason || (location.crack_structure?.reason || "Independent confirmation required").replaceAll("_", " ")],
     ["Severity", candidate.severity], ["Validation", candidate.status === "Validated" ? "Validated with recorded provenance" : "Estimated candidate; not validated as a crack"],
     ["Outline", candidate.outline], ["Interpretation", candidate.reason],
   ];

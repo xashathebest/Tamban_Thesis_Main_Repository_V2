@@ -111,13 +111,20 @@ def live_record(row):
                        "measurement_reliability", "reason"),
         "oiliness": ("status", "highlight_fraction_percent", "measurement_reliability", "reason"),
         "surface_damage": ("status", "evidence_state", "mask_validated_for_cracks",
+                           "frame_id", "frame_width_px", "frame_height_px", "parent_track_id", "source_parent_id",
                            "validation_status", "validation_provenance", "crop_bounds", "coordinate_space",
                            "confirmed_count", "suspected_count", "rejected_count", "total_crack_length_px",
-                           "crack_area_px", "crack_density"),
+                           "crack_area_px", "crack_density", "structure_counts"),
     }.items():
         if isinstance(raw.get(key), dict):
             analysis[key] = select(raw[key], keys)
     if "surface_damage" in analysis:
+        openings = raw["surface_damage"].get("body_openings")
+        if isinstance(openings, dict):
+            analysis["surface_damage"]["body_openings"] = {
+                **select(openings, ("status", "reason", "used_for_grading", "damage_cause_verified")),
+                "candidates": [select(c, ("x", "y", "width", "height", "area_px", "near_body_margin"))
+                               for c in openings.get("candidates", [])]}
         analysis["surface_damage"]["locations"] = [
             select(location, ("x", "y", "width", "height"))
             for location in (raw["surface_damage"].get("locations") or [])[:10] if isinstance(location, dict)]
@@ -136,6 +143,7 @@ def live_record(row):
             "version", "decision_basis", "decision_method", "reviewed_rules", "review_recommendation", "required_completeness",
             "regions", "mean_presence_confidence", "raw_region_support", "available_region_support",
             "candidate_support", "recorded_ranking", "physical_assessment", "crack_size_met", "crack_verified", "required_regions", "confirmed_present", "gate", "threshold",
+            "crack_structure", "crack_structure_reason",
             "threshold_gap", "candidate_ranking", "score_only_hold", "reason", "final_grade"))
     decision = ("Finalized" if row.get("quality") in ("Class A", "Class B", "Class C", "Rejected")
                 else "Needs Review" if raw.get("verdict_status") == "NEEDS_REVIEW"

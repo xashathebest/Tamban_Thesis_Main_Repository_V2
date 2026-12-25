@@ -685,6 +685,11 @@ class StillImageAnalyzer:
                     from src.inference.whole_fish_measurements import analyze_whole_fish_context
                     blockers = (whole.get('mask_metadata') or {}).get('context_reliability_reasons') or ()
                     extra = analyze_whole_fish_context(frame, mask_context, payload['id'], context_reasons=blockers)
+                    if (extra["whole_fish_feature_measurements"].get("surface_evidence") or {}).get("locations"):
+                        from src.inference.crack_screen import screen_native_surface
+                        bounds = CropBounds(0, 0, frame.shape[1], frame.shape[0])
+                        owned, _ = mask_context.whole_fish_feature_mask(payload["id"], bounds)
+                        screen_native_surface(extra, frame, owned, payload["id"], mask_context.frame_id)
                     post = payload["analysis"].setdefault("post_inspection_research",
                         {"origin": "full_evidence", "used_for_grading": False})
                     post["additional_whole_fish_measurements"] = extra.pop("whole_fish_feature_measurements")

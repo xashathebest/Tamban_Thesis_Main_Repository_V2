@@ -34,13 +34,39 @@ def check_surface(fish):
     from openpyxl import load_workbook
     from src.api.export import DEFAULT_EXPORT_FIELDS, make_csv, make_surface_csv, make_xlsx
     damage = fish["analysis"]["surface_damage"]
-    brightness = fish["analysis"]["brightness"]
-    owned, cracks = decode_mask(brightness["owned_mask"]), decode_mask(damage["binary_mask"])
-    assert not (cracks & ~owned).any(), "Crack pixels outside owned surface"
+    brightness = fish["analysis"].get("surface_brightness") or fish["analysis"]["brightness"]
+    owned, regions = decode_mask(brightness["owned_mask"]), decode_mask(damage["binary_mask"])
+    modern = damage.get("schema_version") == "masked_luminance_damage_v1"
+    cracks = decode_mask(damage["linear_crack_mask"]) if modern else regions
+    assert regions.shape == cracks.shape == owned.shape
+    assert not (regions & ~owned).any() and not (cracks & ~regions).any()
     count, area = int(owned.sum()), int(cracks.sum())
     assert count == brightness["brightness_pixel_count"] == damage["foreground_pixel_count"]
     assert area == damage["crack_area_px"]
     assert np.isclose(damage["crack_density"], area / count)
+    if modern:
+        for key in ("frame_id", "parent_track_id", "crop_bounds", "coordinate_space"):
+            assert brightness[key] == damage[key]
+        assert damage["parent_track_id"] == fish["id"]
+        assert int(regions.sum()) == damage["damage_area_px"]
+        assert np.isclose(damage["crack_coverage_percent"], 100.*area/count)
+        expected = np.zeros_like(owned)
+        for c in damage["locations"]:
+            if c["candidate_type"] == "suspected_linear_crack":
+                assert c["crack_structure"]["finding"] in ("split_like", "line_only")
+                assert c["crack_structure"]["damage_cause_verified"] is False
+                expected |= decode_mask({"shape": owned.shape, "runs": c["pixel_runs"]})
+        assert np.array_equal(cracks, expected)
+        openings = damage["body_openings"]
+        spots = decode_mask(openings["binary_mask"])
+        assert not (spots & ~owned).any()
+        assert int(spots.sum()) == sum(c["area_px"] for c in openings["candidates"])
+        assert openings["damage_cause_verified"] is openings["used_for_grading"] is False
+        rows = csv.DictReader(StringIO(make_surface_csv([fish]).decode("utf-8-sig")))
+        assert [json.loads(row["crack_candidate_evidence"]) for row in rows] == (damage["candidates"] or [{}])
+        return {"fish_id": fish["id"], "owned_pixels": count, "crack_pixels": area,
+                "dark_region_pixels": int(regions.sum()), "structure_counts": damage["structure_counts"],
+                "large_body_patches": openings["candidates"], "opening_status": openings["status"]}
     review = damage["crack_review"]
     assert np.isclose(review["area_percent"], 100. * area / count)
     assert np.isclose(review["longest_span_percent"], 100. * review["longest_span_px"] / review["fish_axis_length_px"])
@@ -111,12 +137,19 @@ def main():
     assert payload["fish"], "Real detector returned no fish"
     (args.output / "real_upload_response.json").write_text(json.dumps(payload, indent=2, allow_nan=False), encoding="utf-8")
     preview = {fish["id"]: fish for fish in payload["segmentation_preview"]["fish"]}
-    measured = []
+    measured, direct = [], []
     for fish in payload["fish"]:
         analysis = fish["analysis"]
+        if "surface_damage" not in analysis:
+            assert analysis.get("verdict_reason_code") == "MODEL1_DIRECT_REJECTION"
+            direct.append(fish["id"])
+            continue
         assert analysis["surface_damage"] == preview[fish["id"]]["analysis"]["surface_damage"]
-        if analysis["brightness"]["status"] == "measured":
+        if analysis["surface_damage"].get("calculated", analysis.get("brightness", {}).get("status") == "measured"):
             measured.append(check_surface(fish))
+        else:
+            assert analysis["surface_damage"]["status"] == "unavailable"
+            assert not analysis["surface_damage"].get("locations")
     assert measured, "No eligible real-image fish had measured surface evidence"
     synthetic = []
     for width in (11, 19, 29, 39):
@@ -131,7 +164,8 @@ def main():
     assert not torch.cuda.is_initialized()
     report = {"status": "passed", "scope": "Actual CPU Model 1/2 and MobileSAM via in-process upload API; synthetic wide-split surface/export checks. No real crack ground truth.",
         "source_image": str(args.image.resolve()), "detected_fish": len(payload["fish"]),
-        "measured_real_fish": measured, "synthetic_wide_splits": synthetic,
+        "measured_real_fish": measured, "model1_rejections_without_surface": direct,
+        "synthetic_wide_splits": synthetic,
         "checkpoint_sha256": before, "checkpoint_unchanged": True,
         "cuda_initialized": False, "elapsed_seconds": round(perf_counter()-started, 3)}
     (args.output / "runtime_verification.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")

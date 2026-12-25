@@ -48,7 +48,7 @@ class QualityBatch:
     submitted_at: float = field(default_factory=monotonic)
     defer_surface: bool = False
 
-    def surface(self, detection, analysis):
+    def surface(self, detection, analysis, result=None, bounds=None):
         key = detection.track_id
         association = (analysis.get("quality_inference") or {}).get("association") or {}
         flags = {**self.flags[key], "ambiguous": bool(association.get("ambiguous"))}
@@ -56,6 +56,17 @@ class QualityBatch:
         t = monotonic()
         damage = parent_damage(self.frame, native, key, mask_context=self.context,
                                parent_context=flags, frame_id=self.index, single_use=True)
+        if (not flags["ambiguous"] and getattr(result, "parts", None)
+                and result.track_id == key and analysis.get("fish_id") in (None, key)
+                and association.get("frame_id") in (None, self.index)):
+            import cv2
+            from src.inference.crack_screen import attach_live_openings
+            try:
+                attach_live_openings(damage, self.frame, result.parts, bounds, key, self.index)
+            except (ValueError, KeyError, TypeError, AttributeError, IndexError, cv2.error) as error:
+                # Keep the existing surface and its brightness/oiliness evidence.
+                damage["body_openings"] = {"status": "unavailable", "reason": type(error).__name__,
+                                           "used_for_grading": False, "candidates": []}
         elapsed = monotonic()-t
         damage.pop("overlay_mask", None)
         updates = {feature: damage.pop(feature) for feature in ("brightness", "oiliness") if feature in damage}
@@ -63,8 +74,8 @@ class QualityBatch:
 
     def supplementary(self, observations, metrics):
         output = {}
-        for detection, _, _, analysis in observations:
-            updates, elapsed = self.surface(detection, analysis)
+        for detection, result, bounds, analysis in observations:
+            updates, elapsed = self.surface(detection, analysis, result, bounds)
             metrics.record_latency("background_surface", elapsed)
             output[detection.track_id] = (updates, elapsed)
         return output
@@ -111,7 +122,7 @@ class QualityBatch:
                 analysis["surface_damage"] = {"status": "pending", "frame_id": self.index,
                                               "used_for_grading": False}
             else:
-                updates, elapsed = self.surface(detection, analysis)
+                updates, elapsed = self.surface(detection, analysis, result, bounds)
                 analysis.update(updates)
                 analysis["performance"] = {**analysis.get("performance", {}),
                                            "structural_damage_ms": round(elapsed*1000, 3)}

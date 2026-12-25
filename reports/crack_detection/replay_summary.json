@@ -1,0 +1,18 @@
+{
+  "differences": {
+    "fixed": [],
+    "single": [],
+    "dense": []
+  },
+  "native_candidates_including_warmups": {
+    "unreliable_source": 19,
+    "fragmented_support": 3,
+    "open_branch_with_paired_edges": 1
+  },
+  "live_body_reviews_including_warmups": {
+    "not_detected": 13,
+    "review_required": 24,
+    "missing_eligible_source": 5,
+    "unavailable": 1
+  }
+}

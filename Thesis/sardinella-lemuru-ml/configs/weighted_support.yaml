@@ -17,6 +17,9 @@ calibration_file: configs/supporting_feature_calibration.json
 # Experimental 60/40 and 50/50 only. A single native line spanning at least
 # a quarter of the measured body width limits an otherwise Class A fish to B.
 crack_class_b_width_fraction: 0.25
+# Experimental. Require sharp, source-matched split structure for provisional
+# crack votes and consistent line geometry for a direct A-to-B limit.
+require_crack_structure: false
 # Historical 70/30 only. Provisional B-to-C rule for complete, owned photo uploads.
 class_c_appearance:
   enabled: true

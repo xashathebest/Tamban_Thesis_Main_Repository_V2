@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import cv2
 import numpy as np
+from collections import deque
 
 from src.features.damage import _rgb_and_mask, _support_contours
 from src.features.crack_review import assess_crack_amount, principal_spans
+from src.features.crack_structure import assess_structure, separate_ridges, tangled
 
 
 def pixel_runs(mask):
@@ -160,7 +162,7 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
     owned_area = int(np.count_nonzero(owned))
     result = {
         "status": "not_detected" if owned_area else "unavailable", "label": "No reliable evidence",
-        "evidence_state": "No reliable evidence", "method": "whole_owned_multiscale_surface_v2",
+        "evidence_state": "No reliable evidence", "method": "whole_owned_multiscale_surface_v3",
         "analysis_scope": "Complete visible whole-fish silhouette; no Body ROI or interior erosion.",
         "foreground_pixel_count": owned_area, "analysis_interior_pixel_count": owned_area,
         "boundary_exclusion_px": 0, "mask_source": metadata.get("source"), "mask_metadata": metadata,
@@ -225,16 +227,23 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
     # Evaluate the complete broad footprint before its local-contrast edge
     # bands. Deduplicate actual retained pixels below, not bounding boxes of
     # rejected proposals, which previously hid large splits altogether.
-    for stream, pixels in (("broad", broad_pixels), ("local", local_pixels)):
+    for scale, pixels in (("broad", broad_pixels), ("local", local_pixels)):
         count, labels, stats, _ = cv2.connectedComponentsWithStats(pixels.astype(np.uint8), 8)
-        for label in sorted(range(1, count), key=lambda i: int(stats[i, cv2.CC_STAT_AREA]), reverse=True):
-            x, y, w, h, area = map(int, stats[label])
-            if area < 3:
-                continue
+        pending = deque(sorted((i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 3),
+                               key=lambda i: int(stats[i, cv2.CC_STAT_AREA]), reverse=True))
+        while pending:
             if len(candidates) >= 256:
-                omitted += 1
-                continue
-            component = labels[y:y+h, x:x+w] == label
+                omitted += len(pending)
+                break
+            proposal = pending.popleft()
+            if isinstance(proposal, tuple):
+                stream = scale + "_separated"
+                x, y, component = proposal
+                h, w = component.shape
+            else:
+                stream = scale
+                x, y, w, h, area = map(int, stats[proposal])
+                component = labels[y:y+h, x:x+w] == proposal
             ys, xs = np.where(component)
             points = np.column_stack((xs + x, ys + y))
             covariance = np.cov(points, rowvar=False)
@@ -323,6 +332,33 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
                     break
             if duplicate:
                 continue
+            structure = None
+            if kind == "crack_or_split" and tangled(geometry):
+                # A tangled patch cannot be treated as one long open split.
+                # Recheck only localized owned pixels, under the same cap.
+                kind = "uncertain_defect"
+                exclusion = "Many intersecting ridges. Inspect the separate line candidates."
+                if stream == scale:
+                    roi = np.s_[y:y+h, x:x+w]
+                    ridges = separate_ridges(component, gray[roi], response[roi], minimum_length)
+                    pending.extendleft(reversed([(x+i, y+j, part) for i, j, part in ridges]))
+            if kind == "crack_or_split":
+                structure = assess_structure(gray, owned, component, skeleton, geometry, x, y)
+                if structure["finding"] == "diffuse_band":
+                    kind, status = "shadow_or_lighting_artifact", "rejected"
+                    exclusion = "Gradual intensity changes across the band lack sharp opposing edges."
+                elif structure["finding"] == "closed_contour":
+                    kind, status = "closed_surface_mark", "rejected"
+                    exclusion = "Closed outline without an open split endpoint."
+                elif structure["reason"] == "fragmented_support" and excluded_pixels:
+                    # A spot removed during localization may bisect a genuine
+                    # line. Keep the supported fragments for review only.
+                    exclusion += " Disconnected support cannot establish a continuous split."
+                elif structure["finding"] == "inconclusive":
+                    kind = "uncertain_defect"
+                    exclusion = "Review required. " + structure["reason"].replace("_", " ") + "."
+                elif structure["finding"] == "line_only":
+                    exclusion = "Uniform line. A seam or natural marking can look the same."
             owner = metadata.get("parent_track_id") if not ambiguous_count and not metadata.get("ownership_ambiguous") else None
             confidence = float(np.clip(.25 + .35 * support + .15 * min(length / max(width * 12, 1), 1) + .1 * min(max(contrast, 0) / 80, 1), 0, .85))
             record = {"candidate_id": f"{metadata.get('parent_track_id', 'fish')}-C{len(candidates)+1}",
@@ -345,6 +381,8 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
                 "contours": _support_contours(points),
                 "pixel_runs": [[row+y, start+x, run] for row, start, run in pixel_runs(component)],
                 "used_for_grading": False, "calibrated_measurements": None, **geometry}
+            if structure:
+                record["crack_structure"] = structure
             record["raw_measurements"] = {key: record[key] for key in
                 ("area_px", "aspect_ratio", "skeleton_length_px", "median_width_px", "maximum_width_px", "continuity",
                  "original_rgb_support_fraction", "original_rgb_contrast_255", "edge_strength_255",
@@ -385,6 +423,9 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
                   candidates_omitted=omitted, candidate_limit=256,
                   detection_reliability="limited_ownership" if ambiguous.any() or metadata.get("ownership_ambiguous") else "unvalidated_detector")
     result["suspected_crack_count"] = len(locations)
+    result["structure_counts"] = {finding: sum(
+        c.get("crack_structure", {}).get("finding") == finding for c in locations)
+        for finding in ("split_like", "line_only", "inconclusive")}
     result["uncertain_count"] = sum(c["candidate_type"] == "uncertain_defect" for c in candidates)
     if not owned.any():
         result["status"] = "unavailable"
@@ -394,7 +435,9 @@ def analyze_owned_surface(image_rgb, owned_mask, *, metadata=None, ambiguous_mas
         result.update(status="suspected", label="Suspected Damage", evidence_state="Suspected Damage",
             confidence=max(c["confidence"] for c in locations),
             estimated_length_px=max((c["skeleton_length_px"] for c in locations if c["skeleton_length_px"] is not None), default=None),
-            reason="Localized split-like geometry with original-image contrast; all candidates require independent review before confirmation or grading.")
+            reason=("Sharp opposing edges with a variable opening or fork. Physical damage requires review."
+                    if result["structure_counts"]["split_like"] else
+                    "Line candidates only. Surface markings can resemble cracks. Review the original image."))
     if omitted:
         result["detection_reliability"] = "candidate_limit_reached"
         result["reason"] += f" {omitted} component proposals were skipped at the {result['candidate_limit']}-candidate limit; review the original surface."

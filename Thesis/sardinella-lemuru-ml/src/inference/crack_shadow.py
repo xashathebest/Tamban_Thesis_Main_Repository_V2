@@ -42,6 +42,11 @@ def assess(analysis, identity, frame_id, previous=None, annotation=None):
     width, span = h.get("relative_line_width"), h.get("span_width_fraction")
     key = dict(identity=identity, frame_id=frame_id, pixels=digest, candidate=number)
     blockers = []
+    structure = (row or {}).get("crack_structure")
+    if structure:
+        from src.inference.experimental_support_policy import _structure_supported
+        if not _structure_supported(row, meta, identity):
+            blockers.append("split_structure_not_supported")
     if (scope != "whole_fish_exclusive_native_mask" or not row or not digest
             or frame_id != fusion.get("feature_observation_frame_id") or frame_id != meta.get("frame_id")
             or identity != meta.get("parent_track_id") or not meta.get("feature_pixels_reliable")

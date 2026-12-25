@@ -133,7 +133,22 @@ def _same_line(axis, other):
             and abs(distance + span*(du*dy-dv*dx)) <= 1.)
 
 
-def _surface_locations(analysis, scope):
+def _structure_supported(row, meta, fish_id):
+    from src.features.crack_structure import METHOD
+    proof = row.get("crack_structure") or {}
+    return (isinstance(proof, dict) and proof.get("method") == METHOD
+            and proof.get("finding") == "split_like" and fish_id is not None
+            and proof.get("parent_track_id") == meta.get("parent_track_id") == fish_id
+            and meta.get("frame_id") is not None and proof.get("frame_id") == meta["frame_id"]
+            and bool(meta.get("frame_pixels_sha256"))
+            and proof.get("frame_pixels_sha256") == meta["frame_pixels_sha256"]
+            and meta.get("feature_pixels_reliable") is True and meta.get("parent_isolation_reliable") is True
+            and not any(meta.get(k) for k in ("feature_mask_blockers", "clipped", "ownership_ambiguous",
+                                            "shared_pixels_excluded", "stale_source_frame", "feature_mask_partial_crop"))
+            and (meta.get("source_frame_quality") or {}).get("usable") is not False)
+
+
+def _surface_locations(analysis, scope, *, require_structure=False):
     group = ('body_feature_measurements' if scope == 'assigned_body_observation_window'
              else 'whole_fish_feature_measurements')
     evidence = (analysis.get(group) or {}).get('native_surface_evidence' if group.startswith('body') else 'surface_evidence') or {}
@@ -147,6 +162,8 @@ def _surface_locations(analysis, scope):
     for row in locations:
         # Preserve source numbering for diagnostics even when a candidate is excluded.
         if (not isinstance(row, dict) or row.get("ownership_validated") is False
+                or (require_structure and (scope != "whole_fish_exclusive_native_mask"
+                    or not _structure_supported(row, meta, analysis.get("fish_id"))))
                 or any(row.get(k) for k in ("ownership_ambiguous", "background", "touches_mask_edge",
                        "specular_highlight", "anatomical_boundary", "shadow", "clipped",
                        "scale_pattern", "fin_boundary", "skeletal_structure", "wrinkle"))
@@ -176,10 +193,10 @@ def _surface_locations(analysis, scope):
     return retained
 
 
-def surface_candidates(analysis, scope):
+def surface_candidates(analysis, scope, *, require_structure=False):
     """Strict historical evidence, also used to corroborate score-only holds."""
     strong = []
-    for row in _surface_locations(analysis, scope):
+    for row in _surface_locations(analysis, scope, require_structure=require_structure):
         if not isinstance(row, dict) or row.get('skeleton_status') not in (None, 'estimated_candidate_support'):
             continue
         length = row.get('estimated_length_px') or 0.
@@ -210,7 +227,8 @@ def _crack_width_reference(size):
     return None, None
 
 
-def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=None, width_fraction=.25):
+def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=None, width_fraction=.25,
+                     require_structure=False):
     """Score retained native line candidates. This is not a fracture probability."""
     if not _finite(measured_area) or measured_area <= 0:
         return None
@@ -221,7 +239,7 @@ def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=Non
     longest = 0.
     longest_index = None
     largest = {}
-    for index, row in enumerate(_surface_locations(analysis, scope)):
+    for index, row in enumerate(_surface_locations(analysis, scope, require_structure=require_structure)):
         if not isinstance(row, dict) or row.get('skeleton_status') not in (None, 'estimated_candidate_support'):
             continue
         values = [row.get(key) for key in ('estimated_length_px', 'skeleton_length_px', 'area_px',
@@ -251,6 +269,8 @@ def crack_hypothesis(analysis, scope, measured_area, density_bounds, *, size=Non
                            relative_line_width=area/skeleton/width if width else None,
                            local_area_fraction=area/measured_area,
                            location_scope=scope, candidate_confidence=row.get("confidence"))
+            if row.get("crack_structure"):
+                largest["crack_structure"] = row["crack_structure"]
         total += extent
         weighted += extent * likeness
         count += 1
@@ -279,6 +299,7 @@ def apply_large_crack_limit(observation, analysis, policy, source):
     crack = report['components']['crack']
     h = crack.get('crack_hypothesis') or {}
     if (observation.quality != 'Class A' or not crack['eligible'] or h.get('meets_class_b_size') is not True
+            or (report['configuration'].get('require_crack_structure') and h.get('line_geometry_consistent') is not True)
             or set(analysis.get('reason_codes') or ()) != {GR_CONFIDENT}
             or 'Class B' in report['restricted_grades']
             or source.get('frame_id') is None or report['feature_observation_frame_id'] != source['frame_id']
@@ -317,7 +338,8 @@ def apply_large_crack_limit(observation, analysis, policy, source):
 
 
 def provisional_evidence(measured, analysis, active_features, size_references=None, thresholds=None,
-                         *, allow_body_highlights=False, extended_appearance=False, crack_class_b_width_fraction=.25):
+                         *, allow_body_highlights=False, extended_appearance=False, crack_class_b_width_fraction=.25,
+                         require_crack_structure=False):
     """Emit bounded support, scoped attributes and mismatches for review."""
     limits = {**DEFAULT_THRESHOLDS, **(thresholds or {})}
     color = measured['color']
@@ -397,7 +419,8 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
             exposure_v90=exposure, mean_saturation=profile.get('mean_relative_saturation', raw_color.get('mean_saturation')),
             discoloration_coverage=discoloration, specular_fraction=raw_color.get('specular_ratio_proxy'))
     crack = measured['crack']
-    lines = surface_candidates(analysis, crack.get('measurement_scope')) if crack['measurement_reliable'] else []
+    lines = surface_candidates(analysis, crack.get('measurement_scope'),
+                               require_structure=require_crack_structure) if crack['measurement_reliable'] else []
     count = len(lines)
     length = sum(line[1] for line in lines)
     area = sum(line[2] for line in lines)
@@ -408,7 +431,8 @@ def provisional_evidence(measured, analysis, active_features, size_references=No
     hypothesis = None
     if extended_appearance and 'crack' in active_features and crack['measurement_reliable']:
         hypothesis = crack_hypothesis(analysis, scope, measured_area, limits['crack_density'],
-                                      size=measured['size'], width_fraction=crack_class_b_width_fraction)
+                                      size=measured['size'], width_fraction=crack_class_b_width_fraction,
+                                      require_structure=require_crack_structure)
     # Only the original strict structural_signal can independently support
     # recovery of a score-only hold. A weak hypothesis can adjust grade support.
     strength = hypothesis['severity_support'] if hypothesis else (None if extended_appearance else severity)

@@ -125,6 +125,10 @@
         detail.append(node('p','',`Configured ${weight(configured)} · Effective ${weight(component.effective_weight)} · Applied ${component.decision_rule?'by rule':weight(usedWeight)}`));
         const hypothesis=component.crack_hypothesis;
         if(name==='crack' && hypothesis){
+          if (hypothesis.crack_structure) {
+            const shape = hypothesis.crack_structure;
+            detail.append(node('p','',`Surface shape · ${String(shape.finding).replaceAll('_',' ')}. ${String(shape.reason).replaceAll('_',' ')}. Inspect the original before confirming a split.`));
+          }
           if(hypothesis.largest_span_px!=null){
             const limit=finite(hypothesis.span_width_fraction)
               ? `Candidate #${hypothesis.largest_candidate_number} spans ${number(hypothesis.largest_span_px)} px of a ${number(hypothesis.reference_width_px)} px width (${weight(hypothesis.span_width_fraction)}). The experimental Class B cutoff is ${weight(hypothesis.class_b_width_fraction)} (${number(hypothesis.class_b_cutoff_px)} px).`

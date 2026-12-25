@@ -1,0 +1,165 @@
+{
+  "status": "passed",
+  "scope": "Actual CPU Model 1/2 and MobileSAM via in-process upload API; synthetic wide-split surface/export checks. No real crack ground truth.",
+  "source_image": "C:\\Users\\User\\Tamban_Thesis_Main_Repository_V2\\Thesis\\sardinella-lemuru-ml\\Dried Fish Quality Grading.v7i.coco-segmentation\\test\\WIN_20260823_21_45_11_Pro_jpg.rf.01a0867ea638f10c1ffa3acd30d37830.jpg",
+  "detected_fish": 7,
+  "measured_real_fish": [
+    {
+      "fish_id": 1,
+      "owned_pixels": 15018,
+      "crack_pixels": 348,
+      "dark_region_pixels": 1092,
+      "structure_counts": {
+        "split_like": 7,
+        "line_only": 4,
+        "inconclusive": 4,
+        "diffuse_band": 0,
+        "closed_contour": 0
+      },
+      "large_body_patches": [
+        {
+          "x": 54,
+          "y": 77,
+          "width": 12,
+          "height": 22,
+          "area_px": 108,
+          "near_body_margin": true,
+          "median_depth_px": 9.49,
+          "median_gray_255": 71.0,
+          "surrounding_contrast_255": 46.0,
+          "sharp_rim_fraction": 0.9189
+        }
+      ],
+      "opening_status": "review_required"
+    },
+    {
+      "fish_id": 2,
+      "owned_pixels": 13528,
+      "crack_pixels": 615,
+      "dark_region_pixels": 2444,
+      "structure_counts": {
+        "split_like": 2,
+        "line_only": 3,
+        "inconclusive": 5,
+        "diffuse_band": 1,
+        "closed_contour": 0
+      },
+      "large_body_patches": [],
+      "opening_status": "unavailable"
+    },
+    {
+      "fish_id": 3,
+      "owned_pixels": 12333,
+      "crack_pixels": 713,
+      "dark_region_pixels": 979,
+      "structure_counts": {
+        "split_like": 6,
+        "line_only": 5,
+        "inconclusive": 2,
+        "diffuse_band": 0,
+        "closed_contour": 0
+      },
+      "large_body_patches": [
+        {
+          "x": 72,
+          "y": 9,
+          "width": 32,
+          "height": 9,
+          "area_px": 161,
+          "near_body_margin": true,
+          "median_depth_px": 5.79,
+          "median_gray_255": 63.0,
+          "surrounding_contrast_255": 74.0,
+          "sharp_rim_fraction": 0.8393
+        }
+      ],
+      "opening_status": "review_required"
+    },
+    {
+      "fish_id": 4,
+      "owned_pixels": 10014,
+      "crack_pixels": 324,
+      "dark_region_pixels": 1918,
+      "structure_counts": {
+        "split_like": 8,
+        "line_only": 0,
+        "inconclusive": 3,
+        "diffuse_band": 0,
+        "closed_contour": 1
+      },
+      "large_body_patches": [
+        {
+          "x": 74,
+          "y": 13,
+          "width": 27,
+          "height": 17,
+          "area_px": 165,
+          "near_body_margin": true,
+          "median_depth_px": 7.99,
+          "median_gray_255": 20.0,
+          "surrounding_contrast_255": 101.0,
+          "sharp_rim_fraction": 0.9626
+        }
+      ],
+      "opening_status": "review_required"
+    },
+    {
+      "fish_id": 7,
+      "owned_pixels": 7556,
+      "crack_pixels": 879,
+      "dark_region_pixels": 1533,
+      "structure_counts": {
+        "split_like": 8,
+        "line_only": 4,
+        "inconclusive": 4,
+        "diffuse_band": 0,
+        "closed_contour": 0
+      },
+      "large_body_patches": [],
+      "opening_status": "not_detected"
+    }
+  ],
+  "model1_rejections_without_surface": [],
+  "synthetic_wide_splits": [
+    {
+      "drawn_width": 11,
+      "fish_id": 7,
+      "owned_pixels": 25357,
+      "crack_pixels": 2252,
+      "review_status": "threshold_exceeded",
+      "threshold_exceeded": true
+    },
+    {
+      "drawn_width": 19,
+      "fish_id": 7,
+      "owned_pixels": 25357,
+      "crack_pixels": 3768,
+      "review_status": "threshold_exceeded",
+      "threshold_exceeded": true
+    },
+    {
+      "drawn_width": 29,
+      "fish_id": 7,
+      "owned_pixels": 25357,
+      "crack_pixels": 5748,
+      "review_status": "threshold_exceeded",
+      "threshold_exceeded": true
+    },
+    {
+      "drawn_width": 39,
+      "fish_id": 7,
+      "owned_pixels": 25357,
+      "crack_pixels": 7848,
+      "review_status": "threshold_exceeded",
+      "threshold_exceeded": true
+    }
+  ],
+  "checkpoint_sha256": {
+    "model1": "4c2cdd158cc459e9052ec18305e14e4eedafacecb2bc9a82cc3d8a4e501f6648",
+    "model2": "058d894a8f9d456903169d458ded68cc0b97596a64aaa4022ddf0fccebe318bc",
+    "mobilesam": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f"
+  },
+  "checkpoint_unchanged": true,
+  "cuda_initialized": false,
+  "elapsed_seconds": 73.465
+}

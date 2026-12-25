@@ -1,7 +1,7 @@
 """Local Model 2 adapter for the supplied ``last.pt`` quality checkpoint."""
 
 from __future__ import annotations
-from src.inference.inspection_timing import timed, model_load
+from src.inference.inspection_timing import timed, model_load, stage
 
 from collections import deque
 from dataclasses import dataclass, replace
@@ -1057,6 +1057,9 @@ class YoloQualityModel:
             whole_bounds=CropBounds(0,0,measurement_frame.shape[1],measurement_frame.shape[0])
             whole_mask,whole_metadata=mask_context.whole_fish_feature_mask(track_id,whole_bounds)
             measured = analysis['whole_fish_feature_measurements']
+            from src.inference.crack_screen import screen_native_surface
+            with stage("crack_structure"):
+                screen_native_surface(analysis, measurement_frame, whole_mask, track_id, mask_context.frame_id)
             if not work_plan['diagnostic_overlays'] and not stabilize:
                 from src.inference.measurement_contract import retain_sampling_mask
                 retain_sampling_mask(analysis, whole_mask, measured['mask_metadata'])

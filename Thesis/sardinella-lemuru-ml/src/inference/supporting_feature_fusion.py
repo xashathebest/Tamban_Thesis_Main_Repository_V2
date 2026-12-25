@@ -277,9 +277,12 @@ class SupportingFusionConfig:
     provisional_thresholds: dict = field(default_factory=dict)
     crack_class_b_width_fraction: float = .25
     class_c_appearance: ClassCAppearancePolicy = field(default_factory=ClassCAppearancePolicy)
+    require_crack_structure: bool = False
 
     def __post_init__(self):
         from src.inference.experimental_support_policy import DEFAULT_THRESHOLDS
+        if type(self.require_crack_structure) is not bool:
+            raise ValueError("require_crack_structure must be a boolean")
         if not finite(self.crack_class_b_width_fraction) or not 0 < self.crack_class_b_width_fraction <= 1:
             raise ValueError('Crack Class B width fraction must be in (0, 1]')
         if not isinstance(self.provisional_thresholds, dict) or any(
@@ -342,6 +345,7 @@ class SupportingFusionConfig:
                 'accuracy_improvement_validated': False,
                 'calibration_sha256': self.calibration_sha256,
                 'measurement_profile': self.measurement_profile,
+                'require_crack_structure': self.require_crack_structure,
                 'provisional_crack_method': (CRACK_HYPOTHESIS_ID if self.body_first and self.enabled
                                              and 'crack' in self.comparison_features else None),
                 'crack_class_b_width_fraction': (self.crack_class_b_width_fraction
@@ -376,7 +380,7 @@ def load_supporting_fusion_config(path=None, *, weight_profile=None):
     if not target.exists():
         return SupportingFusionConfig()
     payload = yaml.safe_load(target.read_text(encoding='utf-8'))
-    if not isinstance(payload, dict) or set(payload) - {'enabled', 'policy_id', 'weights', 'calibration_file', 'mode', 'white_balance_references', 'measurement_profile', 'size_reference_file', 'provisional_thresholds', 'class_c_appearance', 'crack_class_b_width_fraction'}:
+    if not isinstance(payload, dict) or set(payload) - {'enabled', 'policy_id', 'weights', 'calibration_file', 'mode', 'white_balance_references', 'measurement_profile', 'size_reference_file', 'provisional_thresholds', 'class_c_appearance', 'crack_class_b_width_fraction', 'require_crack_structure'}:
         raise ValueError('Invalid weighted support policy')
     appearance = payload.get('class_c_appearance', {})
     if not isinstance(appearance, dict):
@@ -896,7 +900,8 @@ def apply_supporting_fusion(observation, damage, metadata, config, policy, *, so
         provisional, class_c_attributes = provisional_evidence(
             raw, analysis, config.comparison_features, config.size_references, config.provisional_thresholds,
             allow_body_highlights=clear_body_vote(analysis, 'Class C', policy.final_verdict_threshold),
-            extended_appearance=config.body_first, crack_class_b_width_fraction=config.crack_class_b_width_fraction)
+            extended_appearance=config.body_first, crack_class_b_width_fraction=config.crack_class_b_width_fraction,
+            require_crack_structure=config.require_crack_structure)
         if assisted or config.body_first:
             from src.inference.experimental_support_policy import corroboration_reason
             corroborate = corroboration_reason

@@ -48,7 +48,11 @@ def export_preview(request: PreviewRequest):
         with zipfile.ZipFile(output,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=1) as archive:
             for key in ("original_image","grayscale_image"):
                 archive.writestr(key+".png",base64.b64decode(data.pop(key).split(",",1)[1]))
-            for name,mask in (("owned_mask",arrays[1]),("accepted_damage_mask",decode_runs(data["damage"]["binary_mask"])),
+            damage = data["damage"]
+            empty = arrays[1] & False
+            for name,mask in (("owned_mask",arrays[1]),("accepted_damage_mask",decode_runs(damage["binary_mask"])),
+                              ("linear_crack_mask",decode_runs(damage["linear_crack_mask"]) if "linear_crack_mask" in damage else empty),
+                              ("body_opening_mask",decode_runs(damage["body_openings"]["binary_mask"]) if "body_openings" in damage else empty),
                               ("uncertain_damage_mask",decode_runs(data["damage"]["uncertain_mask"]))):
                 ok,png=cv2.imencode(".png",mask.astype("uint8")*255)
                 if ok:archive.writestr(name+".png",png.tobytes())

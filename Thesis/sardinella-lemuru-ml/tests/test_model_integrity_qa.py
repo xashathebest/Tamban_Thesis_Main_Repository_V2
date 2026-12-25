@@ -144,6 +144,33 @@ def test_strict_model1_allows_registered_rollback(tmp_path, monkeypatch):
     factory.assert_called_once_with(str(checkpoint))
 
 
+def test_model1_reports_windows_application_control_block(tmp_path):
+    from src.inference.yolo_fish_detector import YoloFishDetector
+
+    class ApplicationControlError(OSError):
+        winerror = 4551
+
+    checkpoint = tmp_path / "fish.pt"
+    checkpoint.write_bytes(b"checkpoint")
+
+    def blocked_model(path):
+        assert path == str(checkpoint)
+        raise ApplicationControlError("An Application Control policy has blocked this file.")
+
+    detector = YoloFishDetector(
+        checkpoint,
+        model_factory=blocked_model,
+        device="cpu",
+    )
+
+    assert not detector.load()
+    assert detector.error is not None
+    assert "Windows Application Control" in detector.error
+    assert "WinError 4551" in detector.error
+    assert "not a checkpoint error" in detector.error
+    assert "administrator-approved Python/PyTorch environment" in detector.error
+
+
 def test_session_snapshot_uses_hash_from_loaded_bytes(tmp_path, monkeypatch):
     import importlib
     app_module = importlib.import_module("src.api.app")

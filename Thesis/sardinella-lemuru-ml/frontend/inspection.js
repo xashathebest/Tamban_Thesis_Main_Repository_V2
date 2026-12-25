@@ -51,6 +51,18 @@
     if(!record.preview_token){container.append(element("p","Original pixel preview is not cached for this historical record. Recorded measurements remain available.","muted"));return;}
     const controls=element("div",null,"inspection-controls"), view=element("select");view.setAttribute("aria-label","Inspection view");
     for(const [value,label] of [["original","Original image"],["segmentation","Segmentation"],["geometry","Geometry"],["grayscale","Grayscale view"],["mask","Crack mask view"],["contour","Contour view"],["circles","Encircled damage view"],["combined","Combined inspection"],["color","Color / HSV"],["texture","Texture measurements"]]){const option=element("option",label);option.value=value;view.append(option);}view.value=initialView;controls.append(view);
+    for (const [value,label] of [["openings","Belly review · original"],["binary","Belly review · black and white"]]) {
+      const option=element("option",label);
+      option.value=value;
+      view.append(option);
+    }
+    if (["openings","binary"].includes(initialView)) view.value=initialView;
+    const focusPatch=element("select");
+    focusPatch.setAttribute("aria-label","Dark patch to outline on original");
+    focusPatch.hidden=true;
+    focusPatch.addEventListener("change",draw);
+    controls.append(focusPatch);
+    let displayedReview;
     const toggles={};
     for(const [key,label,checked] of [["length","Length / centerline",true],["width","Width",true],["transects","Width transects",false],["boundary","Mask boundary",false],["mask","Crack masks",true],["contours","Red contours",true],["circles","Damage circles",false],["labels","Crack labels",false],["confidence","Candidate confidence",false],["measurements","Candidate measurements",false],["uncertain","Uncertain regions",false]]){
       const labelNode=element("label"),input=element("input");input.type="checkbox";input.checked=checked;toggles[key]=input;labelNode.append(input,document.createTextNode(label));controls.append(labelNode);
@@ -82,9 +94,56 @@
     function runs(context,mask,color){if(!mask?.runs)return;context.fillStyle=color;for(const [row,start,length] of mask.runs)context.fillRect(start,row,length,1);}
     function line(context,points,color,width=2,closed=false){if(!points?.length)return;context.beginPath();context.strokeStyle=color;context.lineWidth=width;context.moveTo(...points[0]);points.slice(1).forEach(p=>context.lineTo(...p));if(closed)context.closePath();context.stroke();}
     function draw(){if(!data)return;const ctx=canvas.getContext("2d"),mode=view.value,d=data.damage,g=data.geometry||{};ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(["grayscale","mask","contour","circles","combined"].includes(mode)?gray:original,0,0);
+      const openings=d.body_openings;
+      const patches=openings?.candidates || [];
+      focusPatch.hidden=mode!=="openings" || patches.length<2;
+      if (displayedReview!==openings) {
+        // A settings change produces a new set of connected components.
+        // Never carry a selection across two different patch lists.
+        displayedReview=openings;
+        focusPatch.replaceChildren(Object.assign(element("option","All dark patches"), {value:""}));
+        patches.forEach((c,i)=>focusPatch.append(Object.assign(
+          element("option",`Patch ${i+1} · ${c.area_px} px² · ${c.near_body_margin?"near margin":"interior"}`),
+          {value:String(i)})));
+        focusPatch.value="";
+      }
+      if (mode==="binary" || mode==="openings") {
+        if (mode==="binary") {
+          // Alpha is the exact owned mask. Keep unowned pixels gray so a
+          // black opening at the edge cannot merge into the background.
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(gray,0,0);
+          ctx.globalCompositeOperation="source-in";
+          ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.globalCompositeOperation="destination-over";
+          ctx.fillStyle="#888";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.globalCompositeOperation="source-over";
+          runs(ctx,openings?.binary_mask,"#000");
+        } else {
+          ctx.save();
+          ctx.lineWidth=Math.max(1,canvas.width/500);
+          ctx.strokeStyle="#ffb529";
+          patches.forEach((c,i)=>{
+            if (!focusPatch.value || focusPatch.value===String(i)) ctx.strokeRect(c.x-1,c.y-1,c.width+2,c.height+2);
+          });
+          ctx.restore();
+        }
+        const note=mode==="binary" ? "Black marks large dark patches. White shows other owned pixels. Gray is outside this fish." :
+          "Orange boxes locate dark patches. Several patches may belong to one opening.";
+        stats.replaceChildren(element("p",note+" "+(openings?.reason || "Body assessment unavailable."),"muted"));
+        if (patches.length) stats.append(table(["Patch","Area","Gray level","Local contrast","Sharp rim"],
+          patches.map((c,i)=>[`${i+1} · ${c.near_body_margin?"near margin":"interior"}`,`${c.area_px} px²`,
+            number(c.median_gray_255),number(c.surrounding_contrast_255),`${number(100*c.sharp_rim_fraction)}%`])));
+        return;
+      }
       const damageMode=["mask","contour","circles","combined"].includes(mode);const lineWidth=Math.max(1.5,canvas.width/400);
-      if(damageMode){ctx.save();ctx.globalAlpha=opacity;if(toggles.mask.checked&&["mask","combined"].includes(mode))runs(ctx,d.binary_mask,"#ff3030");if(toggles.uncertain.checked)runs(ctx,d.uncertain_mask,"#ffcd40");ctx.restore();
-        d.candidates.filter(c=>c.accepted||toggles.uncertain.checked).forEach((c,index)=>{const color=c.accepted?"#ff3030":"#ffcd40";
+      if(damageMode){ctx.save();ctx.globalAlpha=opacity;
+        if(toggles.mask.checked&&["mask","combined"].includes(mode)){
+          runs(ctx,mode==="mask" ? d.linear_crack_mask || d.binary_mask : d.binary_mask,"#ff3030");
+          runs(ctx,openings?.binary_mask,"#ffb529");
+        }
+        if(toggles.uncertain.checked)runs(ctx,d.uncertain_mask,"#ffcd40");ctx.restore();
+        d.candidates.filter(c=>c.accepted ? mode!=="mask" || c.candidate_type==="suspected_linear_crack" : toggles.uncertain.checked).forEach((c,index)=>{const color=c.accepted?"#ff3030":"#ffcd40";
           if(toggles.contours.checked||mode==="contour")c.contours.forEach(p=>line(ctx,p,color,lineWidth,true));
           if(toggles.circles.checked||mode==="circles"){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.ellipse(c.x+c.width/2,c.y+c.height/2,c.width/2+4,c.height/2+4,0,0,Math.PI*2);ctx.stroke();}
           const text=[toggles.labels.checked?`${index+1}: ${c.category.replaceAll("_"," ")}`:"",toggles.confidence.checked?number(c.confidence):"",toggles.measurements.checked?`${c.area_px}px² · ${number(c.skeleton_length_px)}px`:""].filter(Boolean).join(" · ");if(text){ctx.font=`${Math.max(12,canvas.width/65)}px sans-serif`;ctx.fillStyle=color;ctx.fillText(text,c.x,Math.max(14,c.y-5));}});
@@ -97,6 +156,9 @@
       if(mode==="color"){ctx.save();ctx.globalAlpha=opacity;runs(ctx,data.color?.masks?.yellow,"#ffe238");runs(ctx,data.color?.masks?.brown,"#a36630");runs(ctx,data.color?.masks?.specular,"#46deff");ctx.restore();}
       const rows=mode==="texture"?Object.entries(record.texture?.values||{}).map(([k,v])=>[k,typeof v==="number"?number(v,4):JSON.stringify(v)]):mode==="color"?[["Yellow coverage",`${number(data.color?.values?.yellow_coverage_percent)}%`],["Brown coverage",`${number(data.color?.values?.brown_coverage_percent)}%`],["Specular coverage",`${number(data.color?.values?.specular_coverage_percent)}%`]]:[
         ["Accepted suspected cracks",d.accepted_crack_candidate_count],["Accepted damage candidates",d.accepted_candidate_count],["Uncertain candidates",d.uncertain_count],["Crack pixel area",d.total_crack_pixel_area],["Crack coverage",`${number(d.crack_coverage_percent)}%`],["Structural damage coverage",`${number(d.dark_damage_coverage_percent)}%`],["Total crack skeleton length",`${number(d.total_crack_length_px)} px`],["Mean crack width",`${number(d.mean_crack_width_px)} px`],["Assessment",d.detection_reliability],["Confirmed cracks",0]];
+      if (damageMode && d.structure_counts) rows.unshift(
+        ["Large dark patches for belly review",openings?.status==="unavailable"?"Unavailable":openings?.candidates.length],
+        ["Split-like shapes",d.structure_counts.split_like],["Uniform lines",d.structure_counts.line_only]);
       stats.replaceChildren(table(["Measurement","Preview value"],rows));
     }
     view.addEventListener("change",draw);Object.values(toggles).forEach(input=>input.addEventListener("change",draw));

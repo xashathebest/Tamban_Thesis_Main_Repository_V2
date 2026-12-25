@@ -9,6 +9,22 @@ import sys
 
 def restore(target):
     report = Path(__file__).resolve().parent
+    # Keep this historical benchmark independent of the later crack screen.
+    # These files did not change in the batch experiment and so have no
+    # reverse patch here. The earlier live audit also consumes this tree.
+    if Path("src/features/crack_structure.py").exists():
+        revision = "573facc2a21bae2042858f0a2d52188872f0b94d"
+        for rel in ("frontend/app.js", "frontend/provisional.js", "frontend/viewer-features.js",
+                    "frontend/viewer-ui.js", "frontend/inspection.js", "src/api/inspection_preview.py", "src/api/live_quality.py",
+                    "src/api/live_audit.py", "src/api/image_analysis.py", "src/features/fish_surface.py",
+                    "src/features/masked_damage.py",
+                    "src/inference/crack_shadow.py", "src/inference/decision_audit.py",
+                    "src/inference/experimental_support_policy.py", "src/inference/supporting_feature_fusion.py",
+                    "src/inference/yolo_quality_model.py"):
+            original = subprocess.check_output(["git", "show", f"{revision}:./{rel}"])
+            path = target / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(original.replace(b"\r\n", b"\n"))
     patches = sorted(report.glob("phase*.patch"), reverse=True)
     paths = {line[6:] for patch in patches for line in patch.read_text(encoding="utf8").splitlines()
              if line.startswith("+++ b/")}
@@ -16,7 +32,8 @@ def restore(target):
         destination = target / rel
         assert destination.resolve().is_relative_to(target.resolve())
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(Path(rel).read_text(encoding="utf8"), encoding="utf8", newline="\n")
+        if not destination.exists():
+            destination.write_text(Path(rel).read_text(encoding="utf8"), encoding="utf8", newline="\n")
     for patch in patches:
         subprocess.run(["git","apply","--whitespace=nowarn","-R","-p1",str(patch)],cwd=target,check=True)
     expected = {line[66:]:line[:64] for line in (report/"baseline.sha256").read_text().splitlines()}

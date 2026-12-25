@@ -1,0 +1,2079 @@
+{
+  "counts": {
+    "photos": 17,
+    "detections": 127,
+    "unavailable": 2,
+    "patches": 57,
+    "near_margin": 49,
+    "review_required": 26,
+    "not_detected": 12,
+    "direct_rejection_without_surface": 74,
+    "surface_unavailable": 13
+  },
+  "records": [
+    {
+      "image": "1000094989_jpg.rf.1d74954df700ee6583602358fb7c70ed.jpg",
+      "sha256": "2279df0ffeb46479b175bf69b169f3169d0dd5689004bf68145f4f6208a06795",
+      "detections": 8,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 10426,
+          "crack_pixels": 328,
+          "dark_region_pixels": 444,
+          "structure_counts": {
+            "split_like": 4,
+            "line_only": 3,
+            "inconclusive": 2,
+            "diffuse_band": 1,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 98,
+              "y": 72,
+              "width": 44,
+              "height": 22,
+              "area_px": 214,
+              "near_body_margin": true,
+              "median_depth_px": 4.39,
+              "median_gray_255": 20.0,
+              "surrounding_contrast_255": 126.0,
+              "sharp_rim_fraction": 0.806
+            },
+            {
+              "x": 55,
+              "y": 89,
+              "width": 9,
+              "height": 8,
+              "area_px": 38,
+              "near_body_margin": true,
+              "median_depth_px": 12.89,
+              "median_gray_255": 49.0,
+              "surrounding_contrast_255": 74.0,
+              "sharp_rim_fraction": 1.0
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 12782,
+          "crack_pixels": 557,
+          "dark_region_pixels": 2264,
+          "structure_counts": {
+            "split_like": 6,
+            "line_only": 2,
+            "inconclusive": 7,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 67,
+              "y": 45,
+              "width": 28,
+              "height": 10,
+              "area_px": 144,
+              "near_body_margin": true,
+              "median_depth_px": 6.8,
+              "median_gray_255": 55.5,
+              "surrounding_contrast_255": 84.5,
+              "sharp_rim_fraction": 0.8824
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 6,
+          "owned_pixels": 6792,
+          "crack_pixels": 198,
+          "dark_region_pixels": 348,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 2,
+            "inconclusive": 2,
+            "diffuse_band": 1,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 8,
+          "owned_pixels": 8322,
+          "crack_pixels": 326,
+          "dark_region_pixels": 1052,
+          "structure_counts": {
+            "split_like": 6,
+            "line_only": 1,
+            "inconclusive": 4,
+            "diffuse_band": 1,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 195,
+              "y": 89,
+              "width": 17,
+              "height": 18,
+              "area_px": 121,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 53.0,
+              "surrounding_contrast_255": 54.0,
+              "sharp_rim_fraction": 0.8529
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 2,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 4,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 5,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 7,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "1000094990_jpg.rf.1d4ba0e4514295e0bbc975df3d78bde5.jpg",
+      "sha256": "6ffa3204a2a396aa07b21632317f06e513f14cd90a4f9e6ae4a7e8b1b9b19e45",
+      "detections": 4,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 14883,
+          "crack_pixels": 470,
+          "dark_region_pixels": 2957,
+          "structure_counts": {
+            "split_like": 3,
+            "line_only": 6,
+            "inconclusive": 5,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 11727,
+          "crack_pixels": 515,
+          "dark_region_pixels": 2552,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 3,
+            "inconclusive": 7,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 2,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 4,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260823_21_45_11_Pro_jpg.rf.01a0867ea638f10c1ffa3acd30d37830.jpg",
+      "sha256": "a9c8cf263bcc09ea65c54141be6f23223e4fa34e5e639231a6f48596c2e0e51b",
+      "detections": 7,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 15018,
+          "crack_pixels": 348,
+          "dark_region_pixels": 1092,
+          "structure_counts": {
+            "split_like": 7,
+            "line_only": 4,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 54,
+              "y": 77,
+              "width": 12,
+              "height": 22,
+              "area_px": 108,
+              "near_body_margin": true,
+              "median_depth_px": 9.49,
+              "median_gray_255": 71.0,
+              "surrounding_contrast_255": 46.0,
+              "sharp_rim_fraction": 0.9189
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 2,
+          "owned_pixels": 13528,
+          "crack_pixels": 615,
+          "dark_region_pixels": 2444,
+          "structure_counts": {
+            "split_like": 2,
+            "line_only": 3,
+            "inconclusive": 5,
+            "diffuse_band": 1,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "unavailable"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 12333,
+          "crack_pixels": 713,
+          "dark_region_pixels": 979,
+          "structure_counts": {
+            "split_like": 6,
+            "line_only": 5,
+            "inconclusive": 2,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 72,
+              "y": 9,
+              "width": 32,
+              "height": 9,
+              "area_px": 161,
+              "near_body_margin": true,
+              "median_depth_px": 5.79,
+              "median_gray_255": 63.0,
+              "surrounding_contrast_255": 74.0,
+              "sharp_rim_fraction": 0.8393
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 4,
+          "owned_pixels": 10014,
+          "crack_pixels": 324,
+          "dark_region_pixels": 1918,
+          "structure_counts": {
+            "split_like": 8,
+            "line_only": 0,
+            "inconclusive": 3,
+            "diffuse_band": 0,
+            "closed_contour": 1
+          },
+          "large_body_patches": [
+            {
+              "x": 74,
+              "y": 13,
+              "width": 27,
+              "height": 17,
+              "area_px": 165,
+              "near_body_margin": true,
+              "median_depth_px": 7.99,
+              "median_gray_255": 20.0,
+              "surrounding_contrast_255": 101.0,
+              "sharp_rim_fraction": 0.9626
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 7,
+          "owned_pixels": 7556,
+          "crack_pixels": 879,
+          "dark_region_pixels": 1533,
+          "structure_counts": {
+            "split_like": 8,
+            "line_only": 4,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 5,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 6,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_ASSOCIATION_AMBIGUOUS",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260823_21_50_56_Pro_jpg.rf.330500372d99a2a5afcd262696f42fae.jpg",
+      "sha256": "565231710ca94fae4ed0ef3fae75d2b1b547d5c279c71d86144555af03b01b84",
+      "detections": 5,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 12304,
+          "crack_pixels": 786,
+          "dark_region_pixels": 2343,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 4,
+            "inconclusive": 7,
+            "diffuse_band": 1,
+            "closed_contour": 1
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 2,
+          "owned_pixels": 12783,
+          "crack_pixels": 1531,
+          "dark_region_pixels": 3011,
+          "structure_counts": {
+            "split_like": 15,
+            "line_only": 5,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 170,
+              "y": 46,
+              "width": 14,
+              "height": 14,
+              "area_px": 91,
+              "near_body_margin": true,
+              "median_depth_px": 5.79,
+              "median_gray_255": 50.0,
+              "surrounding_contrast_255": 44.5,
+              "sharp_rim_fraction": 0.8939
+            },
+            {
+              "x": 111,
+              "y": 26,
+              "width": 14,
+              "height": 10,
+              "area_px": 68,
+              "near_body_margin": true,
+              "median_depth_px": 6.0,
+              "median_gray_255": 39.0,
+              "surrounding_contrast_255": 59.0,
+              "sharp_rim_fraction": 0.9661
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 11398,
+          "crack_pixels": 598,
+          "dark_region_pixels": 770,
+          "structure_counts": {
+            "split_like": 7,
+            "line_only": 5,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 48,
+              "y": 24,
+              "width": 23,
+              "height": 22,
+              "area_px": 172,
+              "near_body_margin": true,
+              "median_depth_px": 13.89,
+              "median_gray_255": 47.5,
+              "surrounding_contrast_255": 107.5,
+              "sharp_rim_fraction": 0.875
+            },
+            {
+              "x": 98,
+              "y": 68,
+              "width": 13,
+              "height": 13,
+              "area_px": 72,
+              "near_body_margin": true,
+              "median_depth_px": 15.4,
+              "median_gray_255": 31.5,
+              "surrounding_contrast_255": 101.5,
+              "sharp_rim_fraction": 0.9508
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 4,
+          "owned_pixels": 5348,
+          "crack_pixels": 322,
+          "dark_region_pixels": 883,
+          "structure_counts": {
+            "split_like": 1,
+            "line_only": 1,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 58,
+              "y": 17,
+              "width": 14,
+              "height": 20,
+              "area_px": 77,
+              "near_body_margin": true,
+              "median_depth_px": 9.8,
+              "median_gray_255": 26.0,
+              "surrounding_contrast_255": 98.0,
+              "sharp_rim_fraction": 0.9254
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 5,
+          "owned_pixels": 7588,
+          "crack_pixels": 48,
+          "dark_region_pixels": 138,
+          "structure_counts": {
+            "split_like": 0,
+            "line_only": 3,
+            "inconclusive": 3,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 127,
+              "y": 71,
+              "width": 9,
+              "height": 9,
+              "area_px": 45,
+              "near_body_margin": true,
+              "median_depth_px": 4.39,
+              "median_gray_255": 38.0,
+              "surrounding_contrast_255": 75.0,
+              "sharp_rim_fraction": 0.7742
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": []
+    },
+    {
+      "image": "WIN_20260823_22_03_43_Pro_jpg.rf.990264c4c7cb9de1b302720f1b83b016.jpg",
+      "sha256": "92236e7f3b62707e1f3fabcf851b04f091381ed2d844ec35eb9398f9aa9a5a33",
+      "detections": 8,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 11241,
+          "crack_pixels": 300,
+          "dark_region_pixels": 381,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 3,
+            "inconclusive": 3,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 198,
+              "y": 0,
+              "width": 17,
+              "height": 24,
+              "area_px": 152,
+              "near_body_margin": true,
+              "median_depth_px": 12.0,
+              "median_gray_255": 54.0,
+              "surrounding_contrast_255": 48.0,
+              "sharp_rim_fraction": 0.9008
+            },
+            {
+              "x": 221,
+              "y": 0,
+              "width": 17,
+              "height": 13,
+              "area_px": 111,
+              "near_body_margin": true,
+              "median_depth_px": 7.0,
+              "median_gray_255": 47.0,
+              "surrounding_contrast_255": 45.0,
+              "sharp_rim_fraction": 0.8333
+            },
+            {
+              "x": 242,
+              "y": 5,
+              "width": 8,
+              "height": 9,
+              "area_px": 43,
+              "near_body_margin": true,
+              "median_depth_px": 9.0,
+              "median_gray_255": 38.0,
+              "surrounding_contrast_255": 45.5,
+              "sharp_rim_fraction": 0.8519
+            },
+            {
+              "x": 182,
+              "y": 22,
+              "width": 15,
+              "height": 11,
+              "area_px": 98,
+              "near_body_margin": false,
+              "median_depth_px": 22.97,
+              "median_gray_255": 34.5,
+              "surrounding_contrast_255": 69.5,
+              "sharp_rim_fraction": 0.9444
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 2,
+          "owned_pixels": 9811,
+          "crack_pixels": 143,
+          "dark_region_pixels": 468,
+          "structure_counts": {
+            "split_like": 1,
+            "line_only": 6,
+            "inconclusive": 2,
+            "diffuse_band": 0,
+            "closed_contour": 1
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 11518,
+          "crack_pixels": 170,
+          "dark_region_pixels": 1738,
+          "structure_counts": {
+            "split_like": 4,
+            "line_only": 2,
+            "inconclusive": 3,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 4,
+          "owned_pixels": 13384,
+          "crack_pixels": 416,
+          "dark_region_pixels": 1715,
+          "structure_counts": {
+            "split_like": 6,
+            "line_only": 8,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 234,
+              "y": 22,
+              "width": 15,
+              "height": 12,
+              "area_px": 95,
+              "near_body_margin": true,
+              "median_depth_px": 6.39,
+              "median_gray_255": 68.0,
+              "surrounding_contrast_255": 55.0,
+              "sharp_rim_fraction": 0.86
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 5,
+          "owned_pixels": 9038,
+          "crack_pixels": 367,
+          "dark_region_pixels": 2262,
+          "structure_counts": {
+            "split_like": 3,
+            "line_only": 1,
+            "inconclusive": 8,
+            "diffuse_band": 1,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 52,
+              "y": 60,
+              "width": 65,
+              "height": 18,
+              "area_px": 492,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 60.0,
+              "surrounding_contrast_255": 55.0,
+              "sharp_rim_fraction": 0.7877
+            },
+            {
+              "x": 185,
+              "y": 34,
+              "width": 26,
+              "height": 19,
+              "area_px": 244,
+              "near_body_margin": true,
+              "median_depth_px": 5.9,
+              "median_gray_255": 18.0,
+              "surrounding_contrast_255": 85.0,
+              "sharp_rim_fraction": 0.9068
+            },
+            {
+              "x": 167,
+              "y": 10,
+              "width": 23,
+              "height": 9,
+              "area_px": 117,
+              "near_body_margin": true,
+              "median_depth_px": 9.2,
+              "median_gray_255": 59.0,
+              "surrounding_contrast_255": 128.0,
+              "sharp_rim_fraction": 0.6667
+            },
+            {
+              "x": 128,
+              "y": 57,
+              "width": 14,
+              "height": 12,
+              "area_px": 47,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 71.0,
+              "surrounding_contrast_255": 43.0,
+              "sharp_rim_fraction": 0.878
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 6,
+          "owned_pixels": 9997,
+          "crack_pixels": 146,
+          "dark_region_pixels": 1101,
+          "structure_counts": {
+            "split_like": 2,
+            "line_only": 4,
+            "inconclusive": 10,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 7,
+          "owned_pixels": 6956,
+          "crack_pixels": 241,
+          "dark_region_pixels": 1498,
+          "structure_counts": {
+            "split_like": 4,
+            "line_only": 2,
+            "inconclusive": 5,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 38,
+              "y": 2,
+              "width": 45,
+              "height": 49,
+              "area_px": 321,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 33.0,
+              "surrounding_contrast_255": 77.0,
+              "sharp_rim_fraction": 0.925
+            },
+            {
+              "x": 144,
+              "y": 0,
+              "width": 23,
+              "height": 18,
+              "area_px": 106,
+              "near_body_margin": true,
+              "median_depth_px": 6.39,
+              "median_gray_255": 58.0,
+              "surrounding_contrast_255": 70.0,
+              "sharp_rim_fraction": 0.7283
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 8,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_MISSING_PART_EVIDENCE",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260823_22_08_28_Pro_jpg.rf.c75f01586cbfedb02cf19594d26d813e.jpg",
+      "sha256": "56cbc14b34562b7162babe6e30e35d8a782efd1fe0420769711ddca55a88f7bd",
+      "detections": 6,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 13077,
+          "crack_pixels": 401,
+          "dark_region_pixels": 2041,
+          "structure_counts": {
+            "split_like": 4,
+            "line_only": 1,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 70,
+              "y": 131,
+              "width": 28,
+              "height": 48,
+              "area_px": 370,
+              "near_body_margin": true,
+              "median_depth_px": 7.8,
+              "median_gray_255": 49.0,
+              "surrounding_contrast_255": 81.0,
+              "sharp_rim_fraction": 0.9588
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 2,
+          "owned_pixels": 11935,
+          "crack_pixels": 296,
+          "dark_region_pixels": 1414,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 1,
+            "inconclusive": 6,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 27,
+              "y": 171,
+              "width": 33,
+              "height": 29,
+              "area_px": 346,
+              "near_body_margin": true,
+              "median_depth_px": 6.59,
+              "median_gray_255": 40.0,
+              "surrounding_contrast_255": 56.0,
+              "sharp_rim_fraction": 0.9326
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 10195,
+          "crack_pixels": 464,
+          "dark_region_pixels": 549,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 2,
+            "inconclusive": 2,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 133,
+              "y": 70,
+              "width": 30,
+              "height": 33,
+              "area_px": 192,
+              "near_body_margin": true,
+              "median_depth_px": 7.39,
+              "median_gray_255": 34.5,
+              "surrounding_contrast_255": 107.5,
+              "sharp_rim_fraction": 0.8655
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 4,
+          "owned_pixels": 15869,
+          "crack_pixels": 342,
+          "dark_region_pixels": 1900,
+          "structure_counts": {
+            "split_like": 7,
+            "line_only": 1,
+            "inconclusive": 9,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 86,
+              "y": 106,
+              "width": 10,
+              "height": 34,
+              "area_px": 148,
+              "near_body_margin": true,
+              "median_depth_px": 6.0,
+              "median_gray_255": 68.0,
+              "surrounding_contrast_255": 54.0,
+              "sharp_rim_fraction": 0.9487
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 5,
+          "owned_pixels": 8244,
+          "crack_pixels": 282,
+          "dark_region_pixels": 578,
+          "structure_counts": {
+            "split_like": 4,
+            "line_only": 3,
+            "inconclusive": 2,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 6,
+              "y": 105,
+              "width": 7,
+              "height": 14,
+              "area_px": 40,
+              "near_body_margin": true,
+              "median_depth_px": 5.9,
+              "median_gray_255": 43.5,
+              "surrounding_contrast_255": 64.5,
+              "sharp_rim_fraction": 0.9744
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 6,
+          "owned_pixels": 8147,
+          "crack_pixels": 269,
+          "dark_region_pixels": 1756,
+          "structure_counts": {
+            "split_like": 3,
+            "line_only": 1,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 2,
+              "y": 56,
+              "width": 12,
+              "height": 23,
+              "area_px": 119,
+              "near_body_margin": true,
+              "median_depth_px": 6.2,
+              "median_gray_255": 16.0,
+              "surrounding_contrast_255": 96.0,
+              "sharp_rim_fraction": 0.9412
+            },
+            {
+              "x": 23,
+              "y": 75,
+              "width": 8,
+              "height": 15,
+              "area_px": 76,
+              "near_body_margin": true,
+              "median_depth_px": 4.1,
+              "median_gray_255": 13.0,
+              "surrounding_contrast_255": 87.5,
+              "sharp_rim_fraction": 0.9792
+            },
+            {
+              "x": 2,
+              "y": 90,
+              "width": 8,
+              "height": 15,
+              "area_px": 66,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 17.0,
+              "surrounding_contrast_255": 69.0,
+              "sharp_rim_fraction": 0.9787
+            },
+            {
+              "x": 2,
+              "y": 188,
+              "width": 6,
+              "height": 18,
+              "area_px": 58,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 16.0,
+              "surrounding_contrast_255": 93.0,
+              "sharp_rim_fraction": 0.8367
+            },
+            {
+              "x": 29,
+              "y": 139,
+              "width": 8,
+              "height": 15,
+              "area_px": 53,
+              "near_body_margin": true,
+              "median_depth_px": 8.0,
+              "median_gray_255": 18.0,
+              "surrounding_contrast_255": 111.0,
+              "sharp_rim_fraction": 0.9556
+            },
+            {
+              "x": 2,
+              "y": 212,
+              "width": 11,
+              "height": 7,
+              "area_px": 51,
+              "near_body_margin": true,
+              "median_depth_px": 8.0,
+              "median_gray_255": 26.0,
+              "surrounding_contrast_255": 71.0,
+              "sharp_rim_fraction": 0.9062
+            },
+            {
+              "x": 7,
+              "y": 117,
+              "width": 7,
+              "height": 11,
+              "area_px": 50,
+              "near_body_margin": true,
+              "median_depth_px": 11.5,
+              "median_gray_255": 17.5,
+              "surrounding_contrast_255": 138.5,
+              "sharp_rim_fraction": 0.8611
+            },
+            {
+              "x": 21,
+              "y": 174,
+              "width": 8,
+              "height": 14,
+              "area_px": 48,
+              "near_body_margin": true,
+              "median_depth_px": 11.89,
+              "median_gray_255": 28.5,
+              "surrounding_contrast_255": 85.5,
+              "sharp_rim_fraction": 0.8837
+            },
+            {
+              "x": 2,
+              "y": 233,
+              "width": 12,
+              "height": 7,
+              "area_px": 43,
+              "near_body_margin": true,
+              "median_depth_px": 6.0,
+              "median_gray_255": 29.0,
+              "surrounding_contrast_255": 63.0,
+              "sharp_rim_fraction": 0.9091
+            },
+            {
+              "x": 7,
+              "y": 107,
+              "width": 8,
+              "height": 8,
+              "area_px": 35,
+              "near_body_margin": true,
+              "median_depth_px": 11.0,
+              "median_gray_255": 10.0,
+              "surrounding_contrast_255": 88.5,
+              "sharp_rim_fraction": 1.0
+            },
+            {
+              "x": 19,
+              "y": 204,
+              "width": 5,
+              "height": 11,
+              "area_px": 34,
+              "near_body_margin": true,
+              "median_depth_px": 7.59,
+              "median_gray_255": 16.0,
+              "surrounding_contrast_255": 120.0,
+              "sharp_rim_fraction": 0.9667
+            },
+            {
+              "x": 21,
+              "y": 218,
+              "width": 6,
+              "height": 8,
+              "area_px": 25,
+              "near_body_margin": true,
+              "median_depth_px": 3.6,
+              "median_gray_255": 9.0,
+              "surrounding_contrast_255": 133.0,
+              "sharp_rim_fraction": 0.9091
+            },
+            {
+              "x": 6,
+              "y": 154,
+              "width": 16,
+              "height": 31,
+              "area_px": 204,
+              "near_body_margin": false,
+              "median_depth_px": 15.0,
+              "median_gray_255": 14.0,
+              "surrounding_contrast_255": 115.0,
+              "sharp_rim_fraction": 0.952
+            },
+            {
+              "x": 12,
+              "y": 78,
+              "width": 7,
+              "height": 19,
+              "area_px": 76,
+              "near_body_margin": false,
+              "median_depth_px": 15.29,
+              "median_gray_255": 14.0,
+              "surrounding_contrast_255": 94.0,
+              "sharp_rim_fraction": 0.9828
+            },
+            {
+              "x": 15,
+              "y": 134,
+              "width": 6,
+              "height": 13,
+              "area_px": 40,
+              "near_body_margin": false,
+              "median_depth_px": 19.0,
+              "median_gray_255": 11.0,
+              "surrounding_contrast_255": 112.0,
+              "sharp_rim_fraction": 0.9688
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": []
+    },
+    {
+      "image": "WIN_20260823_22_09_34_Pro_jpg.rf.5b4ee02a0f77df29287b889dd0d840e1.jpg",
+      "sha256": "abe6adf32ff25a818693a7c3b59bb6826aee597b1c9bebe9ba4d5afad8330369",
+      "detections": 5,
+      "results": [
+        {
+          "fish_id": 1,
+          "owned_pixels": 11732,
+          "crack_pixels": 486,
+          "dark_region_pixels": 1756,
+          "structure_counts": {
+            "split_like": 8,
+            "line_only": 2,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 2,
+          "owned_pixels": 10325,
+          "crack_pixels": 628,
+          "dark_region_pixels": 850,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 1,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 114,
+              "y": 89,
+              "width": 22,
+              "height": 18,
+              "area_px": 154,
+              "near_body_margin": true,
+              "median_depth_px": 4.39,
+              "median_gray_255": 55.0,
+              "surrounding_contrast_255": 62.0,
+              "sharp_rim_fraction": 0.7869
+            },
+            {
+              "x": 104,
+              "y": 106,
+              "width": 10,
+              "height": 11,
+              "area_px": 72,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 57.0,
+              "surrounding_contrast_255": 47.0,
+              "sharp_rim_fraction": 0.8438
+            },
+            {
+              "x": 64,
+              "y": 110,
+              "width": 13,
+              "height": 9,
+              "area_px": 45,
+              "near_body_margin": false,
+              "median_depth_px": 16.18,
+              "median_gray_255": 45.0,
+              "surrounding_contrast_255": 104.0,
+              "sharp_rim_fraction": 0.95
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 3,
+          "owned_pixels": 13763,
+          "crack_pixels": 770,
+          "dark_region_pixels": 2138,
+          "structure_counts": {
+            "split_like": 9,
+            "line_only": 3,
+            "inconclusive": 5,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        },
+        {
+          "fish_id": 4,
+          "owned_pixels": 8675,
+          "crack_pixels": 713,
+          "dark_region_pixels": 1647,
+          "structure_counts": {
+            "split_like": 5,
+            "line_only": 0,
+            "inconclusive": 3,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 6,
+              "y": 164,
+              "width": 20,
+              "height": 15,
+              "area_px": 171,
+              "near_body_margin": true,
+              "median_depth_px": 16.0,
+              "median_gray_255": 48.0,
+              "surrounding_contrast_255": 62.0,
+              "sharp_rim_fraction": 0.8614
+            },
+            {
+              "x": 43,
+              "y": 150,
+              "width": 14,
+              "height": 32,
+              "area_px": 145,
+              "near_body_margin": true,
+              "median_depth_px": 5.0,
+              "median_gray_255": 50.0,
+              "surrounding_contrast_255": 86.0,
+              "sharp_rim_fraction": 0.9348
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 5,
+          "owned_pixels": 7511,
+          "crack_pixels": 700,
+          "dark_region_pixels": 950,
+          "structure_counts": {
+            "split_like": 6,
+            "line_only": 2,
+            "inconclusive": 4,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 52,
+              "y": 123,
+              "width": 19,
+              "height": 35,
+              "area_px": 206,
+              "near_body_margin": true,
+              "median_depth_px": 5.79,
+              "median_gray_255": 48.0,
+              "surrounding_contrast_255": 50.0,
+              "sharp_rim_fraction": 0.9548
+            },
+            {
+              "x": 2,
+              "y": 131,
+              "width": 9,
+              "height": 28,
+              "area_px": 159,
+              "near_body_margin": true,
+              "median_depth_px": 6.0,
+              "median_gray_255": 57.0,
+              "surrounding_contrast_255": 73.0,
+              "sharp_rim_fraction": 0.8667
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": []
+    },
+    {
+      "image": "WIN_20260902_18_03_54_Pro_jpg.rf.8cbfcb11965a94682b4ee9614970cd08.jpg",
+      "sha256": "f0e3cb408611d7a387399a246167db893501cbdbebc786629259e45a40afd430",
+      "detections": 9,
+      "results": [
+        {
+          "fish_id": 9,
+          "owned_pixels": 194,
+          "crack_pixels": 0,
+          "dark_region_pixels": 13,
+          "structure_counts": {
+            "split_like": 0,
+            "line_only": 0,
+            "inconclusive": 1,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "unavailable"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_MISSING_PART_EVIDENCE",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_07_27_Pro_jpg.rf.6a0354f01d30af12e7197e8dfbacaeec.jpg",
+      "sha256": "87e263b5f0bb2ea60a784486d32ab7f6effdc16ad729262a487a767af448642e",
+      "detections": 8,
+      "results": [],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_MISSING_PART_EVIDENCE",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 8,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_14_46_Pro_jpg.rf.78093036c4ad9af204759ac19f1243bb.jpg",
+      "sha256": "525d21b7d2ecc121050fb92f03adf775aea39af52d712545d0775259728213c6",
+      "detections": 8,
+      "results": [],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_18_37_Pro_jpg.rf.65089293e18e4785b43def93b7802004.jpg",
+      "sha256": "8174e381414526df501e781fa7081608a88aca8e963756950592c23200c94c6d",
+      "detections": 8,
+      "results": [
+        {
+          "fish_id": 8,
+          "owned_pixels": 8813,
+          "crack_pixels": 139,
+          "dark_region_pixels": 1484,
+          "structure_counts": {
+            "split_like": 3,
+            "line_only": 1,
+            "inconclusive": 5,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 9,
+              "y": 19,
+              "width": 5,
+              "height": 10,
+              "area_px": 33,
+              "near_body_margin": true,
+              "median_depth_px": 4.0,
+              "median_gray_255": 54.0,
+              "surrounding_contrast_255": 78.5,
+              "sharp_rim_fraction": 0.8889
+            },
+            {
+              "x": 61,
+              "y": 130,
+              "width": 17,
+              "height": 42,
+              "area_px": 210,
+              "near_body_margin": false,
+              "median_depth_px": 17.48,
+              "median_gray_255": 49.0,
+              "surrounding_contrast_255": 93.0,
+              "sharp_rim_fraction": 0.951
+            },
+            {
+              "x": 32,
+              "y": 104,
+              "width": 13,
+              "height": 13,
+              "area_px": 69,
+              "near_body_margin": false,
+              "median_depth_px": 17.38,
+              "median_gray_255": 28.0,
+              "surrounding_contrast_255": 136.0,
+              "sharp_rim_fraction": 0.9365
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_25_06_Pro_jpg.rf.f077a8109c4eb1ec35f7780a917a425f.jpg",
+      "sha256": "4a6c158dad575fb34a5740617b9858ccfef26ac2bb70256f712918b700bfa9f1",
+      "detections": 9,
+      "results": [],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_MISSING_PART_EVIDENCE",
+          "inspection": "unavailable"
+        },
+        {
+          "fish_id": 9,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_25_17_Pro_jpg.rf.f9f066fbb093d4ab47012ea070bec389.jpg",
+      "sha256": "fb54703deee4f57bd31ab1b1171d5a0f2418193cf97d65d07c2056e21083def4",
+      "detections": 7,
+      "results": [
+        {
+          "fish_id": 6,
+          "owned_pixels": 6662,
+          "crack_pixels": 374,
+          "dark_region_pixels": 1306,
+          "structure_counts": {
+            "split_like": 3,
+            "line_only": 2,
+            "inconclusive": 6,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_28_39_Pro_jpg.rf.22be8b419b89f4c809909407893a0846.jpg",
+      "sha256": "5a562bf10f2903a3d31e24da6821c52307b927a96c64b439959293e012dfaf46",
+      "detections": 8,
+      "results": [],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_40_32_Pro_jpg.rf.2bf77c6d7eff30709e54ef354898feb4.jpg",
+      "sha256": "eca39d87cbc6e77cf413a954123023bc5f305b3ec5506aea5ce5a670420ca4bf",
+      "detections": 9,
+      "results": [
+        {
+          "fish_id": 7,
+          "owned_pixels": 3905,
+          "crack_pixels": 0,
+          "dark_region_pixels": 879,
+          "structure_counts": {
+            "split_like": 0,
+            "line_only": 0,
+            "inconclusive": 7,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 142,
+              "y": 89,
+              "width": 12,
+              "height": 6,
+              "area_px": 42,
+              "near_body_margin": true,
+              "median_depth_px": 3.2,
+              "median_gray_255": 45.5,
+              "surrounding_contrast_255": 52.5,
+              "sharp_rim_fraction": 0.9375
+            },
+            {
+              "x": 108,
+              "y": 80,
+              "width": 12,
+              "height": 10,
+              "area_px": 47,
+              "near_body_margin": false,
+              "median_depth_px": 12.79,
+              "median_gray_255": 41.0,
+              "surrounding_contrast_255": 68.0,
+              "sharp_rim_fraction": 0.95
+            }
+          ],
+          "opening_status": "review_required"
+        },
+        {
+          "fish_id": 9,
+          "owned_pixels": 2966,
+          "crack_pixels": 128,
+          "dark_region_pixels": 273,
+          "structure_counts": {
+            "split_like": 1,
+            "line_only": 0,
+            "inconclusive": 2,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [],
+          "opening_status": "not_detected"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "unavailable",
+          "reason": "Insufficient exclusively owned pixels.",
+          "verdict": "UG_MISSING_PART_EVIDENCE",
+          "inspection": "unavailable"
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_45_00_Pro_jpg.rf.70eb608a23da65ff91c3d33e8361b56c.jpg",
+      "sha256": "1c15b114388c22165ec19062ebb2621b3af42681ce1a3d001845958a5805bda5",
+      "detections": 10,
+      "results": [],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 8,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 9,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 10,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    },
+    {
+      "image": "WIN_20260902_18_56_53_Pro_jpg.rf.4ad82d7d47d6866451206cd87366e7c7.jpg",
+      "sha256": "6f0e634f28ec6bc3f0910e43c56d103107c3ce819d7bee44210164fe57144268",
+      "detections": 8,
+      "results": [
+        {
+          "fish_id": 8,
+          "owned_pixels": 10344,
+          "crack_pixels": 441,
+          "dark_region_pixels": 2068,
+          "structure_counts": {
+            "split_like": 9,
+            "line_only": 2,
+            "inconclusive": 5,
+            "diffuse_band": 0,
+            "closed_contour": 0
+          },
+          "large_body_patches": [
+            {
+              "x": 243,
+              "y": 39,
+              "width": 9,
+              "height": 9,
+              "area_px": 47,
+              "near_body_margin": true,
+              "median_depth_px": 9.59,
+              "median_gray_255": 55.0,
+              "surrounding_contrast_255": 67.0,
+              "sharp_rim_fraction": 0.8837
+            }
+          ],
+          "opening_status": "review_required"
+        }
+      ],
+      "unavailable": [
+        {
+          "fish_id": 1,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 2,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 3,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 4,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 5,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 6,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        },
+        {
+          "fish_id": 7,
+          "status": "not_measured",
+          "reason": null,
+          "verdict": "MODEL1_DIRECT_REJECTION",
+          "inspection": null
+        }
+      ]
+    }
+  ]
+}

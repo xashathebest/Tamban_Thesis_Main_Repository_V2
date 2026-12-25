@@ -14,6 +14,7 @@ from importlib.util import find_spec
 import logging
 import os
 from pathlib import Path
+import sys
 from threading import RLock
 from time import perf_counter
 from typing import Any, Callable
@@ -416,7 +417,16 @@ class YoloFishDetector:
             self.error = str(exc)
             return False
         except Exception as exc:
-            self.error = f"Unable to load Model 1 as a local YOLO detector. Verify the checkpoint and Ultralytics/PyTorch installation. Details: {exc}"
+            if getattr(exc, "winerror", None) == 4551:
+                self.error = (
+                    "Windows Application Control blocked PyTorch's native library "
+                    "(WinError 4551). This is not a checkpoint error. Use an "
+                    "administrator-approved Python/PyTorch environment or ask your "
+                    "administrator to authorize this installation. "
+                    f"Active interpreter: {sys.executable}. Details: {exc}"
+                )
+            else:
+                self.error = f"Unable to load Model 1 as a local YOLO detector. Verify the checkpoint and Ultralytics/PyTorch installation. Details: {exc}"
             return False
         self.model, self._tracker, self.class_names, self.tracker_backend, self.error = model, tracker, labels, tracker_backend, None
         self.tracker_warning = tracker_warning

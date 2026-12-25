@@ -12,6 +12,7 @@ from time import perf_counter
 import cv2
 import numpy as np
 
+from src.features.crack_structure import assess_structure
 from src.features.damage import _rgb_and_mask
 from src.features.fish_surface import _geometry, pixel_runs
 from src.features.pixel_records import FrozenSequence
@@ -54,6 +55,92 @@ def _normalized_blur(gray, mask, sigma):
 
 def _encode(mask):
     return {"encoding": "row_runs", "shape": list(mask.shape), "runs": FrozenSequence(pixel_runs(mask))}
+
+
+def body_openings(gray, owned, body, excluded, settings, metadata):
+    """Find large, dark interiors that a narrow ridge filter can outline or miss.
+
+    Body polygons do not identify the ventral side. Prioritize localized openings
+    near either margin. Never synthesize missing pixels or infer physical damage.
+    """
+    surface = body & owned & ~excluded
+    selected = np.zeros_like(owned)
+    result = dict(method="owned_dark_body_openings_v1", status="unavailable", candidates=[],
+                  used_for_grading=False, damage_cause_verified=False, belly_side_verified=False,
+                  binary_mask=_encode(selected), reason="Insufficient visible Body pixels.")
+    if surface.sum() < 128 or metadata.get("stale_source_frame"):
+        return result
+    # A rotation-independent scale estimate, even when the crop hugs the fish.
+    depth = cv2.distanceTransform(np.pad(owned.astype(np.uint8), 1), cv2.DIST_L2, 5)[1:-1, 1:-1]
+    thickness = 2*float(depth[surface].max())
+    median, bright = np.percentile(gray[surface], [50, 75])
+    if thickness < 12 or median < 35 or median >= 250:
+        result["reason"] = "Insufficient thickness or exposure for dark-opening review."
+        return result
+    # Look for dark cores relative to this fish, including wide patches where
+    # the local blur is itself dark. Opening removes isolated scales and noise.
+    cutoff = float(min(.55*median, .45*bright))
+    dark = surface & (gray <= cutoff)
+    radius = max(1, min(5, round(.018*thickness)))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*radius+1,)*2)
+    core = cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_OPEN, kernel,
+                            borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(core, 8)
+    minimum = max(24, settings.minimum_area, int(.012*thickness**2))
+    maximum = settings.maximum_area_fraction*surface.sum()
+    proposals = sorted((i for i in range(1, count) if minimum <= stats[i, 4] <= maximum),
+                       key=lambda i: -int(stats[i, 4]))
+    result.update(status="not_detected", threshold_255=round(cutoff, 2), minimum_area_px=minimum,
+                  thickness_px=round(thickness, 2), omitted=max(0, len(proposals)-settings.max_candidates),
+                  reason="No localized dark openings found on the inspected Body pixels.")
+    bounds = metadata.get("crop_bounds") or [0, 0, *owned.shape[::-1]]
+    for index in proposals[:settings.max_candidates]:
+        x, y, w, h, area = map(int, stats[index])
+        # Exclude long dark backs and marks cut off at the camera border.
+        if max(w, h) > 1.6*thickness or (metadata.get("clipped") and (
+                min(x+bounds[0], y+bounds[1]) <= 0 or
+                x+w+bounds[0] >= (metadata.get("frame_width_px") or bounds[2]) or
+                y+h+bounds[1] >= (metadata.get("frame_height_px") or bounds[3]))):
+            continue
+        pad = max(3, min(16, round(.07*thickness)))
+        roi = np.s_[max(0,y-pad):y+h+pad, max(0,x-pad):x+w+pad]
+        patch = labels[roi] == index
+        distances = depth[roi][patch]
+        # A narrow sliver of the conveyor can be dark and very sharp. Require
+        # depth across the patch, not just one inward-pointing pixel.
+        median_depth = float(np.median(distances))
+        if median_depth < .08*thickness or np.max(distances) < .10*thickness:
+            continue
+        ring = (cv2.dilate(patch.astype(np.uint8), np.ones((3,3), np.uint8),
+                           iterations=pad) > 0) & surface[roi] & ~patch
+        if ring.sum() < max(12, .15*area):
+            continue
+        pixels = gray[roi]
+        inside = float(np.median(pixels[patch]))
+        contrast = float(np.median(pixels[ring])) - inside
+        if contrast < max(25., settings.minimum_contrast/settings.sensitivity, .25*median):
+            continue
+        # Require an abrupt transition on the visible rim. A gradual shadow
+        # can have a very dark center, but lacks a distinct lip at the opening.
+        outside = np.where(ring, pixels, -1.)
+        bank = cv2.dilate(outside, np.ones((3, 3), np.uint8))
+        edge = patch & (bank >= 0)
+        if edge.sum() < 6:
+            continue
+        sharp = float(np.mean((bank[edge]-pixels[edge]) >= max(15., .30*contrast)))
+        if sharp < .35:
+            continue
+        selected[roi] |= patch
+        near_margin = median_depth <= .30*thickness
+        result["candidates"].append(dict(x=x, y=y, width=w, height=h, area_px=area,
+            near_body_margin=near_margin, median_depth_px=round(median_depth, 2),
+            median_gray_255=inside, surrounding_contrast_255=round(contrast, 2),
+            sharp_rim_fraction=round(sharp, 4)))
+    if selected.any():
+        result["candidates"].sort(key=lambda c: (not c["near_body_margin"], -c["area_px"]))
+        result.update(status="review_required", binary_mask=_encode(selected),
+                      reason="Review the large dark patches for a possible belly opening. The ventral side and cause are unverified.")
+    return result
 
 
 def analyze_masked_damage(image_rgb, owned_mask, *, body_mask=None, head_mask=None,
@@ -165,6 +252,8 @@ def analyze_masked_damage(image_rgb, owned_mask, *, body_mask=None, head_mask=No
             "contours": FrozenSequence([(c[:, 0, :]+[x, y]).astype(int).tolist() for c in contours]),
             "pixel_runs": FrozenSequence([[row+y, start+x, run] for row, start, run in pixel_runs(component)]),
             "used_for_grading": False, **metrics}
+        if kind == "suspected_linear_crack":
+            candidate["crack_structure"] = assess_structure(raw, owned, component, skeleton, metrics, x, y)
         candidates.append(candidate)
         masks.append((x, y, component))
         directions.append(axes[0])
@@ -177,10 +266,24 @@ def analyze_masked_damage(image_rgb, owned_mask, *, body_mask=None, head_mask=No
                  and min(candidate["skeleton_length_px"], other["skeleton_length_px"])/max(candidate["skeleton_length_px"], other["skeleton_length_px"], 1) > .65]
         if len(peers) >= 3:
             for j in peers:
-                candidates[j].update(accepted=False, category="natural_dark_anatomical_region",
+                candidates[j].update(accepted=False, validation_status="uncertain", category="natural_dark_anatomical_region",
                     candidate_type="natural_dark_anatomical_region", confidence=.35,
                     exclusion_reason="Repeated parallel surface texture or scales; not confirmed cracks.")
+    # Keep the original parallel-pattern veto and the full dark-region mask
+    # used by inspection_policy. Only the linear subset is a crack proposal.
+    findings = {}
     for c, (x, y, component) in zip(candidates, masks):
+        if c["candidate_type"] == "suspected_linear_crack":
+            proof = c["crack_structure"]
+            finding = proof["finding"]
+            findings[finding] = findings.get(finding, 0) + 1
+            if finding not in ("split_like", "line_only"):
+                c.update(candidate_type="nonspecific_dark_region", category="nonspecific_dark_region",
+                         exclusion_reason="Excluded from crack mask. " + proof["reason"].replace("_", " ") + ".")
+            elif finding == "line_only":
+                c["exclusion_reason"] = "Uniform line. Review for a seam or natural surface marking."
+            else:
+                c["exclusion_reason"] = "Sharp opposing edges with a variable opening or fork. Cause unverified."
         destination = accepted if c["accepted"] else uncertain
         destination[y:y+component.shape[0], x:x+component.shape[1]] |= component
         if c["accepted"] and c["candidate_type"] == "suspected_linear_crack":
@@ -205,6 +308,9 @@ def analyze_masked_damage(image_rgb, owned_mask, *, body_mask=None, head_mask=No
     result.update(calculated=True, status="suspected" if area else "not_detected", candidates=candidates,
         locations=accepted_rows, overlay_mask=accepted.astype(np.uint8)*255, binary_mask=_encode(accepted),
         linear_crack_mask=_encode(linear), uncertain_mask=_encode(uncertain),
+        body_openings=body_openings(raw, owned, body, head | anatomy, settings, metadata),
+        structure_counts={k: findings.get(k, 0) for k in
+                          ("split_like", "line_only", "inconclusive", "diffuse_band", "closed_contour")},
         accepted_candidate_count=len(accepted_rows), accepted_crack_candidate_count=len(crack_rows),
         total_suspected_crack_count=len(crack_rows), suspected_crack_count=len(crack_rows),
         suspected_count=len(accepted_rows), uncertain_count=len(candidates)-len(accepted_rows),

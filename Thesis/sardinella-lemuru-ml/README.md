@@ -114,6 +114,12 @@ If Windows' `py` launcher is unavailable, create the environment with the
 actual installed Python executable, then use `run_dashboard.ps1` after the
 dependencies are installed.
 
+If Model 1 reports Windows `WinError 4551`, Windows Application Control blocked
+PyTorch's native library; the checkpoint is not the cause. Start the dashboard
+with an organization-approved Python/PyTorch environment using
+`.\run_dashboard.ps1 -PythonPath <approved-python.exe>`, or ask your
+administrator to authorize the approved PyTorch installation.
+
 ---
 
 ## Configuration
